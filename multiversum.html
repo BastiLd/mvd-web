@@ -96,6 +96,15 @@
       </div>
     </div>
 
+    <form class="mv-search" id="mv-search" role="search" autocomplete="off">
+      <label class="sr-only" for="mv-search-input">Im Multiversum suchen (Zahl oder Name)</label>
+      <input class="mv-search__input" id="mv-search-input" type="search" placeholder="Suchen: Zahl oder Name" enterkeyhint="search" spellcheck="false">
+      <button class="mv-search__go" type="submit" aria-label="Suchen">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      </button>
+      <ul class="mv-search__list" id="mv-search-list" hidden></ul>
+    </form>
+
     <div class="mv-hud mv-hud--bottom" role="group" aria-label="Reisen">
       <button class="mv-btn" id="mv-prev" type="button"><span aria-hidden="true">◀</span> Früher</button>
       <button class="mv-btn mv-btn--home" id="mv-home" type="button">Ursprung</button>
@@ -109,7 +118,7 @@
     </div>
 
     <p class="mv-help" id="mv-help">
-      <span class="mv-help__desk">Ziehen zum Erkunden · Mausrad zoomt (bis zu ganzen Galaxien) · Doppelklick zoomt hinein · Klick auf alles, was leuchtet</span>
+      <span class="mv-help__desk">Ziehen zum Erkunden · Mausrad zoomt (bis zu ganzen Galaxien) · Klick auf alles, was leuchtet · oben suchen: Zahl oder Name</span>
       <span class="mv-help__touch">Wischen zum Erkunden · zwei Finger zoomen · doppelt tippen zoomt hinein</span>
     </p>
 

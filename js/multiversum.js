@@ -205,6 +205,50 @@
   fixed.push(ERDE616);
   fixed.push({ id: "erde-0815", type: "world", special: "0815", x: -8150, y: 4400, r: 46, hue: 90, kind: "terra",
     ring: false, tilt: 0, moons: [], inhabited: true, name: "Erde-0815", seed: 815 });
+
+  // Echte Erden aus dem Marvel-Multiversum – als Easter Eggs über die Karte
+  // verstreut (die Suche findet sie nach Nummer und Stichwort) – und am Ende
+  // zwei Erden, die es nur bei MUDE gibt.
+  var EARTHS = [
+    { n: "199999", x: 19999, y: 9999, r: 110, hue: 215, kind: "terra", ring: true, icon: "\uD83C\uDFAC", words: "mcu kino film cinematic universe avengers",
+      text: "Das Marvel Cinematic Universe. In den Handbüchern trägt die Filmwelt die Nummer 199999 – in den Filmen selbst nennt sie sich 616." },
+    { n: "1610", x: 16100, y: -16100, r: 96, hue: 205, kind: "terra", icon: "\uD83D\uDD77\uFE0F", words: "ultimate miles morales",
+      text: "Das Ultimate-Universum: eine modernere Neuerzählung der Marvel-Helden – und die Heimat von Miles Morales." },
+    { n: "838", x: 8380, y: 3800, r: 92, hue: 285, kind: "crystal", ring: true, icon: "\uD83D\uDC41\uFE0F", words: "illuminati doctor strange multiverse of madness",
+      text: "Die Welt der Illuminati aus „Doctor Strange in the Multiverse of Madness“. Dort heißt unsere Filmwelt 616." },
+    { n: "818", x: -8180, y: -8180, r: 88, hue: 20, kind: "desert", icon: "\uD83D\uDC1C", words: "avengers forever tony stark ant-man antman",
+      text: "Aus „Avengers Forever“: Auf dieser Erde wurde Tony Stark nicht Iron Man, sondern Ant-Man." },
+    { n: "2149", x: -21490, y: 2149, r: 100, hue: 95, kind: "lava", icon: "\uD83E\uDDDF", words: "zombies marvel zombies seuche",
+      text: "Marvel Zombies. Eine Seuche hat hier alle Helden erwischt. Schön anzusehen – aber besser nicht landen." },
+    { n: "8311", x: 8311, y: 18311, r: 84, hue: 330, kind: "comic", icon: "\uD83D\uDC37", words: "spider-ham spiderham peter porker tiere",
+      text: "Die Heimat von Spider-Ham (Peter Porker) und vielen anderen Tier-Helden." },
+    { n: "90214", x: -9021, y: 14000, r: 90, hue: 220, kind: "ice", icon: "\uD83D\uDD75\uFE0F", words: "noir marvel noir krimi",
+      text: "Marvel Noir: die Helden als düstere Krimi-Figuren – viel Schatten, viel Regen." },
+    { n: "928", x: 29280, y: -20990, r: 120, hue: 190, kind: "gas", ring: true, icon: "\uD83D\uDE80", words: "2099 zukunft miguel ohara spider-man 2099",
+      text: "Marvel 2099: die Zukunft. Von hier kommt Spider-Man 2099, Miguel O’Hara." },
+    { n: "65", x: 6500, y: -1965, r: 80, hue: 320, kind: "ocean", icon: "\uD83E\uDD41", words: "spider-gwen gwen stacy ghost-spider",
+      text: "Die Heimat von Spider-Gwen (Ghost-Spider). Die Nummer erinnert an 1965 – das Jahr, in dem Gwen Stacy zum ersten Mal auftrat." },
+    { n: "10005", x: -10005, y: -20000, r: 100, hue: 48, kind: "terra", icon: "\u2716\uFE0F", words: "x-men xmen filme kino mutanten",
+      text: "Die Welt der X-Men-Kinofilme, die im Jahr 2000 begonnen haben." },
+    { n: "96283", x: 9628, y: -30000, r: 96, hue: 0, kind: "terra", icon: "\uD83D\uDD78\uFE0F", words: "spider-man raimi filme",
+      text: "Die Welt der Spider-Man-Filme von Sam Raimi." },
+    // Nur bei MUDE:
+    { n: "3131", x: -3131, y: 1313, r: 86, hue: 350, kind: "terra", ring: true, icon: "\uD83C\uDFE0", own: true, words: "montrigor scarlet witch wanda vision butler familie",
+      text: "Auf dieser Erde ist Montrigor mit Scarlet Witch zusammen. Die beiden haben eine Familie gegründet – und Vision ist der Butler." },
+    { n: "404", x: 4040, y: 4040, r: 78, hue: 0, kind: "comic", icon: "\uD83D\uDE2D", own: true, words: "deadpool weint thor fragt warum",
+      text: "Hier ist alles andersherum: Deadpool weint – und Thor fragt sich, warum." }
+  ];
+  var earthByNo = { "616": ERDE616 };
+  ERDE616.icon = "\uD83D\uDCDA";
+  ERDE616.words = "hauptwelt comics hauptrealitaet";
+  EARTHS.forEach(function (e) {
+    var o = { id: "erde-" + e.n, type: "world", special: e.n, x: e.x, y: e.y, r: e.r, hue: e.hue, kind: e.kind,
+      ring: !!e.ring, tilt: ((Math.abs(e.x) % 7) - 3) * 0.08, moons: [{ d: 1.8, s: 0.12, sp: 0.35 }],
+      inhabited: e.kind !== "gas", name: "Erde-" + e.n, seed: Art.hash(parseInt(e.n, 10), 616),
+      text: e.text, icon: e.icon, own: !!e.own, words: e.words };
+    earthByNo[e.n] = o;
+    fixed.push(o);
+  });
   fixed.push({ id: "tag0", type: "monument", x: 34650, y: 9350, r: 60, name: "Monument Tag 0", label: "31.08.",
     text: "Ein Denkmal für den 31. August: 1939 wurde an diesem Tag Timely Publications gegründet, aus dem später Marvel Comics wurde – und 2026 wurden an diesem Tag alle MUDE-Kanäle erstellt.", seed: 3108 });
   fixed.push({ id: "timely", type: "monument", x: 20900, y: 42900, r: 60, name: "Timely-Leuchtturm", label: "1939",
@@ -857,12 +901,17 @@
 
       case "world":
         var hero = pick(r, HEROES), twist = pick(r, TWISTS), feature = pick(r, FEATURES);
-        h += kicker(o.parent ? "Planet im System " + o.parent.name : (KIND_NAMES[o.kind] || "Eine andere Realität")) + title(o.name);
+        h += kicker(o.own ? "Easter Egg · gibt es nur bei MUDE" :
+          (o.text ? "Easter Egg · echte Erde aus dem Marvel-Multiversum" :
+          (o.searched ? "Über die Suche gefunden" :
+          (o.parent ? "Planet im System " + o.parent.name : (KIND_NAMES[o.kind] || "Eine andere Realität"))))) + title(o.name);
         h += '<canvas class="mv-panel__art" data-art="' + o.seed + '" width="480" height="480" aria-hidden="true"></canvas>';
         if (o.special === "616") {
           h += para("Die Hauptrealität. Hier spielen die Comics, die alles ins Rollen gebracht haben. Wer sie findet, hat genau hingeschaut.");
         } else if (o.special === "0815") {
           h += para("Die Standard-Erde. Hier passiert nichts Besonderes. Wirklich gar nichts. Keine Helden, keine Portale … oder?");
+        } else if (o.text) {
+          h += para(o.text);
         } else {
           h += '<div class="mv-panel__text"><p><strong>Was wäre, wenn ' + esc(hero) + " " + esc(twist) + "?</strong></p>" +
                "<p>" + esc(feature) + "</p></div>";
@@ -873,6 +922,10 @@
              "<dt>Bewohner</dt><dd>" + (o.inhabited ? (1 + Math.floor(r() * 14)) + "," + Math.floor(r() * 10) + " Mrd." : "keine bekannt") + "</dd>" +
              "<dt>Entfernung</dt><dd>" + fmt(distanceLy(o)) + " Lichtjahre vom Ursprung</dd></dl>";
         if (o.special === "616") { h += '<p class="mv-panel__note">Gefunden! Vielleicht auch, weil du „616“ getippt hast?</p>'; }
+        if (o.special && earthByNo[o.special]) {
+          var all = Object.keys(earthByNo), got = all.filter(function (k) { return found.has(earthByNo[k].id) || earthByNo[k] === o; }).length;
+          h += '<p class="mv-panel__note">Besondere Erden entdeckt: ' + got + " von " + all.length + ".</p>";
+        }
         break;
 
       case "sun":
@@ -1546,6 +1599,19 @@
     world: function (o, x, y, R, isHover) {
       glow(x, y, R * 2, hueRgb(o.hue, 85, 60), o.special ? 0.45 : 0.22);
       drawPlanetBody(o, x, y, R);
+      if (o.icon && R > 16) {
+        // ein kleines Zeichen kreist um die Welt und verrät, was hier los ist
+        var ia = time * 0.45 + (o.seed % 628) / 100;
+        var ix = x + Math.cos(ia) * R * 1.62, iy = y + Math.sin(ia) * R * 0.62;
+        var back = Math.sin(ia) < 0;
+        ctx.save();
+        ctx.globalAlpha = back ? 0.55 : 1;
+        ctx.font = Math.round(Math.max(12, R * (back ? 0.3 : 0.38))) + "px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(o.icon, ix, iy);
+        ctx.restore();
+      }
       if (isHover || cam.z > 0.75 || o.special) {
         label(o.name, x, y + R * 1.32 + 16, o.special ? 16 : 14, o.special ? "#fde68a" : "#fff");
       }
@@ -2096,6 +2162,144 @@
     }
 
     drawOriginArrow();
+  }
+
+  /* ================================================================= SUCHE
+     Nach Zahlen (Erde-Nummern, Daten) und Namen (Creator, Einträge, Orte).
+     Eine Zahl, die es noch nicht gibt, führt zu einer neuen Erde mit genau
+     dieser Nummer – das Multiversum hört ja nirgends auf. */
+  var searchForm = document.getElementById("mv-search");
+  var searchInput = document.getElementById("mv-search-input");
+  var searchList = document.getElementById("mv-search-list");
+  var virtualEarths = {};
+  var SEARCH = null;
+
+  function norm(s) {
+    return String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function searchIndex() {
+    var list = [];
+    function add(o, label, sub, words, z) {
+      list.push({ o: o, label: label, sub: sub || "", key: norm(label + " " + (sub || "") + " " + (words || "")), z: z });
+    }
+    add(core, "Der Ursprung", "Marvel Universe DE · MUDE", "start mitte home", 0.9);
+    CREATORS.forEach(function (c) {
+      add(c, c.name, c.role, (c.handle || "") + " creator", 1);
+      c.children.forEach(function (s) { add(s, s.name, "kreist um " + c.name, "", 1.6); });
+    });
+    storyNodes.forEach(function (s, i) {
+      add(s, s.data.title, s.data.dateLabel, s.data.date + " eintrag geschichte " + (i + 1), 1);
+    });
+    fixed.forEach(function (o) {
+      if (o.type === "world" && o.special) {
+        add(o, o.name, o.own ? "nur bei MUDE" : "Marvel-Multiversum", (o.words || "") + " erde " + o.special, 0.9);
+      } else if (o.type === "monument" || o.type === "edge" || o.type === "future" || o.type === "ship") {
+        add(o, o.name, "", (o.label || "") + " " + (o.text || ""), 1);
+      }
+    });
+    return list;
+  }
+
+  function earthFor(num) {
+    if (earthByNo[num]) { return earthByNo[num]; }
+    if (virtualEarths[num]) { return virtualEarths[num]; }
+    var seed = Art.hash(parseInt(num.slice(-9), 10) | 0, num.length, 4711);
+    var rr = Art.rng(seed);
+    var ang = rr() * TAU, dist = 9000 + rr() * 150000;
+    var o = { id: "erde-n" + num, seed: seed, x: Math.round(Math.cos(ang) * dist), y: Math.round(Math.sin(ang) * dist), searched: true };
+    worldBody(o, rr, 1);
+    o.name = "Erde-" + num;
+    virtualEarths[num] = o;
+    fixed.push(o);
+    return o;
+  }
+
+  function searchResults(q) {
+    if (!SEARCH) { SEARCH = searchIndex(); }
+    var n = norm(q), out = [];
+    if (!n) { return out; }
+    var parts = n.split(" ");
+    var num = /^(?:erde )?(\d{1,12})$/.exec(n);
+    SEARCH.forEach(function (it) {
+      if (!parts.every(function (p) { return it.key.indexOf(p) >= 0; })) { return; }
+      var lab = norm(it.label);
+      var score = lab === n ? 0 : (lab.indexOf(n) === 0 ? 1 : (lab.indexOf(n) >= 0 ? 2 : 3));
+      if (num && it.o.special === num[1]) { score = -1; }
+      out.push({ it: it, score: score });
+    });
+    out.sort(function (a, b) { return a.score - b.score; });
+    out = out.slice(0, 7).map(function (r) { return r.it; });
+    // Reine Zahl (oder „Erde 1234“): es gibt immer eine Erde mit dieser Nummer
+    if (num && !earthByNo[num[1]]) { out.push({ virtual: num[1], label: "Erde-" + num[1], sub: "dorthin springen" }); }
+    return out;
+  }
+
+  function goToObject(o, z) {
+    hideHelp();
+    var far = Math.hypot(o.x - cam.x, o.y - cam.y) > 7000;
+    if (far) { warpTo(o.x, o.y, z || 0.9); openPanel(o); }
+    else { flyTo(o.x, o.y, z || 0.9, 1.3, function () { openPanel(o); }); }
+  }
+
+  function chooseResult(r) {
+    searchList.hidden = true;
+    searchInput.blur();
+    if (r.virtual) {
+      goToObject(earthFor(r.virtual), 0.9);
+      toast("Erde-" + r.virtual + " – die hat vor dir noch niemand besucht.");
+    } else {
+      goToObject(r.o, r.z);
+    }
+  }
+
+  function renderSearch(q) {
+    var res = searchResults(q);
+    searchList.innerHTML = "";
+    if (!norm(q)) { searchList.hidden = true; return; }
+    if (!res.length) {
+      var none = document.createElement("li");
+      none.className = "mv-search__none";
+      none.textContent = "Nichts gefunden. Probier eine Zahl (616, 3131 …) oder einen Namen.";
+      searchList.appendChild(none);
+    }
+    res.forEach(function (r) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mv-search__item";
+      var l = document.createElement("span");
+      l.className = "mv-search__label";
+      l.textContent = r.label;
+      var s = document.createElement("span");
+      s.className = "mv-search__sub";
+      s.textContent = r.sub || "";
+      b.appendChild(l);
+      b.appendChild(s);
+      b.addEventListener("click", function () { chooseResult(r); });
+      li.appendChild(b);
+      searchList.appendChild(li);
+    });
+    searchList.hidden = false;
+  }
+
+  if (searchForm && searchInput && searchList) {
+    searchInput.addEventListener("input", function () { renderSearch(searchInput.value); });
+    searchInput.addEventListener("focus", function () { if (searchInput.value) { renderSearch(searchInput.value); } });
+    searchForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var res = searchResults(searchInput.value);
+      if (res.length) { chooseResult(res[0]); }
+      else if (norm(searchInput.value)) { toast("Nichts gefunden. Probier eine Zahl oder einen Namen."); }
+    });
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { searchList.hidden = true; searchInput.blur(); }
+      e.stopPropagation();
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (!searchForm.contains(e.target)) { searchList.hidden = true; }
+    });
   }
 
   /* ============================================================== EINGABE */
