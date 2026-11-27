@@ -574,3 +574,10 @@ html:has(body.v3) { background: #04050c; }
 }
 
 .s3-tile:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 3px; }
+
+/* ------------------------------------------------ Scroll-Flug (js/scroll-fly.js) */
+[data-fly] { will-change: transform, opacity; }
+.fly-on { transition: none !important; }
+/* Was von der Seite hereinfliegt, darf keine waagerechte Scrollleiste erzeugen */
+.v3.page-community { overflow-x: hidden; }
+.page-community main { overflow-x: clip; }
