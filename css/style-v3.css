@@ -178,7 +178,8 @@ html:has(body.v3) { background: #04050c; }
 }
 
 .team-card__avatar--b { background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a); box-shadow: 0 0 0 2px rgba(186, 230, 253, 0.6), 0 0 26px rgba(96, 165, 250, 0.35); }
-.team-card__avatar.has-img { color: transparent; }
+.team-card__avatar { position: relative; }
+.team-card__avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 
 .team-card__name {
   margin: 0 0 0.3em;

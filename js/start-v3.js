@@ -193,8 +193,15 @@
     grow.style.setProperty("--sx-shadow", (Math.min(1, u * 1.4) * (1 - sink)).toFixed(3));
     fall.style.transform = ang > 0.01 ? "rotateX(" + ang.toFixed(2) + "deg)" : "";
 
-    // Aufprall – nur beim Herunterscrollen
-    if (prevT < 1.79 && t >= 1.79) { burst(); }
+    // Aufprall – nur beim Herunterscrollen. Der Hintergrund (js/cosmos-v3.js)
+    // lässt daraufhin die Creator-Splitter herauffliegen.
+    if (prevT < 1.79 && t >= 1.79) { burst(); signal("mude:slam", false); }
+    // Wieder ganz oben beim Logo: die Creator-Splitter verschwinden
+    if (prevT >= 1.0 && t < 1.0) { signal("mude:reset"); }
+  }
+
+  function signal(name, instant) {
+    try { window.dispatchEvent(new CustomEvent(name, { detail: { instant: !!instant } })); } catch (e) { /* alter Browser */ }
   }
 
   /* ------------------------------------------------------------ Aufprall */
@@ -419,6 +426,8 @@
     cur = target;
     prevT = cur;
     render(cur);
+    // Seite wurde weiter unten geöffnet: die Creator-Splitter sind dann schon da
+    if (cur >= 1.79) { signal("mude:slam", true); }
   }
 
   /* -------------------------------------------------------------- Zeichnen */

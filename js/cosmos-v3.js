@@ -1,15 +1,17 @@
 /* ==========================================================================
    Design V3 – lebendiger Hintergrund
 
-   Ein festes Canvas hinter der Seite: Sterne in drei Tiefen (wandern beim
-   Scrollen verschieden schnell mit), ab und zu eine Sternschnuppe, Glassplitter,
-   die durchs Bild trudeln und Licht fangen, und Raketen mit Flamme und
-   Rauchspur, die in Bögen vorbeiziehen. Sehr selten kommt das kleine rote
-   MUDE-Schiff – und noch seltener eine goldene Rakete.
+   Ein festes Canvas hinter der Seite:
+   - Sterne in mehreren Tiefen (wandern beim Scrollen verschieden schnell mit)
+   - Sternschnuppen und Raketen mit Flamme und Rauchspur
+   - ECHTE GLASSTÜCKE: Splitter, Scheiben und lange Scherben mit Dicke. Sie
+     drehen sich im Raum; gerechnet wird jede Fläche einzeln (Vorderseite,
+     Schnittkanten), mit Lichtreflex, Spiegelung und heller Kante.
+   - Auf der Startseite: Wenn das Logo umkippt (Ereignis „mude:slam“ aus
+     js/start-v3.js), fliegen Glasstücke mit den Creatorn von unten herauf –
+     Kanalbild, Name und Vorschaubilder ihrer Videos (js/creators.js).
 
-   Auf der Startseite (body.page-start) und mit data-cosmos="rich" ist mehr
-   los: mehr und größere Splitter, öfter Raketen.
-
+   Mehr los ist mit body.page-start oder data-cosmos="rich".
    Spart Strom: läuft nur, solange der Tab sichtbar ist. Bei „Bewegung
    reduzieren“ wird einmal ein ruhiges Bild gezeichnet.
    ========================================================================== */
@@ -27,34 +29,370 @@
   if (!ctx) { return; }
 
   var body = document.body;
-  var rich = body.classList.contains("page-start") || body.getAttribute("data-cosmos") === "rich";
+  var isStart = body.classList.contains("page-start");
+  var rich = isStart || body.getAttribute("data-cosmos") === "rich";
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var TAU = Math.PI * 2;
   var W = 0, H = 0, DPR = 1;
-  var stars = [], shards = [], meteors = [], rockets = [], smoke = [];
+  var stars = [], glass = [], cards = [], meteors = [], rockets = [], smoke = [];
   var ship = null;
   var time = 0, last = 0, nextMeteor = 3, nextShip = 25 + Math.random() * 40;
   var nextRocket = rich ? 2.5 : 8 + Math.random() * 10;
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
-  function makeShard(big) {
-    var pts = [], m = 3 + Math.floor(Math.random() * 3), off = Math.random() * TAU;
-    for (var j = 0; j < m; j++) {
-      var a = off + (j / m) * TAU + rnd(-0.35, 0.35);
-      pts.push([Math.cos(a) * rnd(0.55, 1.1), Math.sin(a) * rnd(0.55, 1.1)]);
+  /* ==========================================================================
+     GLAS
+     ========================================================================== */
+  // Licht von links oben vorn; H ist die Mitte zwischen Licht und Blick
+  var LX = -0.45, LY = -0.66, LZ = 0.6;
+  var HX = LX, HY = LY, HZ = LZ + 1;
+  (function () { var l = Math.hypot(HX, HY, HZ); HX /= l; HY /= l; HZ /= l; })();
+
+  var TINTS = [
+    { face: "150,215,255", edge: "214,242,255", side: "178,232,255" },  // Eisblau
+    { face: "150,215,255", edge: "214,242,255", side: "178,232,255" },
+    { face: "150,215,255", edge: "214,242,255", side: "178,232,255" },
+    { face: "170,190,255", edge: "220,228,255", side: "190,205,255" },  // Violett
+    { face: "255,120,110", edge: "255,200,195", side: "255,160,150" },  // Rot
+    { face: "255,205,110", edge: "255,236,190", side: "255,220,150" }   // Gold
+  ];
+
+  function shape(kind) {
+    var pts = [], i;
+    if (kind === "pane") {
+      // Scheibe: fast ein Rechteck, eine Ecke ist abgebrochen
+      var w = rnd(0.75, 1), h = rnd(0.5, 0.95);
+      pts = [[-w, -h * rnd(0.92, 1)], [w * rnd(0.55, 0.8), -h], [w, -h * rnd(0.35, 0.7)],
+        [w * rnd(0.94, 1), h], [-w * rnd(0.9, 1), h * rnd(0.9, 1)]];
+    } else if (kind === "sliver") {
+      // lange Scherbe
+      var l = 1, t = rnd(0.14, 0.26);
+      pts = [[-l, rnd(-0.3, 0.3) * t], [rnd(-0.2, 0.3), -t], [l, rnd(-0.4, 0.4) * t], [rnd(-0.3, 0.2), t]];
+    } else if (kind === "card") {
+      // Karte für ein Bild: Rechteck mit einer abgeschlagenen Ecke
+      var cw = 1, ch = 0.64;
+      pts = [[-cw, -ch], [cw * 0.78, -ch], [cw, -ch * 0.52], [cw, ch], [-cw * 0.86, ch], [-cw, ch * 0.7]];
+    } else {
+      // Splitter: drei bis fünf Ecken, unregelmäßig
+      var m = 3 + Math.floor(Math.random() * 3), off = Math.random() * TAU;
+      for (i = 0; i < m; i++) {
+        var a = off + (i / m) * TAU + rnd(-0.3, 0.3);
+        pts.push([Math.cos(a) * rnd(0.55, 1), Math.sin(a) * rnd(0.55, 1)]);
+      }
     }
-    var size = big ? rnd(60, 130) : (rich ? rnd(8, 58) : rnd(10, 46));
+    // Umlaufsinn merken (für die Außenseiten der Kanten) und den Rahmen
+    var area = 0, bb = [9, 9, -9, -9];
+    for (i = 0; i < pts.length; i++) {
+      var p = pts[i], q = pts[(i + 1) % pts.length];
+      area += p[0] * q[1] - q[0] * p[1];
+      bb[0] = Math.min(bb[0], p[0]); bb[1] = Math.min(bb[1], p[1]);
+      bb[2] = Math.max(bb[2], p[0]); bb[3] = Math.max(bb[3], p[1]);
+    }
+    return { pts: pts, sign: area >= 0 ? 1 : -1, bb: bb };
+  }
+
+  function makeGlass(big) {
+    var roll = Math.random();
+    var kind = big ? (roll < 0.7 ? "pane" : "shard") : (roll < 0.5 ? "shard" : (roll < 0.82 ? "pane" : "sliver"));
+    var s = shape(kind);
+    var size = big ? rnd(70, rich ? 150 : 110) : (rich ? rnd(12, 56) : rnd(12, 44));
+    var slow = big ? 0.35 : 1;
     return {
-      x: Math.random() * W, y: Math.random() * H * 2.5, size: size,
-      d: big ? rnd(0.7, 1.1) : rnd(0.15, 0.75),
-      rot: Math.random() * TAU, vr: rnd(-0.14, 0.14), vx: rnd(-7, 7), vy: rnd(-5, 5),
-      flip: Math.random() * TAU, vf: rnd(-0.5, 0.5) * (rich ? 1 : 0.5),
-      pts: pts, hue: Math.random() < 0.2 ? 0 : (Math.random() < 0.15 ? 45 : 205),
-      ph: Math.random() * TAU, big: !!big
+      kind: kind, pts: s.pts, sign: s.sign, bb: s.bb, size: size,
+      th: Math.max(2, size * rnd(0.05, 0.11)),
+      x: Math.random() * W, y: Math.random() * H * 2.5, d: big ? rnd(0.65, 1.05) : rnd(0.15, 0.75),
+      rx: Math.random() * TAU, ry: Math.random() * TAU, rz: Math.random() * TAU,
+      vrx: rnd(-0.5, 0.5) * slow * (rich ? 1 : 0.7), vry: rnd(-0.6, 0.6) * slow * (rich ? 1 : 0.7), vrz: rnd(-0.14, 0.14),
+      vx: rnd(-7, 7), vy: rnd(-5, 5),
+      tint: TINTS[Math.floor(Math.random() * TINTS.length)],
+      alpha: big ? rnd(0.03, 0.06) : rnd(0.05, 0.11),
+      img: null, vis: 1, show: 1
     };
   }
 
+  var near = [], far = [];
+
+  // Zeichnet ein Glasstück an (X, Y). Liefert nichts zurück.
+  function drawGlass(g, X, Y) {
+    var cX = Math.cos(g.rx), sX = Math.sin(g.rx), cY = Math.cos(g.ry), sY = Math.sin(g.ry), cZ = Math.cos(g.rz), sZ = Math.sin(g.rz);
+    // Wohin die drei Achsen des Stücks auf dem Bildschirm zeigen
+    var e1x = cY * cZ, e1y = cY * sZ;
+    var e2x = sX * sY * cZ - cX * sZ, e2y = sX * sY * sZ + cX * cZ;
+    var e3x = cX * sY * cZ + sX * sZ, e3y = cX * sY * sZ - sX * cZ, nz = cX * cY;
+    var S = g.size, T = g.th / 2, front = nz >= 0 ? 1 : -1;
+    var n = g.pts.length, i, tint = g.tint, vis = g.vis;
+    if (vis <= 0.01) { return; }
+
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    for (i = 0; i < n; i++) {
+      var px = g.pts[i][0] * S, py = g.pts[i][1] * S;
+      var bx = X + px * e1x + py * e2x, by = Y + px * e1y + py * e2y;
+      var nx = bx + e3x * T * front, ny = by + e3y * T * front;
+      near[i] = nx; near[i + 16] = ny;
+      far[i] = bx - e3x * T * front; far[i + 16] = by - e3y * T * front;
+      if (nx < minX) { minX = nx; } if (nx > maxX) { maxX = nx; }
+      if (ny < minY) { minY = ny; } if (ny > maxY) { maxY = ny; }
+    }
+
+    // Blickrichtung der Vorderseite und ihr Glanz
+    var Nx = e3x * front, Ny = e3y * front, Nz = Math.abs(nz);
+    var spec = Math.pow(Math.max(0, Nx * HX + Ny * HY + Nz * HZ), 46);
+    var graze = 1 - Nz;
+
+    // 1. Schnittkanten (die Dicke des Glases) – nur die, die zu uns zeigen
+    for (i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      var dx = g.pts[j][0] - g.pts[i][0], dy = g.pts[j][1] - g.pts[i][1];
+      var len = Math.hypot(dx, dy) || 1;
+      var a = (dy / len) * g.sign, b = (-dx / len) * g.sign;
+      var sz = -a * sY + b * sX * cY;
+      if (sz <= 0.02) { continue; }
+      var wx = (a * cY + b * sX * sY) * cZ - b * cX * sZ, wy = (a * cY + b * sX * sY) * sZ + b * cX * cZ;
+      var lum = Math.max(0, wx * LX + wy * LY + sz * LZ);
+      ctx.beginPath();
+      ctx.moveTo(near[i], near[i + 16]);
+      ctx.lineTo(near[j], near[j + 16]);
+      ctx.lineTo(far[j], far[j + 16]);
+      ctx.lineTo(far[i], far[i + 16]);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(" + tint.side + "," + ((0.16 + lum * 0.6) * vis).toFixed(3) + ")";
+      ctx.fill();
+    }
+
+    // 2. Vorderseite
+    ctx.beginPath();
+    for (i = 0; i < n; i++) {
+      if (i === 0) { ctx.moveTo(near[i], near[i + 16]); } else { ctx.lineTo(near[i], near[i + 16]); }
+    }
+    ctx.closePath();
+
+    if (g.img) {
+      // Bild auf dem Glas: wird mit dem Stück gedreht (von hinten nicht spiegelverkehrt)
+      ctx.save();
+      ctx.clip();
+      var cxp = X + e3x * T * front, cyp = Y + e3y * T * front;
+      ctx.setTransform(DPR * S * e1x * front, DPR * S * e1y * front, DPR * S * e2x, DPR * S * e2y, DPR * cxp, DPR * cyp);
+      var u0 = front > 0 ? g.bb[0] : -g.bb[2];
+      ctx.globalAlpha = (front > 0 ? 0.96 : 0.5) * vis * (0.55 + 0.45 * Nz);
+      ctx.drawImage(g.img, u0, g.bb[1], g.bb[2] - g.bb[0], g.bb[3] - g.bb[1]);
+      ctx.globalAlpha = 1;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.restore();
+      ctx.beginPath();
+      for (i = 0; i < n; i++) {
+        if (i === 0) { ctx.moveTo(near[i], near[i + 16]); } else { ctx.lineTo(near[i], near[i + 16]); }
+      }
+      ctx.closePath();
+    }
+
+    var base = (g.img ? 0.03 : g.alpha) + graze * graze * 0.3;
+    var lg = ctx.createLinearGradient(minX, minY, maxX, maxY);
+    lg.addColorStop(0, "rgba(" + tint.edge + "," + ((base * 2.4 + spec * 0.5) * vis).toFixed(3) + ")");
+    lg.addColorStop(0.42, "rgba(" + tint.face + "," + (base * 0.45 * vis).toFixed(3) + ")");
+    lg.addColorStop(1, "rgba(" + tint.face + "," + ((base * 1.5 + spec * 0.25) * vis).toFixed(3) + ")");
+    ctx.fillStyle = lg;
+    ctx.fill();
+
+    // 3. Spiegelung: ein heller Streifen, der beim Drehen über das Glas wandert
+    if (S > 24) {
+      var pos = (Nx * 1.25 + Ny * 0.7) * S * 1.6, bw = S * 0.42;
+      var mx = (minX + maxX) / 2 + 0.86 * pos, my = (minY + maxY) / 2 + 0.51 * pos;
+      var bg = ctx.createLinearGradient(mx - 0.86 * bw, my - 0.51 * bw, mx + 0.86 * bw, my + 0.51 * bw);
+      var ba = (0.07 + spec * 0.4 + (g.img ? 0.05 : 0)) * vis;
+      bg.addColorStop(0, "rgba(255,255,255,0)");
+      bg.addColorStop(0.45, "rgba(255,255,255," + ba.toFixed(3) + ")");
+      bg.addColorStop(0.55, "rgba(255,255,255," + (ba * 0.6).toFixed(3) + ")");
+      bg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = bg;
+      ctx.fill();
+    }
+
+    // 4. Helle Kante
+    ctx.lineWidth = S > 60 ? 1.5 : 1;
+    ctx.strokeStyle = "rgba(" + tint.edge + "," + (Math.min(1, 0.3 + graze * 0.4 + spec * 0.6) * vis).toFixed(3) + ")";
+    ctx.stroke();
+  }
+
+  /* ==========================================================================
+     CREATOR-SPLITTER (nur Startseite)
+     ========================================================================== */
+  var cardsReady = false, cardsLaunched = false, cardImgs = [];
+
+  function loadImg(src, done) {
+    var im = new Image();
+    im.onload = function () { done(im); };
+    im.onerror = function () { done(null); };
+    im.src = src;
+  }
+
+  function coverDraw(c, im, w, h) {
+    var s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    c.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  }
+
+  function labelBar(c, w, h, name, sub) {
+    var g = c.createLinearGradient(0, h * 0.5, 0, h);
+    g.addColorStop(0, "rgba(4,5,12,0)");
+    g.addColorStop(1, "rgba(4,5,12,0.92)");
+    c.fillStyle = g;
+    c.fillRect(0, h * 0.5, w, h * 0.5);
+    c.textBaseline = "alphabetic";
+    c.fillStyle = "#fbbf24";
+    c.font = "600 " + Math.round(h * 0.075) + "px Barlow, Arial, sans-serif";
+    if (sub) { c.fillText(sub, w * 0.06, h * 0.8); }
+    c.fillStyle = "#fff";
+    c.font = Math.round(h * 0.15) + "px Bangers, Anton, Impact, sans-serif";
+    c.fillText(name, w * 0.06, h * 0.94, w * 0.88);
+  }
+
+  function makeCardCanvas(draw) {
+    var c = document.createElement("canvas");
+    c.width = 400; c.height = 256;
+    var x = c.getContext("2d");
+    x.fillStyle = "#0b1230";
+    x.fillRect(0, 0, 400, 256);
+    draw(x, 400, 256);
+    return c;
+  }
+
+  function prepareCards() {
+    if (!isStart || cardsReady) { return; }
+    cardsReady = true;
+    var data = window.MUDE_CREATORS || { liste: [], fuellung: 1 };
+    var jobs = [];
+
+    data.liste.forEach(function (cr) {
+      if (cr.avatar) {
+        jobs.push({ src: cr.avatar, creator: true, make: function (im) {
+          return makeCardCanvas(function (x, w, h) {
+            var g = x.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, "#1e3a8a"); g.addColorStop(1, "#0a0f26");
+            x.fillStyle = g; x.fillRect(0, 0, w, h);
+            x.save();
+            x.beginPath(); x.arc(w * 0.26, h * 0.42, h * 0.3, 0, TAU); x.closePath(); x.clip();
+            x.drawImage(im, w * 0.26 - h * 0.3, h * 0.42 - h * 0.3, h * 0.6, h * 0.6);
+            x.restore();
+            x.lineWidth = 5; x.strokeStyle = "#7dd3fc";
+            x.beginPath(); x.arc(w * 0.26, h * 0.42, h * 0.3, 0, TAU); x.stroke();
+            x.fillStyle = "#fbbf24";
+            x.font = "600 19px Barlow, Arial, sans-serif";
+            x.fillText("CREATOR", w * 0.5, h * 0.3);
+            x.fillStyle = "#fff";
+            x.font = "44px Bangers, Anton, Impact, sans-serif";
+            x.fillText(cr.name, w * 0.5, h * 0.5, w * 0.46);
+            x.fillStyle = "#aab6d6";
+            x.font = "600 18px Barlow, Arial, sans-serif";
+            if (cr.alias) { x.fillText(cr.alias, w * 0.5, h * 0.62, w * 0.46); }
+            if (cr.rolle) { x.fillText(cr.rolle, w * 0.5, h * 0.74, w * 0.46); }
+          });
+        } });
+      }
+      (cr.videos || []).forEach(function (id) {
+        jobs.push({ src: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg", creator: true, make: function (im) {
+          return makeCardCanvas(function (x, w, h) {
+            coverDraw(x, im, w, h);
+            labelBar(x, w, h, cr.name, "VIDEO");
+            // kleines Abspiel-Zeichen
+            x.fillStyle = "rgba(226,35,26,0.92)";
+            x.beginPath(); x.arc(w * 0.88, h * 0.16, h * 0.09, 0, TAU); x.fill();
+            x.fillStyle = "#fff";
+            x.beginPath(); x.moveTo(w * 0.868, h * 0.115); x.lineTo(w * 0.9, h * 0.16); x.lineTo(w * 0.868, h * 0.205); x.closePath(); x.fill();
+          });
+        } });
+      });
+    });
+
+    // Füllung, solange es wenige Creator gibt: Comic-Bilder und Bilder der Seite
+    var Art = window.MVDComicArt;
+    var fillN = Math.round((jobs.length * (data.fuellung || 0)) / Math.max(0.05, 1 - (data.fuellung || 0)));
+    if (!jobs.length) { fillN = 8; }
+    var locals = ["assets/images/HAUPT.jpg", "assets/images/hero-video-poster.jpg", "assets/images/2-TEIL-ZUSAMMEN.jpg"];
+    for (var f = 0; f < fillN; f++) {
+      if (Art && f % 3 !== 2) {
+        (function (seed) {
+          cardImgs.push({ creator: false, canvas: makeCardCanvas(function (x, w, h) {
+            try { Art.paint(x, 0, (h - w) / 2, w, Art.rng(seed)); } catch (e) { /* bleibt dunkel */ }
+          }) });
+        })((Math.random() * 4294967296) >>> 0);
+      } else {
+        jobs.push({ src: locals[f % locals.length], creator: false, make: function (im) {
+          return makeCardCanvas(function (x, w, h) { coverDraw(x, im, w, h); });
+        } });
+      }
+    }
+
+    var open = jobs.length;
+    if (!open) { return; }
+    jobs.forEach(function (job) {
+      loadImg(job.src, function (im) {
+        if (im) {
+          try { cardImgs.push({ creator: job.creator, canvas: job.make(im) }); } catch (e) { /* Bild lässt sich nicht zeichnen */ }
+        }
+        open--;
+        if (open === 0 && cardsLaunched) { launchCards(true); }
+      });
+    });
+  }
+
+  function buildCards() {
+    // Creator zuerst, dann die Füllung – und nicht mehr, als gut aussieht
+    var max = Math.max(7, Math.min(16, Math.round(W / 105)));
+    var list = cardImgs.filter(function (c) { return c.creator; }).concat(cardImgs.filter(function (c) { return !c.creator; })).slice(0, max);
+    cards = list.map(function (c, i) {
+      var s = shape("card");
+      var size = (W < 700 ? rnd(40, 62) : rnd(58, 104)) * (i === 0 ? 1.15 : 1);
+      return {
+        kind: "card", pts: s.pts, sign: s.sign, bb: s.bb, size: size, th: Math.max(3, size * 0.07),
+        x: 0, y: 0, d: rnd(0.35, 0.8), tx: 0, ty: 0,
+        rx: rnd(-0.5, 0.5), ry: rnd(-0.6, 0.6), rz: rnd(-0.4, 0.4),
+        vrx: rnd(-0.22, 0.22), vry: rnd(-0.3, 0.3), vrz: rnd(-0.08, 0.08),
+        vx: rnd(-4, 4), vy: rnd(-3, 3), tint: TINTS[0], alpha: 0.04,
+        img: c.canvas, vis: 0, show: 0, fly: 0, spin: 0
+      };
+    });
+  }
+
+  function launchCards(instant) {
+    cardsLaunched = true;
+    if (!cardImgs.length) { return; }
+    if (cards.length !== Math.min(cardImgs.length, Math.max(7, Math.min(16, Math.round(W / 105))))) { buildCards(); }
+    var sy = window.scrollY || 0;
+    var cols = Math.max(3, Math.round(Math.sqrt(cards.length * (W / Math.max(1, H)))));
+    cards.forEach(function (g, i) {
+      // lose im Raster verteilt, damit sie sich nicht alle überdecken
+      var col = i % cols, row = Math.floor(i / cols), rows = Math.ceil(cards.length / cols);
+      var tx = ((col + 0.5 + rnd(-0.32, 0.32)) / cols) * W;
+      var ty = ((row + 0.5 + rnd(-0.3, 0.3)) / rows) * H * 0.86 + H * 0.07;
+      g.tx = tx;
+      g.ty = ty + sy * g.d * 0.6;
+      g.show = 1;
+      if (instant) {
+        g.x = tx; g.y = g.ty; g.fly = 0; g.vis = Math.max(g.vis, 0.01);
+      } else {
+        g.x = W / 2 + (tx - W / 2) * rnd(0.2, 0.6);
+        g.y = H + rnd(80, 420) + sy * g.d * 0.6;
+        g.fly = 1;
+        g.spin = rnd(4, 9) * (Math.random() < 0.5 ? -1 : 1);
+        g.vis = 1;
+      }
+    });
+  }
+
+  function hideCards() {
+    cardsLaunched = false;
+    cards.forEach(function (g) { g.show = 0; });
+  }
+
+  if (isStart) {
+    window.addEventListener("mude:slam", function (e) { launchCards(!!(e.detail && e.detail.instant)); });
+    window.addEventListener("mude:reset", hideCards);
+  }
+
+  /* ==========================================================================
+     AUFBAU
+     ========================================================================== */
   function build() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
@@ -76,10 +414,14 @@
       });
     }
 
-    shards = [];
-    var n = rich ? Math.max(10, Math.round(W / 85)) : Math.max(5, Math.round(W / 170));
-    for (var k = 0; k < n; k++) { shards.push(makeShard(false)); }
-    if (rich) { for (var b = 0; b < Math.max(3, Math.round(W / 420)); b++) { shards.push(makeShard(true)); } }
+    glass = [];
+    var n = rich ? Math.max(12, Math.round(W / 72)) : Math.max(7, Math.round(W / 150));
+    for (var k = 0; k < n; k++) { glass.push(makeGlass(false)); }
+    var bigN = rich ? Math.max(3, Math.round(W / 380)) : Math.max(1, Math.round(W / 800));
+    for (var b = 0; b < bigN; b++) { glass.push(makeGlass(true)); }
+    glass.sort(function (p, q) { return p.d - q.d; });
+
+    if (isStart && cardsLaunched) { cards = []; launchCards(true); }
   }
 
   /* ---------------------------------------------------------------- Raketen */
@@ -232,6 +574,19 @@
   }
 
   /* --------------------------------------------------------------- Zeichnen */
+  function moveGlass(g, dt, sy) {
+    g.x += g.vx * dt;
+    g.y += g.vy * dt;
+    g.rx += g.vrx * dt;
+    g.ry += g.vry * dt;
+    g.rz += g.vrz * dt;
+    if (g.x < -220) { g.x = W + 220; }
+    if (g.x > W + 220) { g.x = -220; }
+    var gy = (g.y - sy * g.d * 0.6) % (H * 2.5);
+    if (gy < -260) { gy += H * 2.5; }
+    return gy;
+  }
+
   function draw(dt) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -246,49 +601,6 @@
       var a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * s.tw + s.ph));
       ctx.fillStyle = "rgba(" + s.c + "," + (a * (0.4 + s.d * 0.6)).toFixed(3) + ")";
       ctx.fillRect(s.x, y, s.s, s.s);
-    }
-
-    // Glassplitter – trudeln (die Breite pendelt wie bei einer Drehung im Raum)
-    for (var k = 0; k < shards.length; k++) {
-      var g = shards[k];
-      g.x += g.vx * dt;
-      g.y += g.vy * dt;
-      g.rot += g.vr * dt;
-      g.flip += g.vf * dt;
-      if (g.x < -150) { g.x = W + 150; }
-      if (g.x > W + 150) { g.x = -150; }
-      var gy = (g.y - sy * g.d * 0.6) % (H * 2.5);
-      if (gy < -160) { gy += H * 2.5; }
-      if (gy > H + 160) { continue; }
-      var face = Math.cos(g.flip);
-      var glint = Math.pow(Math.max(0, Math.sin(time * 0.7 + g.ph)), 14) + Math.pow(Math.abs(face), 30) * 0.6;
-      ctx.save();
-      ctx.translate(g.x, gy);
-      ctx.rotate(g.rot);
-      ctx.scale(0.25 + 0.75 * Math.abs(face), 1);
-      ctx.beginPath();
-      for (var j = 0; j < g.pts.length; j++) {
-        var px = g.pts[j][0] * g.size, py = g.pts[j][1] * g.size;
-        if (j === 0) { ctx.moveTo(px, py); } else { ctx.lineTo(px, py); }
-      }
-      ctx.closePath();
-      var col = g.hue === 0 ? "226,35,26" : (g.hue === 45 ? "251,191,36" : "125,211,252");
-      var edge = g.hue === 0 ? "252,165,165" : (g.hue === 45 ? "253,230,138" : "186,230,253");
-      var base = g.big ? 0.025 : 0.04;
-      if (g.big || g.size > 30) {
-        var lg = ctx.createLinearGradient(-g.size, -g.size, g.size, g.size);
-        lg.addColorStop(0, "rgba(" + edge + "," + (base + glint * 0.22).toFixed(3) + ")");
-        lg.addColorStop(0.5, "rgba(" + col + "," + (base * 0.6).toFixed(3) + ")");
-        lg.addColorStop(1, "rgba(" + col + "," + (base + glint * 0.1).toFixed(3) + ")");
-        ctx.fillStyle = lg;
-      } else {
-        ctx.fillStyle = "rgba(" + col + "," + (base + glint * 0.18).toFixed(3) + ")";
-      }
-      ctx.fill();
-      ctx.lineWidth = g.big ? 1.4 : 1;
-      ctx.strokeStyle = "rgba(" + edge + "," + ((g.big ? 0.12 : 0.18) + glint * 0.6).toFixed(3) + ")";
-      ctx.stroke();
-      ctx.restore();
     }
 
     // Sternschnuppen
@@ -314,6 +626,44 @@
       ctx.moveTo(me.x, me.y);
       ctx.lineTo(me.x - me.vx * 0.12, me.y - me.vy * 0.12);
       ctx.stroke();
+    }
+
+    // Glasstücke (hinten zuerst)
+    ctx.lineJoin = "round";
+    for (var k = 0; k < glass.length; k++) {
+      var g = glass[k];
+      var gy = moveGlass(g, dt, sy);
+      if (gy > H + 260) { continue; }
+      drawGlass(g, g.x, gy);
+    }
+
+    // Creator-Splitter
+    for (var c = 0; c < cards.length; c++) {
+      var cd = cards[c];
+      cd.vis += (cd.show - cd.vis) * (1 - Math.exp(-dt * 3));
+      if (cd.vis < 0.01 && cd.show === 0) { continue; }
+      if (cd.fly > 0) {
+        // Herauffliegen: schnell los, weich ankommen, dabei austrudeln
+        var kf = 1 - Math.exp(-dt * 2.4);
+        cd.x += (cd.tx - cd.x) * kf;
+        cd.y += (cd.ty - cd.y) * kf;
+        cd.fly = Math.max(0, cd.fly - dt * 0.55);
+        cd.rx += cd.spin * cd.fly * dt;
+        cd.ry += cd.spin * 0.7 * cd.fly * dt;
+      } else {
+        // Ruhig schweben und hin und her pendeln, damit das Bild lesbar bleibt
+        cd.x += cd.vx * dt;
+        cd.y += cd.vy * dt;
+        if (cd.x < -160) { cd.x = W + 160; }
+        if (cd.x > W + 160) { cd.x = -160; }
+        cd.rx += (Math.sin(time * 0.31 + c) * 0.5 - cd.rx) * (1 - Math.exp(-dt * 1.2));
+        cd.ry += (Math.sin(time * 0.23 + c * 1.7) * 0.75 - cd.ry) * (1 - Math.exp(-dt * 1.2));
+        cd.rz += (Math.sin(time * 0.17 + c * 0.6) * 0.3 - cd.rz) * (1 - Math.exp(-dt * 1.2));
+      }
+      var cy = (cd.y - sy * cd.d * 0.6) % (H * 2.5);
+      if (cy < -300) { cy += H * 2.5; }
+      if (cy > H + 500) { continue; }
+      drawGlass(cd, cd.x, cy);
     }
 
     if (!reduced) { updateRockets(dt); }
@@ -367,7 +717,7 @@
     window.clearTimeout(timer);
     timer = window.setTimeout(function () {
       // Handy: Die Adressleiste ändert nur die Höhe – dann nur die Fläche anpassen,
-      // nicht alle Sterne und Splitter neu verteilen.
+      // nicht alle Sterne und Glasstücke neu verteilen.
       if (window.innerWidth === W && Math.abs(window.innerHeight - H) < 160) {
         H = window.innerHeight;
         canvas.height = Math.round(H * DPR);
@@ -380,6 +730,13 @@
   });
 
   build();
+  if (isStart) {
+    // Bilder erst laden, wenn die Schriften da sind (für die Namen auf den Karten)
+    var go = function () { prepareCards(); };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load("44px Bangers"), document.fonts.load("600 18px Barlow")]).then(go, go);
+    } else { go(); }
+  }
   if (reduced) {
     draw(0);
     window.addEventListener("scroll", function () { draw(0); }, { passive: true });
