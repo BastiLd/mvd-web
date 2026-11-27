@@ -17,11 +17,15 @@ haben einen Link „Design V3“ zurück.
 ## Struktur
 
 ```
-index.html           Startseite V3 (Standard): Idee, Was dich erwartet, Community, Kontakt
+index.html           Startseite V3 (Standard, im Menü „Die Idee“): Scroll-Bühne
 creator-v3.html      Creator-Seite V3
+community-v3.html    Community-Seite V3 (Discord, Bots, Kanäle) mit Scroll-Flug
 info-v3.html         Info-Seite V3
 geschichte-v3.html   Geschichte V3: zerbrechender Spiegel + ganze Geschichte als Zeitleiste
-multiversum.html     Multiversum (V3): unendliche Karte mit Geschichte, Creatorn und Welten
+geschichte2-v3.html  Geschichte 2: Spiegel, Flug zur MUDE-Erde, Einträge als Splitter zum Erkunden
+multiversum.html     Multiversum (V3): unendliche Karte mit Geschichte, Creatorn, Welten und Suche
+mfu-app.html         MFU-App (Platzhalter – Text wird noch besprochen)
+screensaver.html     Screensaver: endlose Reise mit Vollbild
 v1.html            Startseite V1
 v2.html            Startseite V2
 creator.html       Creator-Seite V1
@@ -42,8 +46,10 @@ css/style-creator-v2.css   Ergänzung für creator-v2.html
 css/style-info-v2.css      Ergänzung für info-v2.html
 css/style-geschichte-v2.css  Ergänzung für geschichte-v2.html
 css/style-v3.css           Design V3 – färbt die V2-Bausteine um (wird nach style-v2.css geladen)
-css/style-start-v3.css     Ergänzung für index.html (V3)
+css/style-start-v3.css     Ergänzung für index.html (V3), inkl. Scroll-Bühne
+css/style-community-v3.css Ergänzung für community-v3.html
 css/style-geschichte-v3.css  Ergänzung für geschichte-v3.html
+css/style-geschichte2-v3.css Ergänzung für geschichte2-v3.html (Bedienleiste, Lese-Panel)
 css/style-multiversum.css    Ergänzung für multiversum.html
 js/main.js         Hamburger-Menü + sanftes Einblenden der Textblöcke
 js/main-v2.js      dasselbe für V2, zusätzlich die Topbar beim Scrollen
@@ -61,7 +67,13 @@ js/geschichte-tree-v1.js  Yggdrasil V1: seitliches Wandern + Lichtsporen
 js/geschichte-tree-v2.js  Yggdrasil V2: 3D-Szene, Geräte-Erkennung, Rückfallebenen
 js/geschichte-intro.js    Geschichte V3: der Spiegel, der beim Scrollen zerbricht (Three.js)
 js/geschichte-timeline.js Geschichte V3: Einträge links, Text rechts, Markieren + Mitlaufen
-js/cosmos-v3.js           V3-Hintergrund: Sterne, Sternschnuppen, treibende Glassplitter
+js/cosmos-v3.js           V3-Hintergrund: Sterne, Raketen, echte Glasstücke; Creator-Splitter (Startseite)
+js/creators.js            die Creator an EINER Stelle (Name, Kanal, Kanalbild, Videos)
+js/start-v3.js            Scroll-Bühne der Startseite (Video wächst, kippt um, Abschnitte fliegen)
+js/scroll-fly.js          Scroll-Flug für beliebige Elemente (data-fly), z. B. Community-Seite
+js/geschichte2.js         Geschichte 2: Erde, Splitter-Zeitleiste, Steuerung (dockt am Intro an)
+js/screensaver.js         Screensaver: Szenen und Regisseur
+js/geburtstag.js          Countdown zum 31. August (nur in der Woche davor sichtbar)
 js/comic-art.js           malt Comic-Bilder aus einer Zahl (Splitter, Karte) – unendlich viele
 js/story-data.js          die Geschichte als Daten für die Karte (automatisch erzeugt)
 js/multiversum.js         die unendliche Karte
@@ -227,7 +239,60 @@ Die **Vorgeschichte** (6. März 2022, der erste Absatz des Abschnitts
 „Der Anfang“ aus V2) steht direkt in `geschichte-v3.html` vor den Markierungen – im
 Verzeichnis und im Text. Das Skript lässt sie stehen; ändern also dort.
 
+## Startseite V3: die Scroll-Bühne
+
+`js/start-v3.js` macht aus der Startseite eine festgehaltene Bühne: Die Scroll-Position
+wird in „Bildschirme“ umgerechnet (0 … 8), und jedes Element kennt seine Zeiten.
+
+| Bildschirm | Was passiert |
+| --- | --- |
+| 0 – 1 | das Video wächst, bis es die ganze Höhe füllt |
+| 1 – 1,8 | es kippt nach hinten um; beim Aufprall fliegen die **Creator-Splitter** herauf |
+| 2 – 3,2 | die drei Punkte kommen von oben, links und rechts, dann Bild und Vision |
+| 3,9 – 4,5 | alles fliegt wieder hinaus |
+| 4,4 – 6,6 | „Was dich erwartet“ (auf dem Handy kommen die drei Karten einzeln) |
+| ab 6,5 | Mitmachen + Kacheln |
+
+Die Zeiten stehen in `buildTimeline()`. Ohne JavaScript, mit „Bewegung reduzieren“ oder
+auf sehr flachen Bildschirmen bleibt alles eine normale Seite.
+
+### Neuen Creator eintragen
+
+Nur `js/creators.js` anfassen: Name, Kanal-Link, Adresse des Kanalbilds und die IDs
+einiger Videos. Daraus entstehen die Glaskarten, die beim Umkippen des Logos hochfliegen.
+Solange es wenige Creator gibt, füllen Comic-Bilder auf (`fuellung`); bei `0` fliegen
+nur noch Creator.
+
+## Geschichte 2
+
+`geschichte2-v3.html` nutzt das Spiegel-Intro von `js/geschichte-intro.js` und hängt sich
+über `window.MVDIntroHook` daran (deshalb wird `js/geschichte2.js` **vor** dem Intro
+geladen). Nach dem Sturzflug taucht die Erde mit dem MUDE-Logo auf; die Einträge liegen als
+Splitter auf zwei Umläufen um sie herum. Scrollen fliegt von Splitter zu Splitter, Ziehen
+schiebt die Kamera, ein Klick öffnet den Eintrag. Die Texte kommen aus `js/story-data.js`,
+die Vorgeschichte aus dem `<template id="g2-vorgeschichte">` in der Seite.
+
+## Scroll-Flug für andere Seiten
+
+`js/scroll-fly.js` einbinden und Elementen `data-fly="left|right|up|down|zoom|flip"` geben
+(optional `data-fly-delay="1"`). Mehr braucht es nicht.
+
+## Geburtstags-Countdown
+
+`js/geburtstag.js` zeigt nur vom 24. bis 31. August etwas an. Zum Ausprobieren
+`?geburtstag=2027-08-27T18:30` an die Adresse hängen.
+
+## Bilder mit eingebranntem Namen
+
+In `HAUPT.jpg`, `1-Teil-DEINS-IST-DEINS.jpg` und `Alles-Zusammen.jpg` stand „MVD“ im Bild.
+Das wurde per Skript durch „MUDE“ ersetzt (alte Fassungen: `git show 4f120a5:assets/images/…`).
+
 ## Multiversum
+
+Oben in der Karte sitzt eine **Suche** nach Zahlen und Namen (Creator, Einträge, Orte,
+Erde-Nummern). Jede Zahl führt zu einer Erde – gibt es sie noch nicht, entsteht sie an
+einer festen Stelle. Die echten Marvel-Erden und die beiden eigenen (3131, 404) stehen
+in `EARTHS` in `js/multiversum.js`.
 
 `multiversum.html` ist eine Karte ohne Rand (`js/multiversum.js`, Canvas, keine
 Bibliothek). In der Mitte der Ursprung, links die Creator, nach rechts ein
