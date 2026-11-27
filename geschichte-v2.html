@@ -21,6 +21,15 @@
 <link rel="stylesheet" href="css/style-geschichte-v2.css">
 <script>
   document.documentElement.classList.add("js");
+  /* Direktlink wie #tag-2026-01-09? Dann ohne Gleiten hinspringen – das Intro
+     darüber ist mehrere Bildschirme hoch, eine Gleitfahrt würde mitten darin
+     hängen bleiben. Nach dem Laden ist das sanfte Scrollen wieder an. */
+  if (location.hash) {
+    document.documentElement.style.scrollBehavior = "auto";
+    addEventListener("load", function () {
+      setTimeout(function () { document.documentElement.style.scrollBehavior = ""; }, 1500);
+    });
+  }
 </script>
 </head>
 <body class="page-geschichte">
@@ -119,6 +128,13 @@
           <div class="gt__toc-panel" id="gt-toc-panel">
             <div class="gt__toc-progress" aria-hidden="true"><span id="gt-toc-bar"></span></div>
             <ol class="gt-toc__list">
+              <!-- Vorgeschichte: steht außerhalb der Markierungen, das Skript lässt sie stehen. -->
+              <li class="gt-toc__month gt-toc__month--prologue">
+                <p class="gt-toc__month-name">März 2022</p>
+                <ol class="gt-toc__items">
+                  <li><a class="gt-toc__link" href="#vorgeschichte" data-target="vorgeschichte"><time class="gt-toc__date" datetime="2022-03-06">06. Mär</time><span class="gt-toc__name">Die Vorgeschichte</span></a></li>
+                </ol>
+              </li>
               <!-- GESCHICHTE:TOC:START -->
                 <li class="gt-toc__month">
                   <p class="gt-toc__month-name">Januar 2026</p>
@@ -171,6 +187,18 @@
         </nav>
 
         <div class="gt__text" id="gt-text">
+          <!-- Vorgeschichte: der erste Absatz aus dem früheren Abschnitt „Der Anfang“.
+               Steht bewusst außerhalb der Markierungen, damit
+               tools/build-geschichte.py sie nicht überschreibt. -->
+          <article class="g-entry g-entry--prologue" id="vorgeschichte">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2022-03-06">06.03.2022</time><span class="g-entry__count">Vorgeschichte</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">6. März 2022</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Vorgeschichte</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Seit 6. März 2022 ist MittelKap7 in der Marvel-Community des YouTubers Montrigor zu Hause – einer von denen, die von Anfang an dabei waren und über die Jahre nie weg waren. Zwischen Spieletipps, Trailer-Diskussionen und Neujahrsgrüßen entstand dort eine Beobachtung, die ihn nicht mehr losließ: Deutsche Marvel-Creator machen fast alle dasselbe – nur jeder für sich allein.</p>
+            </div>
+          </article>
           <!-- GESCHICHTE:TEXT:START -->
           <article class="g-entry" id="tag-2026-01-09" data-index="0">
             <header class="g-entry__head">

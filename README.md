@@ -202,6 +202,10 @@ Ein Absatz pro Zeile. **fett** und *kursiv* gehen.
 
 Passt die Datumszeile nicht zur Überschrift, meldet das Skript das.
 
+Die **Vorgeschichte** (6. März 2022, der erste Absatz des früheren Abschnitts
+„Der Anfang“) steht direkt in `geschichte-v2.html` vor den Markierungen – im
+Verzeichnis und im Text. Das Skript lässt sie stehen; ändern also dort.
+
 ## Multiversum
 
 `multiversum.html` ist eine Karte ohne Rand (`js/multiversum.js`, Canvas, keine
