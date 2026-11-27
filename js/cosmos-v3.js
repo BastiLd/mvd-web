@@ -265,7 +265,7 @@
 
     data.liste.forEach(function (cr) {
       if (cr.avatar) {
-        jobs.push({ src: cr.avatar, creator: true, make: function (im) {
+        jobs.push({ src: cr.avatar, creator: true, avatar: true, make: function (im) {
           return makeCardCanvas(function (x, w, h) {
             var g = x.createLinearGradient(0, 0, w, h);
             g.addColorStop(0, "#1e3a8a"); g.addColorStop(1, "#0a0f26");
@@ -328,7 +328,7 @@
     jobs.forEach(function (job) {
       loadImg(job.src, function (im) {
         if (im) {
-          try { cardImgs.push({ creator: job.creator, canvas: job.make(im) }); } catch (e) { /* Bild lässt sich nicht zeichnen */ }
+          try { cardImgs.push({ creator: job.creator, avatar: !!job.avatar, canvas: job.make(im) }); } catch (e) { /* Bild lässt sich nicht zeichnen */ }
         }
         open--;
         if (open === 0 && cardsLaunched) { launchCards(true); }
@@ -339,7 +339,13 @@
   function buildCards() {
     // Creator zuerst, dann die Füllung – und nicht mehr, als gut aussieht
     var max = Math.max(7, Math.min(16, Math.round(W / 105)));
-    var list = cardImgs.filter(function (c) { return c.creator; }).concat(cardImgs.filter(function (c) { return !c.creator; })).slice(0, max);
+    // Reihenfolge: erst die Kanalbilder aller Creator, dann ihre Videos bunt gemischt,
+    // dann die Füllung – so kommt bei wenig Platz jeder Creator vor.
+    var vids = cardImgs.filter(function (c) { return c.creator && !c.avatar; });
+    vids.sort(function () { return Math.random() - 0.5; });
+    var fill = cardImgs.filter(function (c) { return !c.creator; });
+    var keep = Math.min(fill.length, Math.max(2, Math.round(max * 0.2)));
+    var list = cardImgs.filter(function (c) { return c.avatar; }).concat(vids).slice(0, max - keep).concat(fill.slice(0, keep)).slice(0, max);
     cards = list.map(function (c, i) {
       var s = shape("card");
       var size = (W < 700 ? rnd(40, 62) : rnd(58, 104)) * (i === 0 ? 1.15 : 1);
