@@ -448,3 +448,32 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   .mv-panel { animation: none; }
   .mv-btn, .mv-toast, .mv-help { transition: none; }
 }
+
+/* Zoomstufe: Ebene + Maßstab, darunter ein Balken von „Galaxien“ bis „Details“ */
+.mv-hud__scale {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px !important;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: #9fb0d6;
+  font-variant-numeric: tabular-nums;
+}
+
+.mv-hud__zoombar {
+  display: block;
+  width: 150px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.mv-hud__zoombar span {
+  display: block;
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg, #7c3aed, #38bdf8, #fbbf24);
+  transition: width 0.2s ease;
+}
