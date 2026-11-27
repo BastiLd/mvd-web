@@ -13,7 +13,10 @@ creator-v2.html    Creator-Seite V2
 info.html          Info-Seite V1 (Fragen und Antworten zum Projekt)
 info-v2.html       Info-Seite V2
 geschichte.html    Geschichte-Seite V1 (Yggdrasil als 2D-Zeichnung)
-geschichte-v2.html Geschichte-Seite V2 (Yggdrasil in 3D, Three.js)
+geschichte-v2.html Geschichte-Seite V2 (zerbrechender Spiegel + ganze Geschichte als Zeitleiste)
+multiversum.html   Multiversum: unendliche Karte mit Geschichte, Creatorn und Welten (V2)
+content/geschichte.txt     Die Geschichte als Text – die Quelle für Seite und Karte
+tools/build-geschichte.py  baut den Text in geschichte-v2.html und js/story-data.js ein
 css/style.css              Design V1
 css/style-creator.css      Ergänzung für creator.html
 css/style-info.css         Ergänzung für info.html
@@ -22,6 +25,7 @@ css/style-v2.css           Design V2
 css/style-creator-v2.css   Ergänzung für creator-v2.html
 css/style-info-v2.css      Ergänzung für info-v2.html
 css/style-geschichte-v2.css  Ergänzung für geschichte-v2.html
+css/style-multiversum.css    Ergänzung für multiversum.html
 js/main.js         Hamburger-Menü + sanftes Einblenden der Textblöcke
 js/main-v2.js      dasselbe für V2, zusätzlich die Topbar beim Scrollen
 js/clouds.js       Wolken-Canvas in der Himmelzone von creator.html
@@ -35,7 +39,11 @@ js/qa-tiles.js     Fragen als Kacheln mit Antwort-Fenster (V1)
 js/section-nav.js  Fortschrittsbalken + Sprungmarken, gesteuert über data-nav
 js/hero-video.js   lädt das Hero-Video der V2-Startseite erst bei Bedarf
 js/geschichte-tree-v1.js  Yggdrasil V1: seitliches Wandern + Lichtsporen
-js/geschichte-tree-v2.js  Yggdrasil V2: 3D-Szene, Geräte-Erkennung, Rückfallebenen
+js/geschichte-intro.js    Geschichte V2: der Spiegel, der beim Scrollen zerbricht (Three.js)
+js/geschichte-timeline.js Geschichte V2: Einträge links, Text rechts, Markieren + Mitlaufen
+js/comic-art.js           malt Comic-Bilder aus einer Zahl (Splitter, Karte) – unendlich viele
+js/story-data.js          die Geschichte als Daten für die Karte (automatisch erzeugt)
+js/multiversum.js         die unendliche Karte
 assets/videos/hero.mp4   Titelvideo der V2-Startseite (16 MB)
 assets/images/
   header-beach.jpg   Strand mit den fünf Schatten   (ausgeliefert, 428 KB)
@@ -130,33 +138,89 @@ Bereich braucht nur:
 Die Anzahl der Bereiche steht nirgends fest eingetragen. Deko in einem
 Bereich wieder loswerden: `data-deco` aus dem HTML löschen.
 
-## Der Baum auf der Geschichte-Seite
+## Der Baum auf der Geschichte-Seite (nur noch V1)
 
-Beide Fassungen funktionieren nach demselben Prinzip: Ein hoher Bereich
-(`.yg-track` bzw. `.yg3-track`) enthält eine Bühne, die beim Scrollen am oberen
-Rand kleben bleibt. Aus der Position des Bereichs wird ein Fortschritt von 0 bis 1
-berechnet, und der Streifen mit den drei Reichen wird entsprechend seitlich
-verschoben. **Das Scrollen selbst wird nicht abgefangen** – Tastatur, Scrollbalken
-und Trägheitsscrollen bleiben unangetastet.
+`geschichte.html` zeigt weiterhin den Weltenbaum: Ein hoher Bereich (`.yg-track`)
+enthält eine Bühne, die beim Scrollen am oberen Rand kleben bleibt, und der Streifen
+mit den drei Reichen wandert seitlich. Unter 820 px Breite, bei
+`prefers-reduced-motion` und ohne JavaScript stehen die Reiche einfach untereinander.
+Die 3D-Fassung in V2 ist durch die neue Geschichte-Seite ersetzt.
 
-Die drei Reiche stehen als ganz normales HTML in der Seite. Fällt die Mechanik weg,
-stehen sie einfach untereinander. Das passiert bei:
+## Geschichte-Seite V2: der zerbrechende Spiegel
 
-* Bildschirmbreite unter 820 px
-* `prefers-reduced-motion: reduce`
-* abgeschaltetem JavaScript
+**Intro** (`js/geschichte-intro.js`, Three.js 0.160.0 von `unpkg.com`): Ein Spiegel
+mit „Die Geschichte“ füllt den Bildschirm. Beim Scrollen laufen Risse von einer
+zufälligen Stelle aus über das Glas (oder von der Stelle, auf die man tippt), die
+Splitter drehen sich um und zeigen auf der Rückseite Bilder, dann fliegt alles
+auseinander und die Kamera stürzt durch Glasstaub und Nebel – Lichtstreifen, weißer
+Blitz, Zeitleiste. Wie im Vorspann von *What If…?* laufen dabei Abspannzeilen mit
+Momenten aus der Geschichte.
 
-Die V2-Fassung lädt Three.js von `unpkg.com` (feste Version 0.160.0). Lädt das
-nicht, gibt es kein WebGL, oder ist das Gerät zu schwach, bleibt die Textfassung
-stehen – ohne Fehler und ohne leere Seite. Die Leistungsstufe wird zuerst aus
-`hardwareConcurrency`, `deviceMemory` und der Bildschärfe geschätzt und danach an
-der tatsächlichen Bildrate nachgeschärft: Unter 30 Bildern je Sekunde schaltet die
-Seite selbstständig eine Stufe zurück.
+* **Nie zweimal gleich:** Aufprallpunkt, Rissmuster (Voronoi-Zellen mit langen
+  Strahlen-Rissen), Bilder auf den Rückseiten, Einblendungen, „Realität Erde-…“ und
+  Flugbahnen werden bei jedem Bruch neu ausgewürfelt. Scrollt man ganz nach oben,
+  liegt ein neuer Spiegel bereit.
+* **Rückwärts scrollen** setzt den Spiegel wieder zusammen – alles hängt nur an der
+  Scrollposition. Das Scrollen selbst wird nicht abgefangen.
+* **Bilder auf den Splittern:** die Bilder aus `assets/images/`, Vorschaubilder der
+  Videos von MittelKap7, Basti und Montrigor (von `i.ytimg.com`) und frisch gemalte
+  Comic-Panels aus `js/comic-art.js`. Eigene Bilder ergänzen: in der Liste
+  `SOURCES` in `js/geschichte-intro.js` eintragen.
+* **Leistung:** Stufe wird aus Kernen, Speicher und Bildschirm geschätzt und an der
+  echten Bildrate nachgeschärft (unter 34 Bildern je Sekunde sinkt die Auflösung).
+* **Rückfallebene:** ohne WebGL, wenn Three.js nicht lädt oder bei
+  `prefers-reduced-motion` gibt es eine ruhige Titelfläche mit zufälligem
+  Riss-Muster (SVG) – ohne lange Scrollstrecke.
 
-Einen Creator hinzufügen: einen weiteren `<article class="yg-realm">` (bzw.
-`.yg3-realm`) in den Streifen einhängen, `data-root` und `--realm-tint` setzen –
-und in `geschichte.html` einen passenden `<path class="yg-root">` ins SVG. Die
-Anzahl der Reiche steht nirgends fest eingetragen.
+Ein Hintergrundvideo hinter dem Sturzflug ist für später vorgesehen.
+
+**Zeitleiste** (`js/geschichte-timeline.js`): links alle Einträge mit Datum
+(nach Monaten), rechts der ganze Text in Comic-Schrift (Bangers für Überschriften,
+Comic Neue zum Lesen). Zeigen auf einen Eintrag markiert rechts die Überschrift,
+ein Klick springt hin und lässt ihn aufleuchten. Beim Lesen läuft die Markierung
+links mit. Unter 900 px Breite wird das Verzeichnis zur aufklappbaren Leiste oben.
+
+## Geschichte ändern
+
+Der Text steht **nur** in `content/geschichte.txt`. Danach im Ordner `MVD Web`:
+
+```
+python tools/build-geschichte.py
+```
+
+Das Skript schreibt die Einträge in `geschichte-v2.html` (zwischen den
+`GESCHICHTE:…`-Markierungen – dort nicht von Hand ändern) und erzeugt
+`js/story-data.js` für die Karte. Format je Eintrag:
+
+```
+09.01.2026
+# 9. Januar 2026 – Titel des Eintrags
+## Zwischenüberschrift (optional)
+Ein Absatz pro Zeile. **fett** und *kursiv* gehen.
+**Ein fetter Schlusssatz wird rot hervorgehoben.**
+```
+
+Passt die Datumszeile nicht zur Überschrift, meldet das Skript das.
+
+## Multiversum
+
+`multiversum.html` ist eine Karte ohne Rand (`js/multiversum.js`, Canvas, keine
+Bibliothek). In der Mitte der Ursprung, links die Creator, nach rechts ein
+Lichtfaden mit allen Einträgen der Geschichte und am Ende „Fortsetzung folgt“.
+Rundherum entstehen beim Hinsehen Welten mit „Was wäre, wenn …?“, Portale (reisen
+weit weg), Splitter mit Sätzen aus der Geschichte, Funksprüche, Fundstücke, Nebel,
+freie Plätze für neue Creator und ganz selten der Watcher.
+
+* Was in einem Abschnitt der Karte liegt, wird aus seinen Koordinaten berechnet.
+  Die Karte ist dadurch unendlich groß und sieht beim Zurückkommen gleich aus.
+* Geöffnetes zählt als entdeckt (im Browser gespeichert); oben stehen die Zähler,
+  für Meilensteine gibt es Meldungen.
+* Bedienung: ziehen/wischen, Mausrad oder zwei Finger, Pfeiltasten/WASD, Enter
+  öffnet, was in der Mitte liegt. Knöpfe: früher/später entlang der Geschichte,
+  Ursprung, Zufallssprung, Zoom.
+* Einen Creator ergänzen: in `CREATORS` in `js/multiversum.js` eintragen
+  (Position, Farbe, Kanal, Text, optional Bild).
+* Direktlink auf einen Eintrag: `multiversum.html#tag-2026-01-09`.
 
 ## Icon-Farben-Schalter entfernen
 

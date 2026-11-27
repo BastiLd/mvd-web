@@ -1,0 +1,1569 @@
+/* ==========================================================================
+   Geschichte V2 – Intro „Der Spiegel zerbricht"
+
+   Ein Spiegel mit „Die Geschichte“ füllt den Bildschirm. Beim Scrollen:
+
+     1. Risse laufen von einer zufälligen Stelle aus über das Glas
+        (oder von der Stelle, auf die man getippt hat).
+     2. Die Splitter lösen sich, kippen und drehen sich um. Auf ihrer
+        Rückseite steckt jeweils ein anderes Bild – ein Mosaik aus Welten.
+     3. Alles fliegt auseinander, die Kamera stürzt zwischen den Splittern
+        hindurch in einen Himmel aus Glasstaub. Einzelne große Splitter
+        rauschen dicht vorbei.
+     4. Lichtstreifen, ein weißer Blitz – und man landet in der Zeitleiste.
+
+   Nichts davon ist zweimal gleich: Aufprallpunkt, Rissmuster, Bilder,
+   Einblendungen und Flugbahnen werden bei jedem Bruch neu ausgewürfelt.
+   Scrollt man ganz nach oben zurück, setzt sich ein neuer Spiegel zusammen
+   und bricht beim nächsten Mal anders.
+
+   Alles hängt nur an der Scrollposition. Rückwärts scrollen setzt den
+   Spiegel also wieder zusammen. Das Scrollen selbst wird nicht abgefangen.
+
+   Rückfallebene: ohne WebGL, ohne Three.js oder bei „Bewegung reduzieren“
+   bleibt eine ruhige Titelfläche mit einem zufälligen Riss-Muster (SVG).
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var track = document.getElementById("gx-track");
+  var stage = document.getElementById("gx-stage");
+  var canvas = document.getElementById("gx-canvas");
+  var crackSvg = document.getElementById("gx-cracks");
+  var hint = document.getElementById("gx-hint");
+  var creditsBox = document.getElementById("gx-credits");
+  var flashEl = document.getElementById("gx-flash");
+  var fadeEl = document.getElementById("gx-fade");
+  if (!track || !stage || !canvas) { return; }
+  var skipEl = stage.querySelector(".gx__skip");
+
+  var TAU = Math.PI * 2;
+  var rnd = Math.random; // bewusst echter Zufall: jeder Bruch sieht anders aus
+  var Art = window.MVDComicArt;
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function band(a, b, c, d, x) { return sstep(a, b, x) * (1 - sstep(c, d, x)); }
+  function shuffle(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = list[i]; list[i] = list[j]; list[j] = t;
+    }
+    return list;
+  }
+
+  /* ==========================================================================
+     1. DAS BRUCHMUSTER
+     Voronoi-Zellen um Saatpunkte, die sich um den Aufprall drängen: innen
+     winzige Splitter, außen lange Scherben, die zum Aufprall zeigen – so wie
+     echtes Glas bricht. Reine Mathematik, wird auch für das SVG gebraucht.
+     ========================================================================== */
+
+  function clipPoly(poly, nx, ny, c) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var da = nx * a[0] + ny * a[1] - c;
+      var db = nx * b[0] + ny * b[1] - c;
+      if (da <= 0) { out.push(a); }
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+        var t = da / (da - db);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+    return out;
+  }
+
+  function tidy(poly) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], prev = out[out.length - 1];
+      if (!prev || Math.abs(p[0] - prev[0]) > 1e-5 || Math.abs(p[1] - prev[1]) > 1e-5) { out.push(p); }
+    }
+    if (out.length > 1) {
+      var f = out[0], l = out[out.length - 1];
+      if (Math.abs(f[0] - l[0]) <= 1e-5 && Math.abs(f[1] - l[1]) <= 1e-5) { out.pop(); }
+    }
+    return out;
+  }
+
+  function polyInfo(p) {
+    var a = 0, cx = 0, cy = 0;
+    for (var i = 0; i < p.length; i++) {
+      var x0 = p[i][0], y0 = p[i][1];
+      var x1 = p[(i + 1) % p.length][0], y1 = p[(i + 1) % p.length][1];
+      var cr = x0 * y1 - x1 * y0;
+      a += cr;
+      cx += (x0 + x1) * cr;
+      cy += (y0 + y1) * cr;
+    }
+    a *= 0.5;
+    if (Math.abs(a) < 1e-9) { return { area: 0, x: p[0][0], y: p[0][1] }; }
+    return { area: Math.abs(a), x: cx / (6 * a), y: cy / (6 * a) };
+  }
+
+  function voronoi(seeds, W, H) {
+    var hw = W / 2, hh = H / 2;
+    var rect = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]]; // gegen den Uhrzeigersinn
+    var cells = [];
+    for (var i = 0; i < seeds.length; i++) {
+      var s = seeds[i];
+      var order = [];
+      for (var j = 0; j < seeds.length; j++) {
+        if (j === i) { continue; }
+        var dx = seeds[j][0] - s[0], dy = seeds[j][1] - s[1];
+        order.push([dx * dx + dy * dy, j]);
+      }
+      order.sort(function (a, b) { return a[0] - b[0]; });
+      var poly = rect;
+      for (var k = 0; k < order.length && poly.length >= 3; k++) {
+        var far = 0;
+        for (var v = 0; v < poly.length; v++) {
+          var ex = poly[v][0] - s[0], ey = poly[v][1] - s[1];
+          far = Math.max(far, ex * ex + ey * ey);
+        }
+        if (order[k][0] > 4 * far) { break; } // weiter weg schneidet nichts mehr
+        var o = seeds[order[k][1]];
+        var nx = o[0] - s[0], ny = o[1] - s[1];
+        poly = clipPoly(poly, nx, ny, (nx * (o[0] + s[0]) + ny * (o[1] + s[1])) / 2);
+      }
+      poly = tidy(poly);
+      if (poly.length < 3) { continue; }
+      var info = polyInfo(poly);
+      if (info.area < 1e-4) { continue; }
+      cells.push({ poly: poly, cx: info.x, cy: info.y, area: info.area });
+    }
+    return cells;
+  }
+
+  function fracture(W, H, ix, iy, target) {
+    var hw = W / 2, hh = H / 2;
+    var seeds = [];
+    function add(x, y) { if (x > -hw && x < hw && y > -hh && y < hh) { seeds.push([x, y]); } }
+
+    // Ein Nest winziger Splitter direkt am Aufprall
+    var inner = Math.max(5, Math.round(target * 0.09));
+    for (var i = 0; i < inner; i++) {
+      var a = rnd() * TAU, r = 0.05 + Math.pow(rnd(), 0.8) * 0.45;
+      add(ix + Math.cos(a) * r, iy + Math.sin(a) * r);
+    }
+    var innerCount = seeds.length;
+
+    // Lange Strahlen-Risse („Speichen“), die vom Aufprall nach außen laufen
+    // und sich unterwegs verzweigen. Zwischen zwei Speichen liegt auf jedem
+    // Ring ein Saatpunkt – die Grenze zum Nachbarn wird so zum geraden
+    // Strahl, die Grenze zum nächsten Ring zum kurzen Querriss. Fehlt ein
+    // Punkt, fehlt auch der Querriss: dann entsteht ein langer Splitter.
+    var spread = Math.sqrt(90 / target);
+    var maxR = Math.hypot(hw + Math.abs(ix), hh + Math.abs(iy));
+    var spokes = [];
+    var nSpokes = 7 + Math.floor(rnd() * 6);
+    for (var sp = 0; sp < nSpokes; sp++) { spokes.push(rnd() * TAU); }
+    spokes.sort(function (x, y) { return x - y; });
+
+    var ringR = 0.55 + rnd() * 0.25;
+    var guard = 0;
+    while (ringR < maxR * 1.1 && guard++ < 30) {
+      var grown = [];
+      for (var s = 0; s < spokes.length; s++) {
+        var a0 = spokes[s];
+        var a1 = s + 1 < spokes.length ? spokes[s + 1] : spokes[0] + TAU;
+        grown.push(a0);
+        if ((a1 - a0) * ringR > (1.5 + rnd() * 1.5) * spread) {
+          grown.push((a0 + (a1 - a0) * (0.32 + rnd() * 0.36)) % TAU);
+        }
+      }
+      spokes = grown.sort(function (x, y) { return x - y; });
+
+      for (var g = 0; g < spokes.length; g++) {
+        if (rnd() < 0.22) { continue; }
+        var b0 = spokes[g];
+        var b1 = g + 1 < spokes.length ? spokes[g + 1] : spokes[0] + TAU;
+        var am = b0 + (b1 - b0) * (0.38 + rnd() * 0.24);
+        var rr = ringR * (0.82 + rnd() * 0.36);
+        add(ix + Math.cos(am) * rr, iy + Math.sin(am) * rr);
+      }
+      ringR *= 1.42 + rnd() * 0.5;
+    }
+
+    // Ein paar ganz zufällige Punkte, damit nie ein sauberes Muster entsteht
+    var extra = Math.round(target * (0.04 + rnd() * 0.06));
+    for (var e = 0; e < extra; e++) { add((rnd() - 0.5) * W, (rnd() - 0.5) * H); }
+
+    // Zu viele? Außen zufällig ausdünnen, das Nest am Aufprall bleibt.
+    if (seeds.length > target) {
+      var rest = shuffle(seeds.slice(innerCount)).slice(0, Math.max(0, target - innerCount));
+      seeds = seeds.slice(0, innerCount).concat(rest);
+    }
+    while (seeds.length < Math.min(target, 14)) { add((rnd() - 0.5) * W, (rnd() - 0.5) * H); }
+    return voronoi(seeds, W, H);
+  }
+
+  // Alle Kanten zwischen den Zellen = die Risse (ohne den Spiegelrand)
+  function crackEdges(cells, W, H) {
+    var seen = {};
+    var out = [];
+    var hw = W / 2 - 1e-4, hh = H / 2 - 1e-4;
+    function key(p) { return Math.round(p[0] * 1e4) + "," + Math.round(p[1] * 1e4); }
+    cells.forEach(function (c) {
+      var p = c.poly;
+      for (var i = 0; i < p.length; i++) {
+        var a = p[i], b = p[(i + 1) % p.length];
+        var onX = Math.abs(a[0]) > hw && Math.abs(b[0]) > hw && a[0] * b[0] > 0;
+        var onY = Math.abs(a[1]) > hh && Math.abs(b[1]) > hh && a[1] * b[1] > 0;
+        if (onX || onY) { continue; }
+        var ka = key(a), kb = key(b);
+        var k = ka < kb ? ka + "|" + kb : kb + "|" + ka;
+        if (seen[k]) { continue; }
+        seen[k] = true;
+        out.push([a, b, 1]);
+      }
+    });
+    return out;
+  }
+
+  // Der Einschlag selbst: kurze, zackige Haarrisse und zwei kleine Ringe
+  function impactCracks(ix, iy) {
+    var out = [];
+    var rays = 7 + Math.floor(rnd() * 6);
+    for (var i = 0; i < rays; i++) {
+      var a = rnd() * TAU, len = 0.25 + rnd() * 0.9, steps = 3 + Math.floor(rnd() * 3);
+      var px = ix, py = iy;
+      for (var s = 1; s <= steps; s++) {
+        a += (rnd() - 0.5) * 0.5;
+        var d = (len / steps) * (0.6 + rnd() * 0.8);
+        var nx = px + Math.cos(a) * d, ny = py + Math.sin(a) * d;
+        out.push([[px, py], [nx, ny], 0.75]);
+        px = nx; py = ny;
+      }
+    }
+    [0.11 + rnd() * 0.06, 0.24 + rnd() * 0.1].forEach(function (r) {
+      var n = 14, prev = null, start = rnd() * TAU;
+      for (var k = 0; k <= n; k++) {
+        if (rnd() < 0.18 && k > 0) { prev = null; continue; }
+        var ang = start + (k / n) * TAU, rr = r * (0.85 + rnd() * 0.3);
+        var p = [ix + Math.cos(ang) * rr, iy + Math.sin(ang) * rr];
+        if (prev) { out.push([prev, p, 0.6]); }
+        prev = p;
+      }
+    });
+    return out;
+  }
+
+  /* ==========================================================================
+     2. DIE RUHIGE FASSUNG
+     ========================================================================== */
+
+  function drawStatic() {
+    if (!crackSvg) { return; }
+    var w = stage.clientWidth || window.innerWidth;
+    var h = stage.clientHeight || window.innerHeight;
+    var H = 10, W = 10 * (w / h);
+    var ix = (rnd() - 0.5) * W * 0.55, iy = (rnd() - 0.5) * H * 0.4;
+    var cells = fracture(W, H, ix, iy, Math.round(36 + 26 * Math.min(1.8, W / H)));
+    var segs = crackEdges(cells, W, H).concat(impactCracks(ix, iy));
+    var NS = "http://www.w3.org/2000/svg";
+
+    crackSvg.setAttribute("viewBox", (-W / 2) + " " + (-H / 2) + " " + W + " " + H);
+    crackSvg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    while (crackSvg.firstChild) { crackSvg.removeChild(crackSvg.firstChild); }
+
+    cells.forEach(function (c) {
+      if (rnd() > 0.4) { return; }
+      var el = document.createElementNS(NS, "polygon");
+      el.setAttribute("points", c.poly.map(function (p) {
+        return p[0].toFixed(3) + "," + (-p[1]).toFixed(3);
+      }).join(" "));
+      el.setAttribute("fill", rnd() < 0.5 ? "rgba(125,211,252,0.07)" : "rgba(255,255,255,0.045)");
+      crackSvg.appendChild(el);
+    });
+
+    var d = segs.map(function (s) {
+      return "M" + s[0][0].toFixed(3) + " " + (-s[0][1]).toFixed(3) +
+             "L" + s[1][0].toFixed(3) + " " + (-s[1][1]).toFixed(3);
+    }).join("");
+    [["rgba(125,211,252,0.28)", "0.07"], ["rgba(240,249,255,0.85)", "0.016"]].forEach(function (st) {
+      var path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", st[0]);
+      path.setAttribute("stroke-width", st[1]);
+      path.setAttribute("stroke-linecap", "round");
+      crackSvg.appendChild(path);
+    });
+  }
+
+  var staticOn = false;
+  function staticMode() {
+    if (staticOn) { return; }
+    staticOn = true;
+    root.classList.remove("gx-gl", "gx-active");
+    root.classList.add("gx-static");
+    drawStatic();
+    var timer = 0;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(drawStatic, 250);
+    });
+  }
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var THREE = window.THREE;
+  if (reduced || !THREE || !Art || root.classList.contains("no-three")) {
+    staticMode();
+    return;
+  }
+
+  /* ==========================================================================
+     3. LEISTUNG
+     Zuerst grob geschätzt, danach an der echten Bildrate nachgeschärft.
+     ========================================================================== */
+
+  function pickTier() {
+    var cores = navigator.hardwareConcurrency || 4;
+    var mem = navigator.deviceMemory || 4;
+    var small = Math.min(window.innerWidth, window.innerHeight) < 560;
+    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (cores >= 8 && mem >= 8 && !small && !coarse) { return 2; }
+    if (cores >= 4 && mem >= 4 && !small) { return 1; }
+    return 0;
+  }
+
+  var TIER = pickTier();
+  var Q = [
+    { shards: 60, heroes: 6, stars: 1500, dust: 1000, streaks: 260, dpr: 1.25, atlas: 1024, mirror: 1280 },
+    { shards: 92, heroes: 8, stars: 2800, dust: 1900, streaks: 420, dpr: 1.6, atlas: 2048, mirror: 1700 },
+    { shards: 128, heroes: 9, stars: 4400, dust: 3200, streaks: 640, dpr: 2, atlas: 2048, mirror: 2048 }
+  ][TIER];
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      antialias: TIER > 0,
+      powerPreference: "high-performance"
+    });
+  } catch (err) {
+    staticMode();
+    return;
+  }
+
+  root.classList.add("gx-gl");
+  renderer.setClearColor(0x03050d, 1);
+
+  // Kam man über einen Link wie #tag-2026-01-09 oder #zeitleiste? Dann ist
+  // der Browser schon hingesprungen, bevor das Intro seine lange Scrollstrecke
+  // bekam – alles darunter ist dadurch nach unten gerutscht. Also neu hinspringen.
+  // Nachladende Schriften verschieben die Höhen noch einmal – deshalb wird
+  // auch danach nachgerückt, aber nur, solange man nicht selbst gescrollt hat.
+  var userMoved = false;
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (type) {
+    window.addEventListener(type, function () { userMoved = true; }, { once: true, passive: true });
+  });
+  function keepAnchor() {
+    var id = window.location.hash.slice(1);
+    if (!id || userMoved) { return; }
+    var target = document.getElementById(decodeURIComponent(id));
+    if (target && !track.contains(target)) { target.scrollIntoView({ behavior: "instant", block: "start" }); }
+  }
+  keepAnchor();
+  window.addEventListener("load", keepAnchor);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(keepAnchor); }
+  var dpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
+
+  /* ==========================================================================
+     4. SZENE
+     ========================================================================== */
+
+  var FOV = 40;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 700);
+  var D = 5 / Math.tan((FOV * Math.PI) / 360); // aus diesem Abstand ist der Spiegel 10 Einheiten hoch
+  var OVERSCAN = 1.1;
+  var MH = 10 * OVERSCAN, MW = MH;
+  var aspect = 1, lastAspect = 0;
+  var imp = { x: 0, y: 0 };
+  var maxDist = 1;
+  var THICK = 0.045;
+
+  var group = new THREE.Group();
+  scene.add(group);
+
+  var shards = [];
+  var crackMesh = null;
+  var tiles = [];
+  var pool = [];          // geladene Fotos
+  var poster = null;      // Titelbild für den Spiegel
+  var credits = [];
+  var rollDir = 1, swayPhase = 0, sideFlip = 0;
+  var q = 0, maxQ = 0, time = 0;
+
+  /* ---------------------------------------------------------------- Texturen */
+  var mirrorCanvas = document.createElement("canvas");
+  var mirrorCtx = mirrorCanvas.getContext("2d");
+  var mirrorTex = null;
+
+  var atlasCanvas = document.createElement("canvas");
+  atlasCanvas.width = atlasCanvas.height = Q.atlas;
+  var atlasCtx = atlasCanvas.getContext("2d");
+  var atlasTex = new THREE.CanvasTexture(atlasCanvas);
+  atlasTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+  /* ----------------------------------------------------------------- Shader */
+  var SHARD_VS = [
+    "attribute vec2 aUvM;",
+    "attribute vec2 aUvB;",
+    "attribute float aFace;",
+    "attribute float aEdge;",
+    "attribute float aSeed;",
+    "varying vec2 vUvM;",
+    "varying vec2 vUvB;",
+    "varying float vFace;",
+    "varying float vEdge;",
+    "varying float vSeed;",
+    "varying vec3 vN;",
+    "varying vec3 vV;",
+    "void main() {",
+    "  vUvM = aUvM; vUvB = aUvB; vFace = aFace; vEdge = aEdge; vSeed = aSeed;",
+    "  vec4 mv = modelViewMatrix * vec4(position, 1.0);",
+    "  vV = mv.xyz;",
+    "  vN = normalize(normalMatrix * normal);",
+    "  gl_Position = projectionMatrix * mv;",
+    "}"
+  ].join("\n");
+
+  // env(): eine erfundene Umgebung, die sich im Glas spiegelt. Weil jeder
+  // Splitter etwas anders kippt, fängt jeder ein anderes Licht – genau das
+  // macht einen zerbrochenen Spiegel aus.
+  var SHARD_FS = [
+    "uniform sampler2D uMirror;",
+    "uniform sampler2D uAtlas;",
+    "uniform float uTime;",
+    "uniform float uEdge;",
+    "uniform float uSheen;",
+    "varying vec2 vUvM;",
+    "varying vec2 vUvB;",
+    "varying float vFace;",
+    "varying float vEdge;",
+    "varying float vSeed;",
+    "varying vec3 vN;",
+    "varying vec3 vV;",
+    "vec3 env(vec3 r) {",
+    "  float up = clamp(r.y * 0.5 + 0.5, 0.0, 1.0);",
+    "  vec3 c = mix(vec3(0.012, 0.018, 0.05), vec3(0.16, 0.3, 0.75), smoothstep(0.35, 1.0, up));",
+    "  c += vec3(0.75, 0.38, 0.95) * pow(max(0.0, -r.x * 0.8 + r.y * 0.2), 5.0) * 0.32;",
+    "  c += vec3(1.0, 0.96, 0.9) * pow(max(0.0, dot(r, normalize(vec3(-0.35, 0.55, 0.76)))), 70.0) * 2.6;",
+    "  c += vec3(0.5, 0.78, 1.0) * pow(max(0.0, dot(r, normalize(vec3(0.55, -0.25, 0.8)))), 24.0) * 1.0;",
+    "  c += vec3(1.0, 0.7, 0.35) * pow(max(0.0, dot(r, normalize(vec3(0.1, 0.9, 0.42)))), 40.0) * 0.8;",
+    "  return c;",
+    "}",
+    "void main() {",
+    "  vec3 n = normalize(vN);",
+    "  vec3 v = normalize(-vV);",
+    "  float ndv = clamp(dot(n, v), 0.0, 1.0);",
+    "  float fres = pow(1.0 - ndv, 3.0);",
+    "  vec3 r = reflect(-v, n);",
+    "  vec3 col;",
+    "  if (vFace < 0.5) {",
+    "    vec3 img = texture2D(uMirror, vUvM).rgb;",
+    "    float sweep = fract(vUvM.x * 0.55 + vUvM.y * 0.3 - uTime * 0.045);",
+    "    float sheen = smoothstep(0.07, 0.0, abs(sweep - 0.5));",
+    "    col = img + env(r) * (0.08 + fres * 0.75) + vec3(0.55, 0.75, 1.0) * sheen * uSheen;",
+    "  } else if (vFace < 1.5) {",
+    "    vec3 img = texture2D(uAtlas, vUvB).rgb;",
+    "    vec3 tint = mix(vec3(0.49, 0.83, 0.99), vec3(0.98, 0.75, 0.14), step(0.8, vSeed));",
+    "    col = img * 1.05 + env(r) * (0.05 + fres * 0.6) + tint * 0.04;",
+    "  } else {",
+    "    col = vec3(0.55, 0.85, 1.0) * (0.85 + fres * 1.5) + env(r) * 0.3;",
+    "  }",
+    "  if (vFace < 1.5) { col += vec3(0.62, 0.88, 1.0) * exp(-vEdge * 30.0) * uEdge; }",
+    "  float dist = -vV.z;",
+    "  float alpha = smoothstep(0.1, 0.85, dist);",
+    "  col *= 1.0 - smoothstep(80.0, 170.0, dist);",
+    "  gl_FragColor = vec4(col, alpha);",
+    "}"
+  ].join("\n");
+
+  var shardMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMirror: { value: null },
+      uAtlas: { value: atlasTex },
+      uTime: { value: 0 },
+      uEdge: { value: 0 },
+      uSheen: { value: 0.4 }
+    },
+    vertexShader: SHARD_VS,
+    fragmentShader: SHARD_FS,
+    transparent: true
+  });
+
+  var crackMat = new THREE.ShaderMaterial({
+    uniforms: { uR: { value: 0 }, uAlpha: { value: 0 } },
+    vertexShader: [
+      "attribute float aAcross;",
+      "attribute float aDist;",
+      "varying float vAcross;",
+      "varying float vDist;",
+      "void main() {",
+      "  vAcross = aAcross; vDist = aDist;",
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+      "}"
+    ].join("\n"),
+    fragmentShader: [
+      "uniform float uR;",
+      "uniform float uAlpha;",
+      "varying float vAcross;",
+      "varying float vDist;",
+      "void main() {",
+      "  if (vDist > uR) discard;",
+      "  float a = abs(vAcross);",
+      "  float core = 1.0 - smoothstep(0.1, 0.3, a);",
+      "  float glow = (1.0 - a) * (1.0 - a) * 0.45;",
+      "  float fresh = exp(-max(uR - vDist, 0.0) * 1.6);",
+      "  vec3 col = vec3(0.62, 0.86, 1.0) * glow + vec3(1.0) * core;",
+      "  col *= 0.75 + fresh * 1.5;",
+      "  col += vec3(1.0, 0.78, 0.45) * fresh * core * 0.8;",
+      "  gl_FragColor = vec4(col * uAlpha, 1.0);",
+      "}"
+    ].join("\n"),
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+
+  // Licht hinter dem Spiegel: scheint durch die Spalten, sobald er bricht
+  var backMat = new THREE.ShaderMaterial({
+    uniforms: { uImpact: { value: new THREE.Vector2() }, uLight: { value: 0 }, uTime: { value: 0 } },
+    vertexShader: [
+      "varying vec2 vP;",
+      "void main() {",
+      "  vP = (modelMatrix * vec4(position, 1.0)).xy;",
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+      "}"
+    ].join("\n"),
+    fragmentShader: [
+      "uniform vec2 uImpact;",
+      "uniform float uLight;",
+      "uniform float uTime;",
+      "varying vec2 vP;",
+      "void main() {",
+      "  float d = length(vP - uImpact);",
+      "  float core = exp(-d * 0.32);",
+      "  float flick = 0.9 + 0.1 * sin(uTime * 3.0 + d * 2.0);",
+      "  vec3 col = mix(vec3(0.25, 0.45, 1.0), vec3(0.8, 0.92, 1.0), core) * (core * 0.95 + 0.32) * flick * uLight;",
+      "  gl_FragColor = vec4(col, 1.0);",
+      "}"
+    ].join("\n"),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  var backPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), backMat);
+  backPlane.position.z = -1.6;
+  scene.add(backPlane);
+
+  /* ------------------------------------------------------------- Sternenhimmel */
+  var pointScale = { value: 800 };
+
+  function makeStars() {
+    var n = Q.stars;
+    var pos = new Float32Array(n * 3), size = new Float32Array(n), col = new Float32Array(n * 3), ph = new Float32Array(n);
+    var palette = [[1, 1, 1], [1, 1, 1], [1, 1, 1], [0.73, 0.9, 1], [0.73, 0.9, 1], [0.78, 0.66, 1], [1, 0.86, 0.5], [1, 0.45, 0.4]];
+    for (var i = 0; i < n; i++) {
+      var a = rnd() * TAU, r = 3 + Math.pow(rnd(), 0.6) * 110;
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = Math.sin(a) * r;
+      pos[i * 3 + 2] = -3 - rnd() * 440;
+      size[i] = 0.08 + Math.pow(rnd(), 3) * 0.4;
+      var c = palette[Math.floor(rnd() * palette.length)];
+      col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+      ph[i] = rnd();
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+    g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    g.setAttribute("aPhase", new THREE.BufferAttribute(ph, 1));
+    var m = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uScale: pointScale },
+      vertexShader: [
+        "attribute float aSize;",
+        "attribute vec3 aColor;",
+        "attribute float aPhase;",
+        "uniform float uTime;",
+        "uniform float uScale;",
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "void main() {",
+        "  vec4 mv = modelViewMatrix * vec4(position, 1.0);",
+        "  float dist = max(-mv.z, 0.001);",
+        "  gl_PointSize = clamp(aSize * uScale / dist, 1.0, 40.0);",
+        "  float tw = 0.6 + 0.4 * sin(uTime * (0.8 + aPhase * 2.5) + aPhase * 50.0);",
+        "  vAlpha = tw * smoothstep(0.5, 3.0, dist) * (1.0 - smoothstep(260.0, 430.0, dist));",
+        "  vColor = aColor;",
+        "  gl_Position = projectionMatrix * mv;",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "void main() {",
+        "  float d = length(gl_PointCoord - 0.5);",
+        "  float a = smoothstep(0.5, 0.0, d);",
+        "  gl_FragColor = vec4(vColor, a * a * vAlpha);",
+        "}"
+      ].join("\n"),
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    var p = new THREE.Points(g, m);
+    p.frustumCulled = false;
+    return p;
+  }
+
+  /* ---------------------------------------------- Glasstaub (kleine Dreiecke) */
+  function makeDust() {
+    var n = Q.dust;
+    var end = new Float32Array(n * 3), start = new Float32Array(n * 3), size = new Float32Array(n);
+    var col = new Float32Array(n * 3), ph = new Float32Array(n), kind = new Float32Array(n);
+    var palette = [[0.62, 0.84, 1], [0.45, 0.66, 1], [0.75, 0.92, 1], [0.86, 0.95, 1], [0.72, 0.62, 1], [1, 0.86, 0.55]];
+    for (var i = 0; i < n; i++) {
+      var boom = rnd() < 0.38;
+      var a = rnd() * TAU;
+      var r = boom ? 0.8 + Math.pow(rnd(), 0.7) * 13 : 0.8 + Math.pow(rnd(), 0.8) * 22;
+      end[i * 3] = Math.cos(a) * r;
+      end[i * 3 + 1] = Math.sin(a) * r;
+      end[i * 3 + 2] = boom ? 4 - Math.pow(rnd(), 0.8) * 200 : -2 - rnd() * 380;
+      start[i * 3] = end[i * 3]; start[i * 3 + 1] = end[i * 3 + 1]; start[i * 3 + 2] = end[i * 3 + 2];
+      kind[i] = boom ? 1 : 0;
+      size[i] = 0.03 + Math.pow(rnd(), 2) * 0.16;
+      var c = palette[Math.floor(rnd() * palette.length)];
+      col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+      ph[i] = rnd();
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(end, 3));
+    g.setAttribute("aStart", new THREE.BufferAttribute(start, 3));
+    g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+    g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    g.setAttribute("aPhase", new THREE.BufferAttribute(ph, 1));
+    g.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
+    var m = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uScale: pointScale, uBurst: { value: 0 }, uRelease: { value: 0 } },
+      vertexShader: [
+        "attribute vec3 aStart;",
+        "attribute float aSize;",
+        "attribute vec3 aColor;",
+        "attribute float aPhase;",
+        "attribute float aKind;",
+        "uniform float uTime;",
+        "uniform float uScale;",
+        "uniform float uBurst;",
+        "uniform float uRelease;",
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "varying float vRot;",
+        "varying float vGlint;",
+        "void main() {",
+        "  float e = 1.0 - pow(1.0 - uBurst, 3.0);",
+        "  vec3 p = mix(aStart, position, aKind > 0.5 ? e : 1.0);",
+        "  p += vec3(sin(uTime * 0.3 + aPhase * 9.0), cos(uTime * 0.25 + aPhase * 7.0), 0.0) * 0.15;",
+        "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
+        "  float dist = max(-mv.z, 0.001);",
+        "  gl_PointSize = clamp(aSize * uScale / dist, 1.0, 48.0);",
+        "  vAlpha = (aKind > 0.5 ? uRelease : 1.0) * smoothstep(0.3, 2.0, dist) * (1.0 - smoothstep(200.0, 360.0, dist));",
+        "  vColor = aColor;",
+        "  vRot = aPhase * 6.2831 + uTime * (aPhase - 0.5) * 2.0;",
+        "  vGlint = pow(max(0.0, sin(uTime * (1.5 + aPhase * 3.0) + aPhase * 30.0)), 18.0);",
+        "  gl_Position = projectionMatrix * mv;",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "varying float vRot;",
+        "varying float vGlint;",
+        "void main() {",
+        "  vec2 p = gl_PointCoord * 2.0 - 1.0;",
+        "  float c = cos(vRot), s = sin(vRot);",
+        "  p = vec2(c * p.x - s * p.y, s * p.x + c * p.y);",
+        "  float tri = smoothstep(-0.62, -0.5, p.y) * smoothstep(0.0, 0.12, 0.85 - p.y - 1.9 * abs(p.x));",
+        "  if (tri <= 0.0) discard;",
+        "  gl_FragColor = vec4(vColor * (0.6 + 2.6 * vGlint), tri * vAlpha);",
+        "}"
+      ].join("\n"),
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    var p = new THREE.Points(g, m);
+    p.frustumCulled = false;
+    return p;
+  }
+
+  /* ------------------------------------------------ Lichtstreifen im Sturzflug */
+  function makeStreaks() {
+    var n = Q.streaks;
+    var pos = new Float32Array(n * 4 * 3), side = new Float32Array(n * 4), end = new Float32Array(n * 4);
+    var len = new Float32Array(n * 4), col = new Float32Array(n * 4 * 3);
+    var idx = [];
+    var palette = [[0.8, 0.92, 1], [0.55, 0.75, 1], [1, 1, 1], [0.75, 0.6, 1], [1, 0.8, 0.5]];
+    for (var i = 0; i < n; i++) {
+      var a = rnd() * TAU, r = 1.2 + Math.pow(rnd(), 0.7) * 26, z = -rnd() * 360;
+      var l = 1 + rnd() * 5;
+      var c = palette[Math.floor(rnd() * palette.length)];
+      for (var k = 0; k < 4; k++) {
+        var v = i * 4 + k;
+        pos[v * 3] = Math.cos(a) * r; pos[v * 3 + 1] = Math.sin(a) * r; pos[v * 3 + 2] = z;
+        side[v] = k % 2 ? 1 : -1;
+        end[v] = k < 2 ? 0 : 1;
+        len[v] = l;
+        col[v * 3] = c[0]; col[v * 3 + 1] = c[1]; col[v * 3 + 2] = c[2];
+      }
+      var b = i * 4;
+      idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aSide", new THREE.BufferAttribute(side, 1));
+    g.setAttribute("aEnd", new THREE.BufferAttribute(end, 1));
+    g.setAttribute("aLen", new THREE.BufferAttribute(len, 1));
+    g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+    g.setIndex(idx);
+    var m = new THREE.ShaderMaterial({
+      uniforms: { uStretch: { value: 1 }, uCamZ: { value: 0 }, uWidth: { value: 0.022 }, uWarp: { value: 0 } },
+      vertexShader: [
+        "attribute float aSide;",
+        "attribute float aEnd;",
+        "attribute float aLen;",
+        "attribute vec3 aColor;",
+        "uniform float uStretch;",
+        "uniform float uCamZ;",
+        "uniform float uWidth;",
+        "varying float vEnd;",
+        "varying vec3 vColor;",
+        "varying float vFade;",
+        "void main() {",
+        "  vec3 p = position;",
+        "  float span = 360.0;",
+        "  float rel = mod(p.z - uCamZ + span * 0.95, span) - span * 0.95;",
+        "  p.z = uCamZ + rel;",
+        "  vec2 dir = normalize(p.xy + vec2(0.0001));",
+        "  p.xy += vec2(-dir.y, dir.x) * aSide * uWidth;",
+        "  p.z += aEnd * aLen * uStretch;",
+        "  vEnd = aEnd;",
+        "  vColor = aColor;",
+        "  vFade = 1.0 - smoothstep(180.0, 330.0, -rel);",
+        "  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        "uniform float uWarp;",
+        "varying float vEnd;",
+        "varying vec3 vColor;",
+        "varying float vFade;",
+        "void main() {",
+        "  gl_FragColor = vec4(vColor, (1.0 - vEnd) * uWarp * vFade);",
+        "}"
+      ].join("\n"),
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide, // die Kamera fliegt mitten durch – sie sieht die Streifen von innen
+      blending: THREE.AdditiveBlending
+    });
+    var mesh = new THREE.Mesh(g, m);
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  /* ------------------------------------- Nebelwolken entlang der Flugbahn */
+  function cloudTexture() {
+    var c = document.createElement("canvas");
+    c.width = c.height = 256;
+    var ctx = c.getContext("2d");
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < 26; i++) {
+      var x = 128 + (rnd() - 0.5) * 120, y = 128 + (rnd() - 0.5) * 120, r = 30 + rnd() * 80;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(255,255,255," + (0.05 + rnd() * 0.08).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+    }
+    // weicher Rand, damit keine Kante sichtbar wird
+    ctx.globalCompositeOperation = "destination-in";
+    var m = ctx.createRadialGradient(128, 128, 40, 128, 128, 128);
+    m.addColorStop(0, "rgba(0,0,0,1)");
+    m.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = m;
+    ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeNebula() {
+    var tex = [cloudTexture(), cloudTexture(), cloudTexture()];
+    var colors = [0x2563eb, 0x1d4ed8, 0x7c3aed, 0x38bdf8, 0x6d28d9, 0x0ea5e9, 0xa855f7, 0xfb923c];
+    var list = [];
+    var n = [22, 34, 46][TIER];
+    for (var i = 0; i < n; i++) {
+      var mat = new THREE.SpriteMaterial({
+        map: tex[i % tex.length],
+        color: colors[Math.floor(rnd() * colors.length)],
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0
+      });
+      var sp = new THREE.Sprite(mat);
+      var a = rnd() * TAU, r = 5 + rnd() * 34;
+      sp.position.set(Math.cos(a) * r, Math.sin(a) * r, -6 - rnd() * 400);
+      var s = 26 + rnd() * 70;
+      sp.scale.set(s, s, 1);
+      sp.material.rotation = rnd() * TAU;
+      sp.userData.base = 0.12 + rnd() * 0.22;
+      scene.add(sp);
+      list.push(sp);
+    }
+    return list;
+  }
+
+  var stars = makeStars();
+  var dust = makeDust();
+  var streaks = makeStreaks();
+  scene.add(stars, dust, streaks);
+  var nebula = makeNebula();
+
+  /* ==========================================================================
+     5. DER SPIEGEL – Bild auf der Vorderseite
+     ========================================================================== */
+
+  function comicTitle(ctx, text, x, y, size, maxW) {
+    ctx.save();
+    ctx.font = Math.round(size) + "px Bangers, Impact, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    var w = ctx.measureText(text).width;
+    ctx.translate(x, y);
+    if (maxW && w > maxW) { ctx.scale(maxW / w, maxW / w); }
+    ctx.lineJoin = "round";
+    ctx.lineWidth = size * 0.16;
+    ctx.strokeStyle = "#03050d";
+    ctx.strokeText(text, size * 0.04, size * 0.06);
+    ctx.strokeText(text, 0, 0);
+    var g = ctx.createLinearGradient(0, -size * 0.8, 0, 0);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.55, "#bae6fd");
+    g.addColorStop(1, "#38bdf8");
+    ctx.shadowColor = "rgba(125, 211, 252, 0.8)";
+    ctx.shadowBlur = size * 0.25;
+    ctx.fillStyle = g;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  function sizeMirror() {
+    var long = Q.mirror;
+    var w = aspect >= 1 ? long : Math.round(long * aspect);
+    var h = aspect >= 1 ? Math.round(long / aspect) : long;
+    if (mirrorCanvas.width !== w || mirrorCanvas.height !== h || !mirrorTex) {
+      mirrorCanvas.width = w;
+      mirrorCanvas.height = h;
+      // Neue Größe = neue Textur (eine einmal angelegte Textur ändert ihre Größe nicht zuverlässig)
+      if (mirrorTex) { mirrorTex.dispose(); }
+      mirrorTex = new THREE.CanvasTexture(mirrorCanvas);
+      mirrorTex.generateMipmaps = false;
+      mirrorTex.minFilter = THREE.LinearFilter;
+      shardMat.uniforms.uMirror.value = mirrorTex;
+    }
+  }
+
+  function drawMirror() {
+    var cw = mirrorCanvas.width, ch = mirrorCanvas.height, ctx = mirrorCtx;
+    var land = cw >= ch, m = Math.min(cw, ch), L = Math.max(cw, ch);
+    var r = Art.rng((rnd() * 4294967296) >>> 0);
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    var g = ctx.createRadialGradient(cw * 0.5, ch * 0.4, 0, cw * 0.5, ch * 0.4, L * 0.75);
+    g.addColorStop(0, "#1a2a6c");
+    g.addColorStop(0.45, "#080e2c");
+    g.addColorStop(1, "#020309");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cw, ch);
+
+    ctx.globalCompositeOperation = "lighter";
+    [[0.16, 0.24, "37,99,235", 0.5], [0.86, 0.2, "124,58,237", 0.42], [0.5, 0.38, "251,146,60", 0.26],
+     [0.18, 0.86, "226,35,26", 0.34], [0.84, 0.82, "56,189,248", 0.34]].forEach(function (c) {
+      var x = cw * c[0] + (r() - 0.5) * cw * 0.14;
+      var y = ch * c[1] + (r() - 0.5) * ch * 0.14;
+      var rad = m * (0.45 + r() * 0.35);
+      var gg = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      gg.addColorStop(0, "rgba(" + c[2] + "," + c[3] + ")");
+      gg.addColorStop(1, "rgba(" + c[2] + ",0)");
+      ctx.fillStyle = gg;
+      ctx.fillRect(0, 0, cw, ch);
+    });
+
+    var count = Math.round((cw * ch) / 4200);
+    for (var i = 0; i < count; i++) {
+      var z = r();
+      ctx.fillStyle = z > 0.95 ? "rgba(253,230,138,0.95)" : "rgba(255,255,255," + (0.22 + z * 0.6).toFixed(2) + ")";
+      var sz = (z > 0.97 ? 2.8 : (z > 0.8 ? 1.7 : 1)) * (L / 2048);
+      ctx.fillRect(r() * cw, r() * ch, sz, sz);
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    var cx = cw / 2;
+    var size = land ? ch * 0.54 : cw * 0.92;
+    var cy = ch * (land ? 0.335 : 0.37);
+    if (poster) {
+      var tmp = document.createElement("canvas");
+      tmp.width = tmp.height = Math.max(2, Math.round(size));
+      var tc = tmp.getContext("2d");
+      tc.drawImage(poster, 0, 0, tmp.width, tmp.height);
+      tc.globalCompositeOperation = "destination-in";
+      var mg = tc.createRadialGradient(tmp.width / 2, tmp.height / 2, tmp.width * 0.26, tmp.width / 2, tmp.height / 2, tmp.width * 0.5);
+      mg.addColorStop(0, "rgba(0,0,0,1)");
+      mg.addColorStop(1, "rgba(0,0,0,0)");
+      tc.fillStyle = mg;
+      tc.fillRect(0, 0, tmp.width, tmp.height);
+      ctx.drawImage(tmp, cx - tmp.width / 2, cy - tmp.height / 2);
+    } else {
+      comicTitle(ctx, "MARVEL UNIVERSE DE", cx, cy + m * 0.05, land ? ch * 0.13 : cw * 0.12, cw * 0.86);
+    }
+
+    var ts = land ? ch * 0.125 : cw * 0.15;
+    var ty = land ? ch * 0.745 : ch * 0.66;
+    comicTitle(ctx, "DIE GESCHICHTE", cx, ty, ts, cw * 0.88);
+
+    ctx.save();
+    ctx.font = "600 " + Math.round(ts * 0.2) + "px Barlow, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(226, 236, 255, 0.85)";
+    if ("letterSpacing" in ctx) { ctx.letterSpacing = Math.round(ts * 0.045) + "px"; }
+    ctx.fillText("MVD · MARVEL VEREINIGT DEUTSCHLAND", cx, ty + ts * 0.55, cw * 0.9);
+    ctx.restore();
+
+    var vg = ctx.createRadialGradient(cw / 2, ch / 2, m * 0.35, cw / 2, ch / 2, L * 0.72);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(2,3,10,0.7)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, cw, ch);
+
+    mirrorTex.needsUpdate = true;
+  }
+
+  /* ==========================================================================
+     6. DIE BILDER AUF DER RÜCKSEITE
+     Ein Atlas mit 16 Feldern: echte Bilder der Seite und der Creator-Videos,
+     aufgefüllt mit frisch gemalten Comic-Panels. Bei jedem Bruch neu gemischt.
+     ========================================================================== */
+
+  var SOURCES = [
+    { src: "assets/images/hero-video-poster.jpg", poster: true },
+    { src: "assets/images/HAUPT.jpg" },
+    { src: "assets/images/1-Teil-DEINS-IST-DEINS.jpg", crop: [0, 0, 433, 420] },
+    { src: "assets/images/2-TEIL-ZUSAMMEN.jpg", crop: [0, 0, 431, 420] },
+    { src: "assets/images/3-TEIL-COMMUNITY-KOOMT.jpg", crop: [0, 0, 432, 420] },
+    { src: "assets/images/header-beach.jpg" },
+    { src: "assets/images/montrigor-avatar.jpg" }
+  ];
+  // Vorschaubilder aus den Kanälen der Beteiligten (i.ytimg.com erlaubt das
+  // Laden in WebGL). Klappt das nicht, bleiben einfach mehr Comic-Panels.
+  ["Q3KSUp04o0M", "n6lZZ-EuUpo", "o2QgUnjF-yM", "ZY09KGJIERg", "cpXOkN6T2OU",
+   "x12fS1WcH_g", "0WGw6VRx0Es", "qP2ctSUA__0", "0i26aiSp6Vw"].forEach(function (id) {
+    SOURCES.push({ src: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", crop: [0, 45, 480, 270], cors: true });
+  });
+
+  function drawCover(ctx, item, x, y, size) {
+    var img = item.img;
+    var c = item.crop || [0, 0, img.naturalWidth, img.naturalHeight];
+    var zoom = 1 + rnd() * 0.35;
+    var scale = Math.max(size / c[2], size / c[3]) * zoom;
+    var dw = c[2] * scale, dh = c[3] * scale;
+    ctx.drawImage(img, c[0], c[1], c[2], c[3], x + (size - dw) * rnd(), y + (size - dh) * rnd(), dw, dh);
+  }
+
+  function buildAtlas() {
+    var n = 4, S = Q.atlas, ts = S / n;
+    var photos = shuffle(pool.slice()).slice(0, 8);
+    var kinds = [];
+    for (var i = 0; i < n * n; i++) { kinds.push(i < photos.length ? photos[i] : null); }
+    shuffle(kinds);
+    tiles = [];
+    atlasCtx.fillStyle = "#05060c";
+    atlasCtx.fillRect(0, 0, S, S);
+    for (var t = 0; t < n * n; t++) {
+      var col = t % n, row = Math.floor(t / n), x = col * ts, y = row * ts;
+      atlasCtx.save();
+      atlasCtx.beginPath();
+      atlasCtx.rect(x, y, ts, ts);
+      atlasCtx.clip();
+      if (kinds[t]) {
+        drawCover(atlasCtx, kinds[t], x, y, ts);
+      } else {
+        Art.paint(atlasCtx, x, y, ts, Art.rng((rnd() * 4294967296) >>> 0));
+      }
+      atlasCtx.restore();
+      tiles.push({ cu: (col + 0.5) / n, cv: 1 - (row + 0.5) / n, ts: 1 / n, photo: !!kinds[t] });
+    }
+    atlasTex.needsUpdate = true;
+  }
+
+  function assignBacks() {
+    var photoTiles = tiles.filter(function (t) { return t.photo; });
+    var heroList = shuffle(photoTiles.length ? photoTiles.slice() : tiles.slice());
+    shards.forEach(function (s) {
+      var t = s.heroIdx >= 0 ? heroList[s.heroIdx % heroList.length] : tiles[Math.floor(rnd() * tiles.length)];
+      var k = s.heroIdx >= 0 ? 0.98 : 0.55 + rnd() * 0.43;
+      var scale = (t.ts * 0.47 * k) / s.R;
+      var maxOff = Math.max(0, t.ts * 0.48 - s.R * scale);
+      var cu = t.cu + (rnd() * 2 - 1) * maxOff;
+      var cv = t.cv + (rnd() * 2 - 1) * maxOff;
+      var attr = s.mesh.geometry.attributes.aUvB;
+      var pos = s.mesh.geometry.attributes.position.array;
+      var ca = s.fax, sa = s.fay;
+      for (var v = 0; v < attr.count; v++) {
+        var lx = pos[v * 3], ly = pos[v * 3 + 1];
+        // An der Klappachse gespiegelt: nach dem Umdrehen steht das Bild richtig herum
+        var d = lx * ca + ly * sa;
+        attr.array[v * 2] = cu + (2 * d * ca - lx) * scale;
+        attr.array[v * 2 + 1] = cv + (2 * d * sa - ly) * scale;
+      }
+      attr.needsUpdate = true;
+    });
+  }
+
+  function loadImages() {
+    var left = SOURCES.length;
+    var settled = false;
+    function done() {
+      if (settled) { return; }
+      settled = true;
+      if (q < 0.17) {
+        drawMirror();
+        buildAtlas();
+        assignBacks();
+      }
+    }
+    SOURCES.forEach(function (s) {
+      var img = new Image();
+      if (s.cors) { img.crossOrigin = "anonymous"; }
+      img.decoding = "async";
+      img.onload = function () {
+        pool.push({ img: img, crop: s.crop });
+        if (s.poster) { poster = img; }
+        if (--left === 0) { done(); }
+      };
+      img.onerror = function () { if (--left === 0) { done(); } };
+      img.src = s.src;
+    });
+    window.setTimeout(done, 4000);
+  }
+
+  /* ==========================================================================
+     7. SPLITTER BAUEN
+     Jeder Splitter ist ein flaches Prisma: Vorderseite (Spiegel), Rückseite
+     (Bild) und eine schmale, leuchtende Kante.
+     ========================================================================== */
+
+  function shardGeometry(cell, seed) {
+    var p = cell.poly, n = p.length, cx = cell.cx, cy = cell.cy, hz = THICK / 2;
+    var pos = [], nor = [], uvm = [], face = [], edge = [];
+    function vert(x, y, z, nx, ny, nz, f, e) {
+      pos.push(x, y, z);
+      nor.push(nx, ny, nz);
+      uvm.push((x + cx + MW / 2) / MW, (y + cy + MH / 2) / MH);
+      face.push(f);
+      edge.push(e);
+    }
+    for (var i = 0; i < n; i++) {
+      var a = p[i], b = p[(i + 1) % n];
+      var ax = a[0] - cx, ay = a[1] - cy, bx = b[0] - cx, by = b[1] - cy;
+      var ex = bx - ax, ey = by - ay, el = Math.hypot(ex, ey) || 1;
+      var h = Math.abs(ax * ey - ay * ex) / el; // Abstand Mitte – Kante (für das Kantenleuchten)
+      vert(0, 0, hz, 0, 0, 1, 0, h); vert(ax, ay, hz, 0, 0, 1, 0, 0); vert(bx, by, hz, 0, 0, 1, 0, 0);
+      vert(0, 0, -hz, 0, 0, -1, 1, h); vert(bx, by, -hz, 0, 0, -1, 1, 0); vert(ax, ay, -hz, 0, 0, -1, 1, 0);
+      var nx = ey / el, ny = -ex / el;
+      vert(ax, ay, hz, nx, ny, 0, 2, 0); vert(ax, ay, -hz, nx, ny, 0, 2, 0); vert(bx, by, hz, nx, ny, 0, 2, 0);
+      vert(bx, by, hz, nx, ny, 0, 2, 0); vert(ax, ay, -hz, nx, ny, 0, 2, 0); vert(bx, by, -hz, nx, ny, 0, 2, 0);
+    }
+    var count = pos.length / 3;
+    var seeds = new Float32Array(count);
+    for (var k = 0; k < count; k++) { seeds[k] = seed; }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute("aUvM", new THREE.Float32BufferAttribute(uvm, 2));
+    g.setAttribute("aUvB", new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+    g.setAttribute("aFace", new THREE.Float32BufferAttribute(face, 1));
+    g.setAttribute("aEdge", new THREE.Float32BufferAttribute(edge, 1));
+    g.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+    return g;
+  }
+
+  function randomAxis() {
+    var u = rnd() * 2 - 1, th = rnd() * TAU, r = Math.sqrt(1 - u * u);
+    return [r * Math.cos(th), r * Math.sin(th), u];
+  }
+
+  function buildShards() {
+    shards.forEach(function (s) {
+      group.remove(s.mesh);
+      s.mesh.geometry.dispose();
+    });
+    shards = [];
+
+    var cells = fracture(MW, MH, imp.x, imp.y, Q.shards);
+    lastCells = cells;
+    maxDist = 0.5;
+    cells.forEach(function (c) {
+      c.poly.forEach(function (p) { maxDist = Math.max(maxDist, Math.hypot(p[0] - imp.x, p[1] - imp.y)); });
+    });
+
+    // Die großen Splitter, die später dicht an der Kamera vorbeifliegen
+    var big = cells.map(function (c, i) { return i; })
+      .filter(function (i) { return Math.hypot(cells[i].cx - imp.x, cells[i].cy - imp.y) > 0.8; })
+      .sort(function (a, b) { return cells[b].area - cells[a].area; });
+    var heroes = shuffle(big.slice(0, Math.max(Q.heroes, Math.round(big.length * 0.45)))).slice(0, Q.heroes);
+
+    cells.forEach(function (c, i) {
+      var R = 0.05;
+      c.poly.forEach(function (p) { R = Math.max(R, Math.hypot(p[0] - c.cx, p[1] - c.cy)); });
+      var ex = c.cx - imp.x, ey = c.cy - imp.y;
+      var d = Math.hypot(ex, ey) / maxDist;
+      var heroIdx = heroes.indexOf(i);
+      var fa = rnd() * Math.PI, ta = rnd() * TAU;
+      var spin = randomAxis();
+
+      var s = {
+        mesh: new THREE.Mesh(shardGeometry(c, rnd()), shardMat),
+        hx: c.cx, hy: c.cy, R: R, heroIdx: heroIdx,
+        tCrack: 0.045 + d * 0.11,
+        tSplit: 0.15 + d * 0.07 + rnd() * 0.025,
+        tFlip: 0.19 + d * 0.13 + rnd() * 0.05,
+        tBurst: 0.47 + rnd() * 0.07 + (heroIdx >= 0 ? 0.015 : 0),
+        gap: 0.025 + rnd() * 0.05 + d * 0.05,
+        sagZ: 0.01 + rnd() * 0.05,
+        sagTilt: (rnd() - 0.5) * 0.09,
+        tilt: (rnd() - 0.5) * 0.45,
+        zDepth: (rnd() - 0.5) * 1.3,
+        fax: Math.cos(fa), fay: Math.sin(fa),
+        tax: Math.cos(ta), tay: Math.sin(ta),
+        sx: spin[0], sy: spin[1], sz: spin[2],
+        f1: 0.4 + rnd() * 0.6, f2: 0.4 + rnd() * 0.6, f3: 0.3 + rnd() * 0.5, ph: rnd() * TAU
+      };
+
+      if (heroIdx >= 0) {
+        var ha = rnd() * TAU, hr = 1.05 + rnd() * 0.85;
+        s.tx = Math.cos(ha) * hr;
+        s.ty = Math.sin(ha) * hr * 0.75;
+        s.tz = -10 - heroIdx * 15 - rnd() * 4;
+        s.hero = clamp(1.25 / R, 1.6, 4.2);
+        s.spin = (rnd() - 0.5) * 0.6;
+        s.spinRate = (rnd() - 0.5) * 0.25;
+        s.swirl = (rnd() - 0.5) * 0.8;
+      } else {
+        var dir = Math.atan2(ey, ex) + (rnd() - 0.5) * 1.2, rr = 2.8 + Math.pow(rnd(), 0.7) * 15;
+        s.tx = Math.cos(dir) * rr;
+        s.ty = Math.sin(dir) * rr;
+        s.tz = 5 - Math.pow(rnd(), 0.75) * 240;
+        s.hero = 1 + rnd() * 0.6;
+        s.spin = (rnd() < 0.5 ? -1 : 1) * (2 + rnd() * 9);
+        s.spinRate = (rnd() - 0.5) * 1.2;
+        s.swirl = (rnd() - 0.5) * 2.2;
+      }
+      group.add(s.mesh);
+      shards.push(s);
+    });
+  }
+
+  function buildCracks() {
+    if (crackMesh) {
+      group.remove(crackMesh);
+      crackMesh.geometry.dispose();
+    }
+    var segs = crackEdges(lastCells, MW, MH).concat(impactCracks(imp.x, imp.y));
+    var pos = [], across = [], dist = [], idx = [];
+    segs.forEach(function (sg) {
+      var a = sg[0], b = sg[1];
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (len < 1e-4) { return; }
+      var ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+      var mx = (a[0] + b[0]) / 2 - imp.x, my = (a[1] + b[1]) / 2 - imp.y, ml = Math.hypot(mx, my) || 1;
+      var radial = Math.abs((mx * ux + my * uy) / ml);
+      var w = sg[2] * (0.026 + 0.03 * Math.pow(radial, 4));
+      var ext = w * 0.6;
+      var ax = a[0] - ux * ext, ay = a[1] - uy * ext, bx = b[0] + ux * ext, by = b[1] + uy * ext;
+      var da = Math.hypot(a[0] - imp.x, a[1] - imp.y), db = Math.hypot(b[0] - imp.x, b[1] - imp.y);
+      var base = pos.length / 3;
+      pos.push(ax + nx * w, ay + ny * w, 0, ax - nx * w, ay - ny * w, 0,
+               bx + nx * w, by + ny * w, 0, bx - nx * w, by - ny * w, 0);
+      across.push(1, -1, 1, -1);
+      dist.push(da, da, db, db);
+      idx.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+    });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("aAcross", new THREE.Float32BufferAttribute(across, 1));
+    g.setAttribute("aDist", new THREE.Float32BufferAttribute(dist, 1));
+    g.setIndex(idx);
+    crackMesh = new THREE.Mesh(g, crackMat);
+    crackMesh.position.z = 0.03;
+    crackMesh.renderOrder = 10;
+    crackMesh.frustumCulled = false;
+    group.add(crackMesh);
+  }
+
+  var lastCells = [];
+
+  function placeDust() {
+    var attr = dust.geometry.attributes.aStart;
+    var kind = dust.geometry.attributes.aKind.array;
+    for (var i = 0; i < kind.length; i++) {
+      if (kind[i] < 0.5) { continue; }
+      var a = rnd() * TAU, r = Math.pow(rnd(), 0.6) * 1.6;
+      attr.array[i * 3] = imp.x + Math.cos(a) * r;
+      attr.array[i * 3 + 1] = imp.y + Math.sin(a) * r;
+      attr.array[i * 3 + 2] = 0.05 + (rnd() - 0.5) * 0.3;
+    }
+    attr.needsUpdate = true;
+  }
+
+  /* ---------------------------------------------------------- Einblendungen */
+  var CREDIT_POOL = [
+    ["Die erste Idee", "9. Januar 2026"],
+    ["Das Vorbild", "Star Wars Universe"],
+    ["Die Frage", "Warum nicht für Marvel?"],
+    ["Basti, 4. Februar 2026", "„Dann mach es.“"],
+    ["Der Plan", "Ein gemeinsames Universum"],
+    ["Die Wurzel", "Marvel Deutschland"],
+    ["Die Vision", "Jeder Splitter ein Creator"],
+    ["Die Gründer", "MittelKap7 & Basti"],
+    ["Telefonat am 17. August", "126 Minuten"],
+    ["Lieblingshelden", "Iron Man · Spider-Man · Black Panther · Moon Knight · Deadpool"],
+    ["Tag 0", "31. August"]
+  ];
+  var CREDIT_WINDOWS = [[0.235, 0.335], [0.355, 0.455], [0.495, 0.6], [0.62, 0.72], [0.79, 0.9]];
+
+  function buildCredits() {
+    if (!creditsBox) { return; }
+    var list = shuffle(CREDIT_POOL.slice());
+    var earth = rnd() < 0.04 ? "616" : String(1000 + Math.floor(rnd() * 98000));
+    var lines = [list[0], list[1], ["Du bist gerade in", "Realität Erde-" + earth], list[2], ["Und jetzt", "die ganze Geschichte"]];
+    creditsBox.innerHTML = "";
+    credits = lines.map(function (c, i) {
+      var p = document.createElement("p");
+      p.className = "gx-credit gx-credit--" + ((i + sideFlip) % 2 ? "right" : "left");
+      var k = document.createElement("span");
+      k.className = "gx-credit__k";
+      k.textContent = c[0];
+      var v = document.createElement("span");
+      v.className = "gx-credit__v";
+      v.textContent = c[1];
+      p.appendChild(k);
+      p.appendChild(v);
+      creditsBox.appendChild(p);
+      return { el: p, a: CREDIT_WINDOWS[i][0], b: CREDIT_WINDOWS[i][1], o: -1 };
+    });
+  }
+
+  /* ------------------------------------------------------------ Neu brechen */
+  function regenerate(at) {
+    if (at) {
+      imp.x = clamp(at.x, -MW * 0.45, MW * 0.45);
+      imp.y = clamp(at.y, -MH * 0.45, MH * 0.45);
+    } else {
+      imp.x = (rnd() - 0.5) * MW * 0.62;
+      imp.y = (rnd() - 0.5) * MH * 0.5;
+    }
+    rollDir = rnd() < 0.5 ? -1 : 1;
+    swayPhase = rnd() * TAU;
+    sideFlip = rnd() < 0.5 ? 0 : 1;
+    buildShards();
+    buildCracks();
+    drawMirror();
+    buildAtlas();
+    assignBacks();
+    buildCredits();
+    placeDust();
+    backMat.uniforms.uImpact.value.set(imp.x, imp.y);
+    maxQ = q;
+  }
+
+  /* ==========================================================================
+     8. JEDES BILD
+     ========================================================================== */
+
+  var qFlip = new THREE.Quaternion(), qTilt = new THREE.Quaternion(), qSpin = new THREE.Quaternion();
+  var axis = new THREE.Vector3();
+
+  function updateShards(t) {
+    var thick = 0.03 + 0.97 * sstep(0.12, 0.2, q);
+    for (var i = 0; i < shards.length; i++) {
+      var s = shards[i], m = s.mesh;
+      var sag = sstep(s.tCrack, s.tCrack + 0.035, q);
+      var sp = sstep(s.tSplit, s.tSplit + 0.13, q);
+      var fl = easeInOut(sstep(s.tFlip, s.tFlip + 0.12, q));
+      var bu = sstep(s.tBurst, s.tBurst + 0.27, q);
+      var be = easeOutCubic(bu);
+      var live = sp * (1 - bu);
+
+      var ex = s.hx - imp.x, ey = s.hy - imp.y;
+      var px = imp.x + ex * (1 + s.gap * sp) + Math.sin(t * s.f1 + s.ph) * 0.05 * live;
+      var py = imp.y + ey * (1 + s.gap * sp) + Math.cos(t * s.f2 + s.ph) * 0.05 * live;
+      var pz = -sag * s.sagZ + sp * s.zDepth + Math.sin(t * s.f3 + s.ph) * 0.08 * live;
+
+      if (bu > 0) {
+        var ang = s.swirl * be, ca = Math.cos(ang), sa = Math.sin(ang);
+        var tx = s.tx * ca - s.ty * sa, ty = s.tx * sa + s.ty * ca;
+        px = lerp(px, tx, be) + Math.sin(t * 0.3 + s.ph) * 0.3 * bu;
+        py = lerp(py, ty, be) + Math.cos(t * 0.27 + s.ph) * 0.3 * bu;
+        pz = lerp(pz, s.tz, be);
+      }
+      m.position.set(px, py, pz);
+
+      qFlip.setFromAxisAngle(axis.set(s.fax, s.fay, 0), Math.PI * fl);
+      qTilt.setFromAxisAngle(axis.set(s.tax, s.tay, 0),
+        s.sagTilt * sag + s.tilt * sp + Math.sin(t * s.f2 + s.ph) * 0.05 * live);
+      qSpin.setFromAxisAngle(axis.set(s.sx, s.sy, s.sz), s.spin * be + t * s.spinRate * bu);
+      m.quaternion.copy(qSpin).multiply(qTilt).multiply(qFlip);
+
+      var sc = 1 + (s.hero - 1) * be;
+      m.scale.set(sc, sc, sc * thick);
+    }
+  }
+
+  var pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  var opacityCache = new Map();
+  function setOpacity(el, value, shift) {
+    if (!el) { return; }
+    var v = Math.round(value * 1000) / 1000;
+    if (opacityCache.get(el) === v) { return; }
+    opacityCache.set(el, v);
+    el.style.opacity = v;
+    if (shift) { el.style.transform = "translateY(" + ((1 - v) * 10).toFixed(1) + "px)"; }
+  }
+
+  function update(dt) {
+    time += dt;
+    var t = time;
+
+    pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 3));
+    pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 3));
+
+    // Uniforms
+    shardMat.uniforms.uTime.value = t;
+    shardMat.uniforms.uEdge.value = sstep(0.15, 0.25, q) * (1 - 0.4 * sstep(0.55, 0.75, q));
+    shardMat.uniforms.uSheen.value = 0.12 + 0.3 * (1 - sstep(0.03, 0.1, q));
+    crackMat.uniforms.uR.value = maxDist * 1.02 * sstep(0.045, 0.16, q);
+    var crackAlpha = sstep(0.04, 0.05, q) * (1 - sstep(0.17, 0.24, q));
+    crackMat.uniforms.uAlpha.value = crackAlpha;
+    if (crackMesh) { crackMesh.visible = crackAlpha > 0.001; }
+    backMat.uniforms.uLight.value = sstep(0.14, 0.3, q) * (1 - sstep(0.5, 0.66, q));
+    backMat.uniforms.uTime.value = t;
+    backPlane.visible = backMat.uniforms.uLight.value > 0.001;
+    stars.material.uniforms.uTime.value = t;
+    dust.material.uniforms.uTime.value = t;
+    dust.material.uniforms.uBurst.value = sstep(0.47, 0.8, q);
+    dust.material.uniforms.uRelease.value = sstep(0.16, 0.26, q);
+
+    updateShards(t);
+
+    // Kamera: langsam heran, dann immer schneller durch die Splitter hindurch
+    var camZ = q < 0.48
+      ? lerp(D, D * 0.82, easeInOut(q / 0.48))
+      : D * 0.82 - 410 * Math.pow((q - 0.48) / 0.52, 2.4);
+    var calm = 1 - sstep(0.7, 0.85, q);
+    var shake = band(0.04, 0.05, 0.065, 0.11, q) * 0.07;
+    var sway = sstep(0.5, 0.7, q) * (1 - sstep(0.85, 1, q));
+    camera.position.set(
+      pointer.x * 0.25 * Math.min(1, aspect) * calm + Math.sin(t * 61) * shake + Math.sin(q * 13 + swayPhase) * 0.6 * sway,
+      pointer.y * 0.2 * calm + Math.cos(t * 47) * shake + Math.cos(q * 11 + swayPhase) * 0.4 * sway,
+      camZ
+    );
+    camera.rotation.set(0, 0, rollDir * 0.4 * sstep(0.5, 1, q) + Math.sin(t * 0.21) * 0.012);
+    var fov = FOV + 30 * sstep(0.76, 0.98, q);
+    if (Math.abs(fov - camera.fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+      updatePointScale();
+    }
+
+    // Nebel: erst sichtbar, wenn der Spiegel weg ist; blendet aus, bevor
+    // eine Wolke die Kamera erreicht (sonst würde sie das Bild zukleistern).
+    var fog = sstep(0.46, 0.6, q) * (1 - sstep(0.97, 1, q));
+    for (var n = 0; n < nebula.length; n++) {
+      var sp = nebula[n];
+      var ahead = camZ - sp.position.z;
+      sp.material.opacity = sp.userData.base * fog * sstep(4, 26, ahead) * (1 - sstep(240, 400, ahead));
+      sp.visible = sp.material.opacity > 0.002;
+    }
+
+    var warp = sstep(0.74, 0.86, q) * (1 - sstep(0.985, 1, q));
+    streaks.material.uniforms.uWarp.value = warp;
+    streaks.material.uniforms.uStretch.value = 1 + 14 * sstep(0.74, 0.97, q);
+    streaks.material.uniforms.uCamZ.value = camZ;
+    streaks.visible = warp > 0.001;
+
+    // Ebenen über dem Bild
+    setOpacity(hint, 1 - sstep(0.015, 0.05, q));
+    setOpacity(flashEl, 0.22 * band(0.044, 0.052, 0.06, 0.09, q) + band(0.9, 0.955, 0.958, 0.99, q));
+    setOpacity(fadeEl, sstep(0.965, 0.998, q));
+    credits.forEach(function (c) { setOpacity(c.el, band(c.a, c.a + 0.025, c.b - 0.025, c.b, q), true); });
+    stage.classList.toggle("is-aim", q < 0.06);
+    if (skipEl) { skipEl.classList.toggle("is-hidden", q > 0.95); }
+  }
+
+  /* ==========================================================================
+     9. GRÖSSE, SCROLLEN, SCHLEIFE
+     ========================================================================== */
+
+  function updatePointScale() {
+    var size = new THREE.Vector2();
+    renderer.getDrawingBufferSize(size);
+    pointScale.value = (size.y / 2) / Math.tan((camera.fov * Math.PI) / 360);
+  }
+
+  function layout() {
+    var w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    aspect = w / h;
+    updatePointScale();
+    if (!lastAspect || Math.abs(aspect - lastAspect) / lastAspect > 0.08) {
+      lastAspect = aspect;
+      MH = 10 * OVERSCAN;
+      MW = MH * aspect;
+      backPlane.scale.set(MW * 1.8, MH * 1.8, 1);
+      sizeMirror();
+      regenerate(null);
+    }
+  }
+
+  function scrollLength() { return Math.max(1, track.offsetHeight - stage.offsetHeight); }
+  function progress() {
+    var r = track.getBoundingClientRect();
+    return clamp(-r.top / scrollLength(), 0, 1);
+  }
+
+  var running = false, visible = true, last = 0;
+  var perfT = 0, perfN = 0;
+
+  function frame(now) {
+    if (!visible || document.hidden) {
+      running = false;
+      root.classList.remove("gx-active");
+      return;
+    }
+    window.requestAnimationFrame(frame);
+    var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+
+    var p = progress();
+    q += (p - q) * (1 - Math.exp(-dt * 6.5));
+    if (Math.abs(p - q) < 1e-4) { q = p; }
+    maxQ = Math.max(maxQ, q);
+
+    // Ganz oben angekommen, nachdem er schon zerbrochen war? Dann liegt ein
+    // neuer Spiegel bereit – und bricht beim nächsten Mal anders.
+    if (q < 0.006 && maxQ > 0.09) { regenerate(null); }
+
+    root.classList.toggle("gx-active", q < 0.995);
+    update(dt);
+    renderer.render(scene, camera);
+
+    // Bildrate im Blick: ruckelt es, wird die Auflösung etwas gesenkt.
+    perfT += dt;
+    perfN++;
+    if (perfT > 2.5) {
+      var fps = perfN / perfT;
+      perfT = 0;
+      perfN = 0;
+      if (fps < 34 && dpr > 1) {
+        dpr = Math.max(1, dpr - 0.3);
+        layout();
+      }
+    }
+  }
+
+  function start() {
+    if (running || staticOn) { return; }
+    running = true;
+    last = performance.now();
+    window.requestAnimationFrame(frame);
+  }
+
+  /* -------------------------------------------------------------- Ereignisse */
+  stage.addEventListener("pointermove", function (e) {
+    var r = stage.getBoundingClientRect();
+    pointer.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    pointer.ty = -((e.clientY - r.top) / r.height - 0.5) * 2;
+  }, { passive: true });
+
+  // Tippen auf den Spiegel: genau dort schlägt es ein.
+  canvas.addEventListener("click", function (e) {
+    if (q > 0.06) { return; }
+    var r = canvas.getBoundingClientRect();
+    var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    var ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    var th = Math.tan((camera.fov * Math.PI) / 360);
+    var dz = camera.position.z;
+    regenerate({ x: camera.position.x + nx * th * camera.aspect * dz, y: camera.position.y + ny * th * dz });
+    var top = window.scrollY + track.getBoundingClientRect().top + 0.19 * scrollLength();
+    window.scrollTo({ top: top, behavior: "smooth" });
+  });
+
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layout, 150);
+  });
+
+  canvas.addEventListener("webglcontextlost", function (e) {
+    e.preventDefault();
+    visible = false;
+    staticMode();
+  });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible) { start(); } else { root.classList.remove("gx-active"); }
+    }, { rootMargin: "120px 0px" }).observe(track);
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { start(); }
+  });
+
+  /* -------------------------------------------------------------------- Los */
+  q = progress();
+  maxQ = q;
+  layout();
+  loadImages();
+
+  if (document.fonts && document.fonts.load) {
+    Promise.all([
+      document.fonts.load("100px Bangers"),
+      document.fonts.load("600 30px Barlow")
+    ]).then(function () {
+      if (q < 0.17) {
+        drawMirror();
+        buildAtlas();
+        assignBacks();
+      }
+    }).catch(function () {});
+  }
+
+  start();
+})();

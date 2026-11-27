@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Multiversum – MVD (Marvel vereinigt Deutschland)</title>
+<meta name="description" content="Eine Karte ohne Ende: die Geschichte von MVD, die Creator und unzählige Welten zum Entdecken – jedes Mal ein bisschen anders.">
+<meta name="theme-color" content="#03040b">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MVD">
+<meta property="og:title" content="Multiversum – MVD">
+<meta property="og:description" content="Eine Karte ohne Ende: die Geschichte von MVD, die Creator und unzählige Welten zum Entdecken.">
+<meta property="og:url" content="https://bastild.github.io/mvd-web/multiversum.html">
+<meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Barlow:wght@400;500;600;700&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style-v2.css">
+<link rel="stylesheet" href="css/style-multiversum.css">
+<script>
+  document.documentElement.classList.add("js");
+</script>
+</head>
+<body class="page-mv">
+
+  <header class="topbar is-stuck" id="topbar">
+    <a class="topbar__brand" href="v2.html">
+      <span class="hl">MVD</span>
+    </a>
+
+    <nav class="topbar__nav">
+      <a href="v2.html#idee">Die Idee</a>
+      <a href="creator-v2.html">Für Creator</a>
+      <a href="v2.html#community">Community</a>
+      <a href="geschichte-v2.html">Geschichte</a>
+      <a href="multiversum.html" aria-current="page">Multiversum</a>
+      <a href="info-v2.html">Info</a>
+    </nav>
+
+    <button id="menu-toggle" class="hamburger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav id="menu" class="menu" hidden>
+    <ul>
+      <li><a href="v2.html">Startseite</a></li>
+      <li><a href="creator-v2.html">Für Creator</a></li>
+      <li><a href="v2.html#community">Community</a></li>
+      <li><a href="geschichte-v2.html">Geschichte</a></li>
+      <li><a href="multiversum.html" aria-current="page">Multiversum</a></li>
+      <li><a href="info-v2.html">Info</a></li>
+      <li><a href="v2.html#kontakt">Kontakt</a></li>
+    </ul>
+  </nav>
+
+  <!-- Die Karte. Alles darauf entsteht in js/multiversum.js: Die Einträge der
+       Geschichte liegen als Perlen auf einem Lichtfaden nach rechts, links
+       davon die Creator. Rundherum wird das All beim Hinsehen erfunden –
+       aus den Koordinaten berechnet, also unendlich groß und trotzdem beim
+       Zurückkommen wieder genau so, wie man es verlassen hat. -->
+  <main class="mv" id="mv">
+    <h1 class="sr-only">Das MVD-Multiversum</h1>
+    <canvas class="mv__canvas" id="mv-canvas" tabindex="0"
+            aria-label="Karte des MVD-Multiversums. Mit den Pfeiltasten bewegen, Plus und Minus zoomen, Enter öffnet, was in der Mitte liegt."></canvas>
+
+    <noscript>
+      <p class="mv-noscript">
+        Die Karte braucht JavaScript. Die ganze Geschichte gibt es auch als Text:
+        <a href="geschichte-v2.html#zeitleiste">zur Geschichte</a>.
+      </p>
+    </noscript>
+
+    <div class="mv-hud mv-hud--top">
+      <div class="mv-hud__box">
+        <p class="mv-hud__title">Multiversum</p>
+        <p class="mv-hud__pos" id="mv-pos">Ursprung</p>
+      </div>
+      <div class="mv-hud__box mv-hud__stats">
+        <p><span class="mv-hud__num" id="mv-found">0</span> entdeckt</p>
+        <p><span class="mv-hud__num" id="mv-story">0</span>/<span id="mv-story-total">0</span> Einträge</p>
+      </div>
+    </div>
+
+    <div class="mv-hud mv-hud--bottom" role="group" aria-label="Reisen">
+      <button class="mv-btn" id="mv-prev" type="button"><span aria-hidden="true">◀</span> Früher</button>
+      <button class="mv-btn mv-btn--home" id="mv-home" type="button">Ursprung</button>
+      <button class="mv-btn" id="mv-next" type="button">Später <span aria-hidden="true">▶</span></button>
+      <button class="mv-btn mv-btn--jump" id="mv-jump" type="button"><span>Zufall<span class="mv-btn__long">ssprung</span></span></button>
+    </div>
+
+    <div class="mv-zoom" role="group" aria-label="Zoom">
+      <button class="mv-btn mv-btn--icon" id="mv-zoom-in" type="button" aria-label="Hineinzoomen">+</button>
+      <button class="mv-btn mv-btn--icon" id="mv-zoom-out" type="button" aria-label="Herauszoomen">−</button>
+    </div>
+
+    <p class="mv-help" id="mv-help">
+      <span class="mv-help__desk">Ziehen zum Erkunden · Mausrad zoomt · Pfeiltasten oder WASD · Klick auf alles, was leuchtet</span>
+      <span class="mv-help__touch">Wischen zum Erkunden · zwei Finger zoomen · tipp auf alles, was leuchtet</span>
+    </p>
+
+    <aside class="mv-panel" id="mv-panel" hidden aria-labelledby="mv-panel-title">
+      <button class="mv-panel__close" id="mv-panel-close" type="button" aria-label="Schließen">×</button>
+      <div class="mv-panel__body" id="mv-panel-body"></div>
+    </aside>
+
+    <div class="mv-toast" id="mv-toast" role="status" aria-live="polite"></div>
+    <div class="mv-flash" id="mv-flash" aria-hidden="true"></div>
+    <p class="mv-legal">© 2026 MVD · Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>
+  </main>
+
+  <script src="js/main-v2.js"></script>
+  <script src="js/comic-art.js"></script>
+  <script src="js/story-data.js"></script>
+  <script src="js/multiversum.js"></script>
+</body>
+</html>
