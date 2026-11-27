@@ -83,8 +83,8 @@ def kopf(page, cur, v1, v2, ind):
     start_cur = ' aria-current="page"' if cur == "start" else ""
     return "\n".join([
         f'{ind}<header class="topbar" id="topbar">',
-        f'{ind}  <a class="topbar__brand" href="index.html" aria-label="MVD – zur Startseite">',
-        f'{ind}    <span class="hl">MVD</span>',
+        f'{ind}  <a class="topbar__brand" href="index.html" aria-label="MUDE – zur Startseite">',
+        f'{ind}    <span class="hl">MUDE</span>',
         f'{ind}  </a>',
         f'{ind}',
         f'{ind}  <nav class="topbar__nav" aria-label="Hauptmenü">',
@@ -126,8 +126,8 @@ def fuss(page, cur, v1, v2, ind):
         f'{ind}<footer class="footer">',
         f'{ind}  <div class="footer__inner">',
         f'{ind}    <div class="footer__col">',
-        f'{ind}      <p class="footer__brand"><span class="hl">MVD</span></p>',
-        f'{ind}      <p class="footer__note">Marvel vereinigt Deutschland – ein Fan-Projekt im Aufbau.</p>',
+        f'{ind}      <p class="footer__brand"><span class="hl">MUDE</span></p>',
+        f'{ind}      <p class="footer__note">Marvel Universe Deutsch – ein Fan-Projekt im Aufbau.</p>',
         f'{ind}    </div>',
         f'{ind}',
         f'{ind}    <div class="footer__col">',
@@ -146,7 +146,7 @@ def fuss(page, cur, v1, v2, ind):
         f'{ind}    </div>',
         f'{ind}  </div>',
         f'{ind}',
-        f'{ind}  <p class="footer__copyright">© 2026 MVD – Bastian Klaus &amp; LightningDart. Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>',
+        f'{ind}  <p class="footer__copyright">© 2026 MUDE – Bastian Klaus &amp; LightningDart. Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>',
         f'{ind}</footer>',
     ])
 

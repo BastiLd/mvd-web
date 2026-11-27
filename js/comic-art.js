@@ -50,7 +50,7 @@
   function range(r, a, b) { return a + r() * (b - a); }
 
   var PALETTES = [
-    ["#e2231a", "#fbbf24", "#0b1026", "#ffffff"], // MVD-Rot und Gold
+    ["#e2231a", "#fbbf24", "#0b1026", "#ffffff"], // MUDE-Rot und Gold
     ["#2563eb", "#7dd3fc", "#050a1c", "#f8fafc"], // Kobalt und Eis
     ["#7c3aed", "#f472b6", "#0d0520", "#fde68a"], // Violett und Pink
     ["#16a34a", "#a3e635", "#04140a", "#ecfccb"], // Grün
@@ -64,7 +64,7 @@
     "KABUMM!", "ZISCH!", "PENG!", "RUMMS!", "FLASH!", "WHAM!", "POW!", "SPLITTER!"];
 
   var LINES = ["Dann mach es.", "Was wäre, wenn …?", "Zusammen sind wir mehr!",
-    "Ein Spiegel – viele Welten.", "Jeder Splitter ein Creator.", "Marvel vereinigt Deutschland!",
+    "Ein Spiegel – viele Welten.", "Jeder Splitter ein Creator.", "Marvel Universe Deutsch!",
     "Tag 0: 31. August", "Die Wurzel ist Marvel Deutschland.", "Wir brauchen mehr Splitter!",
     "Nicht ersetzen – erweitern.", "Jeder behält seinen Kanal.", "Das Multiversum ist groß."];
 
@@ -388,7 +388,7 @@
       ctx.arc(cx, cy, R * (1 - rings * 0.2) + R * 0.05, 0, TAU);
       ctx.fill();
       if (r() < 0.5) {
-        comicText(ctx, "MVD", cx, cy + s * 0.01, s * 0.15, "#ffffff", "#05060c", 0);
+        comicText(ctx, "MUDE", cx, cy + s * 0.01, s * (rings > 3 ? 0.09 : 0.12), "#ffffff", "#05060c", 0);
       } else {
         burstPath(ctx, cx, cy, R * 0.32, R * 0.13, 5, function () { return 0.5; });
         ctx.fillStyle = "#ffffff";

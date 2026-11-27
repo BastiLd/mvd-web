@@ -66,7 +66,7 @@
     "Wolverine", "Storm", "Silver Surfer", "Howard the Duck", "Squirrel Girl"];
 
   var TWISTS = ["in Deutschland aufgewachsen wäre", "einen eigenen YouTube-Kanal hätte",
-    "den MVD-Discord moderieren würde", "jeden Montag ein News-Video drehen würde",
+    "den MUDE-Discord moderieren würde", "jeden Montag ein News-Video drehen würde",
     "statt eines Anzugs eine Lederhose trüge", "die Avengers in Berlin gegründet hätte",
     "in einer Bäckerei in München arbeiten würde", "vom Watcher als Praktikant eingestellt worden wäre",
     "auf Platin-Trophäen-Jagd wäre", "die Infinity-Steine als Sammelkarten tauschen würde",
@@ -84,7 +84,7 @@
     "Der Himmel ist dauerhaft lila.", "Die Sonne geht hier im Norden auf.",
     "Jeder Bewohner hat einen eigenen Discord-Server.", "Trailer erscheinen hier eine Woche früher.",
     "Comics sind hier Pflichtlektüre in der Schule.", "Es regnet gelegentlich Glassplitter – ganz ungefährlich.",
-    "Hier wurde MVD schon 1939 gegründet.", "Statt Autos fahren alle mit Gleitern.",
+    "Hier wurde MUDE schon 1939 gegründet.", "Statt Autos fahren alle mit Gleitern.",
     "Alle sprechen nur in Sprechblasen.", "Jeder Tag ist hier der 31. August.",
     "Die Schwerkraft macht montags Pause.", "Es gibt keine Spoiler. Niemand weiß, warum.",
     "Die Bäume wachsen nach unten.", "Hier hat jeder Kater eine Geheimidentität."];
@@ -103,7 +103,7 @@
     "Hat jemand unseren Watcher gesehen? Zuletzt am Rand des Multiversums beobachtet.",
     "Bitte keine Spoiler senden. Wir sind erst bei Phase 3.",
     "Wir suchen Creator! Bezahlung in Glassplittern.",
-    "Grüße an MVD! Euer Lichtfaden ist bis hierher zu sehen.",
+    "Grüße an MUDE! Euer Lichtfaden ist bis hierher zu sehen.",
     "Kann uns jemand erklären, was „Tag 0“ bedeutet?",
     "Notruf: Unser Spider-Man hat sich im eigenen Netz verfangen.",
     "Wir feiern heute den 31. August. Wie jeden Tag.",
@@ -156,19 +156,19 @@
   var CREATORS = [
     { id: "c-mittelkap7", name: "MittelKap7", role: "CEO & Gründer", x: -470, y: -360, hue: 140, letter: "M",
       handle: "@Kingisda", url: "https://www.youtube.com/@Kingisda",
-      bio: "Die Wurzel, aus der alles kommt. MittelKap7 hatte die Idee, Marvel-Creator zusammenzubringen, und hat sie so lange weitergetragen, bis daraus MVD wurde – und sucht jetzt die Leute, die als Nächstes dazugehören.",
+      bio: "Die Wurzel, aus der alles kommt. MittelKap7 hatte die Idee, Marvel-Creator zusammenzubringen, und hat sie so lange weitergetragen, bis daraus MUDE wurde – und sucht jetzt die Leute, die als Nächstes dazugehören.",
       sats: [{ name: "Platin-Trophäe", icon: "trophy", hue: 48, orbit: 1.9, speed: 0.45,
         text: "Eine Platin-Trophäe auf Umlaufbahn. Trophäen sammeln gehört bei MittelKap7 einfach dazu." }] },
     { id: "c-basti", name: "Basti", role: "CEO & COO · Technik", x: -510, y: 380, hue: 212, letter: "B",
       handle: "@LightningDart", url: "https://www.youtube.com/@LightningDart",
       bio: "Die Wurzel, die trägt. Basti baut und pflegt alles Technische – Websites, Discord-Bots, Struktur – und ist bei jeder Entscheidung dabei.",
       sats: [{ name: "Jarvis", icon: "bot", hue: 195, orbit: 1.8, speed: 0.5,
-          text: "Jarvis, einer der Discord-Bots von MVD. Meldet sich mit: „Alle Systeme bereit.“" },
+          text: "Jarvis, einer der Discord-Bots von MUDE. Meldet sich mit: „Alle Systeme bereit.“" },
         { name: "Ultron", icon: "bot", hue: 0, orbit: 2.4, speed: -0.33,
           text: "Ultron, der zweite Discord-Bot. Behauptet, nur ein harmloser Bot zu sein. Ehrlich." }] },
     { id: "c-montrigor", name: "Montrigor", role: "Der Funke", x: -1010, y: 10, hue: 275, letter: "M",
       img: "assets/images/montrigor-avatar.jpg", handle: "@Montrigor", url: "https://www.youtube.com/@Montrigor",
-      bio: "Die Wurzel, an der der Gedanke entstand. In Montrigors Marvel-Community kam zum ersten Mal die Idee auf, dass Creator gemeinsam mehr erreichen. Montrigor gehört nicht zu MVD – aber ohne diese Community gäbe es MVD nicht.",
+      bio: "Die Wurzel, an der der Gedanke entstand. In Montrigors Marvel-Community kam zum ersten Mal die Idee auf, dass Creator gemeinsam mehr erreichen. Montrigor gehört nicht zu MUDE – aber ohne diese Community gäbe es MUDE nicht.",
       sats: [{ name: "MFU-App", icon: "app", hue: 280, orbit: 1.9, speed: 0.38,
         text: "Ein kleines App-Symbol auf Umlaufbahn: die Marvel-Fan-Universe-App, über die alles angefangen hat." }] }
   ];
@@ -206,7 +206,7 @@
   fixed.push({ id: "erde-0815", type: "world", special: "0815", x: -8150, y: 4400, r: 46, hue: 90, kind: "terra",
     ring: false, tilt: 0, moons: [], inhabited: true, name: "Erde-0815", seed: 815 });
   fixed.push({ id: "tag0", type: "monument", x: 34650, y: 9350, r: 60, name: "Monument Tag 0", label: "31.08.",
-    text: "Ein Denkmal für den 31. August: 1939 wurde an diesem Tag Timely Publications gegründet, aus dem später Marvel Comics wurde – und 2026 wurden an diesem Tag alle MVD-Kanäle erstellt.", seed: 3108 });
+    text: "Ein Denkmal für den 31. August: 1939 wurde an diesem Tag Timely Publications gegründet, aus dem später Marvel Comics wurde – und 2026 wurden an diesem Tag alle MUDE-Kanäle erstellt.", seed: 3108 });
   fixed.push({ id: "timely", type: "monument", x: 20900, y: 42900, r: 60, name: "Timely-Leuchtturm", label: "1939",
     text: "Ein Leuchtturm aus dem Jahr 1939. Damals hieß Marvel noch Timely Publications. Das Licht ist bis zum Ursprung zu sehen – wenn man weiß, wo man hinschauen muss.", seed: 1939 });
   fixed.push({ id: "fragezeichen", type: "monument", x: future.x + 900, y: 160, r: 34, name: "Dein Eintrag?", label: "?",
@@ -215,8 +215,8 @@
     text: "Du hast den Rand gefunden. Er ist nur gemalt. Dahinter geht es einfach weiter – das Multiversum hört nirgends auf.", seed: 1e6 });
 
   // Ein kleines Schiff, das um den Ursprung kreist
-  var ship = { id: "mvd-1", type: "ship", x: 0, y: 0, r: 18, minZ: 0.45, name: "MVD-1",
-    text: "Das Testschiff von MVD. Fliegt seit dem ersten Website-Entwurf Runden um den Ursprung und wartet auf neue Creator, die mitfliegen.", seed: 11 };
+  var ship = { id: "mvd-1", type: "ship", x: 0, y: 0, r: 18, minZ: 0.45, name: "MUDE-1",
+    text: "Das Testschiff von MUDE. Fliegt seit dem ersten Website-Entwurf Runden um den Ursprung und wartet auf neue Creator, die mitfliegen.", seed: 11 };
   fixed.push(ship);
 
   var anchors = fixed.concat(storyNodes);
@@ -251,7 +251,7 @@
       kind: home ? "spiral" : (kindRoll < 0.62 ? "spiral" : (kindRoll < 0.84 ? "ellipse" : "irregular")),
       seed: Art.hash(gx, gy, 77)
     };
-    g.name = home ? "Heimatgalaxie MVD" : pick(r, GALAXY_A) + pick(r, GALAXY_B) + (r() < 0.4 ? " " + (2 + Math.floor(r() * 98)) : "");
+    g.name = home ? "Heimatgalaxie MUDE" : pick(r, GALAXY_A) + pick(r, GALAXY_B) + (r() < 0.4 ? " " + (2 + Math.floor(r() * 98)) : "");
     g.worlds = Math.round(800 + r() * 9000);
     galCache.set(key, g);
     if (galCache.size > 3000) { galCache.delete(galCache.keys().next().value); }
@@ -372,7 +372,7 @@
         o.name = "Fundstück";
       } else if (roll < 0.91) {
         o.type = "station"; o.r = 36; o.hue = 0;
-        o.name = "MVD-Außenposten " + (1 + (seed % 97));
+        o.name = "MUDE-Außenposten " + (1 + (seed % 97));
       } else if (roll < 0.94) {
         o.type = "join"; o.r = 52; o.hue = 0;
         o.name = "Dein Universum?";
@@ -817,7 +817,7 @@
     switch (o.type) {
       case "core":
         h += kicker("Der Ursprung") + title("Marvel Universe DE");
-        h += '<div class="mv-panel__text"><p>Ein Spiegel, viele Welten. MVD verbindet deutsche Marvel-Creator – ' +
+        h += '<div class="mv-panel__text"><p>Ein Spiegel, viele Welten. MUDE verbindet deutsche Marvel-Creator – ' +
              'jede und jeder behält den eigenen Kanal, zusammen wird alles größer.</p>' +
              '<p>Nach rechts läuft der Lichtfaden mit der ganzen Geschichte. Links warten die Creator. ' +
              'Zoom ganz weit hinaus, und du siehst ganze Galaxien – zoom ganz nah heran, und du findest Dinge, die man sonst übersieht.</p></div>';
@@ -1425,7 +1425,7 @@
       ctx.lineWidth = Math.max(1.5, R * 0.03);
       ctx.strokeStyle = "rgba(125,211,252,0.9)";
       ctx.beginPath(); ctx.arc(x, y, R * 0.85, 0, TAU); ctx.stroke();
-      emblem(x, y, R * 0.32, "MVD");
+      emblem(x, y, R * 0.32, "MUDE");
       if (cam.z > 2.6) {
         ctx.font = "600 " + Math.round(R * 0.045) + "px Barlow, sans-serif";
         ctx.textAlign = "center";
@@ -1721,9 +1721,9 @@
       ctx.beginPath(); ctx.arc(x, y, R * 0.36, 0, TAU); ctx.fill();
       if (R > 14) {
         ctx.fillStyle = "#fff";
-        ctx.font = Math.round(R * 0.2) + "px Anton, Impact, sans-serif";
+        ctx.font = Math.round(R * 0.17) + "px Anton, Impact, sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("MVD", x, y + 1);
+        ctx.fillText("MUDE", x, y + 1);
       }
       if (isHover || cam.z > 0.9) { label("Außenposten", x, y + R * 1.6, 14, "#fca5a5"); }
     },

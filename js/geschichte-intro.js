@@ -950,7 +950,7 @@
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(226, 236, 255, 0.85)";
     if ("letterSpacing" in ctx) { ctx.letterSpacing = Math.round(ts * 0.045) + "px"; }
-    ctx.fillText("MVD · MARVEL VEREINIGT DEUTSCHLAND", cx, ty + ts * 0.55, cw * 0.9);
+    ctx.fillText("MUDE · MARVEL UNIVERSE DEUTSCH", cx, ty + ts * 0.55, cw * 0.9);
     ctx.restore();
 
     var vg = ctx.createRadialGradient(cw / 2, ch / 2, m * 0.35, cw / 2, ch / 2, L * 0.72);

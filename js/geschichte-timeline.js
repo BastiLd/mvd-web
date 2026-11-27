@@ -4,7 +4,7 @@
    Links steht jeder Eintrag mit Datum, rechts der ganze Text.
 
      - Zeigen (Maus drauf oder per Tab hinspringen) markiert rechts die
-       passende Überschrift in MVD-Rot.
+       passende Überschrift in MUDE-Rot.
      - Ein Klick scrollt sanft zum Eintrag und lässt ihn kurz aufleuchten.
      - Beim Lesen wandert die Markierung links mit: der Eintrag, in dem man
        gerade ist, ist hervorgehoben, die schon gelesenen sind gedimmt.

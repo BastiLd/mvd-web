@@ -4,7 +4,7 @@
    Ein festes Canvas hinter der Seite: Sterne in drei Tiefen (wandern beim
    Scrollen verschieden schnell mit), ab und zu eine Sternschnuppe und ein
    paar Glassplitter, die langsam durchs Bild treiben und Licht fangen.
-   Sehr selten zieht ein winziges rotes MVD-Schiff vorbei.
+   Sehr selten zieht ein winziges rotes MUDE-Schiff vorbei.
 
    Spart Strom: läuft nur, solange der Tab sichtbar ist. Bei „Bewegung
    reduzieren“ wird einmal ein ruhiges Bild gezeichnet.
@@ -139,7 +139,7 @@
       ctx.stroke();
     }
 
-    // Easter Egg: das kleine rote MVD-Schiff
+    // Easter Egg: das kleine rote MUDE-Schiff
     nextShip -= dt;
     if (!ship && nextShip <= 0) {
       var dir = Math.random() < 0.5 ? 1 : -1;

@@ -1,6 +1,6 @@
 # MVD Web
 
-Website für MVD – Marvel vereinigt Deutschland. Reines HTML/CSS/JS, kein Build-Schritt,
+Website für MUDE – Marvel Universe Deutsch. Reines HTML/CSS/JS, kein Build-Schritt,
 läuft direkt über GitHub Pages.
 
 ## Drei Designs

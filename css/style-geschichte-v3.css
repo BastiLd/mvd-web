@@ -7,7 +7,7 @@
      .gt  Zeitleiste: links alle Einträge mit Datum, rechts der ganze Text
           (js/geschichte-timeline.js)
 
-   Die Seite ist dunkel wie das All. Rot bleibt die MVD-Farbe, dazu kommen
+   Die Seite ist dunkel wie das All. Rot bleibt die MUDE-Farbe, dazu kommen
    Eisblau und Gold aus dem What-If-Look der zerbrochenen Glassplitter.
    ========================================================================== */
 
@@ -591,7 +591,7 @@
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
 }
 
-/* Die Markierung: wie ein Textmarker in MVD-Rot. box-decoration-break sorgt
+/* Die Markierung: wie ein Textmarker in MUDE-Rot. box-decoration-break sorgt
    dafür, dass auch eine umbrochene Überschrift auf jeder Zeile markiert ist. */
 .g-entry__mark {
   padding: 0.02em 0.18em;
