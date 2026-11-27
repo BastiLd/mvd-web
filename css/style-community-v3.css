@@ -203,62 +203,125 @@
 
 .cm-point p { margin: 0; color: var(--v3-text); }
 
-/* ------------------------------------------------------------------ Bots */
+/* ------------------------------------------------------------------ Bots
+   Jede Karte: links eine eigene, bewegte Grafik (SVG), rechts der Text. */
 .cm-bots__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-  max-width: 860px;
-  margin: 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
 }
 
 .cm-bot {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  column-gap: 18px;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.4fr);
+  gap: 18px;
   align-items: center;
-  padding: 24px;
-  border-radius: 18px;
+  padding: 22px;
+  border-radius: 22px;
   overflow: hidden;
-  background: linear-gradient(155deg, rgba(22, 36, 86, 0.62), rgba(6, 8, 20, 0.92));
-  box-shadow: inset 0 0 0 1px var(--v3-glass), 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(155deg, rgba(22, 36, 86, 0.7), rgba(6, 8, 20, 0.94));
+  box-shadow: inset 0 0 0 1px var(--v3-glass), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 30px 70px rgba(0, 0, 0, 0.5);
+  isolation: isolate;
+}
+
+/* Lichtschein in der Farbe des Bots und ein feines Raster dahinter */
+.cm-bot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 22% 50%, var(--bot-glow) 0%, transparent 58%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 22px 100%;
+}
+
+/* Lichtstreifen, der langsam über die Karte zieht */
+.cm-bot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 0 42%, rgba(255, 255, 255, 0.1) 48%, transparent 54%);
+  transform: translateX(-100%);
+  animation: cmSheen 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cm-bot--ultron::after { animation-delay: -3.5s; }
+
+@keyframes cmSheen {
+  0%, 55% { transform: translateX(-100%); }
+  85%, 100% { transform: translateX(100%); }
+}
+
+.cm-bot__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 18px var(--bot-shadow));
+}
+
+.cm-spin { transform-origin: 100px 100px; animation: cmSpin 14s linear infinite; }
+.cm-spin--slow { animation-duration: 38s; }
+.cm-spin--rev { animation-duration: 22s; animation-direction: reverse; }
+.cm-pulse { transform-origin: 100px 100px; animation: cmPulse 2.6s ease-in-out infinite; }
+.cm-eyes { animation: cmEyes 3.4s ease-in-out infinite; }
+
+@keyframes cmPulse {
+  0%, 100% { transform: scale(0.86); opacity: 0.75; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes cmEyes {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #ef4444); }
+  46% { opacity: 1; }
+  50% { opacity: 0.35; }
+  54% { opacity: 1; filter: drop-shadow(0 0 14px #ef4444); }
+}
+
+.cm-bot__tag {
+  margin: 0 0 0.2em;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--v3-gold);
 }
 
 .cm-bot h3 {
-  grid-column: 2;
-  margin: 0;
+  margin: 0 0 0.2em;
   font-family: var(--font-comic);
-  font-size: 2rem;
+  font-size: clamp(2rem, 4vw, 2.8rem);
   letter-spacing: 0.05em;
+  line-height: 1;
   text-transform: none;
+  color: var(--bot-name);
+  text-shadow: 0 3px 0 rgba(3, 5, 13, 0.9), 0 0 24px var(--bot-shadow);
 }
 
-.cm-bot p { grid-column: 2; margin: 0.2em 0 0; color: var(--v3-muted); }
+.cm-bot p { margin: 0 0 0.6em; color: var(--v3-text); }
 
-.cm-bot__eye {
-  grid-row: 1 / span 2;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 12%, var(--eye) 22%, rgba(0, 0, 0, 0.2) 60%, transparent 70%);
-  box-shadow: 0 0 0 2px var(--eye-ring), 0 0 30px var(--eye);
-  animation: cmBlink 5s ease-in-out infinite;
+.cm-bot__fact {
+  margin: 0.8em 0 0 !important;
+  padding: 10px 12px;
+  border-left: 3px solid var(--bot-name);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.92rem;
+  color: var(--v3-muted) !important;
 }
 
-.cm-bot--jarvis { --eye: #38bdf8; --eye-ring: rgba(56, 189, 248, 0.6); }
-.cm-bot--jarvis h3 { color: #7dd3fc; }
-.cm-bot--ultron { --eye: #ef4444; --eye-ring: rgba(239, 68, 68, 0.6); }
-.cm-bot--ultron h3 { color: #fca5a5; }
-.cm-bot--ultron .cm-bot__eye { animation-delay: -2.3s; }
-
-@keyframes cmBlink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.1); }
-}
+.cm-bot--jarvis { --bot-glow: rgba(56, 189, 248, 0.22); --bot-shadow: rgba(56, 189, 248, 0.55); --bot-name: #7dd3fc; }
+.cm-bot--ultron { --bot-glow: rgba(239, 68, 68, 0.22); --bot-shadow: rgba(239, 68, 68, 0.55); --bot-name: #fca5a5; }
 
 .cm-bots .cm-note { text-align: center; margin-top: 18px; }
+
+@media (max-width: 520px) {
+  .cm-bot { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .cm-bot__art { max-width: 190px; margin: 0 auto; }
+  .cm-bot__fact { text-align: left; }
+}
 
 /* ----------------------------------------------------------------- Chips */
 .cm-chips {
@@ -347,6 +410,89 @@ a.cm-link:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 3px;
   .cm-sat svg { width: 20px; height: 20px; }
 }
 
+/* --------------------------------------------------------- Feinschliff */
+/* Die vier Punkte: Nummer in der Ecke, Glanz beim Darüberfahren */
+.cm-grid { counter-reset: punkt; }
+.cm-point { counter-increment: punkt; overflow: hidden; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.cm-point::before {
+  content: "0" counter(punkt);
+  position: absolute;
+  right: 14px;
+  bottom: -14px;
+  font-family: var(--font-comic);
+  font-size: 5rem;
+  line-height: 1;
+  color: rgba(125, 211, 252, 0.08);
+  pointer-events: none;
+}
+.cm-point__icon { width: 60px; height: 60px; border-radius: 18px; transform: rotate(-4deg); transition: transform 0.25s ease; }
+.cm-point__icon svg { width: 32px; height: 32px; }
+
+@media (hover: hover) {
+  .cm-point:hover {
+    transform: translateY(-6px) rotate(-0.5deg);
+    box-shadow: inset 0 0 0 2px var(--v3-ice), 0 34px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba(37, 99, 235, 0.3);
+  }
+  .cm-point:hover .cm-point__icon { transform: rotate(4deg) scale(1.08); }
+}
+
+/* Überschriften der Abschnitte bekommen eine leuchtende Linie */
+.cm-section .section-title::after {
+  content: "";
+  display: block;
+  width: min(220px, 50%);
+  height: 3px;
+  margin: 0.45em auto 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--v3-ice), var(--red), transparent);
+}
+
+/* Planet: Atmosphäre und zwei kleine Monde */
+.cm-planet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 8px 10px 22px rgba(186, 230, 253, 0.45), inset -14px -18px 34px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.cm-orbit::before,
+.cm-orbit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8fafc, #94a3b8 60%, #334155);
+  box-shadow: 0 0 12px rgba(226, 232, 240, 0.5);
+}
+.cm-orbit::before { width: 16px; height: 16px; margin: -8px; animation: cmMoon 11s linear infinite; }
+.cm-orbit::after { width: 9px; height: 9px; margin: -4.5px; animation: cmMoon 17s linear infinite reverse; --mr: 128px; }
+
+@keyframes cmMoon {
+  from { transform: rotate(0deg) translateX(var(--mr, 104px)) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(var(--mr, 104px)) rotate(-360deg); }
+}
+
+/* Kanäle: Pfeil und Farbschein der Plattform */
+a.cm-link { position: relative; padding-right: 44px; }
+a.cm-link::after {
+  content: "\203A";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-54%);
+  font-size: 1.8rem;
+  color: var(--v3-ice);
+  transition: transform 0.2s ease;
+}
+.cm-link__icon { box-shadow: 0 0 22px var(--b, transparent); }
+@media (hover: hover) { a.cm-link:hover::after { transform: translate(5px, -54%); } }
+
+/* Chips: leichtes Schweben */
+.cm-chips li { transition: transform 0.2s ease, background 0.2s ease; }
+@media (hover: hover) { .cm-chips li:hover { transform: translateY(-3px) rotate(-1.5deg); background: rgba(37, 99, 235, 0.45); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .cm-ring, .cm-sat i, .cm-planet::before, .cm-bot__eye { animation: none; }
+  .cm-ring, .cm-sat i, .cm-planet::before, .cm-spin, .cm-pulse, .cm-eyes, .cm-bot::after, .cm-orbit::before, .cm-orbit::after { animation: none; }
 }
