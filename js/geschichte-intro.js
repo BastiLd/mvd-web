@@ -39,6 +39,11 @@
   if (!track || !stage || !canvas) { return; }
   var skipEl = stage.querySelector(".gx__skip");
 
+  // Andockstelle für Seiten, die nach dem Intro weitermachen (Geschichte 2):
+  // window.MVDIntroHook = { introLength(), init(api), update(dt, t, q), layout(w, h),
+  //                         static(), keepScene: true }
+  var HOOK = window.MVDIntroHook || null;
+
   var TAU = Math.PI * 2;
   var rnd = Math.random; // bewusst echter Zufall: jeder Bruch sieht anders aus
   var Art = window.MVDComicArt;
@@ -305,6 +310,7 @@
     root.classList.remove("gx-gl", "gx-active");
     root.classList.add("gx-static");
     drawStatic();
+    if (HOOK && HOOK.static) { HOOK.static(); }
     var timer = 0;
     window.addEventListener("resize", function () {
       window.clearTimeout(timer);
@@ -1469,13 +1475,17 @@
     streaks.material.uniforms.uCamZ.value = camZ;
     streaks.visible = warp > 0.001;
 
-    // Ebenen über dem Bild
+    // Ebenen über dem Bild (mit Andockstelle bleibt die Szene am Ende stehen:
+    // kein weißer Blitz, kein Ausblenden)
+    var endFx = !(HOOK && HOOK.keepScene);
     setOpacity(hint, 1 - sstep(0.015, 0.05, q));
-    setOpacity(flashEl, 0.22 * band(0.044, 0.052, 0.06, 0.09, q) + band(0.9, 0.955, 0.958, 0.99, q));
-    setOpacity(fadeEl, sstep(0.965, 0.998, q));
+    setOpacity(flashEl, 0.22 * band(0.044, 0.052, 0.06, 0.09, q) + (endFx ? band(0.9, 0.955, 0.958, 0.99, q) : 0));
+    setOpacity(fadeEl, endFx ? sstep(0.965, 0.998, q) : 0);
     credits.forEach(function (c) { setOpacity(c.el, band(c.a, c.a + 0.025, c.b - 0.025, c.b, q), true); });
     stage.classList.toggle("is-aim", q < 0.06);
     if (skipEl) { skipEl.classList.toggle("is-hidden", q > 0.95); }
+
+    if (HOOK && HOOK.update) { HOOK.update(dt, t, q); }
   }
 
   /* ==========================================================================
@@ -1506,9 +1516,13 @@
       sizeMirror();
       regenerate(null);
     }
+    if (HOOK && HOOK.layout) { HOOK.layout(w, h); }
   }
 
-  function scrollLength() { return Math.max(1, track.offsetHeight - stage.offsetHeight); }
+  function scrollLength() {
+    if (HOOK && HOOK.introLength) { return Math.max(1, HOOK.introLength()); }
+    return Math.max(1, track.offsetHeight - stage.offsetHeight);
+  }
   function progress() {
     var r = track.getBoundingClientRect();
     return clamp(-r.top / scrollLength(), 0, 1);
@@ -1605,6 +1619,13 @@
   });
 
   /* -------------------------------------------------------------------- Los */
+  if (HOOK && HOOK.init) {
+    HOOK.init({
+      THREE: THREE, scene: scene, camera: camera, renderer: renderer, stage: stage, canvas: canvas,
+      track: track, imp: imp, tier: TIER, Art: Art, pointScale: pointScale,
+      getQ: function () { return q; }
+    });
+  }
   q = progress();
   maxQ = q;
   layout();

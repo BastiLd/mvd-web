@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Geschichte 2 – Die Splitter-Reise – MUDE (Marvel Universe Deutsch)</title>
+<meta name="description" content="Die Geschichte von Marvel Universe Deutsch als Reise: Der Spiegel zerbricht, du stürzt durch die Splitter bis zur MUDE-Erde – und erkundest jeden Eintrag als Splitter im All.">
+<meta name="theme-color" content="#04050c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MUDE">
+<meta property="og:title" content="Geschichte 2 – Die Splitter-Reise – MUDE">
+<meta property="og:description" content="Der Spiegel zerbricht, du stürzt bis zur MUDE-Erde – und erkundest jeden Eintrag als Splitter im All.">
+<meta property="og:url" content="https://bastild.github.io/mvd-web/geschichte2-v3.html">
+<meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style-v2.css">
+<link rel="stylesheet" href="css/style-v3.css">
+<link rel="stylesheet" href="css/style-geschichte-v3.css">
+<link rel="stylesheet" href="css/style-geschichte2-v3.css">
+<script>
+  document.documentElement.classList.add("js");
+  if (location.hash) {
+    document.documentElement.style.scrollBehavior = "auto";
+    addEventListener("load", function () {
+      setTimeout(function () { document.documentElement.style.scrollBehavior = ""; }, 1500);
+    });
+  }
+</script>
+</head>
+<body class="v3 page-geschichte page-geschichte2">
+
+  <!-- V3:KOPF:START -->
+  <header class="topbar" id="topbar">
+    <a class="topbar__brand" href="index.html" aria-label="MUDE – zur Startseite">
+      <span class="hl">MUDE</span>
+    </a>
+  
+    <nav class="topbar__nav" aria-label="Hauptmenü">
+      <a href="index.html#idee">Die Idee</a>
+      <a href="creator-v3.html">Für Creator</a>
+      <a href="community-v3.html">Community</a>
+      <a href="geschichte-v3.html">Geschichte</a>
+      <a href="geschichte2-v3.html" aria-current="page">Geschichte 2</a>
+      <a href="multiversum.html">Multiversum</a>
+      <a href="info-v3.html">Info</a>
+      <span class="vswitch" role="group" aria-label="Andere Designs"><a href="geschichte.html" title="Diese Seite im Design V1">V1</a><a href="geschichte-v2.html" title="Diese Seite im Design V2">V2</a></span>
+    </nav>
+  
+    <button id="menu-toggle" class="hamburger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+  
+  <nav id="menu" class="menu" hidden>
+    <ul>
+      <li><a href="index.html">Startseite</a></li>
+      <li><a href="index.html#idee">Die Idee</a></li>
+      <li><a href="creator-v3.html">Für Creator</a></li>
+      <li><a href="community-v3.html">Community</a></li>
+      <li><a href="geschichte-v3.html">Geschichte</a></li>
+      <li><a href="geschichte2-v3.html" aria-current="page">Geschichte 2</a></li>
+      <li><a href="multiversum.html">Multiversum</a></li>
+      <li><a href="info-v3.html">Info</a></li>
+      <li><a href="index.html#kontakt">Kontakt</a></li>
+      <li><a class="menu__version" href="geschichte.html">Design V1 ansehen</a></li>
+      <li><a class="menu__version" href="geschichte-v2.html">Design V2 ansehen</a></li>
+    </ul>
+  </nav>
+  <!-- V3:KOPF:END -->
+
+  <main>
+
+    <!-- Der Spiegel zerbricht (js/geschichte-intro.js), danach geht die Reise
+         weiter bis zur MUDE-Erde und zu den Splittern der Geschichte
+         (js/geschichte2.js). Die Höhe der Strecke setzt js/geschichte2.js. -->
+    <section class="gx g2" id="intro" aria-labelledby="gx-title">
+      <div class="gx__track" id="gx-track">
+        <div class="gx__stage" id="gx-stage">
+          <canvas class="gx__canvas" id="gx-canvas" aria-label="Die Geschichte als Reise durch Splitter. Scrollen fliegt von Eintrag zu Eintrag."></canvas>
+          <svg class="gx__cracks" id="gx-cracks" aria-hidden="true" focusable="false"></svg>
+
+          <div class="gx__intro">
+            <p class="gx__kicker">Geschichte · Version 2</p>
+            <h1 class="gx__title" id="gx-title">Die Splitter-Reise</h1>
+            <p class="gx__lockup">Marvel Universe Deutsch · MUDE</p>
+          </div>
+
+          <p class="gx__hint" id="gx-hint">
+            <span class="gx__hint-line">Scrolle, um den Spiegel zu zerbrechen</span>
+            <span class="gx__hint-sub">oder tipp auf die Stelle, an der er brechen soll</span>
+            <span class="gx__hint-arrow" aria-hidden="true"></span>
+          </p>
+
+          <div class="gx__credits" id="gx-credits" aria-hidden="true"></div>
+          <div class="gx__flash" id="gx-flash" aria-hidden="true"></div>
+          <div class="gx__fade" id="gx-fade" aria-hidden="true"></div>
+
+          <a class="gx__skip" href="#erde">Intro überspringen</a>
+
+          <!-- Nach dem Intro -->
+          <p class="g2-tip" id="g2-tip">
+            <span>Scrollen: weiter durch die Zeit</span>
+            <span>Ziehen: umsehen</span>
+            <span>Splitter anklicken: lesen</span>
+          </p>
+
+          <div class="g2-hud" id="g2-hud">
+            <button class="g2-btn" id="g2-prev" type="button" aria-label="Früherer Eintrag">‹</button>
+            <button class="g2-now" id="g2-now" type="button" title="Diesen Eintrag lesen">
+              <span class="g2-now__date" id="g2-now-date">Die Erde</span>
+              <span class="g2-now__title" id="g2-now-title">MUDE · Marvel Universe Deutsch</span>
+            </button>
+            <button class="g2-btn" id="g2-next" type="button" aria-label="Späterer Eintrag">›</button>
+            <button class="g2-btn g2-btn--text" id="g2-list-btn" type="button" aria-expanded="false" aria-controls="g2-list">Alle</button>
+            <button class="g2-btn g2-btn--text" id="g2-recenter" type="button" title="Zurück auf die Bahn">Mitte</button>
+            <button class="g2-btn g2-btn--text g2-only-touch" id="g2-move" type="button" aria-pressed="false">Frei bewegen</button>
+          </div>
+
+          <aside class="g2-panel" id="g2-panel" hidden aria-labelledby="g2-panel-title">
+            <button class="g2-panel__close" id="g2-panel-close" type="button" aria-label="Schließen">×</button>
+            <p class="g2-panel__date" id="g2-panel-date"></p>
+            <h2 class="g2-panel__title" id="g2-panel-title"></h2>
+            <div class="g2-panel__text" id="g2-panel-text"></div>
+            <div class="g2-panel__nav">
+              <button class="g2-btn g2-btn--text" id="g2-panel-prev" type="button">‹ Früher</button>
+              <a class="g2-panel__link" id="g2-panel-link" href="geschichte-v3.html">In der Textfassung</a>
+              <button class="g2-btn g2-btn--text" id="g2-panel-next" type="button">Später ›</button>
+            </div>
+          </aside>
+
+          <div class="g2-list" id="g2-list" hidden>
+            <div class="g2-list__head">
+              <h2 class="g2-list__heading">Alle Splitter</h2>
+              <button class="g2-panel__close" id="g2-list-close" type="button" aria-label="Liste schließen">×</button>
+            </div>
+            <ol class="g2-list__items" id="g2-list-items"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ohne WebGL (oder mit „Bewegung reduzieren“) gibt es die Reise nicht –
+         dann führt dieser Hinweis zur Textfassung. -->
+    <section class="g2-fallback" aria-labelledby="g2-fallback-title">
+      <h2 id="g2-fallback-title" class="section-title">Die Splitter-Reise braucht 3D</h2>
+      <p>
+        Dein Browser zeigt die 3D-Grafik gerade nicht an (oder „Bewegung reduzieren“ ist eingeschaltet).
+        Die ganze Geschichte gibt es trotzdem – Eintrag für Eintrag als Text.
+      </p>
+      <p><a class="btn btn--red" href="geschichte-v3.html#zeitleiste">Zur Geschichte als Text</a></p>
+    </section>
+
+    <!-- Die Vorgeschichte (steht in geschichte-v3.html außerhalb der erzeugten
+         Einträge, deshalb hier als Vorlage für js/geschichte2.js) -->
+    <template id="g2-vorgeschichte" data-teaser="Seit 6. März 2022 ist MittelKap7 in der Marvel-Community des YouTubers Montrigor zu Hause – einer von denen, die von Anfang an dabei waren und über die Jahre nie weg waren.">
+      <p>Seit 6. März 2022 ist MittelKap7 in der Marvel-Community des YouTubers Montrigor zu Hause – einer von denen, die von Anfang an dabei waren und über die Jahre nie weg waren. Zwischen Spieletipps, Trailer-Diskussionen und Neujahrsgrüßen entstand dort eine Beobachtung, die ihn nicht mehr losließ: Deutsche Marvel-Creator machen fast alle dasselbe – nur jeder für sich allein.</p>
+    </template>
+
+  </main>
+
+  <!-- V3:FUSS:START -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col">
+        <p class="footer__brand"><span class="hl">MUDE</span></p>
+        <p class="footer__note">Marvel Universe Deutsch – ein Fan-Projekt im Aufbau.</p>
+      </div>
+  
+      <div class="footer__col">
+        <h4>Social Media</h4>
+        <div class="footer__social">
+        <a class="social-icon" data-brand="youtube" href="https://www.youtube.com/@MarvelUniverseDE" target="_blank" rel="noopener" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.6V8.4l6.3 3.6z"/></svg><span class="sr-only">YouTube</span></a>
+        <a class="social-icon" data-brand="twitch" href="https://www.twitch.tv/marveluniversede" target="_blank" rel="noopener" title="Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg><span class="sr-only">Twitch</span></a>
+        <span class="social-icon social-icon--soon" data-brand="discord" title="Discord – der Link folgt nach dem Trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a13.5 13.5 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-5 1.4C.5 9 0 13.3.3 17.6a19.9 19.9 0 0 0 6 3l1.2-1.7c-.7-.3-1.3-.6-1.9-1l.5-.3a14.2 14.2 0 0 0 12 0l.5.3c-.6.4-1.2.7-1.9 1l1.2 1.7a19.9 19.9 0 0 0 6-3c.4-5-.5-9.2-3.6-13.2zM8.1 15c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4S9.3 15 8.1 15zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg><span class="sr-only">Discord – der Link folgt nach dem Trailer</span></span>
+        <a class="social-icon" data-brand="instagram" href="https://www.instagram.com/marvel.universede/" target="_blank" rel="noopener" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg><span class="sr-only">Instagram</span></a>
+        <a class="social-icon" data-brand="tiktok" href="https://www.tiktok.com/@marveluniversede" target="_blank" rel="noopener" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tt tt--cyan" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path class="tt tt--magenta" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path class="tt tt--main" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/></svg><span class="sr-only">TikTok</span></a>
+        <a class="social-icon" data-brand="x" href="https://x.com/MarvelUniversDE" target="_blank" rel="noopener" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.5L23 21.7h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2.3h7l4.8 6.4zm-1.2 17.4h1.9L7.1 4.2H5z"/></svg><span class="sr-only">X</span></a>
+        </div>
+        <p class="footer__note">Discord folgt nach dem Trailer</p>
+      </div>
+  
+      <div class="footer__col">
+        <h4>Links</h4>
+        <ul class="footer__links">
+          <li><a href="index.html">Startseite</a></li>
+          <li><a href="creator-v3.html">Für Creator</a></li>
+          <li><a href="community-v3.html">Community</a></li>
+          <li><a href="geschichte-v3.html">Geschichte</a></li>
+          <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
+          <li><a href="multiversum.html">Multiversum</a></li>
+          <li><a href="info-v3.html">Info</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+          <li><a href="geschichte.html">Design V1</a></li>
+          <li><a href="geschichte-v2.html">Design V2</a></li>
+        </ul>
+      </div>
+    </div>
+  
+    <p class="footer__copyright">© 2026 MUDE – Bastian Klaus &amp; LightningDart. Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>
+  </footer>
+  <!-- V3:FUSS:END -->
+
+  <script src="js/main-v2.js"></script>
+  <script src="js/icon-colors.js"></script>
+  <script src="js/comic-art.js"></script>
+  <script src="js/story-data.js"></script>
+
+  <!-- Three.js von einem festen, versionsgebundenen Stand. Fällt der Abruf
+       aus, setzt onerror ein Merkmal – dann erscheint der Hinweis zur Textfassung. -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"
+          onerror="document.documentElement.classList.add('no-three')"></script>
+  <script src="js/geschichte2.js"></script>
+  <script src="js/geschichte-intro.js"></script>
+</body>
+</html>
