@@ -336,9 +336,9 @@
 
   var TIER = pickTier();
   var Q = [
-    { shards: 60, heroes: 6, stars: 1500, dust: 1000, streaks: 260, dpr: 1.25, atlas: 1024, mirror: 1280 },
-    { shards: 92, heroes: 8, stars: 2800, dust: 1900, streaks: 420, dpr: 1.6, atlas: 2048, mirror: 1700 },
-    { shards: 128, heroes: 9, stars: 4400, dust: 3200, streaks: 640, dpr: 2, atlas: 2048, mirror: 2048 }
+    { shards: 84, heroes: 6, stars: 1500, dust: 1000, streaks: 260, dpr: 1.25, atlas: 1024, mirror: 1280 },
+    { shards: 128, heroes: 8, stars: 2800, dust: 1900, streaks: 420, dpr: 1.6, atlas: 2048, mirror: 1700 },
+    { shards: 176, heroes: 9, stars: 4400, dust: 3200, streaks: 640, dpr: 2, atlas: 2048, mirror: 2048 }
   ][TIER];
 
   var renderer;
@@ -384,11 +384,15 @@
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 700);
   var D = 5 / Math.tan((FOV * Math.PI) / 360); // aus diesem Abstand ist der Spiegel 10 Einheiten hoch
-  var OVERSCAN = 1.1;
+  // Der Spiegel ist deutlich größer als das Bild: Trifft der Riss den Rand,
+  // fliegt die Kamera dorthin – und auch dort liegen ringsum noch Splitter.
+  // Gestaltet (Titelbild, Schrift) wird nur der innere Kasten LAYOUT.
+  var OVERSCAN = 1.8, LAYOUT = 1.1;
   var MH = 10 * OVERSCAN, MW = MH;
+  var VW = 10, VH = 10; // so viel sieht man am Anfang
   var aspect = 1, lastAspect = 0;
   var imp = { x: 0, y: 0 };
-  var maxDist = 1;
+  var maxDist = 1, refDist = 1;
   var THICK = 0.045;
 
   var group = new THREE.Group();
@@ -871,7 +875,9 @@
   }
 
   function sizeMirror() {
-    var long = Q.mirror;
+    // Q.mirror gilt für den sichtbaren Kasten; der ganze Spiegel ist größer.
+    var maxTex = Math.min(4096, (renderer.capabilities && renderer.capabilities.maxTextureSize) || 4096);
+    var long = Math.min(maxTex, Math.round((Q.mirror * OVERSCAN) / LAYOUT));
     var w = aspect >= 1 ? long : Math.round(long * aspect);
     var h = aspect >= 1 ? Math.round(long / aspect) : long;
     if (mirrorCanvas.width !== w || mirrorCanvas.height !== h || !mirrorTex) {
@@ -888,29 +894,42 @@
 
   function drawMirror() {
     var cw = mirrorCanvas.width, ch = mirrorCanvas.height, ctx = mirrorCtx;
-    var land = cw >= ch, m = Math.min(cw, ch), L = Math.max(cw, ch);
+    // Innerer Kasten = das, was man am Anfang sieht (plus etwas Rand).
+    var kf = LAYOUT / OVERSCAN;
+    var bw = cw * kf, bh = ch * kf, ox = (cw - bw) / 2, oy = (ch - bh) / 2;
+    var land = bw >= bh, m = Math.min(bw, bh), L = Math.max(bw, bh), LF = Math.max(cw, ch);
     var r = Art.rng((rnd() * 4294967296) >>> 0);
 
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
-    var g = ctx.createRadialGradient(cw * 0.5, ch * 0.4, 0, cw * 0.5, ch * 0.4, L * 0.75);
+    var gx0 = ox + bw * 0.5, gy0 = oy + bh * 0.4, gR = LF * 0.8;
+    var g = ctx.createRadialGradient(gx0, gy0, 0, gx0, gy0, gR);
     g.addColorStop(0, "#1a2a6c");
-    g.addColorStop(0.45, "#080e2c");
-    g.addColorStop(1, "#020309");
+    g.addColorStop(Math.min(0.9, (L * 0.75 * 0.45) / gR), "#080e2c");
+    g.addColorStop(Math.min(0.95, (L * 0.75) / gR), "#03050f");
+    g.addColorStop(1, "#070b22");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, cw, ch);
 
     ctx.globalCompositeOperation = "lighter";
-    [[0.16, 0.24, "37,99,235", 0.5], [0.86, 0.2, "124,58,237", 0.42], [0.5, 0.38, "251,146,60", 0.26],
-     [0.18, 0.86, "226,35,26", 0.34], [0.84, 0.82, "56,189,248", 0.34]].forEach(function (c) {
-      var x = cw * c[0] + (r() - 0.5) * cw * 0.14;
-      var y = ch * c[1] + (r() - 0.5) * ch * 0.14;
+    var blobs = [[0.16, 0.24, "37,99,235", 0.5], [0.86, 0.2, "124,58,237", 0.42], [0.5, 0.38, "251,146,60", 0.26],
+      [0.18, 0.86, "226,35,26", 0.34], [0.84, 0.82, "56,189,248", 0.34]];
+    // Draußen, wo man nur hinkommt, wenn der Riss am Rand liegt: weitere Nebel
+    var outer = ["37,99,235", "124,58,237", "56,189,248", "226,35,26", "251,146,60", "34,211,238"];
+    for (var b = 0; b < 9; b++) {
+      var bx = r() * (1 / kf) - (1 / kf - 1) / 2, by = r() * (1 / kf) - (1 / kf - 1) / 2;
+      if (bx > 0.05 && bx < 0.95 && by > 0.05 && by < 0.95) { b--; continue; }
+      blobs.push([bx, by, outer[Math.floor(r() * outer.length)], 0.22 + r() * 0.2]);
+    }
+    blobs.forEach(function (c) {
+      var x = ox + bw * c[0] + (r() - 0.5) * bw * 0.14;
+      var y = oy + bh * c[1] + (r() - 0.5) * bh * 0.14;
       var rad = m * (0.45 + r() * 0.35);
       var gg = ctx.createRadialGradient(x, y, 0, x, y, rad);
       gg.addColorStop(0, "rgba(" + c[2] + "," + c[3] + ")");
       gg.addColorStop(1, "rgba(" + c[2] + ",0)");
       ctx.fillStyle = gg;
-      ctx.fillRect(0, 0, cw, ch);
+      ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
     });
 
     var count = Math.round((cw * ch) / 4200);
@@ -922,9 +941,9 @@
     }
     ctx.globalCompositeOperation = "source-over";
 
-    var cx = cw / 2;
-    var size = land ? ch * 0.54 : cw * 0.92;
-    var cy = ch * (land ? 0.335 : 0.37);
+    var cx = ox + bw / 2;
+    var size = land ? bh * 0.54 : bw * 0.92;
+    var cy = oy + bh * (land ? 0.335 : 0.37);
     if (poster) {
       var tmp = document.createElement("canvas");
       tmp.width = tmp.height = Math.max(2, Math.round(size));
@@ -938,24 +957,28 @@
       tc.fillRect(0, 0, tmp.width, tmp.height);
       ctx.drawImage(tmp, cx - tmp.width / 2, cy - tmp.height / 2);
     } else {
-      comicTitle(ctx, "MARVEL UNIVERSE DE", cx, cy + m * 0.05, land ? ch * 0.13 : cw * 0.12, cw * 0.86);
+      comicTitle(ctx, "MARVEL UNIVERSE DE", cx, cy + m * 0.05, land ? bh * 0.13 : bw * 0.12, bw * 0.86);
     }
 
-    var ts = land ? ch * 0.125 : cw * 0.15;
-    var ty = land ? ch * 0.745 : ch * 0.66;
-    comicTitle(ctx, "DIE GESCHICHTE", cx, ty, ts, cw * 0.88);
+    var ts = land ? bh * 0.125 : bw * 0.15;
+    var ty = oy + (land ? bh * 0.745 : bh * 0.66);
+    comicTitle(ctx, "DIE GESCHICHTE", cx, ty, ts, bw * 0.88);
 
     ctx.save();
     ctx.font = "600 " + Math.round(ts * 0.2) + "px Barlow, Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(226, 236, 255, 0.85)";
     if ("letterSpacing" in ctx) { ctx.letterSpacing = Math.round(ts * 0.045) + "px"; }
-    ctx.fillText("MUDE · MARVEL UNIVERSE DEUTSCH", cx, ty + ts * 0.55, cw * 0.9);
+    ctx.fillText("MUDE · MARVEL UNIVERSE DEUTSCH", cx, ty + ts * 0.55, bw * 0.9);
     ctx.restore();
 
-    var vg = ctx.createRadialGradient(cw / 2, ch / 2, m * 0.35, cw / 2, ch / 2, L * 0.72);
+    // Vignette wie bisher am Rand des sichtbaren Kastens; weiter draußen
+    // wird es kaum dunkler, damit die Splitter dort nicht schwarz wirken.
+    var vR = LF * 0.8, v0 = m * 0.35;
+    var vg = ctx.createRadialGradient(cx, oy + bh / 2, v0, cx, oy + bh / 2, vR);
     vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(2,3,10,0.7)");
+    vg.addColorStop(clamp((L * 0.72 - v0) / (vR - v0), 0.05, 0.95), "rgba(2,3,10,0.6)");
+    vg.addColorStop(1, "rgba(2,3,10,0.66)");
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, cw, ch);
 
@@ -1129,6 +1152,9 @@
     cells.forEach(function (c) {
       c.poly.forEach(function (p) { maxDist = Math.max(maxDist, Math.hypot(p[0] - imp.x, p[1] - imp.y)); });
     });
+    // Zeitplan wie bei einem Spiegel in Bildgröße: was weiter draußen liegt,
+    // reißt und fliegt einfach etwas später.
+    refDist = Math.max(0.5, Math.hypot(VW * LAYOUT / 2 + Math.abs(imp.x), VH * LAYOUT / 2 + Math.abs(imp.y)));
 
     // Die großen Splitter, die später dicht an der Kamera vorbeifliegen
     var big = cells.map(function (c, i) { return i; })
@@ -1140,7 +1166,7 @@
       var R = 0.05;
       c.poly.forEach(function (p) { R = Math.max(R, Math.hypot(p[0] - c.cx, p[1] - c.cy)); });
       var ex = c.cx - imp.x, ey = c.cy - imp.y;
-      var d = Math.hypot(ex, ey) / maxDist;
+      var d = Math.hypot(ex, ey) / refDist;
       var heroIdx = heroes.indexOf(i);
       var fa = rnd() * Math.PI, ta = rnd() * TAU;
       var spin = randomAxis();
@@ -1283,11 +1309,11 @@
   /* ------------------------------------------------------------ Neu brechen */
   function regenerate(at) {
     if (at) {
-      imp.x = clamp(at.x, -MW * 0.45, MW * 0.45);
-      imp.y = clamp(at.y, -MH * 0.45, MH * 0.45);
+      imp.x = clamp(at.x, -VW * 0.5, VW * 0.5);
+      imp.y = clamp(at.y, -VH * 0.5, VH * 0.5);
     } else {
-      imp.x = (rnd() - 0.5) * MW * 0.62;
-      imp.y = (rnd() - 0.5) * MH * 0.5;
+      imp.x = (rnd() - 0.5) * VW * 0.68;
+      imp.y = (rnd() - 0.5) * VH * 0.55;
     }
     rollDir = rnd() < 0.5 ? -1 : 1;
     swayPhase = rnd() * TAU;
@@ -1378,7 +1404,8 @@
     shardMat.uniforms.uTime.value = t;
     shardMat.uniforms.uEdge.value = sstep(0.15, 0.25, q) * (1 - 0.4 * sstep(0.55, 0.75, q));
     shardMat.uniforms.uSheen.value = 0.12 + 0.3 * (1 - sstep(0.03, 0.1, q));
-    crackMat.uniforms.uR.value = maxDist * 1.02 * sstep(0.045, 0.16, q);
+    // Die Rissfront läuft so schnell wie früher und erreicht trotzdem den ganzen Spiegel.
+    crackMat.uniforms.uR.value = maxDist * 1.02 * sstep(0.045, 0.045 + (0.115 * maxDist) / refDist, q);
     var crackAlpha = sstep(0.04, 0.05, q) * (1 - sstep(0.17, 0.24, q));
     crackMat.uniforms.uAlpha.value = crackAlpha;
     if (crackMesh) { crackMesh.visible = crackAlpha > 0.001; }
@@ -1473,6 +1500,8 @@
       lastAspect = aspect;
       MH = 10 * OVERSCAN;
       MW = MH * aspect;
+      VH = 10;
+      VW = 10 * aspect;
       backPlane.scale.set(MW * 1.8, MH * 1.8, 1);
       sizeMirror();
       regenerate(null);
