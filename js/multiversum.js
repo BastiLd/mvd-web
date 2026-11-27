@@ -155,7 +155,7 @@
 
   var CREATORS = [
     { id: "c-mittelkap7", name: "MittelKap7", role: "CEO & Gründer", x: -470, y: -360, hue: 140, letter: "M",
-      handle: "@Kingisda", url: "https://www.youtube.com/@Kingisda",
+      handle: "@Kingisda", url: "https://www.youtube.com/@Kingisda", discord: "https://discord.gg/z83sCuQSdT",
       bio: "Die Wurzel, aus der alles kommt. MittelKap7 hatte die Idee, Marvel-Creator zusammenzubringen, und hat sie so lange weitergetragen, bis daraus MUDE wurde – und sucht jetzt die Leute, die als Nächstes dazugehören.",
       sats: [{ name: "Platin-Trophäe", icon: "trophy", hue: 48, orbit: 1.9, speed: 0.45,
         text: "Eine Platin-Trophäe auf Umlaufbahn. Trophäen sammeln gehört bei MittelKap7 einfach dazu." }] },
@@ -822,7 +822,8 @@
              '<p>Nach rechts läuft der Lichtfaden mit der ganzen Geschichte. Links warten die Creator. ' +
              'Zoom ganz weit hinaus, und du siehst ganze Galaxien – zoom ganz nah heran, und du findest Dinge, die man sonst übersieht.</p></div>';
         h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="story0">Geschichte entlangfliegen</button>' +
-             '<a class="btn btn--ghost" href="geschichte-v3.html#zeitleiste">Als Text lesen</a></p>';
+             '<a class="btn btn--ghost" href="geschichte-v3.html#zeitleiste">Als Text lesen</a>' +
+             '<a class="btn btn--discord" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">Zum MUDE-Discord</a></p>';
         break;
 
       case "creator":
@@ -830,7 +831,8 @@
         if (o.img) { h += '<img class="mv-panel__avatar" src="' + esc(o.img) + '" alt="Kanalbild von ' + esc(o.name) + '" width="96" height="96">'; }
         h += title(o.name) + para(o.bio);
         h += '<p class="mv-panel__note">Tipp: Zoom nah heran – um ' + esc(o.name) + ' kreist etwas.</p>';
-        h += '<p class="mv-panel__actions"><a class="btn btn--red" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.handle) + " auf YouTube</a></p>";
+        h += '<p class="mv-panel__actions"><a class="btn btn--red" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.handle) + " auf YouTube</a>" +
+             (o.discord ? '<a class="btn btn--discord" href="' + esc(o.discord) + '" target="_blank" rel="noopener">Sein Discord-Server</a>' : "") + "</p>";
         break;
 
       case "satellite":

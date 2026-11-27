@@ -188,7 +188,7 @@
 }
 
 .sx-on .vhero__frame {
-  width: max(200px, min(78vmin, 560px, calc(var(--sx-vh, 100vh) - 380px)));
+  width: max(200px, min(78vmin, 560px, calc(var(--sx-vh, 100vh) - 300px)));
 }
 
 .sx-grow { position: relative; transform-origin: 50% 100%; }
