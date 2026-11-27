@@ -18,43 +18,50 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Barlow:wght@400;500;600;700&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style-v2.css">
+<link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/style-multiversum.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
 </head>
-<body class="page-mv">
+<body class="v3 page-mv">
 
-  <header class="topbar is-stuck" id="topbar">
-    <a class="topbar__brand" href="v2.html">
+  <!-- V3:KOPF:START -->
+  <header class="topbar" id="topbar">
+    <a class="topbar__brand" href="index.html" aria-label="MVD – zur Startseite">
       <span class="hl">MVD</span>
     </a>
-
-    <nav class="topbar__nav">
-      <a href="v2.html#idee">Die Idee</a>
-      <a href="creator-v2.html">Für Creator</a>
-      <a href="v2.html#community">Community</a>
-      <a href="geschichte-v2.html">Geschichte</a>
+  
+    <nav class="topbar__nav" aria-label="Hauptmenü">
+      <a href="index.html#idee">Die Idee</a>
+      <a href="creator-v3.html">Für Creator</a>
+      <a href="index.html#community">Community</a>
+      <a href="geschichte-v3.html">Geschichte</a>
       <a href="multiversum.html" aria-current="page">Multiversum</a>
-      <a href="info-v2.html">Info</a>
+      <a href="info-v3.html">Info</a>
+      <span class="vswitch" role="group" aria-label="Andere Designs"><a href="v1.html" title="Diese Seite im Design V1">V1</a><a href="v2.html" title="Diese Seite im Design V2">V2</a></span>
     </nav>
-
+  
     <button id="menu-toggle" class="hamburger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
       <span></span><span></span><span></span>
     </button>
   </header>
-
+  
   <nav id="menu" class="menu" hidden>
     <ul>
-      <li><a href="v2.html">Startseite</a></li>
-      <li><a href="creator-v2.html">Für Creator</a></li>
-      <li><a href="v2.html#community">Community</a></li>
-      <li><a href="geschichte-v2.html">Geschichte</a></li>
+      <li><a href="index.html">Startseite</a></li>
+      <li><a href="index.html#idee">Die Idee</a></li>
+      <li><a href="creator-v3.html">Für Creator</a></li>
+      <li><a href="index.html#community">Community</a></li>
+      <li><a href="geschichte-v3.html">Geschichte</a></li>
       <li><a href="multiversum.html" aria-current="page">Multiversum</a></li>
-      <li><a href="info-v2.html">Info</a></li>
-      <li><a href="v2.html#kontakt">Kontakt</a></li>
+      <li><a href="info-v3.html">Info</a></li>
+      <li><a href="index.html#kontakt">Kontakt</a></li>
+      <li><a class="menu__version" href="v1.html">Design V1 ansehen</a></li>
+      <li><a class="menu__version" href="v2.html">Design V2 ansehen</a></li>
     </ul>
   </nav>
+  <!-- V3:KOPF:END -->
 
   <!-- Die Karte. Alles darauf entsteht in js/multiversum.js: Die Einträge der
        Geschichte liegen als Perlen auf einem Lichtfaden nach rechts, links
@@ -69,7 +76,7 @@
     <noscript>
       <p class="mv-noscript">
         Die Karte braucht JavaScript. Die ganze Geschichte gibt es auch als Text:
-        <a href="geschichte-v2.html#zeitleiste">zur Geschichte</a>.
+        <a href="geschichte-v3.html#zeitleiste">zur Geschichte</a>.
       </p>
     </noscript>
 

@@ -360,7 +360,7 @@
              '<p>Nach rechts läuft der Lichtfaden mit der ganzen Geschichte. Links warten die Creator. ' +
              'Und überall sonst: Welten, die noch niemand gesehen hat.</p></div>';
         h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="story0">Geschichte entlangfliegen</button>' +
-             '<a class="btn btn--ghost" href="geschichte-v2.html#zeitleiste">Als Text lesen</a></p>';
+             '<a class="btn btn--ghost" href="geschichte-v3.html#zeitleiste">Als Text lesen</a></p>';
         break;
 
       case "creator":
@@ -378,7 +378,7 @@
         h += '<p class="mv-panel__actions">' +
              (o.index > 0 ? '<button class="btn btn--ghost" type="button" data-go="prev">◀ Früher</button>' : "") +
              (o.index < storyNodes.length - 1 ? '<button class="btn btn--red" type="button" data-go="next">Später ▶</button>' : "") +
-             '<a class="btn btn--ghost" href="geschichte-v2.html#' + esc(o.id) + '">Auf der Geschichte-Seite</a></p>';
+             '<a class="btn btn--ghost" href="geschichte-v3.html#' + esc(o.id) + '">Auf der Geschichte-Seite</a></p>';
         break;
 
       case "future":
@@ -386,7 +386,7 @@
         h += '<h2 class="mv-panel__title" id="mv-panel-title" tabindex="-1">Fortsetzung folgt</h2>';
         h += '<div class="mv-panel__text"><p>Die nächsten Kapitel werden gerade geschrieben. Jeder Creator, der dazukommt, ' +
              'verlängert den Faden ein Stück.</p></div>';
-        h += '<p class="mv-panel__actions"><a class="btn btn--red" href="creator-v2.html">Für Creator</a>' +
+        h += '<p class="mv-panel__actions"><a class="btn btn--red" href="creator-v3.html">Für Creator</a>' +
              '<button class="btn btn--ghost" type="button" data-go="home">Zurück zum Ursprung</button></p>';
         break;
 
@@ -414,7 +414,7 @@
           h += '<blockquote class="mv-panel__quote">' + esc(quote) + "</blockquote>";
           h += '<div class="mv-panel__text"><p>Aus dem Eintrag „' + esc(e.title) + "“.</p></div>";
           h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="entry:' + o.entry + '">Zum Eintrag fliegen</button>' +
-               '<a class="btn btn--ghost" href="geschichte-v2.html#' + esc(e.id) + '">Ganzen Eintrag lesen</a></p>';
+               '<a class="btn btn--ghost" href="geschichte-v3.html#' + esc(e.id) + '">Ganzen Eintrag lesen</a></p>';
         } else {
           h += '<h2 class="mv-panel__title" id="mv-panel-title" tabindex="-1">Ein leerer Splitter</h2>';
         }
@@ -453,7 +453,7 @@
         h += '<h2 class="mv-panel__title" id="mv-panel-title" tabindex="-1">Dein Universum?</h2>';
         h += '<div class="mv-panel__text"><p>Du machst selbst Marvel-Content? Hier ist noch Platz für deinen Splitter – ' +
              "dein Kanal bleibt deiner, zusammen wird alles größer.</p></div>";
-        h += '<p class="mv-panel__actions"><a class="btn btn--red" href="creator-v2.html">So funktioniert es</a></p>';
+        h += '<p class="mv-panel__actions"><a class="btn btn--red" href="creator-v3.html">So funktioniert es</a></p>';
         break;
 
       case "watcher":

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Geschichte – MVD (Marvel vereinigt Deutschland)</title>
+<meta name="description" content="Wie Marvel Universe DE entstanden ist: die ganze Geschichte von der ersten Idee im Januar 2026 bis zum Start – Eintrag für Eintrag.">
+<meta name="theme-color" content="#04050c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MVD">
+<meta property="og:title" content="Geschichte – MVD">
+<meta property="og:description" content="Wie Marvel Universe DE entstanden ist: die ganze Geschichte von der ersten Idee bis zum Start.">
+<meta property="og:url" content="https://bastild.github.io/mvd-web/geschichte-v3.html">
+<meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Barlow:wght@400;500;600;700&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style-v2.css">
+<link rel="stylesheet" href="css/style-v3.css">
+<link rel="stylesheet" href="css/style-geschichte-v3.css">
+<script>
+  document.documentElement.classList.add("js");
+  /* Direktlink wie #tag-2026-01-09? Dann ohne Gleiten hinspringen – das Intro
+     darüber ist mehrere Bildschirme hoch, eine Gleitfahrt würde mitten darin
+     hängen bleiben. Nach dem Laden ist das sanfte Scrollen wieder an. */
+  if (location.hash) {
+    document.documentElement.style.scrollBehavior = "auto";
+    addEventListener("load", function () {
+      setTimeout(function () { document.documentElement.style.scrollBehavior = ""; }, 1500);
+    });
+  }
+</script>
+</head>
+<body class="v3 page-geschichte">
+
+  <!-- V3:KOPF:START -->
+  <header class="topbar" id="topbar">
+    <a class="topbar__brand" href="index.html" aria-label="MVD – zur Startseite">
+      <span class="hl">MVD</span>
+    </a>
+  
+    <nav class="topbar__nav" aria-label="Hauptmenü">
+      <a href="index.html#idee">Die Idee</a>
+      <a href="creator-v3.html">Für Creator</a>
+      <a href="index.html#community">Community</a>
+      <a href="geschichte-v3.html" aria-current="page">Geschichte</a>
+      <a href="multiversum.html">Multiversum</a>
+      <a href="info-v3.html">Info</a>
+      <span class="vswitch" role="group" aria-label="Andere Designs"><a href="geschichte.html" title="Diese Seite im Design V1">V1</a><a href="geschichte-v2.html" title="Diese Seite im Design V2">V2</a></span>
+    </nav>
+  
+    <button id="menu-toggle" class="hamburger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+  
+  <nav id="menu" class="menu" hidden>
+    <ul>
+      <li><a href="index.html">Startseite</a></li>
+      <li><a href="index.html#idee">Die Idee</a></li>
+      <li><a href="creator-v3.html">Für Creator</a></li>
+      <li><a href="index.html#community">Community</a></li>
+      <li><a href="geschichte-v3.html" aria-current="page">Geschichte</a></li>
+      <li><a href="multiversum.html">Multiversum</a></li>
+      <li><a href="info-v3.html">Info</a></li>
+      <li><a href="index.html#kontakt">Kontakt</a></li>
+      <li><a class="menu__version" href="geschichte.html">Design V1 ansehen</a></li>
+      <li><a class="menu__version" href="geschichte-v2.html">Design V2 ansehen</a></li>
+    </ul>
+  </nav>
+  <!-- V3:KOPF:END -->
+
+  <main>
+
+    <!-- INTRO: Der Spiegel zerbricht ------------------------------------------
+         Der hohe Bereich (.gx__track) liefert die Scrollstrecke, die Bühne darin
+         bleibt so lange oben kleben. js/geschichte-intro.js rechnet aus der
+         Scrollposition aus, wie weit der Spiegel schon zerbrochen ist.
+         Ohne WebGL, ohne JavaScript oder bei "Bewegung reduzieren" bleibt nur
+         eine normale Titelfläche mit einem zufälligen Riss-Muster stehen. -->
+    <section class="gx" id="intro" aria-labelledby="gx-title">
+      <div class="gx__track" id="gx-track">
+        <div class="gx__stage" id="gx-stage">
+          <canvas class="gx__canvas" id="gx-canvas" aria-hidden="true"></canvas>
+          <svg class="gx__cracks" id="gx-cracks" aria-hidden="true" focusable="false"></svg>
+
+          <div class="gx__intro">
+            <p class="gx__kicker">Wie alles angefangen hat</p>
+            <h1 class="gx__title" id="gx-title">Die Geschichte</h1>
+            <p class="gx__lockup">Marvel Universe DE · MVD</p>
+          </div>
+
+          <p class="gx__hint" id="gx-hint">
+            <span class="gx__hint-line">Scrolle, um den Spiegel zu zerbrechen</span>
+            <span class="gx__hint-sub">oder tipp auf die Stelle, an der er brechen soll</span>
+            <span class="gx__hint-arrow" aria-hidden="true"></span>
+          </p>
+
+          <div class="gx__credits" id="gx-credits" aria-hidden="true"></div>
+          <div class="gx__flash" id="gx-flash" aria-hidden="true"></div>
+          <div class="gx__fade" id="gx-fade" aria-hidden="true"></div>
+
+          <a class="gx__skip" href="#zeitleiste">Intro überspringen</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZEITLEISTE ----------------------------------------------------------
+         Links die Einträge mit Datum, rechts der vollständige Text.
+         Der Inhalt zwischen den GESCHICHTE-Markierungen wird von
+         tools/build-geschichte.py aus content/geschichte.txt erzeugt –
+         dort ändern, nicht hier. -->
+    <section class="gt" id="zeitleiste" aria-labelledby="gt-heading">
+      <div class="gt__head">
+        <!-- GESCHICHTE:META:START -->
+        <p class="gt__kicker">25 Einträge · Januar bis August 2026</p>
+        <!-- GESCHICHTE:META:END -->
+        <h2 class="gt__heading" id="gt-heading">Die ganze Geschichte</h2>
+        <p class="gt__lead">
+          Links stehen alle Einträge mit Datum. Zeig auf einen, und rechts leuchtet seine
+          Überschrift auf. Ein Klick bringt dich direkt hin.
+        </p>
+      </div>
+
+      <div class="gt__layout">
+        <nav class="gt__toc" id="gt-toc" aria-label="Einträge nach Datum">
+          <button class="gt__toc-toggle" id="gt-toc-toggle" type="button" aria-expanded="false" aria-controls="gt-toc-panel">
+            <span class="gt__toc-toggle-label" id="gt-toc-current">Alle Einträge</span>
+            <span class="gt__toc-toggle-icon" aria-hidden="true"></span>
+          </button>
+          <div class="gt__toc-panel" id="gt-toc-panel">
+            <div class="gt__toc-progress" aria-hidden="true"><span id="gt-toc-bar"></span></div>
+            <ol class="gt-toc__list">
+              <!-- Vorgeschichte: steht außerhalb der Markierungen, das Skript lässt sie stehen. -->
+              <li class="gt-toc__month gt-toc__month--prologue">
+                <p class="gt-toc__month-name">März 2022</p>
+                <ol class="gt-toc__items">
+                  <li><a class="gt-toc__link" href="#vorgeschichte" data-target="vorgeschichte"><time class="gt-toc__date" datetime="2022-03-06">06. Mär</time><span class="gt-toc__name">Die Vorgeschichte</span></a></li>
+                </ol>
+              </li>
+              <!-- GESCHICHTE:TOC:START -->
+                <li class="gt-toc__month">
+                  <p class="gt-toc__month-name">Januar 2026</p>
+                  <ol class="gt-toc__items">
+                    <li><a class="gt-toc__link" href="#tag-2026-01-09" data-target="tag-2026-01-09"><time class="gt-toc__date" datetime="2026-01-09">09. Jan</time><span class="gt-toc__name">Die ersten Überlegungen zu einem gemeinsamen Marvel-Creator-Netzwerk</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-01-11" data-target="tag-2026-01-11"><time class="gt-toc__date" datetime="2026-01-11">11. Jan</time><span class="gt-toc__name">Die Idee eines gemeinsamen Creator-Universums</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-01-12" data-target="tag-2026-01-12"><time class="gt-toc__date" datetime="2026-01-12">12. Jan</time><span class="gt-toc__name">Der Versuch, meine Idee verständlich zu machen</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-01-28" data-target="tag-2026-01-28"><time class="gt-toc__date" datetime="2026-01-28">28. Jan</time><span class="gt-toc__name">Meine Idee für getrennte Marvel- und DC-Universen</span></a></li>
+                  </ol>
+                </li>
+                <li class="gt-toc__month">
+                  <p class="gt-toc__month-name">Februar 2026</p>
+                  <ol class="gt-toc__items">
+                    <li><a class="gt-toc__link" href="#tag-2026-02-04" data-target="tag-2026-02-04"><time class="gt-toc__date" datetime="2026-02-04">04. Feb</time><span class="gt-toc__name">Der Gedanke, Marvel Universe selbst aufzubauen</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-09" data-target="tag-2026-02-09"><time class="gt-toc__date" datetime="2026-02-09">09. Feb</time><span class="gt-toc__name">Die Zukunft von Marvel Fan Universe</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-10" data-target="tag-2026-02-10"><time class="gt-toc__date" datetime="2026-02-10">10. Feb</time><span class="gt-toc__name">Meine Beweggründe und der Wunsch nach Zusammenarbeit</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-18" data-target="tag-2026-02-18"><time class="gt-toc__date" datetime="2026-02-18">18. Feb</time><span class="gt-toc__name">Meine Gedanken zu Montrigors Namensänderung</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-19" data-target="tag-2026-02-19"><time class="gt-toc__date" datetime="2026-02-19">19. Feb</time><span class="gt-toc__name">Montrigors Antwort auf meine Partnerschaftsidee</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-20" data-target="tag-2026-02-20"><time class="gt-toc__date" datetime="2026-02-20">20. Feb</time><span class="gt-toc__name">Nachfragen zur Partnerschaft</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-21" data-target="tag-2026-02-21"><time class="gt-toc__date" datetime="2026-02-21">21. Feb</time><span class="gt-toc__name">Die Idee eines besonderen Gründungstags</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-23" data-target="tag-2026-02-23"><time class="gt-toc__date" datetime="2026-02-23">23. Feb</time><span class="gt-toc__name">Basti sollte meine Partnerschaftsidee ansprechen</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-02-25" data-target="tag-2026-02-25"><time class="gt-toc__date" datetime="2026-02-25">25. Feb</time><span class="gt-toc__name">Montrigors Aussage zur Partnerschaft</span></a></li>
+                  </ol>
+                </li>
+                <li class="gt-toc__month">
+                  <p class="gt-toc__month-name">März 2026</p>
+                  <ol class="gt-toc__items">
+                    <li><a class="gt-toc__link" href="#tag-2026-03-14" data-target="tag-2026-03-14"><time class="gt-toc__date" datetime="2026-03-14">14. Mär</time><span class="gt-toc__name">Die Partnerschaft bleibt vorerst offen</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-03-21" data-target="tag-2026-03-21"><time class="gt-toc__date" datetime="2026-03-21">21. Mär</time><span class="gt-toc__name">Meine Partnerschaftsidee schriftlich zusammenfassen</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-03-22" data-target="tag-2026-03-22"><time class="gt-toc__date" datetime="2026-03-22">22. Mär</time><span class="gt-toc__name">Erste Überlegungen zur Umsetzung des Marvel Universe</span></a></li>
+                  </ol>
+                </li>
+                <li class="gt-toc__month">
+                  <p class="gt-toc__month-name">August 2026</p>
+                  <ol class="gt-toc__items">
+                    <li><a class="gt-toc__link" href="#tag-2026-08-09" data-target="tag-2026-08-09"><time class="gt-toc__date" datetime="2026-08-09">09. Aug</time><span class="gt-toc__name">Die Wiederaufnahme meiner Marvel-Universe-Idee</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-10" data-target="tag-2026-08-10"><time class="gt-toc__date" datetime="2026-08-10">10. Aug</time><span class="gt-toc__name">Die ersten Designideen für die Marvel-Universe-Website</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-11" data-target="tag-2026-08-11"><time class="gt-toc__date" datetime="2026-08-11">11. Aug</time><span class="gt-toc__name">Bastis erste Rückmeldung zur Website</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-12" data-target="tag-2026-08-12"><time class="gt-toc__date" datetime="2026-08-12">12. Aug</time><span class="gt-toc__name">Das Konzept für die Marvel-Universe-Website</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-13" data-target="tag-2026-08-13"><time class="gt-toc__date" datetime="2026-08-13">13. Aug</time><span class="gt-toc__name">Die kreative Vision für die Marvel-Universe-Website</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-17" data-target="tag-2026-08-17"><time class="gt-toc__date" datetime="2026-08-17">17. Aug</time><span class="gt-toc__name">Ein längeres Gespräch über die Organisation des Projekts</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-18" data-target="tag-2026-08-18"><time class="gt-toc__date" datetime="2026-08-18">18. Aug</time><span class="gt-toc__name">Planung der Social-Media-Kanäle und Inhalte</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-20" data-target="tag-2026-08-20"><time class="gt-toc__date" datetime="2026-08-20">20. Aug</time><span class="gt-toc__name">Recherche nach einem passenden Gründungsdatum</span></a></li>
+                    <li><a class="gt-toc__link" href="#tag-2026-08-21" data-target="tag-2026-08-21"><time class="gt-toc__date" datetime="2026-08-21">21. Aug</time><span class="gt-toc__name">Die Dokumentation der Entstehungsgeschichte von Marvel Universe</span></a></li>
+                  </ol>
+                </li>
+              <!-- GESCHICHTE:TOC:END -->
+            </ol>
+          </div>
+        </nav>
+
+        <div class="gt__text" id="gt-text">
+          <!-- Vorgeschichte: der erste Absatz aus dem früheren Abschnitt „Der Anfang“.
+               Steht bewusst außerhalb der Markierungen, damit
+               tools/build-geschichte.py sie nicht überschreibt. -->
+          <article class="g-entry g-entry--prologue" id="vorgeschichte">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2022-03-06">06.03.2022</time><span class="g-entry__count">Vorgeschichte</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">6. März 2022</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Vorgeschichte</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Seit 6. März 2022 ist MittelKap7 in der Marvel-Community des YouTubers Montrigor zu Hause – einer von denen, die von Anfang an dabei waren und über die Jahre nie weg waren. Zwischen Spieletipps, Trailer-Diskussionen und Neujahrsgrüßen entstand dort eine Beobachtung, die ihn nicht mehr losließ: Deutsche Marvel-Creator machen fast alle dasselbe – nur jeder für sich allein.</p>
+            </div>
+          </article>
+          <!-- GESCHICHTE:TEXT:START -->
+          <article class="g-entry" id="tag-2026-01-09" data-index="0">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-01-09">09.01.2026</time><span class="g-entry__count">01 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">9. Januar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die ersten Überlegungen zu einem gemeinsamen Marvel-Creator-Netzwerk</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 9. Januar 2026 sprach ich mit Basti darüber, dass ich schon lange Teil der Marvel-Community war und mich im Discord aktiv einbrachte. Ich hatte das Gefühl, viel Zeit und Energie zu investieren, während andere Mitglieder mit ähnlichen Rollen deutlich weniger aktiv waren. Ich erklärte ihm, dass ich Montrigor gerne unterstützen und mit ihm eine Partnerschaft aufbauen würde – sei es über Discord oder Social Media.</p>
+              <p>Ich erzählte Basti auch von meiner Vorstellung, dass Montrigor mit seiner Marvel-Fan-Universe-App bekannter werden und dadurch weitere Marvel-Creator erreichen könnte. Ich hoffte, auf diesem Weg ebenfalls stärker Teil des Projekts und des Teams zu werden. Mir ging es nicht nur darum, zur Community zu gehören, sondern auch darum, näher an den Verantwortlichen zu sein und aktiv mithelfen zu können.</p>
+              <p>Basti fragte mich daraufhin, welche Rolle ich mir eigentlich konkret vorstellte. Ich erklärte ihm, dass ich gerne Teil des engeren Umfelds sein wollte und die App unterstützen würde, beispielsweise durch Werbung. Ich hatte bereits in einem Livestream auf die App aufmerksam gemacht und fragte mich, warum eine Partnerschaft für mich nicht möglich sein sollte.</p>
+              <p>Basti zeigte Verständnis für meine Sichtweise, erklärte mir aber auch, dass eine solche Rolle vor allem davon abhänge, wie aktiv man tatsächlich mitarbeitet. Er erzählte, dass auch er zunächst als Moderator angefangen und sich durch konkrete Hilfe und Verantwortung weiterentwickelt hatte. Er machte deutlich, dass Werbung zwar gut gemeint sei, allein aber nur begrenzt wirke und manchmal sogar zu viel werden könne. Er wollte mich damit nicht angreifen, sondern mir erklären, dass es für eine engere Zusammenarbeit vor allem darauf ankomme, sich aktiv einzubringen und durch eigene Beiträge Vertrauen aufzubauen.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-01-11" data-index="1">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-01-11">11.01.2026</time><span class="g-entry__count">02 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">11. Januar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Idee eines gemeinsamen Creator-Universums</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <h4>Das Star Wars Universe als Vorbild</h4>
+              <p>Am 11. Januar 2026 beschäftigte ich mich mit einer Idee, die mir schon länger im Kopf herumging: Warum sollte es nicht auch für Marvel ein gemeinsames Creator-Netzwerk geben, ähnlich wie das deutsche Star Wars Universe?</p>
+              <p>Dort sind zahlreiche bekannte deutsche Star-Wars-Creator in einem gemeinsamen Discord-Server vereint. Sie können sich gegenseitig unterstützen, ihre Kanäle verknüpfen und gemeinsam die Community erreichen. Nach meinem damaligen Kenntnisstand hatte der Server mehr als 5.000 Mitglieder. Dabei musste man nicht unbedingt zu den größten YouTubern gehören – auch Creator mit ungefähr 2.000 Abonnenten waren vertreten.</p>
+              <h4>Von einer Marvel-App zu einem größeren Netzwerk</h4>
+              <p>Als Beispiel erzählte ich Basti von einem deutschen Marvel-YouTuber mit ungefähr 2.000 Abonnenten, der Partner bei Marvel Rivals war und an einer eigenen Marvel-App arbeitete. Von dieser App gab es bereits eine Beta, für die man einen Zugangsschlüssel anfragen konnte. Ich war Teil seiner Community und fand beeindruckend, was er auf die Beine stellte.</p>
+              <p>Das brachte mich auf die Frage: Warum sollte man ein solches Konzept nicht auch für Star Wars umsetzen – und nach demselben Prinzip ein gemeinsames Marvel-Universum aufbauen?</p>
+              <p>Mir ging es dabei um mehr als eine einzelne App. Die App sollte nur ein Bestandteil eines größeren Projekts sein, das beispielsweise einen Discord-Server, YouTube, TikTok und Instagram miteinander verbindet. Die beteiligten Creator könnten ihre Inhalte und Kanäle vorstellen, sich gegenseitig unterstützen und gemeinsam wachsen.</p>
+              <p>Ich hoffte, dass meine Idee ernst genommen würde und ich bei einer möglichen Umsetzung eine Rolle übernehmen oder mithelfen könnte.</p>
+              <h4>Bastis Ratschläge und Unterstützung</h4>
+              <p>Basti fand die Grundidee gut, riet mir aber, sie bei anderen Creatorn diplomatisch und konstruktiv vorzustellen. Statt vorwurfsvoll zu fragen, warum noch niemand darauf gekommen sei, sollte ich erklären, welchen Nutzen ein gemeinsames Projekt hätte und wie ich mich selbst einbringen könnte.</p>
+              <p>Er machte auch deutlich, dass die Entwicklung einer App Geld und entsprechende Fachkenntnisse erfordert. Programmierer und Designer wären wichtig; ich könnte mich beispielsweise an der Planung beteiligen, Funktionen entwickeln und das Projekt mitorganisieren. Außerdem bot Basti an, mir den Umgang mit KI zu zeigen und mir dabei zu helfen, eine App oder zumindest eine Grundlage dafür zu erstellen. Wenn die Marvel-Fan-Universe-App irgendwann fertig wäre, könnte es möglicherweise leichter sein, das Konzept für andere Universen anzupassen.</p>
+              <p>Auch die gegenseitige Unterstützung der Creator hielt er für eine gute Idee.</p>
+              <h4>Weitere Creator und mögliche Universen</h4>
+              <p>Ich überlegte außerdem, einen weiteren Creator, mit dem ich bereits Kontakt hatte, auf die Idee anzusprechen. Gemeinsam mit Montrigor und anderen Beteiligten könnte daraus ein Netzwerk entstehen, in dem nicht nur einzelne Videos oder eine App im Mittelpunkt stehen, sondern ein ganzes gemeinsames Projekt.</p>
+              <p>Ich dachte dabei auch an DC. Da mehrere der möglichen Beteiligten DC-Fans waren, könnte man langfristig nach einem ähnlichen Prinzip einen DC-YouTube-Kanal, einen Discord-Server und vielleicht sogar eine eigene App ins Auge fassen.</p>
+              <p>Basti verstand den Gedanken und bot an, zunächst einen DC-Fan-Universe-Discord-Server einzurichten. Er fragte mich, ob ich ihm die nötigen Rechte geben könnte, damit er den Server bearbeiten und vorläufige Rollen erstellen könne.</p>
+              <p>Ich bat ihn außerdem, Montrigor auf die Idee anzusprechen und zu fragen, ob er dem Server beitreten wolle. Basti teilte mir anschließend mit, dass Montrigor zu diesem Zeitpunkt noch nicht beitreten wollte. Damit war die Idee also noch lange keine beschlossene Zusammenarbeit.</p>
+              <h4>Rollen und meine mögliche Beteiligung</h4>
+              <p>Wir sprachen auch darüber, wie die Rollen in einem solchen Server aussehen könnten. Ich stellte mir vor, dass es ein Team aus Verantwortlichen, eine eigene Rolle für Creator und eine normale Community geben könnte. Basti schlug vor, für die eigentlichen Gründer eine besondere Rolle namens „Ersteller“ einzurichten, die über der Admin-Rolle stehen würde.</p>
+              <p>Basti meinte außerdem, dass ich in seiner Marvel-Community die Rolle „Marvel Legends“ verdient hätte, weil ich sehr aktiv und schon fast seit Beginn dabei gewesen sei. Wenn aus den Ideen später ein konkretes Projekt würde, sollte ich seiner Meinung nach auch bei der Planung beteiligt werden, schließlich stammte der Vorschlag von mir.</p>
+              <p>Zugleich erklärte Basti mir, dass Montrigor unterschiedliche Rollen für Menschen vorgesehen hatte, mit denen er persönlich zusammenarbeitete, und für besonders aktive Mitglieder der Community.</p>
+              <h4>Ein erster Schritt – aber noch keine feste Zusage</h4>
+              <p>Der 11. Januar war für mich ein Tag voller Überlegungen und möglicher Wege, meine Idee umzusetzen. Ausgehend vom Star Wars Universe entwickelte ich den Gedanken weiter, ein vergleichbares Netzwerk für Marvel aufzubauen und das Prinzip später vielleicht auch auf DC und Star Wars zu übertragen.</p>
+              <p>Basti unterstützte die Grundidee, gab mir Ratschläge und half mir, über mögliche nächste Schritte nachzudenken. Eine feste Zusammenarbeit mit Montrigor kam an diesem Tag jedoch nicht zustande. Vieles war noch Planung und musste erst mit den Beteiligten besprochen werden.</p>
+              <p class="g-entry__sum"><strong>Der entscheidende Punkt war: Ich wollte nicht einfach nur eine App, sondern ein gemeinsames Universum schaffsen, in dem Creator sich verbinden, gegenseitig unterstützen und zusammen etwas Größeres aufbauen können.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-01-12" data-index="2">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-01-12">12.01.2026</time><span class="g-entry__count">03 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">12. Januar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Der Versuch, meine Idee verständlich zu machen</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <h4>Ich wollte sicher sein, dass meine Idee richtig verstanden wurde</h4>
+              <p>Am 12. Januar 2026 wollte ich mit Montrigor noch einmal genauer über meine Idee sprechen. Am Tag zuvor hatte ich erklärt, wie ich mir ein gemeinsames Creator-Netzwerk nach dem Vorbild des deutschen Star Wars Universe vorstellte. Mir war wichtig, dass er verstand, worauf ich eigentlich hinauswollte.</p>
+              <p>Ich hatte viel Zeit in meine Überlegungen investiert und wollte nicht, dass meine Ideen falsch verstanden wurden oder einfach untergingen. Deshalb fragte ich Montrigor, was er aus meinen Sprachnachrichten und Erklärungen mitgenommen hatte. Ich wollte wissen, ob er sich tatsächlich das Gleiche unter dem Projekt vorstellte wie ich.</p>
+              <p>Dabei wurde deutlich, dass mich die Situation beschäftigte. Ich hatte viele Ideen, aber solange nicht klar war, wie andere sie verstanden und ob daraus irgendwann etwas werden könnte, fühlte es sich für mich an, als würde ich ständig neue Gedanken sammeln, ohne wirklich voranzukommen.</p>
+              <h4>Montrigor erklärte mir seine Sichtweise</h4>
+              <p>Montrigor machte deutlich, dass ich mich seiner Meinung nach zu sehr mit möglichen Projekten beschäftigte, die noch weit in der Zukunft lagen. Für ihn stand zunächst die Marvel-Fan-Universe-App im Mittelpunkt. Sie sollte stabil fertiggestellt und veröffentlicht werden, bevor weitere große Vorhaben angegangen würden.</p>
+              <p>Er erklärte auch, dass solche Entscheidungen nicht allein bei ihm lagen. Das Team bestand aus mehreren Personen, und größere Veränderungen mussten gemeinsam besprochen und beschlossen werden. Außerdem hatte er neben der App zahlreiche andere Aufgaben: seine Arbeit im Marketing, Videos, Schnitt, Rendering, Shorts, das Partnerprogramm, den Discord-Server und sein eigenes Unternehmen.</p>
+              <p>Neue Projekte wie weitere Apps oder ein umfassendes Creator-Netzwerk hatten deshalb zunächst keine hohe Priorität. Er wollte meine Ideen nicht grundsätzlich ausschließen, aber erst dann intensiver darüber nachdenken, wenn das Team dafür bereit wäre und die nötigen Voraussetzungen gegeben wären.</p>
+              <h4>Was ich mit dem Creator-Netzwerk meinte</h4>
+              <p>Ich wollte dennoch sicherstellen, dass Montrigor den Kern meiner Idee verstanden hatte. Es ging mir nicht nur darum, eine weitere App zu entwickeln. Ich stellte mir vielmehr eine Zusammenarbeit mehrerer YouTuber vor, ähnlich wie beim Star Wars Universe: Creator sollten miteinander verbunden sein, sich gegenseitig unterstützen und gemeinsam ein größeres Projekt aufbauen können.</p>
+              <p>Montrigor bestätigte, dass er dieses Grundprinzip verstanden hatte. Es ging also tatsächlich um ein Netzwerk verschiedener Creator und nicht bloß um eine zusätzliche Funktion innerhalb der bestehenden App.</p>
+              <p>Trotzdem bedeutete das noch keine Zusage, ein solches Netzwerk aufzubauen. Montrigor musste Rücksicht auf sein Team, die laufende Entwicklung und seine begrenzte Zeit nehmen.</p>
+              <h4>Die Hoffnung auf eine spätere Zusammenarbeit</h4>
+              <p>Ein weiterer Punkt war meine Überlegung, andere Creator einzubeziehen. Ich fragte, ob eine Zusammenarbeit mit einem weiteren YouTuber grundsätzlich denkbar wäre. Montrigor schloss die Möglichkeit für die Zukunft nicht aus, erklärte aber, dass es aktuell nicht der richtige Zeitpunkt sei. Der betreffende Creator sei bereits größer, und Montrigor sah momentan noch zu wenig gegenseitigen Nutzen für eine solche Partnerschaft.</p>
+              <p>Er machte deutlich, dass zunächst die bestehenden Projekte vorankommen müssten. Wenn die App fertig wäre, könnte das möglicherweise auch neue Möglichkeiten für Kooperationen eröffnen. Bis dahin müsse man jedoch abwarten und aufpassen, sich nicht mit zu vielen Vorhaben gleichzeitig zu überlasten.</p>
+              <p>Ich hatte außerdem versucht, Kontakte herzustellen und auf Montrigors Arbeit aufmerksam zu machen. Mir war wichtig, dass er und sein Projekt wahrgenommen wurden und sich daraus vielleicht irgendwann neue Verbindungen ergaben. Gleichzeitig hoffte ich, selbst langfristig stärker eingebunden zu werden.</p>
+              <h4>Noch keine Entscheidung, aber mehr Klarheit</h4>
+              <p>Das Gespräch am 12. Januar zeigte mir, dass Montrigor den Grundgedanken meiner Idee verstanden hatte. Er lehnte die Vorstellung eines gemeinsamen Creator-Netzwerks nicht grundsätzlich ab. Seine Priorität lag jedoch eindeutig auf der bestehenden Marvel-Fan-Universe-App und den Aufgaben, die damit verbunden waren.</p>
+              <p>Für mich war das nicht unbedingt die Antwort, auf die ich gehofft hatte. Ich wollte meine Ideen weiterentwickeln und möglichst früh überlegen, wie eine Zusammenarbeit aussehen könnte. Montrigor musste dagegen darauf achten, was sein Team leisten konnte und welche Projekte zum jeweiligen Zeitpunkt realistisch waren.</p>
+              <p>Damit blieb das Creator-Netzwerk eine Möglichkeit für die Zukunft – ohne feste Zusage und ohne konkreten Starttermin.</p>
+              <p class="g-entry__sum"><strong>Der 12. Januar war deshalb vor allem ein Tag der Klärung: Ich versuchte, meine Vision verständlich zu machen, während Montrigor mir erklärte, warum zunächst andere Aufgaben Vorrang hatten.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-01-28" data-index="3">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-01-28">28.01.2026</time><span class="g-entry__count">04 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">28. Januar 2026</span> <span class="g-entry__sep">-</span> <span class="g-entry__name">Meine Idee für getrennte Marvel- und DC-Universen</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 28. Januar 2026 diskutierte ich mit Basti darüber, wie der Discord-Server künftig gestaltet werden sollte. Basti schlug vor, den bisherigen Servernamen beizubehalten und entweder separate Server für Marvel und DC einzurichten oder innerhalb eines gemeinsamen Servers verschiedene Bereiche und Rollen anzubieten.</p>
+              <p>Ich erklärte ihm, warum ich eine stärkere Trennung von Marvel und DC für sinnvoller hielt. Dadurch könnten eigenständige Projekte entstehen und gezielt Kooperationen zwischen verschiedenen Fan-Universen aufgebaut werden, beispielsweise zwischen einem Star Wars Fan Universe und einem Marvel Fan Universe.</p>
+              <p>Mir war besonders wichtig, dass Marvel Fan Universe als großes, eigenständiges Projekt erhalten bleibt und nicht einfach aufgegeben wird. Ich wollte die Möglichkeiten für zukünftige Partnerschaften offenhalten, anstatt alles in einem einzigen Server zusammenzufassen.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-04" data-index="4">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-04">04.02.2026</time><span class="g-entry__count">05 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">4. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Der Gedanke, Marvel Universe selbst aufzubauen</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 4. Februar 2026 sprach ich mit Basti über Montrigors geplante Namensänderung von Marvel Fan Universe zu Montrigor. Basti überlegte zunächst, ob es nicht sinnvoller wäre, den Namen bereits vor der Veröffentlichung der App zu ändern, da es bei der App noch Probleme gab.</p>
+              <p>Mich beschäftigte vor allem, dass dadurch der Name Marvel Fan Universe an Bedeutung verlieren könnte. Ich fand es schade, dass das bisherige Projekt seinen Namen ablegen sollte und möglicherweise andere Personen künftig ebenfalls unter ähnlichen Namen auftreten könnten. Basti erklärte mir zwar, dass auf YouTube nicht mehr nur eine Person einen bestimmten Namen verwenden könne, verstand aber, warum ich die Entscheidung nicht gut fand.</p>
+              <p>Besonders wichtig war mir die Frage, wie sich die Namensänderung auf zukünftige Kooperationen auswirken würde. Ich stellte mir vor, mehrere Marvel-Creator unter einem gemeinsamen Namen zusammenzubringen – ähnlich wie beim Star Wars Universe. Dort betreiben die einzelnen Creator ihre eigenen Kanäle, während das gemeinsame Universe als verbindendes Projekt dient.</p>
+              <p>Basti hielt dagegen, dass Partnerschaften nicht zwingend vom Namen abhängig seien. Auch unter dem Namen Montrigor könne man weiterhin Kooperationen eingehen. Trotzdem verstand er meine Bedenken und teilte meine Einschätzung, dass die Namensänderung schade sei.</p>
+              <p>Je länger ich darüber nachdachte, desto stärker beschäftigte mich der Gedanke, das Projekt möglicherweise selbst aufzubauen. Wenn andere das Potenzial eines gemeinsamen Marvel-Creator-Netzwerks nicht erkennen würden, könnte ich es eines Tages eigenständig versuchen. Als ich diesen Gedanken aussprach, antwortete Basti kurz und direkt: „Dann mach es.“</p>
+              <p class="g-entry__sum"><strong>Damit wurde für mich erstmals greifbar, dass ich Marvel Universe möglicherweise selbst gründen und meine Vorstellung eines gemeinsamen Marvel-Creator-Netzwerks eigenständig verwirklichen könnte.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-09" data-index="5">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-09">09.02.2026</time><span class="g-entry__count">06 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">9. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Zukunft von Marvel Fan Universe</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 9. Februar 2026 sprach ich mit Basti über meine Idee, langfristig auch eine Star-Wars-App zu entwickeln. Basti fand die Vorstellung grundsätzlich gut, gab aber zu bedenken, dass dafür vieles geplant und berücksichtigt werden müsse. Deshalb wollte er zunächst abwarten, wie sich die Marvel-Fan-Universe-App entwickelt. Wenn dieses Projekt erfolgreich umgesetzt würde, könnte später möglicherweise auch eine Star-Wars-App realisiert werden.</p>
+              <p>Ich erklärte Basti daraufhin, dass ich mir für die Zukunft eine größere Zusammenarbeit zwischen verschiedenen Creatorn vorstellen konnte. Wenn wir das Marvel Fan Universe entsprechend weiterentwickeln würden, könnte man mehrere YouTuber zusammenbringen, Partnerschaften aufbauen und gemeinsam an einem größeren Projekt arbeiten. Ich dachte dabei unter anderem an Montrigor und weitere Creator, die man zu gegebener Zeit fragen könnte. Aus meiner Sicht hätte eine solche Zusammenarbeit Vorteile für alle Beteiligten, weil sie sich gegenseitig unterstützen und gemeinsam mehr erreichen könnten.</p>
+              <p>Besonders am Herzen lag mir jedoch, dass Marvel Fan Universe nicht einfach klein bleiben oder in Vergessenheit geraten sollte. Ich wollte aus dem Namen und der dahinterstehenden Idee etwas Größeres machen. Da Montrigor seinen bisherigen Namen Marvel Fan Universe abgelegt hatte beziehungsweise dies plante, beschäftigte mich zunehmend der Gedanke, selbst in diese Richtung weiterzugehen und das bestehende Konzept nach meinen eigenen Vorstellungen auszubauen.</p>
+              <p class="g-entry__sum"><strong>Mir ging es nicht nur um eine App, sondern darum, Marvel Fan Universe langfristig zu einem größeren Projekt mit mehreren Creatorn und gegenseitiger Unterstützung zu entwickeln.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-10" data-index="6">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-10">10.02.2026</time><span class="g-entry__count">07 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">10. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Meine Beweggründe und der Wunsch nach Zusammenarbeit</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 10. Februar 2026 erklärte ich Basti genauer, was mich an der Idee eines gemeinsamen Creator-Netzwerks so begeisterte und warum mir das Projekt persönlich wichtig war.</p>
+              <p>Ich wollte niemandem auf die Nerven gehen. Gleichzeitig hatte ich das Gefühl, eine gute Idee zu haben, von der ich überzeugt war, dass sie bei vielen Menschen Anklang finden könnte. Mir war wichtig, dass diese Idee Anerkennung bekommt und ich vielleicht auch selbst etwas dadurch erreichen könnte.</p>
+              <p>Dabei ging es mir nicht ausschließlich um das Projekt selbst. Ich wollte auch Kontakte zu deutschen YouTubern aufbauen, deren Inhalte ich gerne verfolgte, die ich bewunderte und die für mich Vorbilder waren. Ich hoffte, mit ihnen zusammenarbeiten und Teil eines größeren Teams werden zu können.</p>
+              <p>Ich sprach offen darüber, dass ich mir mehr Bekanntheit und Anerkennung wünschte. Langfristig wollte ich Partnerschaften im Marvel-, DC- und Star-Wars-Bereich aufbauen und mit deutschen Creatorn zusammenarbeiten. Dafür musste ich nicht unbedingt selbst Videos produzieren oder im Mittelpunkt stehen. Ich hätte mir auch vorstellen können, im Hintergrund mitzuwirken, an Teamgesprächen teilzunehmen und eigene Ideen oder Verbesserungsvorschläge einzubringen.</p>
+              <p>Basti riet mir daraufhin, zunächst bis zum nächsten Tag zu warten und Montrigor am Morgen oder gegen Mittag erneut zu schreiben.</p>
+              <p class="g-entry__sum"><strong>An diesem Tag wurde deutlich, dass ich mit dem Projekt nicht nur eine Idee verwirklichen wollte: Ich hoffte auch, dadurch Kontakte zu meinen Vorbildern aufzubauen, mich einzubringen und langfristig Teil einer größeren Creator-Gemeinschaft zu werden.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-18" data-index="7">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-18">18.02.2026</time><span class="g-entry__count">08 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">18. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Meine Gedanken zu Montrigors Namensänderung</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 18. Februar 2026 wandte ich mich erneut an Montrigor, nachdem er seinen Namen von Marvel Fan Universe zu Montrigor geändert hatte. Die Veränderung beschäftigte mich, weil ich befürchtete, dass dadurch das bisherige Marvel-Fan-Universe-Projekt und die Möglichkeiten, die ich darin sah, in den Hintergrund geraten könnten.</p>
+              <p>Ich hatte unter seinem Namensänderungsvideo einen Kommentar hinterlassen, in dem ich erklärte, warum ich eine Abstimmung der Community besser gefunden hätte. Schließlich waren es auch die Menschen in seiner Community, die ihn unterstützten. Außerdem erinnerte ich daran, dass er seinen Namen bereits früher geändert hatte, weil es in Deutschland damals noch kein entsprechendes Marvel Fan Universe gab. Ich fand es schade, dass das Projekt durch die erneute Namensänderung möglicherweise an Sichtbarkeit verlieren würde.</p>
+              <p>Gleichzeitig betonte ich, dass ich mich weiterhin auf die App freute. Da sich ihre Veröffentlichung bereits lange verzögert hatte, wünschte ich mir ein Update, damit die Community besser verstehen konnte, warum es so lange dauerte und wie es mit der Entwicklung weiterging.</p>
+              <p>Mit der Namensänderung verband ich aber auch einen weiteren Gedanken: Montrigor hatte den Namen Marvel Fan Universe aufgegeben und damit aus meiner Sicht Raum für andere geschaffen, die diese Idee weiterführen könnten. Ich wollte ihn deshalb dazu anregen, noch einmal darüber nachzudenken, ob ein eigenes, gemeinsames Creator-Netzwerk nicht doch eine gute Möglichkeit wäre. Wenn er diesen Weg nicht mehr selbst verfolgen wollte, könnte ich mir vorstellen, diese Idee irgendwann selbst aufzugreifen und etwas Eigenes daraus zu machen.</p>
+              <p>Ich schickte Montrigor anschließend den Link zu einem Video von dem Star-Wars-Universe-Kanal. Dabei bat ich ihn ausdrücklich, zuerst meinen Kommentar unter seinem eigenen Namensänderungsvideo zu lesen, bevor er sich das verlinkte Video ansah.</p>
+              <p>Das Star-Wars-Universe-Video sollte ihm als Beispiel dienen. Darin wurde erklärt, wie mehrere Creator zunächst über einen gemeinsamen Discord-Server zusammengefunden und später einen gemeinsamen YouTube-Kanal aufgebaut hatten. Dort konnten sie gemeinsame Projekte und Livestreams umsetzen sowie Neuigkeiten und Community-Inhalte veröffentlichen. Die einzelnen Creator behielten dabei ihre eigenen Kanäle, waren aber zusätzlich Teil eines größeren gemeinsamen Projekts.</p>
+              <p>Genau dieses Prinzip wollte ich Montrigor näherbringen. Mir ging es darum, zu zeigen, dass hinter einem gemeinsamen Namen mehr stecken kann als ein einzelner YouTube-Kanal oder eine App: Ein Netzwerk verschiedener Creator könnte eigene Projekte ermöglichen, die Community verbinden und die Beteiligten gegenseitig unterstützen.</p>
+              <p class="g-entry__sum"><strong>Am 18. Februar wollte ich Montrigor deshalb nicht nur meine Enttäuschung über die Namensänderung erklären, sondern ihn auch dazu anregen, über die Möglichkeiten eines gemeinsamen Marvel-Creator-Netzwerks nachzudenken. Gleichzeitig wurde für mich der Gedanke greifbarer, dass ich diese Vision eines Tages selbst verwirklichen könnte.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-19" data-index="8">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-19">19.02.2026</time><span class="g-entry__count">09 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">19. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Montrigors Antwort auf meine Partnerschaftsidee</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 19. Februar 2026 antwortete Montrigor auf meine Idee einer möglichen Partnerschaft. Er erklärte, dass er dazu bereits einiges gesagt habe und es aktuell keine Partnerschaft geben werde, da er mit seinem bestehenden Team intern bereits gut aufgestellt sei.</p>
+              <p>Ich fragte ihn daraufhin, ob er sich das von mir verlinkte Video angesehen habe. Montrigor bestätigte, dass er es zumindest teilweise angeschaut hatte, aber nicht vollständig. Er erklärte, dass das Thema für ihn momentan noch nicht relevant sei und er sich bei mir melden würde, sobald eine Partnerschaft infrage käme.</p>
+              <p>Ich wollte genauer verstehen, was er von meiner Idee hielt. Deshalb fragte ich ihn, was er unter meinem Vorschlag einer Partnerschaft verstanden hatte und welche Aspekte er daran gut oder weniger gut fand. Außerdem interessierte mich, warum er sich vorstellen könnte, künftig mit einem kleineren Creator wie mir zusammenzuarbeiten und welchen Nutzen er darin sehen würde.</p>
+              <p class="g-entry__sum"><strong>An diesem Tag wurde deutlich, dass Montrigor eine Partnerschaft vorerst nicht plante. Er wollte sich erst dann wieder mit dem Thema beschäftigen, wenn es für ihn relevant würde. Ich versuchte dennoch, seine Einschätzung besser zu verstehen und herauszufinden, wie er meine Idee grundsätzlich betrachtete.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-20" data-index="9">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-20">20.02.2026</time><span class="g-entry__count">10 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">20. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Nachfragen zur Partnerschaft</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 20. Februar 2026 setzte ich das Gespräch mit Montrigor über meine Partnerschaftsidee fort. Montrigor erklärte, dass er noch nicht sagen könne, was er an einer möglichen Partnerschaft gut oder schlecht fände, da er sich bisher noch nicht näher mit dem Thema beschäftigt hatte.</p>
+              <p>Ich fragte ihn daraufhin, auf welchen Punkt sich seine Aussage bezog. Meinte er damit die Zusammenarbeit mit einem kleineren Creator wie mir oder allgemein die Vor- und Nachteile einer Partnerschaft?</p>
+              <p>Montrigor stellte klar, dass er das Thema Partnerschaft insgesamt meinte. Da er sich damit noch nicht auseinandergesetzt hatte, könne er momentan nicht beurteilen, welche Aspekte dafür oder dagegen sprechen würden.</p>
+              <p class="g-entry__sum"><strong>Damit blieb das Thema Partnerschaft auch am 20. Februar offen. Montrigor hatte sich noch keine genauere Meinung dazu gebildet, während ich weiterhin versuchte, seine Sichtweise und seine bisherigen Antworten besser zu verstehen.</strong></p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-21" data-index="10">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-21">21.02.2026</time><span class="g-entry__count">11 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">21. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Idee eines besonderen Gründungstags</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 21. Februar 2026 überlegte ich gemeinsam mit Basti, welches Datum sich für die Gründung meines geplanten Marvel Fan Universe eignen könnte. Mir war wichtig, einen besonderen Tag auszuwählen, der mit der Marvel-Geschichte verbunden ist, beispielsweise mit der ersten Veröffentlichung eines Marvel-Comics in Deutschland.</p>
+              <p>Ich hatte herausgefunden, dass <em>The Amazing Spider-Man</em> 1966 erstmals in Deutschland erschien, konnte aber kein genaues Datum finden. Basti fand meine Idee gut und bezeichnete sie als ein besonderes Easter Egg. Auch ein DC Fan Universe hatte ich als zusätzliche Idee im Kopf.</p>
+              <p>Außerdem kam ich auf die Idee, die Bots Jarvis und Ultron für meinen Discord-Server zu nutzen. Basti stimmte mir zu und erklärte, dass er den Bot für die Alpha vorbereiten würde. Ich bat ihn außerdem, sich den Bot des Star Wars Universe anzusehen und mir dessen Funktionen und Befehle zu erklären, da ich meinen Server um neue Rollen erweitern wollte.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-23" data-index="11">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-23">23.02.2026</time><span class="g-entry__count">12 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">23. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Basti sollte meine Partnerschaftsidee ansprechen</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 23. Februar 2026 erzählte ich Basti, dass auch KillerLegends meine Idee gut fand. Ich bat Basti, mit Montrigor über meine Partnerschaftsidee zu sprechen und ihm zu sagen, dass ich ihm bereits viel davon erzählt hatte und Basti selbst die Idee gut fand.</p>
+              <p>Basti bestätigte, dass ich die Partnerschaft meinte. Er hätte das Thema ohne meine Nachfrage erst später angesprochen, wollte es nun aber versuchen, da inzwischen etwas Zeit vergangen war und Montrigor möglicherweise weniger Stress hatte.</p>
+              <p>Ich fragte Basti, wie er Montrigors bisherige Reaktion einschätzte. Er fand positiv, dass Montrigor meine Idee weder vollständig angenommen noch komplett abgelehnt hatte, sondern sie zumindest offenließ. Einen konkreten Plan, wie er ihn überzeugen könnte, hatte Basti nicht. Er wollte das Thema einfach ansprechen.</p>
+              <p>Außerdem fragte ich, ob ich bei dem Gespräch dabei sein könnte, da ich selbst mit Montrigor reden wollte. Basti erklärte, dass er ihn fragen könne, Montrigor aber selbst entscheiden müsse. Er ermutigte mich trotzdem, es zu versuchen.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-02-25" data-index="12">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-02-25">25.02.2026</time><span class="g-entry__count">13 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">25. Februar 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Montrigors Aussage zur Partnerschaft</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 25. Februar 2026 fragte ich Basti, wie er Montrigors Aussage zur Partnerschaft interpretierte. Wenn Montrigor sagte, das Thema sei momentan nicht relevant und er würde sich melden, sobald sich das ändere, klang das für mich so, als könnte er sich eine spätere Zusammenarbeit vorstellen.</p>
+              <p>Basti sah das anders: Für ihn bedeutete die Aussage lediglich, dass Montrigor meine Frage zu einem späteren Zeitpunkt beantworten würde.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-03-14" data-index="13">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-03-14">14.03.2026</time><span class="g-entry__count">14 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">14. März 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Partnerschaft bleibt vorerst offen</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 14. März 2026 fragte ich Basti, ob er Montrigor wegen der Partnerschaft und meiner möglichen Teilnahme an einem gemeinsamen Gespräch gefragt hatte. Basti bestätigte das, verwies zunächst aber auf den inzwischen verfügbaren Alpha-Bot.</p>
+              <p>Als ich klarstellte, dass es mir um die Partnerschaft ging, erklärte Basti, dass das Thema momentan nicht aktuell sei und Montrigor mir bereits mehrfach geantwortet habe. Auf meine Frage, warum er ihn dann überhaupt gefragt hatte, sagte Basti, dass er es auf meine Bitte hin getan habe. Montrigors Antwort sei weiterhin, dass es einfach noch nicht so weit sei.</p>
+              <p>Ich war enttäuscht und hatte das Gefühl, durch meine erneute Nachfrage lediglich zu nerven, ohne der Partnerschaft näherzukommen.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-03-21" data-index="14">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-03-21">21.03.2026</time><span class="g-entry__count">15 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">21. März 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Meine Partnerschaftsidee schriftlich zusammenfassen</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 21. März 2026 erzählte ich Basti, dass ich ChatGPT genutzt hatte, um meine bisherigen Ideen zur Partnerschaft zusammenzufassen. Ich wollte daraus einen Text erstellen, den ich anderen Creatorn schicken könnte, damit sie meine Vorstellungen nachvollziehen und sich ein eigenes Bild davon machen könnten.</p>
+              <p>Mir war wichtig, dass die Idee verständlich und ausführlich erklärt wird. Dabei betonte ich, dass es mir nicht ums Geld ging. Ich wollte Teil einer Partnerschaft sein, gemeinsam etwas aufbauen und Erfahrungen sammeln. Selbst wenn nicht alles funktionieren sollte, könnte man meiner Ansicht nach trotzdem etwas daraus mitnehmen und hätte im besten Fall mehr gewonnen als verloren.</p>
+              <p>Basti war sich zunächst nicht sicher, wie ich den erstellten Text mit ihm teilen könnte. Er schlug vor, den Chat gedrückt zu halten und die Teilen-Funktion zu verwenden. Eine bessere KI kannte er nach eigener Aussage nicht.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-03-22" data-index="15">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-03-22">22.03.2026</time><span class="g-entry__count">16 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">22. März 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Erste Überlegungen zur Umsetzung des Marvel Universe</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 22. März 2026 erzählte ich Basti, dass ich mich bereits damit beschäftigt hatte, wie mehrere Personen gemeinsam auf einen YouTube-Kanal zugreifen könnten, um dort Inhalte für eine mögliche Partnerschaft zu veröffentlichen. Jetzt musste ich nur noch die passenden Creator für meine Idee gewinnen.</p>
+              <p>Basti erklärte, dass er gerne mithelfen würde – allerdings nicht hauptsächlich als YouTuber, sondern eher technisch und bei der Gestaltung einer Website. Später könnte er sich auch vorstellen, Animationen zu erstellen und Videos zu bearbeiten. Ich fand, dass seine Fähigkeiten gut zu meinem Vorhaben passen würden.</p>
+              <p>Außerdem erklärte ich Basti, wie wichtig mir ein gemeinsamer Starttermin wäre. Der Discord-Server sollte an einem besonderen Datum entstehen, und die beteiligten Creator sollten möglichst von Anfang an dabei sein. Ich stellte mir vor, dass wir gemeinsam einen Termin festlegen, zunächst den Server aufbauen und anschließend das Marvel Universe öffentlich vorstellen könnten – beispielsweise mit einem Ankündigungsvideo, das Begeisterung für das Projekt weckt.</p>
+              <p>Dabei dachte ich auch an Montrigor und weitere Creator. Ich wollte, dass sie von Beginn an Teil des Projekts wären und wir gemeinsam etwas aufbauen könnten, anstatt erst später dazuzukommen.</p>
+              <p>Ein weiterer Grund für meine Begeisterung war, dass ich mir frühere Videos von Montrigor zurückwünschte. Besonders seine News, Antworten auf Community-Fragen und persönliche Videos hatten mir gefallen. Ich hatte selbst häufig an seinen Inhalten teilgenommen und verband damit viele positive Erinnerungen.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-09" data-index="16">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-09">09.08.2026</time><span class="g-entry__count">17 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">9. August 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Wiederaufnahme meiner Marvel-Universe-Idee</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 9. August 2026 griff ich meine Idee einer Partnerschaft zwischen deutschen Marvel-Creatorn erneut auf. Da ich meinem geplanten PC und dem Einstieg in Social Media näherkam, wollte ich das Projekt endlich konkreter angehen. Ich bat Basti, mich dabei zu unterstützen und gemeinsam mit Montrigor in einem Gespräch über die Idee zu sprechen.</p>
+              <p>Ich hatte bereits Texte vorbereitet, die das Konzept erklärten: Jeder Creator behält seinen eigenen Kanal und seine Identität, während gemeinsame Projekte, gegenseitige Unterstützung und Cross-Promotion dazu beitragen, die deutsche Marvel-Community zu vernetzen. Langfristig sollten gemeinsame Plattformen wie YouTube, Discord, Twitch und TikTok entstehen.</p>
+              <p>Basti bot an, Montrigor zunächst unverbindlich anzuschreiben und ihm die Idee grob zu erklären. Wenn Montrigor Interesse hätte, könnten wir uns zu dritt in einem Call austauschen und gemeinsam seine Meinung dazu hören. Basti erklärte außerdem, dass er inzwischen mehr technisches Wissen besitze und einfache Apps programmieren könne. Er wollte bei einem möglichen Projekt helfen, aber noch nicht direkt starten. Allenfalls würde er im Hintergrund bereits etwas vorbereiten, das später nützlich sein könnte.</p>
+              <p>Mir war besonders wichtig, Montrigor zunächst für die Idee zu gewinnen und gemeinsam zu planen. Ich stellte mir vor, den Discord-Server und weitere Social-Media-Kanäle zu einem festgelegten Datum aufzubauen und das Projekt mit einem professionellen Teaser anzukündigen. Darin könnten die beteiligten Creator vorgestellt werden, um Aufmerksamkeit für ein gemeinsames deutsches Marvel-Universum zu schaffen.</p>
+              <p>Ich machte mir auch Gedanken darüber, wie wir den Start koordinieren könnten. Wenn später weitere Creator dazukämen, müsste ein bereits veröffentlichtes Vorstellungsvideo möglicherweise neu erstellt werden. Deshalb wollte ich die Beteiligten und den Veröffentlichungstermin möglichst früh abstimmen.</p>
+              <p>Basti stellte jedoch klar, dass er noch nicht mit dem eigentlichen Projekt starten wollte. Zunächst sollte es darum gehen, Montrigors Interesse und seine Meinung einzuholen. Die konkrete Umsetzung sollte erst später folgen.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-10" data-index="17">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-10">10.08.2026</time><span class="g-entry__count">18 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">10. August 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die ersten Designideen für die Marvel-Universe-Website</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 10. August 2026 begann Basti, sich Gedanken über das Design der Website für mein geplantes Marvel-Universe-Projekt zu machen. Er fragte mich, welche Farben ich bevorzugen würde oder ob er die Gestaltung selbst auswählen könne. Ich erklärte ihm, dass die Website optisch zu Marvel passen sollte. Dabei brachte ich die Idee auf, verschiedene Stilrichtungen auszuprobieren, beispielsweise ein normales Design oder einen Comic-Stil, um anschließend zu vergleichen, welche Variante besser aussieht. Da Basti zunächst seine eigene Version erstellen wollte, überließ ich ihm die Gestaltung.</p>
+              <p>Anschließend fragte Basti mich nach meinen fünf Lieblingshelden. Ich nannte Iron Man, Spider-Man, den klassischen Black Panther, Moon Knight und Deadpool. Damit hatte Basti erste persönliche Anhaltspunkte, die ihm bei der Gestaltung der Website und der Ausrichtung des Projekts helfen konnten.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-11" data-index="18">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-11">11.08.2026</time><span class="g-entry__count">19 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">11. August 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Bastis erste Rückmeldung zur Website</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 11. August 2026 fragte ich Basti, wie es mit der Website weiterging. Basti antwortete, dass er sie gut finde. Ich freute mich über seine positive Rückmeldung.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-12" data-index="19">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-12">12.08.2026</time><span class="g-entry__count">20 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">12. August 2026</span> <span class="g-entry__sep">-</span> <span class="g-entry__name">Das Konzept für die Marvel-Universe-Website</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 12. August 2026 hielt ich meine Vorstellungen für die Website des geplanten Marvel-Universe-Projekts fest. Die Website sollte die Vision übersichtlich und professionell präsentieren, ohne den Eindruck zu erwecken, dass das Netzwerk bereits vollständig aufgebaut sei. Zu diesem Zeitpunkt gab es noch keine festen Partner. Das Ziel war zunächst, die ersten Creator zu finden, die Interesse daran hatten, das Projekt gemeinsam aufzubauen.</p>
+              <p>Ein wichtiger Bereich der Website sollte sich deshalb gezielt an Creator und potenzielle Partner richten. Dort wollte ich erklären, welche Vision hinter dem Projekt steckt, warum es entstehen soll, welche Vorteile die Zusammenarbeit bieten könnte und wie sie funktionieren soll.</p>
+              <p>Dabei war mir besonders wichtig, dass jeder Creator seinen eigenen YouTube-, Twitch-, TikTok- oder sonstigen Kanal sowie seine persönliche Identität behält. Zusätzlich könnten gemeinsame Kanäle unter dem Namen „Marvel Universe“ entstehen, auf denen ausgewählte Inhalte, gemeinsame Projekte und Aktionen veröffentlicht werden.</p>
+              <p>Das Ziel war nicht, bestehende Creator zu ersetzen oder ihre Kanäle zu übernehmen. Vielmehr sollten sie eigenständig bleiben und sich gleichzeitig gegenseitig unterstützen, ihre Reichweite ausbauen und gemeinsam etwas schaffen, das allein deutlich schwieriger umzusetzen wäre.</p>
+              <p>Auch die bereits von einem Creator entwickelte App könnte später Teil der Gesamtvision werden. Die App und die Social-Media-Kanäle sollten dabei unterschiedliche Aufgaben übernehmen und sich ergänzen. Während über Plattformen wie YouTube, Twitch, TikTok und Discord Inhalte veröffentlicht und die Community aufgebaut werden, könnte die App zusätzliche Funktionen und Möglichkeiten bieten.</p>
+              <p>So wollte ich die verschiedenen Bestandteile langfristig zu einem gemeinsamen Marvel-Universe-Projekt verbinden.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-13" data-index="20">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-13">13.08.2026</time><span class="g-entry__count">21 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">13. August 2026</span> <span class="g-entry__sep">-</span> <span class="g-entry__name">Die kreative Vision für die Marvel-Universe-Website</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 13. August 2026 entwickelte ich weitere Ideen für die visuelle Gestaltung der Marvel-Universe-Website und erklärte Basti meine Vorstellungen in einer Sprachnachricht.</p>
+              <p>Dabei griff ich erneut das Bild eines Baumes auf: Die Wurzel steht für Marvel Deutschland, während die Äste die einzelnen deutschen Marvel-Creator darstellen. Jeder Creator wächst auf seinem eigenen Ast und entwickelt sich selbstständig weiter. Gleichzeitig gehören alle zum selben Baum und damit zu einer gemeinsamen Vision.</p>
+              <p>Zusätzlich hatte ich eine Idee für eine besondere Animation, die an das Multiversum und The Watcher erinnert. Ich stellte mir einen großen Spiegel vor, auf dem „Marvel Universe DE“ steht. Nach einiger Zeit zerbricht dieser Spiegel in viele kleine Splitter. Jeder Splitter steht für einen Creator, der Teil des Projekts ist.</p>
+              <p>Die Splitter bewegen sich anschließend nach unten und führen zu einer Übersicht der beteiligten Creator. Besucher könnten durch diese Übersicht scrollen und die einzelnen Creator entdecken.</p>
+              <p>Ich war von dieser Idee begeistert und bat Basti ausdrücklich darum, meine Einfälle aufzuschreiben und in einer geordneten Liste festzuhalten, damit sie nicht verloren gehen. Basti sagte zu, die Ideen zu dokumentieren.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-17" data-index="21">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-17">17.08.2026</time><span class="g-entry__count">22 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">17. August 2026</span> <span class="g-entry__sep">-</span> <span class="g-entry__name">Ein längeres Gespräch über die Organisation des Projekts</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 17. August 2026 tauschten Basti und ich mehrere Discord-Einladungslinks aus. Anschließend führten wir ein Telefonat, das insgesamt 126 Minuten dauerte. Das lange Gespräch zeigt, dass wir uns ausführlicher mit dem Projekt beschäftigten.</p>
+              <p>Im Anschluss hielt Basti einige mögliche Zuständigkeiten und wichtige Themen schriftlich fest. Für mich war die Rolle des CEO vorgesehen, während Basti die Bereiche COO, CFO, CTO und CRO übernehmen sollte. Für weitere Beteiligte war zunächst die allgemeine Rolle „C“ notiert.</p>
+              <p>Als wichtige Themenbereiche wurden YouTube, Discord und Zugriffsrechte festgehalten. Außerdem teilte Basti einen Link zu einer Gemini-Unterhaltung, der offenbar ebenfalls im Zusammenhang mit unseren Überlegungen stand.</p>
+              <p>Damit ging es nicht mehr nur um die kreative Vision und das Design der Website, sondern zunehmend auch um die mögliche Organisation, Rollenverteilung und technische Verwaltung des Marvel-Universe-Projekts.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-18" data-index="22">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-18">18.08.2026</time><span class="g-entry__count">23 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">18. August 2026</span> <span class="g-entry__sep">-</span> <span class="g-entry__name">Planung der Social-Media-Kanäle und Inhalte</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 18. August 2026 konkretisierte ich meine Vorstellungen für die Social-Media-Auftritte und die Inhalte von Marvel Universe. Das Projekt sollte auf YouTube, Twitch, Discord, Instagram und TikTok sowie optional auf X vertreten sein. Geplant waren verschiedene Inhalte rund um Marvel, darunter News, Livestreams, Trailer-Analysen, Reactions, Diskussionen, Community-Projekte, Events und gemeinsame Aktionen mit ausgewählten Creatorn.</p>
+              <p>Ein wichtiger Punkt war die Verwaltung der offiziellen Social-Media-Kanäle. Der Zugriff sollte verantwortungsvoll geregelt werden. Je nach Plattform könnten ausgewählte Teammitglieder direkte Zugriffsrechte erhalten. Alternativ könnten Creator ihre fertigen Videos an eine verantwortliche Person schicken, die sie anschließend auf dem offiziellen Kanal veröffentlicht. Dadurch sollten beide Möglichkeiten offenbleiben, sodass das Team je nach Plattform und Situation entscheiden könnte.</p>
+              <p>Außerdem sollte der Discord-Server das zentrale Community-Zentrum bilden. Dort könnten sich Mitglieder austauschen, eigene Kreationen teilen und sich über aktuelle Marvel-Themen informieren. Ergänzend plante ich Benachrichtigungsrollen, mit denen jeder selbst auswählen kann, von welchen Creatorn oder zu welchen Themen er Neuigkeiten erhalten möchte.</p>
+              <p>Mein Ziel war es, eine sichere, übersichtliche und vertrauensvolle Zusammenarbeit zwischen den Creatorn und der Community zu ermöglichen. Gleichzeitig sollte jeder Creator eigenständig bleiben und selbst entscheiden können, wie er sich am gemeinsamen Marvel-Universe-Projekt beteiligt.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-20" data-index="23">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-20">20.08.2026</time><span class="g-entry__count">24 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">20. August 2026</span> <span class="g-entry__sep">-</span> <span class="g-entry__name">Recherche nach einem passenden Gründungsdatum</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 20. August 2026 setzten Basti und ich die Suche nach einem passenden Gründungsdatum für Marvel Universe fort. Basti hatte mir Screenshots mit verschiedenen Informationen geschickt und mich gebeten, die Vorschläge durchzusehen und eine Top-10-Liste mit den interessantesten Daten zusammenzustellen. Ich erklärte mich damit einverstanden und schlug vor, später gemeinsam alles durchzugehen.</p>
+              <p>Bei der Recherche betrachteten wir verschiedene Marvel-Meilensteine. Dazu gehörten der September 1966 als Zeitraum für frühe Marvel-Veröffentlichungen in deutscher Sprache, der 25. Oktober als bereits bestehender Marvel-Fantag sowie der September 1962 als Spider-Man-Meilenstein. Mir war wichtig, zwischen historischen Ereignissen und einem symbolischen Datum für das geplante Projekt zu unterscheiden. Der September 1966 stellte dabei eine Verbindung zur deutschen Marvel-Geschichte her, während der 25. Oktober bereits als moderner Marvel-Fantag existierte.</p>
+              <p>Basti wies darauf hin, dass er die Daten aus einem Claude-Screenshot nicht einfach übernehmen könne, weil einige der zuvor genannten Angaben keinen genauen Tag enthielten. Daraufhin erklärte ich ihm in einer Sprachnachricht, dass er die vorhandenen Daten zunächst eintragen könne, damit wir sie später gemeinsam überprüfen und ergänzen könnten. Ich ging davon aus, dass wir bei der weiteren Recherche noch zusätzliche mögliche Termine finden würden.</p>
+              <p>Anschließend sammelte Basti weitere Kandidaten: den 28. August 1917 als Geburtstag von Jack Kirby, den 28. Dezember 1922 als Geburtstag von Stan Lee und den 2. November 1927 als Geburtstag von Steve Ditko. Außerdem notierte er den 7. August 1996 als Datum der Umbenennung in Marvel Studios, die Gründung von Marvels ursprünglichem Verlag Timely Publications im August 1939 sowie den 31. Dezember 2009 als offiziellen Abschluss der Übernahme von Marvel Entertainment durch Disney.</p>
+              <p>Nach diesen Überlegungen zog ich zwei Termine besonders in Betracht: den 31. August als möglichen symbolischen Bezug zur Gründung von Marvel und den Geburtstag von Stan Lee am 28. Dezember. Eine endgültige Entscheidung hatte ich zu diesem Zeitpunkt noch nicht getroffen.</p>
+            </div>
+          </article>
+          <article class="g-entry" id="tag-2026-08-21" data-index="24">
+            <header class="g-entry__head">
+              <p class="g-entry__stamp"><time datetime="2026-08-21">21.08.2026</time><span class="g-entry__count">25 / 25</span></p>
+              <h3 class="g-entry__title"><span class="g-entry__mark"><span class="g-entry__date">21. August 2026</span> <span class="g-entry__sep">–</span> <span class="g-entry__name">Die Dokumentation der Entstehungsgeschichte von Marvel Universe</span></span></h3>
+            </header>
+            <div class="g-entry__body">
+              <p>Am 21. August 2026 erklärte ich Basti in einer Sprachnachricht, dass ich die gesamte Entstehungsgeschichte meines Marvel-Universe-Projekts dokumentieren wollte. Mir war wichtig, genau festzuhalten, wie sich die Idee entwickelt hatte, wann ich sie zum ersten Mal hatte, wann ich mit Basti darüber gesprochen hatte und welche weiteren Schritte anschließend folgten.</p>
+              <p>Dazu gehörte auch die frühere Kontaktaufnahme mit Montrigor. Ich wollte nachvollziehbar festhalten, wann ich mit ihm über eine mögliche Partnerschaft gesprochen hatte, wie das Gespräch verlaufen war und warum es damals nicht zu einer Zusammenarbeit gekommen war. Falls ich zu einem späteren Zeitpunkt erneut auf ihn zugehen würde, wollte ich die Entwicklung meiner Idee und die bisherigen Gespräche anhand konkreter Daten erklären können.</p>
+              <p>Um diese Informationen zusammenzutragen, wollte ich künstliche Intelligenz nutzen. Sie sollte möglichst die vorhandenen Chatverläufe durchsuchen, alle Nachrichten zum Marvel-Universe-Projekt herausfiltern und die wichtigsten Ereignisse chronologisch zusammenfassen. Dadurch wollte ich vermeiden, stundenlang alte Nachrichten durchsuchen zu müssen. Auch die Auswertung von Sprachnachrichten sollte dabei berücksichtigt werden.</p>
+              <p>Ich fragte Basti außerdem, ob er noch Zugriff auf den alten Avengers-Chat hatte, da ich dort die ersten Sprachnachrichten zum Thema geschickt hatte. Basti erklärte, dass er keinen Zugang zu diesem Kanal besaß.</p>
+              <p>Daraufhin fragte Basti mich, wann ich die Idee ursprünglich entwickelt und wann ich sie ihm erstmals mitgeteilt hatte. Er hatte bereits einen Text vorbereitet, in dem ihm selbst einige Punkte aufgefallen waren, die er noch ändern wollte. Bevor er weitere Anpassungen vornahm, wollte er zunächst die genauen Daten erhalten. Außerdem fragte er, ob mein Freund noch etwas zu dem Projekt sagen wollte.</p>
+            </div>
+          </article>
+          <!-- GESCHICHTE:TEXT:END -->
+
+          <aside class="g-entry g-entry--open">
+            <p class="g-entry__stamp"><span>Fortsetzung folgt</span></p>
+            <p class="g-entry__openline">Hier endet die Geschichte vorerst. Der Rest wird gerade geschrieben.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="gt-next" aria-labelledby="gt-next-title">
+      <div class="gt-next__inner">
+        <h2 class="gt-next__title" id="gt-next-title">Das Multiversum wartet</h2>
+        <p>
+          Die Geschichte gibt es auch als Karte, die nie aufhört: links und rechts liegen
+          Einträge, Creator und Welten, die jedes Mal ein bisschen anders sind.
+        </p>
+        <p class="gt-next__actions">
+          <a class="btn btn--red" href="multiversum.html">Ins Multiversum</a>
+          <a class="btn btn--ghost" href="creator-v3.html">Für Creator</a>
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- V3:FUSS:START -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col">
+        <p class="footer__brand"><span class="hl">MVD</span></p>
+        <p class="footer__note">Marvel vereinigt Deutschland – ein Fan-Projekt im Aufbau.</p>
+      </div>
+  
+      <div class="footer__col">
+        <h4>Social Media</h4>
+        <div class="footer__social">
+        <a class="social-icon" data-brand="youtube" href="https://www.youtube.com/@MarvelUniverseDE" target="_blank" rel="noopener" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.6V8.4l6.3 3.6z"/></svg><span class="sr-only">YouTube</span></a>
+        <a class="social-icon" data-brand="twitch" href="https://www.twitch.tv/marveluniversede" target="_blank" rel="noopener" title="Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg><span class="sr-only">Twitch</span></a>
+        <span class="social-icon social-icon--soon" data-brand="discord" title="Discord – der Link folgt nach dem Trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a13.5 13.5 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-5 1.4C.5 9 0 13.3.3 17.6a19.9 19.9 0 0 0 6 3l1.2-1.7c-.7-.3-1.3-.6-1.9-1l.5-.3a14.2 14.2 0 0 0 12 0l.5.3c-.6.4-1.2.7-1.9 1l1.2 1.7a19.9 19.9 0 0 0 6-3c.4-5-.5-9.2-3.6-13.2zM8.1 15c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4S9.3 15 8.1 15zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg><span class="sr-only">Discord – der Link folgt nach dem Trailer</span></span>
+        <a class="social-icon" data-brand="instagram" href="https://www.instagram.com/marvel.universede/" target="_blank" rel="noopener" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg><span class="sr-only">Instagram</span></a>
+        <a class="social-icon" data-brand="tiktok" href="https://www.tiktok.com/@marveluniversede" target="_blank" rel="noopener" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tt tt--cyan" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path class="tt tt--magenta" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path class="tt tt--main" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/></svg><span class="sr-only">TikTok</span></a>
+        <a class="social-icon" data-brand="x" href="https://x.com/MarvelUniversDE" target="_blank" rel="noopener" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.5L23 21.7h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2.3h7l4.8 6.4zm-1.2 17.4h1.9L7.1 4.2H5z"/></svg><span class="sr-only">X</span></a>
+        </div>
+        <p class="footer__note">Discord folgt nach dem Trailer</p>
+      </div>
+  
+      <div class="footer__col">
+        <h4>Links</h4>
+        <ul class="footer__links">
+          <li><a href="index.html">Startseite</a></li>
+          <li><a href="creator-v3.html">Für Creator</a></li>
+          <li><a href="geschichte-v3.html">Geschichte</a></li>
+          <li><a href="multiversum.html">Multiversum</a></li>
+          <li><a href="info-v3.html">Info</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+          <li><a href="geschichte.html">Design V1</a></li>
+          <li><a href="geschichte-v2.html">Design V2</a></li>
+        </ul>
+      </div>
+    </div>
+  
+    <p class="footer__copyright">© 2026 MVD – Bastian Klaus &amp; LightningDart. Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>
+  </footer>
+  <!-- V3:FUSS:END -->
+
+  <script src="js/main-v2.js"></script>
+  <script src="js/icon-colors.js"></script>
+  <script src="js/geschichte-timeline.js"></script>
+  <script src="js/comic-art.js"></script>
+
+  <!-- Three.js von einem festen, versionsgebundenen Stand. Fällt der Abruf
+       aus, setzt onerror ein Merkmal – js/geschichte-intro.js zeigt dann
+       die ruhige Titelfläche, ohne Fehler und ohne leere Seite. -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"
+          onerror="document.documentElement.classList.add('no-three')"></script>
+  <script src="js/geschichte-intro.js"></script>
+</body>
+</html>

@@ -3,20 +3,36 @@
 Website für MVD – Marvel vereinigt Deutschland. Reines HTML/CSS/JS, kein Build-Schritt,
 läuft direkt über GitHub Pages.
 
+## Drei Designs
+
+| Design | Startseite | Wer landet dort? |
+| --- | --- | --- |
+| **V3** (Standard) | `index.html` | alle, die die Seite aufrufen – dunkles All, Glassplitter, Comic-Schrift |
+| V2 | `v2.html` | über „Design V2“ – heller Ausstellungs-Look (alter Stand) |
+| V1 | `v1.html` | über „Design V1“ – Strand, Sternennacht, Dünen |
+
+Jede V3-Seite hat oben die Umschalter **V1 · V2** auf ihr Gegenstück; V1 und V2
+haben einen Link „Design V3“ zurück.
+
 ## Struktur
 
 ```
-index.html         Startseite V1
+index.html           Startseite V3 (Standard): Idee, Was dich erwartet, Community, Kontakt
+creator-v3.html      Creator-Seite V3
+info-v3.html         Info-Seite V3
+geschichte-v3.html   Geschichte V3: zerbrechender Spiegel + ganze Geschichte als Zeitleiste
+multiversum.html     Multiversum (V3): unendliche Karte mit Geschichte, Creatorn und Welten
+v1.html            Startseite V1
 v2.html            Startseite V2
 creator.html       Creator-Seite V1
 creator-v2.html    Creator-Seite V2
 info.html          Info-Seite V1 (Fragen und Antworten zum Projekt)
 info-v2.html       Info-Seite V2
 geschichte.html    Geschichte-Seite V1 (Yggdrasil als 2D-Zeichnung)
-geschichte-v2.html Geschichte-Seite V2 (zerbrechender Spiegel + ganze Geschichte als Zeitleiste)
-multiversum.html   Multiversum: unendliche Karte mit Geschichte, Creatorn und Welten (V2)
+geschichte-v2.html Geschichte-Seite V2 (Yggdrasil in 3D, Three.js)
 content/geschichte.txt     Die Geschichte als Text – die Quelle für Seite und Karte
-tools/build-geschichte.py  baut den Text in geschichte-v2.html und js/story-data.js ein
+tools/build-geschichte.py  baut den Text in geschichte-v3.html und js/story-data.js ein
+tools/v3-chrome.py         schreibt Menü und Footer in alle V3-Seiten (eine Stelle für alle)
 css/style.css              Design V1
 css/style-creator.css      Ergänzung für creator.html
 css/style-info.css         Ergänzung für info.html
@@ -25,6 +41,9 @@ css/style-v2.css           Design V2
 css/style-creator-v2.css   Ergänzung für creator-v2.html
 css/style-info-v2.css      Ergänzung für info-v2.html
 css/style-geschichte-v2.css  Ergänzung für geschichte-v2.html
+css/style-v3.css           Design V3 – färbt die V2-Bausteine um (wird nach style-v2.css geladen)
+css/style-start-v3.css     Ergänzung für index.html (V3)
+css/style-geschichte-v3.css  Ergänzung für geschichte-v3.html
 css/style-multiversum.css    Ergänzung für multiversum.html
 js/main.js         Hamburger-Menü + sanftes Einblenden der Textblöcke
 js/main-v2.js      dasselbe für V2, zusätzlich die Topbar beim Scrollen
@@ -34,13 +53,15 @@ js/footer-scene.js Footer-Landschaft V1: Dünen, Bewuchs, Treibsand, Sandhosen
 js/night.js        Sternschnuppen und Glühwürmchen (V1)
 js/deco.js         schwebende Objekte je Bereich, gesteuert über data-deco
                    (fest eingefärbt: Play rot, Sprechblasen blau, usw.)
-js/icon-colors.js  Schalter: Social-Icons schlicht oder in Markenfarben
+js/icon-colors.js  Schalter: Social-Icons in Markenfarben (Standard) oder schlicht
 js/qa-tiles.js     Fragen als Kacheln mit Antwort-Fenster (V1)
 js/section-nav.js  Fortschrittsbalken + Sprungmarken, gesteuert über data-nav
 js/hero-video.js   lädt das Hero-Video der V2-Startseite erst bei Bedarf
 js/geschichte-tree-v1.js  Yggdrasil V1: seitliches Wandern + Lichtsporen
-js/geschichte-intro.js    Geschichte V2: der Spiegel, der beim Scrollen zerbricht (Three.js)
-js/geschichte-timeline.js Geschichte V2: Einträge links, Text rechts, Markieren + Mitlaufen
+js/geschichte-tree-v2.js  Yggdrasil V2: 3D-Szene, Geräte-Erkennung, Rückfallebenen
+js/geschichte-intro.js    Geschichte V3: der Spiegel, der beim Scrollen zerbricht (Three.js)
+js/geschichte-timeline.js Geschichte V3: Einträge links, Text rechts, Markieren + Mitlaufen
+js/cosmos-v3.js           V3-Hintergrund: Sterne, Sternschnuppen, treibende Glassplitter
 js/comic-art.js           malt Comic-Bilder aus einer Zahl (Splitter, Karte) – unendlich viele
 js/story-data.js          die Geschichte als Daten für die Karte (automatisch erzeugt)
 js/multiversum.js         die unendliche Karte
@@ -138,15 +159,15 @@ Bereich braucht nur:
 Die Anzahl der Bereiche steht nirgends fest eingetragen. Deko in einem
 Bereich wieder loswerden: `data-deco` aus dem HTML löschen.
 
-## Der Baum auf der Geschichte-Seite (nur noch V1)
+## Der Baum auf der Geschichte-Seite (V1 und V2)
 
 `geschichte.html` zeigt weiterhin den Weltenbaum: Ein hoher Bereich (`.yg-track`)
 enthält eine Bühne, die beim Scrollen am oberen Rand kleben bleibt, und der Streifen
 mit den drei Reichen wandert seitlich. Unter 820 px Breite, bei
 `prefers-reduced-motion` und ohne JavaScript stehen die Reiche einfach untereinander.
-Die 3D-Fassung in V2 ist durch die neue Geschichte-Seite ersetzt.
+Die V2-Fassung zeichnet ihn in 3D (Three.js, `js/geschichte-tree-v2.js`).
 
-## Geschichte-Seite V2: der zerbrechende Spiegel
+## Geschichte-Seite V3: der zerbrechende Spiegel
 
 **Intro** (`js/geschichte-intro.js`, Three.js 0.160.0 von `unpkg.com`): Ein Spiegel
 mit „Die Geschichte“ füllt den Bildschirm. Beim Scrollen laufen Risse von einer
@@ -188,7 +209,7 @@ Der Text steht **nur** in `content/geschichte.txt`. Danach im Ordner `MVD Web`:
 python tools/build-geschichte.py
 ```
 
-Das Skript schreibt die Einträge in `geschichte-v2.html` (zwischen den
+Das Skript schreibt die Einträge in `geschichte-v3.html` (zwischen den
 `GESCHICHTE:…`-Markierungen – dort nicht von Hand ändern) und erzeugt
 `js/story-data.js` für die Karte. Format je Eintrag:
 
@@ -202,8 +223,8 @@ Ein Absatz pro Zeile. **fett** und *kursiv* gehen.
 
 Passt die Datumszeile nicht zur Überschrift, meldet das Skript das.
 
-Die **Vorgeschichte** (6. März 2022, der erste Absatz des früheren Abschnitts
-„Der Anfang“) steht direkt in `geschichte-v2.html` vor den Markierungen – im
+Die **Vorgeschichte** (6. März 2022, der erste Absatz des Abschnitts
+„Der Anfang“ aus V2) steht direkt in `geschichte-v3.html` vor den Markierungen – im
 Verzeichnis und im Text. Das Skript lässt sie stehen; ändern also dort.
 
 ## Multiversum
@@ -233,3 +254,10 @@ Entfernen genügt es, das `<script src="js/icon-colors.js">` aus allen
 Seiten zu löschen und die Datei wegzuwerfen. Danach wird die Klasse
 `brand-icons` nie gesetzt, die zugehörigen CSS-Regeln greifen nicht mehr und
 die Icons bleiben dauerhaft schlicht.
+
+## Menü und Footer von V3 ändern
+
+Nicht in den Seiten selbst, sondern in `tools/v3-chrome.py` (Liste `NAV`, Footer-Links,
+Social-Media-Adressen). Danach `python tools/v3-chrome.py` – das Skript schreibt alles
+zwischen `<!-- V3:KOPF:… -->` und `<!-- V3:FUSS:… -->` in jede V3-Seite neu. Menüpunkte
+zu Seiten, die es noch nicht gibt, lässt es automatisch weg.

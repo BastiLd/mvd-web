@@ -1,0 +1,370 @@
+/* ==========================================================================
+   MVD Web – Design V3 (Standard)
+   Wird NACH style-v2.css geladen und färbt dessen Bausteine um: dunkles All,
+   Glassplitter mit eisblauen Kanten, Comic-Überschriften (Bangers), Rot als
+   MVD-Farbe, Gold für Daten und Akzente. Alle Regeln hängen an body.v3 –
+   die V2-Seiten bleiben dadurch unberührt.
+   Hintergrund mit Sternen und treibenden Splittern: js/cosmos-v3.js
+   ========================================================================== */
+
+.v3 {
+  --v3-ink: #04050c;
+  --v3-deep: #070b1f;
+  --v3-ice: #7dd3fc;
+  --v3-ice-2: #bae6fd;
+  --v3-glass: rgba(125, 211, 252, 0.18);
+  --v3-gold: #fbbf24;
+  --v3-violet: #7c3aed;
+  --v3-text: #e6ebf8;
+  --v3-muted: #aab6d6;
+  --font-comic: "Bangers", "Anton", Impact, sans-serif;
+  --topbar-h: 64px;
+
+  /* Durchsichtig: sonst würde der Body-Hintergrund die festen Ebenen
+     dahinter (Nebel, Sternen-Canvas) verdecken. */
+  background: transparent;
+  color: var(--v3-text);
+}
+
+html:has(body.v3) { background: #04050c; }
+
+/* Nebel hinter allem – fest, damit er beim Scrollen ruhig stehen bleibt */
+.v3::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(37, 99, 235, 0.22) 0%, transparent 46%),
+    radial-gradient(ellipse at 88% 30%, rgba(124, 58, 237, 0.18) 0%, transparent 44%),
+    radial-gradient(ellipse at 30% 92%, rgba(226, 35, 26, 0.14) 0%, transparent 42%),
+    radial-gradient(ellipse at 75% 85%, rgba(14, 165, 233, 0.12) 0%, transparent 40%),
+    var(--v3-ink);
+  pointer-events: none;
+}
+
+.cosmos-v3 {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.v3 a { color: inherit; }
+.v3 p a:not(.btn) { color: var(--v3-ice); text-underline-offset: 3px; }
+
+/* ------------------------------------------------------------------ Topbar */
+.v3 .topbar,
+.v3 .topbar.is-stuck {
+  background: linear-gradient(to bottom, rgba(4, 5, 12, 0.88), rgba(4, 5, 12, 0.6));
+  border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.v3 .topbar__nav { gap: clamp(12px, 1.6vw, 24px); }
+.v3 .topbar__nav a { position: relative; font-size: 0.84rem; }
+.v3 .topbar__nav a[aria-current="page"] { color: var(--v3-ice); }
+.v3 .topbar__nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--red), var(--v3-ice));
+}
+
+@media (hover: hover) {
+  .v3 .topbar__nav a:not(.btn):hover { color: var(--v3-ice); }
+}
+
+/* Kleine Umschalter auf die alten Designs */
+.vswitch {
+  display: inline-flex;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.vswitch a {
+  padding: 6px 11px;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.08em;
+  color: var(--v3-muted) !important;
+}
+
+.vswitch a + a { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.2); }
+
+@media (hover: hover) {
+  .vswitch a:hover { background: var(--red); color: #fff !important; }
+}
+
+.v3 .menu { background: rgba(6, 9, 24, 0.97); border-top-color: var(--red); }
+.v3 .menu a[aria-current="page"] { color: var(--v3-ice); }
+.v3 .menu__version { color: var(--v3-gold) !important; }
+
+/* Viele Menüpunkte: das Klappmenü übernimmt schon früher */
+@media (max-width: 1180px) {
+  .v3 .topbar__nav { display: none; }
+  .v3 .hamburger { display: flex; }
+}
+
+/* ------------------------------------------------------------ Überschriften */
+.v3 .section-title,
+.v3 .band__title,
+.v3 .hero__title,
+.v3 .chero__title,
+.v3 .cta h2,
+.v3 .feature__card h2,
+.v3 .v3-title {
+  font-family: var(--font-comic);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0.035em;
+  color: #fff;
+  text-shadow: 0 4px 0 rgba(3, 5, 13, 0.9), 0 0 28px rgba(125, 211, 252, 0.35);
+}
+
+.v3 .hl { text-shadow: none; box-shadow: 0 0 26px rgba(226, 35, 26, 0.45); }
+
+/* ---------------------------------------------------------------- Buttons */
+.v3 .btn--dark {
+  background: rgba(10, 16, 40, 0.85);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+}
+
+.v3 .btn--red { box-shadow: 0 10px 30px rgba(226, 35, 26, 0.35); }
+
+@media (hover: hover) {
+  .v3 .btn--dark:hover { background: rgba(37, 99, 235, 0.55); }
+}
+
+/* --------------------------------------------------------- Glassplitter-Karte */
+.v3-shard,
+.v3 .card,
+.v3 .feature__card,
+.v3 .qa2,
+.v3 .abbr2 {
+  position: relative;
+  background: linear-gradient(155deg, rgba(22, 36, 86, 0.62) 0%, rgba(8, 12, 30, 0.86) 58%, rgba(6, 8, 20, 0.92) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--v3-glass),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.45);
+  border-radius: 16px;
+}
+
+/* Lichtkante oben rechts wie an einem echten Glassplitter */
+.v3-shard::after,
+.v3 .card::after,
+.v3 .feature__card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 70px;
+  height: 70px;
+  border-top-right-radius: 16px;
+  background: linear-gradient(225deg, rgba(186, 230, 253, 0.38) 0%, rgba(186, 230, 253, 0.08) 45%, transparent 46%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------- Startseite (Hero) */
+.v3 .vhero { background: transparent; }
+.v3 .vhero__space { background: transparent; }
+.v3 .vhero__space::after { opacity: 0.3; }
+
+.v3 .vhero__frame {
+  border: 0;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 2px rgba(186, 230, 253, 0.55),
+    0 0 0 7px rgba(226, 35, 26, 0.55),
+    0 30px 80px rgba(0, 0, 0, 0.75),
+    0 0 120px rgba(37, 99, 235, 0.45);
+}
+
+.v3 .vhero__lockup { font-family: var(--font-comic); letter-spacing: 0.08em; font-size: clamp(1.3rem, 3.4vw, 2.1rem); }
+
+/* --------------------------------------------------------- Badges, Feature */
+.v3 .badges {
+  background: transparent;
+  border-bottom: 0;
+}
+
+.v3 .badge {
+  padding: 10px 16px 10px 12px;
+  border-radius: 999px;
+  background: rgba(10, 16, 40, 0.7);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+}
+
+.v3 .badge__mark { border-color: var(--v3-ice); }
+.v3 .badge__mark::after { background: var(--red); }
+
+.v3 .feature { background: transparent; }
+.v3 .feature__card p { color: var(--v3-muted); }
+
+/* --------------------------------------------------------------- Karten */
+.v3 .cards { background: transparent; margin-top: 0; }
+.v3 .cards__note { color: var(--v3-muted); }
+.v3 .card { overflow: hidden; }
+.v3 .card__media { border-bottom: 1px solid var(--v3-glass); }
+.v3 .card__body p { color: var(--v3-text); }
+
+.v3 .cta {
+  background:
+    radial-gradient(circle at 50% 120%, rgba(226, 35, 26, 0.55) 0%, transparent 60%),
+    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.25) 0%, transparent 55%),
+    rgba(4, 5, 12, 0.6);
+  border-top: 1px solid rgba(125, 211, 252, 0.12);
+}
+
+.v3 .cta .hl { background: var(--red); color: #fff; }
+.v3 .cta .btn--red { background: var(--red); }
+
+/* ------------------------------------------------------- Bänder (Creator, Info) */
+.v3 .band--paper,
+.v3 .band--ink {
+  background: transparent;
+  color: var(--v3-text);
+}
+
+.v3 .band--ink {
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(37, 99, 235, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(7, 11, 31, 0.55), rgba(4, 5, 12, 0.35));
+}
+
+.v3 .band--basti {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(226, 35, 26, 0.24) 0%, transparent 55%),
+    linear-gradient(160deg, rgba(40, 12, 30, 0.75) 0%, rgba(6, 8, 20, 0.85) 100%);
+}
+
+.v3 .band { --num-stroke: var(--v3-ice); }
+.v3 .band__num { opacity: 0.45; }
+.v3 .band__lead { color: var(--v3-muted); }
+
+.v3 .band__mark {
+  -webkit-text-stroke-color: var(--v3-ice);
+  opacity: 0.07;
+}
+
+.v3 .band__note {
+  border-radius: 0 12px 12px 0;
+  background: rgba(125, 211, 252, 0.07);
+}
+
+.v3 .band::before { background: rgba(125, 211, 252, 0.12); }
+.v3 .band::after { background: linear-gradient(90deg, var(--red), var(--v3-gold)); }
+
+/* Frage / Antwort als Glassplitter */
+.v3 .qa-list { display: grid; gap: 12px; }
+.v3 .qa2,
+.v3 .qa2:last-of-type { border: 0; }
+.v3 .qa2 > summary { color: #fff; }
+.v3 .qa2[open] > summary { color: var(--v3-gold); }
+.v3 .qa2 > summary::after {
+  background:
+    linear-gradient(var(--v3-ice), var(--v3-ice)) center/100% 3px no-repeat,
+    linear-gradient(var(--v3-ice), var(--v3-ice)) center/3px 100% no-repeat;
+}
+.v3 .qa2[open] > summary::after {
+  background:
+    linear-gradient(var(--v3-gold), var(--v3-gold)) center/100% 3px no-repeat,
+    linear-gradient(var(--v3-gold), var(--v3-gold)) center/3px 0 no-repeat;
+}
+.v3 .qa2__answer { color: var(--v3-text); }
+
+@media (hover: hover) {
+  .v3 .qa2:hover { background: linear-gradient(155deg, rgba(37, 99, 235, 0.32) 0%, rgba(8, 12, 30, 0.86) 60%); }
+  .v3 .qa2 > summary:hover { color: var(--v3-ice); }
+}
+
+.v3 .info-note {
+  border-radius: 0 10px 10px 0;
+  border-left-color: var(--v3-ice);
+  background: rgba(125, 211, 252, 0.08);
+  color: var(--v3-muted);
+}
+
+.v3 .info-note strong { color: var(--v3-gold); }
+.v3 .info-note__mark { border-color: var(--v3-ice); color: var(--v3-ice); }
+
+.v3 .tag-list li {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
+  color: var(--v3-ice-2);
+}
+
+.v3 .split__title { color: var(--v3-gold); }
+.v3 .abbr2 { background: rgba(6, 9, 24, 0.75); }
+.v3 .abbr2__row dt { color: var(--v3-ice); }
+
+/* Sprungmarken rechts */
+.v3 .secnav__dash { background: rgba(186, 230, 253, 0.35); }
+
+/* -------------------------------------------------- Creator-Kopf (Himmel → All) */
+.v3 .chero {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(37, 99, 235, 0.35) 0%, transparent 60%),
+    transparent;
+}
+
+.v3 .chero__sky,
+.v3 .cloud { display: none; }
+.v3 .chero__rays { opacity: 0.35; filter: hue-rotate(170deg) saturate(1.4); }
+.v3 .chero__kicker,
+.v3 .chero__claim { color: var(--v3-muted); }
+.v3 .chero__jump a {
+  border-radius: 999px;
+  background: rgba(10, 16, 40, 0.8);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+  color: #fff;
+}
+
+/* Info-Kopf */
+.v3 .hero { background: transparent; }
+.v3 .hero::after { background: linear-gradient(to bottom, rgba(4, 5, 12, 0.2), rgba(4, 5, 12, 0.65)); }
+.v3 .hero__jump a {
+  border-radius: 999px;
+  background: rgba(10, 16, 40, 0.8);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+}
+
+/* ----------------------------------------------------------------- Footer */
+.v3 .footer {
+  position: relative;
+  background: rgba(4, 5, 12, 0.85);
+  border-top: 1px solid rgba(125, 211, 252, 0.16);
+}
+
+.v3 .footer::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--v3-ice), var(--red), transparent);
+}
+
+.v3 a.social-icon { text-decoration: none; }
+.v3 .social-icon--soon { opacity: 0.55; cursor: help; }
+
+/* Einblenden: Elemente gleiten wie Splitter ins Bild */
+.v3.js .reveal,
+.js .v3 .reveal { transform: translateY(26px) rotate(-0.6deg) scale(0.985); }
+.js .v3 .reveal.is-visible { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .v3 .reveal { transform: none; }
+}

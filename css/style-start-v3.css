@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Startseite V3 (index.html) – Ergänzung zu style-v2.css + style-v3.css
+   ========================================================================== */
+
+.page-start .vhero { min-height: 100vh; min-height: 100svh; }
+
+/* Glassplitter, die um das Titelvideo treiben */
+.s3-float {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.s3-float span {
+  position: absolute;
+  width: var(--s, 60px);
+  height: var(--s, 60px);
+  background: linear-gradient(140deg, rgba(186, 230, 253, 0.28), rgba(37, 99, 235, 0.08) 60%, rgba(226, 35, 26, 0.12));
+  clip-path: polygon(50% 0, 100% 38%, 78% 100%, 8% 82%, 0 22%);
+  box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.4);
+  animation: s3Drift var(--d, 18s) ease-in-out infinite alternate;
+  opacity: 0.8;
+}
+
+.s3-float span:nth-child(1) { --s: 90px; left: 8%; top: 18%; --d: 21s; }
+.s3-float span:nth-child(2) { --s: 46px; left: 18%; top: 70%; --d: 16s; animation-delay: -4s; }
+.s3-float span:nth-child(3) { --s: 120px; right: 7%; top: 14%; --d: 25s; animation-delay: -9s; }
+.s3-float span:nth-child(4) { --s: 54px; right: 16%; top: 66%; --d: 19s; animation-delay: -2s; }
+.s3-float span:nth-child(5) { --s: 34px; left: 44%; top: 8%; --d: 14s; animation-delay: -7s; }
+.s3-float span:nth-child(6) { --s: 70px; left: 62%; bottom: 6%; --d: 23s; animation-delay: -12s; }
+
+@keyframes s3Drift {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(18px, -26px) rotate(24deg); }
+}
+
+/* Kleine Überzeile über Abschnitten */
+.s3-kicker {
+  margin: 0 0 0.6em;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--v3-gold);
+}
+
+/* ------------------------------------------------------------- Die Idee */
+.s3-idee { padding: clamp(56px, 9vw, 120px) clamp(18px, 5vw, 40px); }
+
+.s3-idee__inner {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+.s3-idee__art { position: relative; }
+
+/* Das Bild als Glassplitter: der Schnitt sitzt am Bild, der Schatten am
+   Rahmen drumherum (clip-path würde ihn sonst mit abschneiden). */
+.s3-idee__frame {
+  filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(37, 99, 235, 0.35));
+  transform: rotate(-2deg);
+}
+
+.s3-idee__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 601 / 587;
+  object-fit: cover;
+  clip-path: polygon(6% 0, 100% 5%, 95% 100%, 0 93%);
+}
+
+.s3-chip {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(140deg, rgba(186, 230, 253, 0.5), rgba(37, 99, 235, 0.15));
+  clip-path: polygon(50% 0, 100% 60%, 20% 100%);
+  animation: s3Drift 11s ease-in-out infinite alternate;
+}
+
+.s3-chip--1 { top: -18px; right: 8%; }
+.s3-chip--2 { bottom: 4%; left: -14px; width: 42px; height: 42px; animation-delay: -4s; background: linear-gradient(140deg, rgba(252, 165, 165, 0.6), rgba(226, 35, 26, 0.2)); }
+.s3-chip--3 { bottom: -22px; right: 22%; width: 34px; height: 34px; animation-delay: -7s; }
+
+/* In V2 überlappt die Karte das Bild (absolut positioniert) – hier steht sie im Raster. */
+.page-start .feature__card {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  padding: clamp(26px, 4vw, 48px);
+}
+.page-start .feature__card h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+
+/* ------------------------------------------------------------ Community */
+.s3-community {
+  position: relative;
+  padding: clamp(60px, 9vw, 120px) clamp(18px, 5vw, 40px);
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(124, 58, 237, 0.18) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(7, 11, 31, 0.4), rgba(4, 5, 12, 0.2));
+}
+
+.s3-community__inner { max-width: var(--wrap); margin: 0 auto; text-align: center; }
+
+.s3-community .section-title { margin-bottom: 0.4em; }
+
+.s3-lead {
+  max-width: 46em;
+  margin: 0 auto clamp(30px, 4vw, 46px);
+  color: var(--v3-muted);
+  font-size: 1.06rem;
+}
+
+.s3-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  text-align: left;
+}
+
+.s3-point { padding: 26px 24px 24px; }
+
+.s3-point__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 30% 30%, rgba(125, 211, 252, 0.35), rgba(37, 99, 235, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.45), 0 0 24px rgba(37, 99, 235, 0.35);
+  color: var(--v3-ice-2);
+}
+
+.s3-point__icon svg { width: 28px; height: 28px; }
+
+.s3-point h3 {
+  margin: 0 0 0.4em;
+  font-family: var(--font-comic);
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--v3-gold);
+}
+
+.s3-point p { margin: 0; color: var(--v3-text); }
+
+.s3-soon {
+  display: inline-block;
+  margin: 26px auto 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+  font-size: 0.9rem;
+}
+
+.s3-subtitle {
+  margin: clamp(46px, 6vw, 70px) 0 18px;
+  font-family: var(--font-comic);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #fff;
+}
+
+.s3-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  text-align: left;
+}
+
+.s3-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 250px;
+  padding: 26px;
+  border-radius: 18px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.3), 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  isolation: isolate;
+}
+
+.s3-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(4, 5, 12, 0.95) 0%, rgba(4, 5, 12, 0.35) 60%, rgba(4, 5, 12, 0.1) 100%);
+}
+
+.s3-tile--story { background-image: url("../assets/images/hero-video-poster.jpg"); }
+.s3-tile--map {
+  background-image:
+    radial-gradient(circle at 30% 40%, rgba(56, 189, 248, 0.7) 0 6%, transparent 7%),
+    radial-gradient(circle at 68% 30%, rgba(226, 35, 26, 0.8) 0 4%, transparent 5%),
+    radial-gradient(circle at 55% 62%, rgba(251, 191, 36, 0.8) 0 3%, transparent 4%),
+    radial-gradient(ellipse at 50% 50%, rgba(124, 58, 237, 0.55) 0%, transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1.2px);
+  background-size: auto, auto, auto, auto, 40px 40px;
+  background-color: #070b1f;
+}
+.s3-tile--splitter {
+  background-image:
+    linear-gradient(120deg, transparent 0 40%, rgba(186, 230, 253, 0.35) 40.5%, transparent 41%),
+    linear-gradient(60deg, transparent 0 55%, rgba(186, 230, 253, 0.3) 55.5%, transparent 56%),
+    radial-gradient(ellipse at 50% 40%, rgba(37, 99, 235, 0.6) 0%, transparent 65%);
+  background-color: #070b1f;
+}
+
+.s3-tile__kicker {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--v3-gold);
+}
+
+.s3-tile__title {
+  font-family: var(--font-comic);
+  font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.s3-tile__text { color: #cbd5f0; font-size: 0.96rem; }
+
+@media (hover: hover) {
+  .s3-tile:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
+    box-shadow: inset 0 0 0 2px var(--v3-ice), 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba(37, 99, 235, 0.35);
+  }
+}
+
+.s3-tile:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 3px; }
+
+.s3-cta-note { margin: 1.4em 0 0 !important; font-size: 0.92rem !important; opacity: 0.85; }
+
+@media (max-width: 860px) {
+  .s3-idee__inner { grid-template-columns: minmax(0, 1fr); }
+  .s3-idee__art { max-width: 420px; margin: 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s3-float span,
+  .s3-chip { animation: none; }
+}

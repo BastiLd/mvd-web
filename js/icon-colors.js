@@ -30,15 +30,18 @@
   /* Ohne Icons im Footer gibt es nichts umzuschalten. */
   if (!document.querySelector(".social-icon")) { return; }
 
-  var KEY = "mvd-brand-icons";
+  /* Standard sind jetzt die Originalfarben. Der Schlüssel ist neu, damit eine
+     früher gespeicherte Wahl („schlicht“) nicht mehr gilt – erst wer wieder
+     selbst umschaltet, bekommt die schlichte Fassung. */
+  var KEY = "mvd-brand-icons-2";
   var root = document.documentElement;
 
   function stored() {
     try {
-      return window.localStorage.getItem(KEY) === "1";
+      return window.localStorage.getItem(KEY) !== "0";
     } catch (e) {
       /* Privates Fenster oder Speicher gesperrt – dann eben ohne Merken. */
-      return false;
+      return true;
     }
   }
 
@@ -48,7 +51,7 @@
     } catch (e) { /* nicht weiter schlimm */ }
   }
 
-  var on = stored();
+  var on = stored(); // ohne gespeicherte Wahl: Originalfarben
 
   var button = document.createElement("button");
   button.type = "button";

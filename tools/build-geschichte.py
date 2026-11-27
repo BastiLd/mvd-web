@@ -15,7 +15,7 @@ Was dabei passiert:
          **Fetter Schlusssatz**         <- optional, wird hervorgehoben
      Im Text sind **fett** und *kursiv* erlaubt.
 
-  2. In geschichte-v2.html werden die Bereiche zwischen diesen Markierungen
+  2. In geschichte-v3.html werden die Bereiche zwischen diesen Markierungen
      neu geschrieben (alles dazwischen wird ersetzt):
          <!-- GESCHICHTE:META:START --> ... <!-- GESCHICHTE:META:END -->
          <!-- GESCHICHTE:TOC:START -->  ... <!-- GESCHICHTE:TOC:END -->
@@ -34,7 +34,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "content" / "geschichte.txt"
-PAGE = ROOT / "geschichte-v2.html"
+PAGE = ROOT / "geschichte-v3.html"
 DATA = ROOT / "js" / "story-data.js"
 
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
