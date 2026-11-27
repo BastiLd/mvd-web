@@ -35,7 +35,7 @@
     <nav class="topbar__nav" aria-label="Hauptmenü">
       <a href="#idee">Die Idee</a>
       <a href="creator-v3.html">Für Creator</a>
-      <a href="#community">Community</a>
+      <a href="community-v3.html">Community</a>
       <a href="geschichte-v3.html">Geschichte</a>
       <a href="multiversum.html">Multiversum</a>
       <a href="info-v3.html">Info</a>
@@ -52,7 +52,7 @@
       <li><a href="index.html" aria-current="page">Startseite</a></li>
       <li><a href="#idee">Die Idee</a></li>
       <li><a href="creator-v3.html">Für Creator</a></li>
-      <li><a href="#community">Community</a></li>
+      <li><a href="community-v3.html">Community</a></li>
       <li><a href="geschichte-v3.html">Geschichte</a></li>
       <li><a href="multiversum.html">Multiversum</a></li>
       <li><a href="info-v3.html">Info</a></li>
@@ -65,194 +65,190 @@
 
   <main>
 
-    <!-- Der Titel steckt im Video. Es ist quadratisch und wird ganz gezeigt,
-         drumherum treiben Glassplitter. -->
-    <section class="vhero">
-      <div class="vhero__space" aria-hidden="true"></div>
-      <div class="s3-float" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
+    <!-- Die Startseite ist eine Scroll-Bühne (js/start-v3.js): Das Video wächst,
+         kippt nach hinten um, dann fliegen die Abschnitte nacheinander herein
+         und wieder hinaus. Ohne JavaScript oder mit „Bewegung reduzieren“
+         stehen alle Abschnitte ganz normal untereinander. -->
+    <div class="sx" id="sx">
+      <div class="sx-stage">
+        <canvas class="sx-burst" aria-hidden="true"></canvas>
 
-      <div class="vhero__inner">
-        <h1 class="sr-only">MUDE – Marvel Universe Deutsch</h1>
-        <div class="vhero__frame">
-          <video
-            class="vhero__video"
-            poster="assets/images/hero-video-poster.jpg"
-            preload="none"
-            autoplay muted loop playsinline
-            aria-label="MUDE – Marvel Universe Deutsch"></video>
-        </div>
-
-        <p class="vhero__lockup">Marvel Universe Deutsch</p>
-        <p class="vhero__claim">Ein Netzwerk deutscher Marvel-Creator – eigenständig, aber gemeinsam stärker.</p>
-
-        <div class="vhero__actions">
-          <a class="btn btn--red" href="creator-v3.html">Für Creator</a>
-          <a class="btn btn--ghost" href="#idee">Die Idee</a>
-          <a class="btn btn--ghost" href="geschichte-v3.html">Die Geschichte</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="badges reveal" aria-label="Das Wichtigste in Kürze">
-      <div class="badges__inner">
-        <div class="badge">
-          <span class="badge__mark" aria-hidden="true"></span>
-          <span>Idee im Aufbau – noch keine festen Partner</span>
-        </div>
-        <div class="badge">
-          <span class="badge__mark" aria-hidden="true"></span>
-          <span>Jeder Creator bleibt eigenständig</span>
-        </div>
-        <div class="badge">
-          <span class="badge__mark" aria-hidden="true"></span>
-          <span>Gemeinsame Kanäle geplant</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- DIE IDEE ------------------------------------------------------------ -->
-    <section class="s3-idee" id="idee">
-      <div class="s3-idee__inner">
-        <div class="s3-idee__art reveal" aria-hidden="true">
-          <div class="s3-idee__frame">
-            <img class="s3-idee__img" src="assets/images/HAUPT.jpg" alt="" width="601" height="587" loading="lazy">
+        <!-- Der Titel steckt im Video. Es ist quadratisch und wird ganz gezeigt,
+             drumherum treiben Glassplitter. -->
+        <section class="vhero sx-scene sx-scene--hero">
+          <div class="vhero__space" aria-hidden="true"></div>
+          <div class="s3-float" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
-          <span class="s3-chip s3-chip--1"></span>
-          <span class="s3-chip s3-chip--2"></span>
-          <span class="s3-chip s3-chip--3"></span>
-        </div>
 
-        <div class="feature__card reveal">
-          <p class="s3-kicker">Die Idee</p>
-          <h2>Die <span class="hl">Vision</span></h2>
-          <p>
-            Ein großes deutsches Marvel-Fan- und Creator-Netzwerk als zentrale Anlaufstelle.
-            Aktuell gibt es dafür noch keine feste Struktur und keine festen Partner – wir stehen
-            ganz am Anfang und suchen die ersten Creator, die die Idee gemeinsam mit uns aufbauen
-            möchten. Das Ziel: miteinander wachsen, nicht gegeneinander.
-          </p>
-          <div class="feature__actions">
-            <a class="btn btn--dark" href="creator-v3.html">Für Creator</a>
-            <a class="btn btn--red" href="#kontakt">Mitmachen</a>
+          <div class="vhero__inner sx-fit">
+            <h1 class="sr-only">MUDE – Marvel Universe Deutsch</h1>
+            <div class="sx-grow">
+              <div class="sx-fall">
+                <div class="vhero__frame">
+                  <video
+                    class="vhero__video"
+                    poster="assets/images/hero-video-poster.jpg"
+                    preload="none"
+                    autoplay muted loop playsinline
+                    aria-label="MUDE – Marvel Universe Deutsch"></video>
+                </div>
+              </div>
+            </div>
+
+            <p class="vhero__lockup">Marvel Universe Deutsch</p>
+            <p class="vhero__claim">Ein Netzwerk deutscher Marvel-Creator – eigenständig, aber gemeinsam stärker.</p>
+
+            <div class="vhero__actions">
+              <a class="btn btn--red" href="creator-v3.html">Für Creator</a>
+              <a class="btn btn--ghost" href="#idee">Die Idee</a>
+              <a class="btn btn--ghost" href="geschichte-v3.html">Die Geschichte</a>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="cards" id="creator">
-      <div class="cards__inner">
-        <h2 class="section-title reveal">Was dich <span class="hl">erwartet</span></h2>
-        <p class="cards__note reveal">
-          Der gemeinsame Discord-Server und alle MUDE-Kanäle starten bewusst nicht einfach
-          irgendwann, sondern an einem besonderen deutschen Marvel-Termin – der genaue
-          Zeitpunkt wird noch bekanntgegeben.
-        </p>
+          <p class="sx-hint" aria-hidden="true"><span>Scrollen</span></p>
+        </section>
 
-        <div class="cards__grid">
-          <article class="card reveal">
-            <img class="card__media" src="assets/images/1-Teil-DEINS-IST-DEINS.jpg" alt="" loading="lazy">
-            <div class="card__body">
-              <h3 class="sr-only">Dein Kanal bleibt deiner</h3>
-              <p>
-                Jeder Creator behält seinen eigenen YouTube-, Twitch-, TikTok-, Instagram-,
-                Discord- oder Twitter/X-Kanal und seine eigene Identität. Niemand gibt seinen
-                Kanal oder seine Marke auf. Zusätzlich entsteht ein gemeinsamer Kanal und
-                Discord-Server unter dem Namen „Marvel Universe DE“, auf dem ausgewählte Inhalte,
-                gemeinsame Projekte und Aktionen veröffentlicht werden.
-              </p>
+        <!-- DIE IDEE ------------------------------------------------------------ -->
+        <section class="sx-scene sx-scene--idee" id="idee" aria-label="Die Idee">
+          <div class="sx-fit s3-idee">
+            <div class="badges" aria-label="Das Wichtigste in Kürze">
+              <div class="badges__inner">
+                <div class="badge">
+                  <span class="badge__mark" aria-hidden="true"></span>
+                  <span>Idee im Aufbau – noch keine festen Partner</span>
+                </div>
+                <div class="badge">
+                  <span class="badge__mark" aria-hidden="true"></span>
+                  <span>Jeder Creator bleibt eigenständig</span>
+                </div>
+                <div class="badge">
+                  <span class="badge__mark" aria-hidden="true"></span>
+                  <span>Gemeinsame Kanäle geplant</span>
+                </div>
+              </div>
             </div>
-          </article>
 
-          <article class="card reveal">
-            <img class="card__media" src="assets/images/3-TEIL-COMMUNITY-KOOMT.jpg" alt="" loading="lazy">
-            <div class="card__body">
-              <h3 class="sr-only">Die Community wächst</h3>
-              <p>
-                Sobald die ersten Creator dabei sind, entsteht hier der Bereich für die Community –
-                mit Zeitstrahl, ersten Videos und Meilensteinen. Wie alles angefangen hat, steht
-                schon jetzt auf der <a href="geschichte-v3.html">Geschichte-Seite</a>.
-              </p>
+            <div class="s3-idee__inner">
+              <div class="s3-idee__art" aria-hidden="true">
+                <div class="s3-idee__frame">
+                  <img class="s3-idee__img" src="assets/images/HAUPT.jpg" alt="" width="601" height="587">
+                </div>
+                <span class="s3-chip s3-chip--1"></span>
+                <span class="s3-chip s3-chip--2"></span>
+                <span class="s3-chip s3-chip--3"></span>
+              </div>
+
+              <div class="feature__card">
+                <p class="s3-kicker">Die Idee</p>
+                <h2>Die <span class="hl">Vision</span></h2>
+                <p>
+                  Ein großes deutsches Marvel-Fan- und Creator-Netzwerk als zentrale Anlaufstelle.
+                  Aktuell gibt es dafür noch keine feste Struktur und keine festen Partner – wir stehen
+                  ganz am Anfang und suchen die ersten Creator, die die Idee gemeinsam mit uns aufbauen
+                  möchten. Das Ziel: miteinander wachsen, nicht gegeneinander.
+                </p>
+                <div class="feature__actions">
+                  <a class="btn btn--dark" href="creator-v3.html">Für Creator</a>
+                  <a class="btn btn--red" href="#kontakt">Mitmachen</a>
+                </div>
+              </div>
             </div>
-          </article>
+          </div>
+        </section>
 
-          <article class="card reveal">
-            <img class="card__media" src="assets/images/2-TEIL-ZUSAMMEN.jpg" alt="" loading="lazy">
-            <div class="card__body">
-              <h3 class="sr-only">So läuft die Zusammenarbeit</h3>
-              <p>
-                Eine Partnerschaft zwischen Marvel-Creatorn, die sich gegenseitig unterstützen und
-                gemeinsam etwas Größeres aufbauen. Es geht nicht darum, bestehende Creator zu
-                ersetzen, sondern sich gegenseitig zu helfen. Jeder bringt seine Stärken ein – egal
-                ob Videos, Livestreams, Analysen oder News – und entscheidet selbst, wie stark er
-                sich einbringt.
-              </p>
+        <section class="cards sx-scene sx-scene--cards" id="creator">
+          <div class="cards__inner sx-fit">
+            <h2 class="section-title">Was dich <span class="hl">erwartet</span></h2>
+            <p class="cards__note">
+              Der gemeinsame Discord-Server und alle MUDE-Kanäle starten bewusst nicht einfach
+              irgendwann, sondern an einem besonderen deutschen Marvel-Termin – der genaue
+              Zeitpunkt wird noch bekanntgegeben.
+            </p>
+
+            <div class="cards__grid">
+              <article class="card">
+                <img class="card__media" src="assets/images/1-Teil-DEINS-IST-DEINS.jpg" alt="" loading="lazy">
+                <div class="card__body">
+                  <h3 class="sr-only">Dein Kanal bleibt deiner</h3>
+                  <p>
+                    Jeder Creator behält seinen eigenen YouTube-, Twitch-, TikTok-, Instagram-,
+                    Discord- oder Twitter/X-Kanal und seine eigene Identität. Niemand gibt seinen
+                    Kanal oder seine Marke auf. Zusätzlich entsteht ein gemeinsamer Kanal und
+                    Discord-Server unter dem Namen „Marvel Universe DE“, auf dem ausgewählte Inhalte,
+                    gemeinsame Projekte und Aktionen veröffentlicht werden.
+                  </p>
+                </div>
+              </article>
+
+              <article class="card">
+                <img class="card__media" src="assets/images/3-TEIL-COMMUNITY-KOOMT.jpg" alt="" loading="lazy">
+                <div class="card__body">
+                  <h3 class="sr-only">Die Community wächst</h3>
+                  <p>
+                    Sobald die ersten Creator dabei sind, entsteht hier der Bereich für die Community –
+                    mit Zeitstrahl, ersten Videos und Meilensteinen. Was geplant ist, steht schon jetzt
+                    auf der <a href="community-v3.html">Community-Seite</a>, wie alles angefangen hat
+                    auf der <a href="geschichte-v3.html">Geschichte-Seite</a>.
+                  </p>
+                </div>
+              </article>
+
+              <article class="card">
+                <img class="card__media" src="assets/images/2-TEIL-ZUSAMMEN.jpg" alt="" loading="lazy">
+                <div class="card__body">
+                  <h3 class="sr-only">So läuft die Zusammenarbeit</h3>
+                  <p>
+                    Eine Partnerschaft zwischen Marvel-Creatorn, die sich gegenseitig unterstützen und
+                    gemeinsam etwas Größeres aufbauen. Es geht nicht darum, bestehende Creator zu
+                    ersetzen, sondern sich gegenseitig zu helfen. Jeder bringt seine Stärken ein – egal
+                    ob Videos, Livestreams, Analysen oder News – und entscheidet selbst, wie stark er
+                    sich einbringt.
+                  </p>
+                </div>
+              </article>
             </div>
-          </article>
-        </div>
+          </div>
+        </section>
+
+        <!-- ABSCHLUSS: Mitmachen + Wohin als Nächstes -------------------------- -->
+        <section class="sx-scene sx-scene--end" id="kontakt" aria-label="Mitmachen">
+          <div class="sx-fit s3-end">
+            <div class="cta s3-cta">
+              <div class="cta__inner">
+                <h2>Sei von <span class="hl">Anfang an</span> dabei</h2>
+                <p>
+                  Wir suchen die ersten Creator, die Lust haben, dieses Netzwerk mit aufzubauen.
+                  Wenn dich die Idee interessiert, melde dich – es gibt noch nichts Fertiges,
+                  das heißt du kannst alles mitgestalten.
+                </p>
+                <a class="btn btn--red btn--lg" href="creator-v3.html">So funktioniert es</a>
+                <p class="s3-cta-note">Kontakt läuft über Discord – der Link kommt mit dem Trailer.</p>
+              </div>
+            </div>
+
+            <div class="s3-tiles">
+              <a class="s3-tile s3-tile--story" href="geschichte-v3.html">
+                <span class="s3-tile__kicker">Die Geschichte</span>
+                <span class="s3-tile__title">Der Spiegel zerbricht</span>
+                <span class="s3-tile__text">Scroll durch die Splitter – und lies, wie MUDE entstanden ist.</span>
+              </a>
+              <a class="s3-tile s3-tile--map" href="multiversum.html">
+                <span class="s3-tile__kicker">Multiversum</span>
+                <span class="s3-tile__title">Eine Karte ohne Ende</span>
+                <span class="s3-tile__text">Creator, Welten, Portale und versteckte Easter Eggs.</span>
+              </a>
+              <a class="s3-tile s3-tile--community" href="community-v3.html">
+                <span class="s3-tile__kicker">Community</span>
+                <span class="s3-tile__title">Ein Ort für alle</span>
+                <span class="s3-tile__text">News aus allen Kanälen, eure Server bleiben – was geplant ist.</span>
+              </a>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
-
-    <!-- COMMUNITY ----------------------------------------------------------- -->
-    <section class="s3-community" id="community">
-      <div class="s3-community__inner">
-        <p class="s3-kicker reveal">Community</p>
-        <h2 class="section-title reveal">Ein Ort für <span class="hl">alle</span></h2>
-        <p class="s3-lead reveal">
-          Der Discord-Server bildet das Community-Zentrum, in dem Mitglieder sich austauschen,
-          eigene Kreationen teilen und sich über aktuelle Themen informieren können. Er soll
-          keinen bestehenden Server ersetzen, sondern erweitern.
-        </p>
-
-        <div class="s3-grid">
-          <article class="s3-point v3-shard reveal">
-            <span class="s3-point__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7h17v18H7a2 2 0 0 1-2-2z"/><path d="M22 11h4v12a2 2 0 0 1-2 2h-2"/><path d="M9 12h9M9 16h9M9 20h6"/><path d="M24 3l2 3 3 1-3 1-2 3-1-3-3-1 3-1z" fill="#fbbf24" stroke="none"/></svg></span>
-            <h3>News aus allen Kanälen</h3>
-            <p>Im News-Chat gibt es eine Benachrichtigung für jedes News-Video, von jedem Creator.</p>
-          </article>
-          <article class="s3-point v3-shard reveal">
-            <span class="s3-point__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 22V14a7 7 0 0 1 14 0v8l2 3H7z"/><path d="M13 27a3 3 0 0 0 6 0"/><path d="M16 4v3"/><circle cx="24" cy="8" r="3.2" fill="#e2231a" stroke="none"/></svg></span>
-            <h3>Du entscheidest</h3>
-            <p>Mit Benachrichtigungsrollen wählt jede Person selbst, von welchen Creatorn oder zu welchen Themen sie Neuigkeiten bekommt.</p>
-          </article>
-          <article class="s3-point v3-shard reveal">
-            <span class="s3-point__icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3l10 4v8c0 7-4.4 11.6-10 14-5.6-2.4-10-7-10-14V7z"/><path d="M16 9l2 4 4.4.6-3.2 3.1.8 4.3L16 19l-4 2 .8-4.3-3.2-3.1L14 13z" fill="#fbbf24" stroke="none"/></svg></span>
-            <h3>Eure Server bleiben</h3>
-            <p>Die Server der Creator werden verlinkt, und Giveaways gibt es nur auf den eigenen Servern.</p>
-          </article>
-        </div>
-
-        <p class="s3-soon reveal">Der Einladungslink zum Discord kommt nach dem Trailer.</p>
-
-        <h3 class="s3-subtitle reveal">Schon jetzt entdecken</h3>
-        <div class="s3-tiles">
-          <a class="s3-tile s3-tile--story reveal" href="geschichte-v3.html">
-            <span class="s3-tile__kicker">Die Geschichte</span>
-            <span class="s3-tile__title">Der Spiegel zerbricht</span>
-            <span class="s3-tile__text">Scroll durch die Splitter – und lies, wie MUDE entstanden ist, Eintrag für Eintrag.</span>
-          </a>
-          <a class="s3-tile s3-tile--map reveal" href="multiversum.html">
-            <span class="s3-tile__kicker">Multiversum</span>
-            <span class="s3-tile__title">Eine Karte ohne Ende</span>
-            <span class="s3-tile__text">Creator, Welten, Portale und versteckte Easter Eggs – jedes Mal ein bisschen anders.</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta reveal" id="kontakt">
-      <div class="cta__inner">
-        <h2>Sei von <span class="hl">Anfang an</span> dabei</h2>
-        <p>
-          Wir suchen die ersten Creator, die Lust haben, dieses Netzwerk mit aufzubauen.
-          Wenn dich die Idee interessiert, melde dich – es gibt noch nichts Fertiges,
-          das heißt du kannst alles mitgestalten.
-        </p>
-        <a class="btn btn--red btn--lg" href="creator-v3.html">So funktioniert es</a>
-        <p class="s3-cta-note">Kontakt läuft über Discord – der Link kommt mit dem Trailer.</p>
-      </div>
-    </section>
+    </div>
 
   </main>
 
@@ -282,6 +278,7 @@
         <ul class="footer__links">
           <li><a href="index.html">Startseite</a></li>
           <li><a href="creator-v3.html">Für Creator</a></li>
+          <li><a href="community-v3.html">Community</a></li>
           <li><a href="geschichte-v3.html">Geschichte</a></li>
           <li><a href="multiversum.html">Multiversum</a></li>
           <li><a href="info-v3.html">Info</a></li>
@@ -300,5 +297,6 @@
   <script src="js/hero-video.js"></script>
   <script src="js/icon-colors.js"></script>
   <script src="js/cosmos-v3.js"></script>
+  <script src="js/start-v3.js"></script>
 </body>
 </html>

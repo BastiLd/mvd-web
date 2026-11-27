@@ -1,5 +1,12 @@
 /* ==========================================================================
    Startseite V3 (index.html) – Ergänzung zu style-v2.css + style-v3.css
+
+   Zwei Zustände:
+   - Normal (ohne JavaScript oder mit „Bewegung reduzieren“): alle Abschnitte
+     stehen untereinander wie eine gewöhnliche Seite.
+   - Bühne (html.sx-on, gesetzt von js/start-v3.js): Ein hohes Scroll-Feld
+     mit einer festgehaltenen Bühne. Die Abschnitte liegen übereinander auf
+     der Bühne und fliegen je nach Scroll-Position herein und hinaus.
    ========================================================================== */
 
 .page-start .vhero { min-height: 100vh; min-height: 100svh; }
@@ -29,6 +36,12 @@
 .s3-float span:nth-child(4) { --s: 54px; right: 16%; top: 66%; --d: 19s; animation-delay: -2s; }
 .s3-float span:nth-child(5) { --s: 34px; left: 44%; top: 8%; --d: 14s; animation-delay: -7s; }
 .s3-float span:nth-child(6) { --s: 70px; left: 62%; bottom: 6%; --d: 23s; animation-delay: -12s; }
+.s3-float span:nth-child(7) { --s: 26px; left: 4%; top: 46%; --d: 13s; animation-delay: -3s; clip-path: polygon(0 0, 100% 30%, 40% 100%); }
+.s3-float span:nth-child(8) { --s: 150px; left: -3%; bottom: -4%; --d: 31s; animation-delay: -15s; opacity: 0.45; }
+.s3-float span:nth-child(9) { --s: 38px; right: 4%; top: 44%; --d: 17s; animation-delay: -6s; clip-path: polygon(20% 0, 100% 50%, 0 100%); }
+.s3-float span:nth-child(10) { --s: 64px; left: 30%; top: 24%; --d: 27s; animation-delay: -10s; opacity: 0.4; }
+.s3-float span:nth-child(11) { --s: 22px; right: 30%; top: 80%; --d: 12s; animation-delay: -1s; background: linear-gradient(140deg, rgba(252, 165, 165, 0.6), rgba(226, 35, 26, 0.2)); }
+.s3-float span:nth-child(12) { --s: 110px; right: -2%; bottom: 10%; --d: 29s; animation-delay: -20s; opacity: 0.5; }
 
 @keyframes s3Drift {
   from { transform: translate(0, 0) rotate(0deg); }
@@ -46,11 +59,13 @@
 }
 
 /* ------------------------------------------------------------- Die Idee */
-.s3-idee { padding: clamp(56px, 9vw, 120px) clamp(18px, 5vw, 40px); }
+.s3-idee { padding: 0 0 clamp(56px, 9vw, 120px); }
+.s3-idee .badges { padding: 34px clamp(18px, 5vw, 40px); }
 
 .s3-idee__inner {
   max-width: var(--wrap);
   margin: 0 auto;
+  padding: clamp(40px, 7vw, 90px) clamp(18px, 5vw, 40px) 0;
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: clamp(28px, 5vw, 72px);
@@ -98,160 +113,19 @@
 }
 .page-start .feature__card h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
 
-/* ------------------------------------------------------------ Community */
-.s3-community {
-  position: relative;
-  padding: clamp(60px, 9vw, 120px) clamp(18px, 5vw, 40px);
-  background:
-    radial-gradient(ellipse at 80% 10%, rgba(124, 58, 237, 0.18) 0%, transparent 55%),
-    linear-gradient(180deg, rgba(7, 11, 31, 0.4), rgba(4, 5, 12, 0.2));
+/* ------------------------------------------------------------ Abschluss */
+.s3-end { padding-bottom: clamp(50px, 8vw, 100px); }
+.s3-end .s3-tiles {
+  max-width: var(--wrap);
+  margin: clamp(30px, 5vw, 60px) auto 0;
+  padding: 0 clamp(18px, 5vw, 40px);
 }
-
-.s3-community__inner { max-width: var(--wrap); margin: 0 auto; text-align: center; }
-
-.s3-community .section-title { margin-bottom: 0.4em; }
-
-.s3-lead {
-  max-width: 46em;
-  margin: 0 auto clamp(30px, 4vw, 46px);
-  color: var(--v3-muted);
-  font-size: 1.06rem;
-}
-
-.s3-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
-  text-align: left;
-}
-
-.s3-point { padding: 26px 24px 24px; }
-
-.s3-point__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 14px;
-  border-radius: 14px;
-  background: radial-gradient(circle at 30% 30%, rgba(125, 211, 252, 0.35), rgba(37, 99, 235, 0.12));
-  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.45), 0 0 24px rgba(37, 99, 235, 0.35);
-  color: var(--v3-ice-2);
-}
-
-.s3-point__icon svg { width: 28px; height: 28px; }
-
-.s3-point h3 {
-  margin: 0 0 0.4em;
-  font-family: var(--font-comic);
-  font-size: 1.6rem;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: var(--v3-gold);
-}
-
-.s3-point p { margin: 0; color: var(--v3-text); }
-
-.s3-soon {
-  display: inline-block;
-  margin: 26px auto 0;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(251, 191, 36, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.4);
-  color: #fde68a;
-  font-size: 0.9rem;
-}
-
-.s3-subtitle {
-  margin: clamp(46px, 6vw, 70px) 0 18px;
-  font-family: var(--font-comic);
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: #fff;
-}
-
-.s3-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px;
-  text-align: left;
-}
-
-.s3-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 6px;
-  min-height: 250px;
-  padding: 26px;
-  border-radius: 18px;
-  overflow: hidden;
-  text-decoration: none;
-  color: #fff;
-  background-size: cover;
-  background-position: center;
-  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.3), 0 24px 60px rgba(0, 0, 0, 0.45);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  isolation: isolate;
-}
-
-.s3-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to top, rgba(4, 5, 12, 0.95) 0%, rgba(4, 5, 12, 0.35) 60%, rgba(4, 5, 12, 0.1) 100%);
-}
-
-.s3-tile--story { background-image: url("../assets/images/hero-video-poster.jpg"); }
-.s3-tile--map {
-  background-image:
-    radial-gradient(circle at 30% 40%, rgba(56, 189, 248, 0.7) 0 6%, transparent 7%),
-    radial-gradient(circle at 68% 30%, rgba(226, 35, 26, 0.8) 0 4%, transparent 5%),
-    radial-gradient(circle at 55% 62%, rgba(251, 191, 36, 0.8) 0 3%, transparent 4%),
-    radial-gradient(ellipse at 50% 50%, rgba(124, 58, 237, 0.55) 0%, transparent 60%),
-    radial-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1.2px);
-  background-size: auto, auto, auto, auto, 40px 40px;
-  background-color: #070b1f;
-}
-.s3-tile--splitter {
-  background-image:
-    linear-gradient(120deg, transparent 0 40%, rgba(186, 230, 253, 0.35) 40.5%, transparent 41%),
-    linear-gradient(60deg, transparent 0 55%, rgba(186, 230, 253, 0.3) 55.5%, transparent 56%),
-    radial-gradient(ellipse at 50% 40%, rgba(37, 99, 235, 0.6) 0%, transparent 65%);
-  background-color: #070b1f;
-}
-
-.s3-tile__kicker {
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--v3-gold);
-}
-
-.s3-tile__title {
-  font-family: var(--font-comic);
-  font-size: clamp(1.8rem, 3.4vw, 2.4rem);
-  letter-spacing: 0.04em;
-  line-height: 1.05;
-}
-
-.s3-tile__text { color: #cbd5f0; font-size: 0.96rem; }
-
-@media (hover: hover) {
-  .s3-tile:hover {
-    transform: translateY(-4px) rotate(-0.4deg);
-    box-shadow: inset 0 0 0 2px var(--v3-ice), 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba(37, 99, 235, 0.35);
-  }
-}
-
-.s3-tile:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 3px; }
 
 .s3-cta-note { margin: 1.4em 0 0 !important; font-size: 0.92rem !important; opacity: 0.85; }
+
+/* Hinweis unten im Hero und die Splitter-Wolke beim Aufprall: nur auf der Bühne */
+.sx-hint,
+.sx-burst { display: none; }
 
 @media (max-width: 860px) {
   .s3-idee__inner { grid-template-columns: minmax(0, 1fr); }
@@ -262,3 +136,192 @@
   .s3-float span,
   .s3-chip { animation: none; }
 }
+
+/* ==========================================================================
+   DIE BÜHNE
+   ========================================================================== */
+
+.sx-on .sx { position: relative; }
+
+.sx-on .sx-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: var(--sx-vh, 100vh);
+  overflow: hidden;
+}
+
+/* Jeder Abschnitt ist eine Ebene auf der Bühne (unter der Topbar). */
+.sx-on .sx-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--topbar-h);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 10px clamp(14px, 4vw, 40px) 14px;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+}
+
+.sx-on .sx-fit {
+  width: 100%;
+  max-width: var(--wrap);
+  flex: none;
+  transform-origin: 50% 50%;
+}
+
+/* Alles, was fliegt, bekommt eine eigene Ebene – und keine Übergänge,
+   sonst hinkt es der Scroll-Position hinterher. */
+.sx-on [data-sx] { will-change: transform, opacity; }
+.sx-on .sx-fly { transition: none !important; }
+
+/* --- Hero: das Video füllt die Bühne bis ganz oben (unter die Topbar) */
+.sx-on .sx-scene--hero {
+  top: 0;
+  padding-top: calc(var(--topbar-h) + 10px);
+  z-index: 2;
+}
+
+.sx-on .vhero__frame {
+  width: max(200px, min(78vmin, 560px, calc(var(--sx-vh, 100vh) - 380px)));
+}
+
+.sx-grow { position: relative; transform-origin: 50% 100%; }
+.sx-fall { transform-origin: 50% 100%; backface-visibility: hidden; }
+
+/* Der Schatten, den der Block beim Umkippen auf den „Boden“ wirft */
+.sx-on .sx-grow::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -2%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.7), transparent 70%);
+  opacity: var(--sx-shadow, 0);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.sx-on .sx-hint {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--v3-muted);
+  pointer-events: none;
+}
+
+.sx-on .sx-hint::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 26px;
+  margin: 8px auto 0;
+  background: linear-gradient(var(--v3-ice), transparent);
+  animation: sxHint 1.6s ease-in-out infinite;
+}
+
+@keyframes sxHint {
+  0% { transform: scaleY(0.2); transform-origin: top; opacity: 0; }
+  40% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  100% { transform: scaleY(0.2); transform-origin: bottom; opacity: 0; }
+}
+
+/* --- Die Idee: Punkte oben, darunter Bild + Vision */
+.sx-on .s3-idee {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 3vh, 34px);
+  padding: 0;
+}
+.sx-on .s3-idee .badges { padding: 0; }
+.sx-on .s3-idee__inner { padding: 0; }
+.sx-on .s3-idee__img {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(var(--sx-vh, 100vh) - var(--topbar-h) - 170px);
+  margin: 0 auto;
+}
+
+/* --- Was dich erwartet */
+.sx-on .sx-scene--cards .section-title { margin-bottom: 0.25em; }
+.sx-on .sx-scene--cards .cards__note { margin-bottom: clamp(14px, 3vh, 34px); }
+.sx-on .sx-scene--cards .card__media { aspect-ratio: 16 / 10; }
+
+/* --- Abschluss: CTA als Glasplatte, darunter die drei Wege */
+.sx-on .s3-end { padding: 0; }
+.sx-on .s3-cta {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: clamp(26px, 5vh, 56px) clamp(20px, 4vw, 48px);
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.25), 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 80px rgba(226, 35, 26, 0.25);
+}
+.sx-on .s3-cta p { margin-bottom: 1.4em; }
+.sx-on .s3-end .s3-tiles { margin-top: clamp(16px, 3.5vh, 40px); padding: 0; }
+.sx-on .s3-end .s3-tile { min-height: clamp(130px, 22vh, 220px); }
+
+/* Aufprall: die Bühne wackelt kurz */
+.sx-on .sx-stage.sx-shake .sx-scene { animation: sxShake 0.5s cubic-bezier(0.3, 0.7, 0.4, 1); }
+
+@keyframes sxShake {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-6px, 5px); }
+  30% { transform: translate(5px, -4px); }
+  45% { transform: translate(-3px, 3px); }
+  60% { transform: translate(2px, -2px); }
+  80% { transform: translate(-1px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+.sx-active .icon-toggle {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.sx-on .sx-burst {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Schmale Bildschirme: die Karten kommen einzeln nacheinander */
+.sx-on.sx-narrow .sx-scene--cards .cards__grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "karte";
+}
+.sx-on.sx-narrow .sx-scene--cards .card {
+  grid-area: karte;
+  width: 100%;
+  max-width: 440px;
+  justify-self: center;
+}
+.sx-on.sx-narrow .s3-idee .badges__inner { flex-direction: column; align-items: center; gap: 8px; }
+.sx-on.sx-narrow .s3-idee .badge { font-size: 0.86rem; padding: 7px 14px 7px 9px; }
+.sx-on.sx-narrow .s3-idee .badge__mark { width: 22px; height: 22px; }
+.sx-on.sx-narrow .s3-idee .badge__mark::after { inset: 4px; }
+.sx-on.sx-narrow .s3-idee__img { max-height: 30vh; }
+.sx-on.sx-narrow .s3-idee__art { max-width: 300px; }
+.sx-on.sx-narrow .s3-end .s3-tiles { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.sx-on.sx-narrow .s3-end .s3-tile { min-height: 0; padding: 16px 18px; }
+.sx-on.sx-narrow .s3-end .s3-tile__text { display: none; }
+.sx-on.sx-narrow .s3-end .s3-tile__title { font-size: 1.5rem; }

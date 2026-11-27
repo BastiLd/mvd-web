@@ -22,9 +22,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Menüpunkte: (Name, Ziel, Schlüssel). "#..." zeigt auf Bereiche der Startseite.
 NAV = [
+    ("Screensaver", "screensaver.html", "screensaver"),
     ("Die Idee", "#idee", "idee"),
     ("Für Creator", "creator-v3.html", "creator"),
-    ("Community", "#community", "community"),
+    ("Community", "community-v3.html", "community"),
     ("Geschichte", "geschichte-v3.html", "geschichte"),
     ("Geschichte 2", "geschichte2-v3.html", "geschichte2"),
     ("Multiversum", "multiversum.html", "multiversum"),
@@ -35,10 +36,12 @@ NAV = [
 SEITEN = {
     "index.html": ("start", "v1.html", "v2.html"),
     "creator-v3.html": ("creator", "creator.html", "creator-v2.html"),
+    "community-v3.html": ("community", "v1.html", "v2.html"),
     "info-v3.html": ("info", "info.html", "info-v2.html"),
     "geschichte-v3.html": ("geschichte", "geschichte.html", "geschichte-v2.html"),
     "geschichte2-v3.html": ("geschichte2", "geschichte.html", "geschichte-v2.html"),
     "multiversum.html": ("multiversum", "v1.html", "v2.html"),
+    "screensaver.html": ("screensaver", "v1.html", "v2.html"),
 }
 
 SOCIAL = [
@@ -119,8 +122,9 @@ def fuss(page, cur, v1, v2, ind):
             icons.append(f'{ind}      <a class="social-icon" data-brand="{brand}" href="{url}" target="_blank" rel="noopener" title="{title}">{svg}</a>')
         else:
             icons.append(f'{ind}      <span class="social-icon social-icon--soon" data-brand="{brand}" title="{title}">{svg}</span>')
-    links = [("Startseite", "index.html"), ("Für Creator", "creator-v3.html"), ("Geschichte", "geschichte-v3.html"),
-             ("Geschichte 2", "geschichte2-v3.html"), ("Multiversum", "multiversum.html"), ("Info", "info-v3.html"),
+    links = [("Startseite", "index.html"), ("Für Creator", "creator-v3.html"), ("Community", "community-v3.html"),
+             ("Geschichte", "geschichte-v3.html"), ("Geschichte 2", "geschichte2-v3.html"),
+             ("Multiversum", "multiversum.html"), ("Screensaver", "screensaver.html"), ("Info", "info-v3.html"),
              ("Kontakt", href("#kontakt", page)), ("Design V1", v1), ("Design V2", v2)]
     return "\n".join([
         f'{ind}<footer class="footer">',
