@@ -761,7 +761,7 @@
         "  vEnd = aEnd;",
         "  vColor = aColor;",
         "  vFade = 1.0 - smoothstep(180.0, 330.0, -rel);",
-        "  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);",
+        "  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0);",
         "}"
       ].join("\n"),
       fragmentShader: [
@@ -824,6 +824,8 @@
       var sp = new THREE.Sprite(mat);
       var a = rnd() * TAU, r = 5 + rnd() * 34;
       sp.position.set(Math.cos(a) * r, Math.sin(a) * r, -6 - rnd() * 400);
+      sp.userData.bx = sp.position.x;
+      sp.userData.by = sp.position.y;
       var s = 26 + rnd() * 70;
       sp.scale.set(s, s, 1);
       sp.material.rotation = rnd() * TAU;
@@ -1149,7 +1151,9 @@
         tCrack: 0.045 + d * 0.11,
         tSplit: 0.15 + d * 0.07 + rnd() * 0.025,
         tFlip: 0.19 + d * 0.13 + rnd() * 0.05,
-        tBurst: 0.47 + rnd() * 0.07 + (heroIdx >= 0 ? 0.015 : 0),
+        // Wer nah am Aufprall liegt, fliegt zuerst – dort öffnet sich das Loch,
+        // durch das die Kamera stürzt.
+        tBurst: 0.46 + d * 0.06 + rnd() * 0.04 + (heroIdx >= 0 ? 0.015 : 0),
         gap: 0.025 + rnd() * 0.05 + d * 0.05,
         sagZ: 0.01 + rnd() * 0.05,
         sagTilt: (rnd() - 0.5) * 0.09,
@@ -1229,9 +1233,10 @@
     var kind = dust.geometry.attributes.aKind.array;
     for (var i = 0; i < kind.length; i++) {
       if (kind[i] < 0.5) { continue; }
+      // relativ zum Aufprall – der ganze Staub-Körper sitzt dort (siehe regenerate)
       var a = rnd() * TAU, r = Math.pow(rnd(), 0.6) * 1.6;
-      attr.array[i * 3] = imp.x + Math.cos(a) * r;
-      attr.array[i * 3 + 1] = imp.y + Math.sin(a) * r;
+      attr.array[i * 3] = Math.cos(a) * r;
+      attr.array[i * 3 + 1] = Math.sin(a) * r;
       attr.array[i * 3 + 2] = 0.05 + (rnd() - 0.5) * 0.3;
     }
     attr.needsUpdate = true;
@@ -1295,6 +1300,15 @@
     buildCredits();
     placeDust();
     backMat.uniforms.uImpact.value.set(imp.x, imp.y);
+    // Der ganze Weltraum dahinter (Sterne, Staub, Lichtstreifen, Nebel) rückt
+    // mit: die Kamera stürzt durch den Riss, nicht durch die Bildmitte.
+    stars.position.set(imp.x, imp.y, 0);
+    dust.position.set(imp.x, imp.y, 0);
+    streaks.position.set(imp.x, imp.y, 0);
+    nebula.forEach(function (sp) {
+      sp.position.x = sp.userData.bx + imp.x;
+      sp.position.y = sp.userData.by + imp.y;
+    });
     maxQ = q;
   }
 
@@ -1322,8 +1336,9 @@
       var pz = -sag * s.sagZ + sp * s.zDepth + Math.sin(t * s.f3 + s.ph) * 0.08 * live;
 
       if (bu > 0) {
+        // Ziele liegen rund um den Aufprall (dort fliegt auch die Kamera hin)
         var ang = s.swirl * be, ca = Math.cos(ang), sa = Math.sin(ang);
-        var tx = s.tx * ca - s.ty * sa, ty = s.tx * sa + s.ty * ca;
+        var tx = imp.x + s.tx * ca - s.ty * sa, ty = imp.y + s.tx * sa + s.ty * ca;
         px = lerp(px, tx, be) + Math.sin(t * 0.3 + s.ph) * 0.3 * bu;
         py = lerp(py, ty, be) + Math.cos(t * 0.27 + s.ph) * 0.3 * bu;
         pz = lerp(pz, s.tz, be);
@@ -1377,16 +1392,30 @@
 
     updateShards(t);
 
-    // Kamera: langsam heran, dann immer schneller durch die Splitter hindurch
+    // Kamera: zoomt auf den Riss zu (nicht in die Bildmitte), dann immer
+    // schneller durch das Loch, das sich am Aufprall öffnet.
     var camZ = q < 0.48
-      ? lerp(D, D * 0.82, easeInOut(q / 0.48))
-      : D * 0.82 - 410 * Math.pow((q - 0.48) / 0.52, 2.4);
+      ? lerp(D, D * 0.7, easeInOut(q / 0.48))
+      : D * 0.7 - 410 * Math.pow((q - 0.48) / 0.52, 2.4);
     var calm = 1 - sstep(0.7, 0.85, q);
     var shake = band(0.04, 0.05, 0.065, 0.11, q) * 0.07;
     var sway = sstep(0.5, 0.7, q) * (1 - sstep(0.85, 1, q));
+
+    // Solange der Spiegel noch ganz ist, darf man seinen Rand nicht sehen:
+    // die Kamera rückt nur so weit Richtung Riss, wie der Ausschnitt es
+    // erlaubt. Je näher sie heranzoomt, desto weiter darf sie. Sobald die
+    // Splitter auseinandertreiben, fliegt sie direkt auf den Aufprall zu.
+    var dist0 = Math.max(0.1, camZ);
+    var halfH = dist0 * Math.tan((camera.fov * Math.PI) / 360), halfW = halfH * aspect;
+    var limX = Math.max(0, MW / 2 - halfW * 1.04), limY = Math.max(0, MH / 2 - halfH * 1.04);
+    var aim = easeInOut(sstep(0.03, 0.5, q));
+    var free = sstep(0.17, 0.3, q);
+    var aimX = lerp(clamp(imp.x, -limX, limX), imp.x, free) * aim;
+    var aimY = lerp(clamp(imp.y, -limY, limY), imp.y, free) * aim;
+
     camera.position.set(
-      pointer.x * 0.25 * Math.min(1, aspect) * calm + Math.sin(t * 61) * shake + Math.sin(q * 13 + swayPhase) * 0.6 * sway,
-      pointer.y * 0.2 * calm + Math.cos(t * 47) * shake + Math.cos(q * 11 + swayPhase) * 0.4 * sway,
+      aimX + pointer.x * 0.25 * Math.min(1, aspect) * calm + Math.sin(t * 61) * shake + Math.sin(q * 13 + swayPhase) * 0.6 * sway,
+      aimY + pointer.y * 0.2 * calm + Math.cos(t * 47) * shake + Math.cos(q * 11 + swayPhase) * 0.4 * sway,
       camZ
     );
     camera.rotation.set(0, 0, rollDir * 0.4 * sstep(0.5, 1, q) + Math.sin(t * 0.21) * 0.012);
