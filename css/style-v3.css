@@ -520,15 +520,15 @@ html:has(body.v3) { background: #04050c; }
 }
 
 .s3-tile--story { background-image: url("../assets/images/hero-video-poster.jpg"); }
+/* Bild aus tools/kachel-multiversum.py (Galaxien, Sterne, Lichtfaden) */
 .s3-tile--map {
-  background-image:
-    radial-gradient(circle at 30% 40%, rgba(56, 189, 248, 0.7) 0 6%, transparent 7%),
-    radial-gradient(circle at 68% 30%, rgba(226, 35, 26, 0.8) 0 4%, transparent 5%),
-    radial-gradient(circle at 55% 62%, rgba(251, 191, 36, 0.8) 0 3%, transparent 4%),
-    radial-gradient(ellipse at 50% 50%, rgba(124, 58, 237, 0.55) 0%, transparent 60%),
-    radial-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1.2px);
-  background-size: auto, auto, auto, auto, 40px 40px;
+  background-image: url("../assets/images/kachel-multiversum.jpg");
+  background-position: 46% 36%;
   background-color: #070b1f;
+}
+/* Die Galaxien sollen leuchten: nur unten hinter der Schrift abdunkeln */
+.s3-tile--map::before {
+  background: linear-gradient(to top, rgba(4, 5, 12, 0.88) 0%, rgba(4, 5, 12, 0.3) 48%, rgba(4, 5, 12, 0) 100%);
 }
 .s3-tile--splitter {
   background-image:
@@ -537,7 +537,7 @@ html:has(body.v3) { background: #04050c; }
     radial-gradient(ellipse at 50% 40%, rgba(37, 99, 235, 0.6) 0%, transparent 65%);
   background-color: #070b1f;
 }
-.s3-tile--community { background-image: url("../assets/images/karte-community.jpg"); background-position: center 30%; }
+.s3-tile--community { background-image: url("../assets/images/karte-community.jpg"); background-position: center 62%; }
 .s3-tile--creator { background-image: url("../assets/images/HAUPT.jpg"); background-position: center 40%; }
 .s3-tile--screensaver {
   background-image:
