@@ -310,12 +310,24 @@
       g = x.createLinearGradient(0, 0, 0, 512);
       g.addColorStop(0, "#f0f9ff"); g.addColorStop(0.5, "#93c5fd"); g.addColorStop(1, "#e0f2fe");
       x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
-      for (i = 0; i < 90; i++) {
+      for (i = 0; i < 160; i++) {
+        var gx = rnd() * 1024, gy = rnd() * 512, gr = rr(14, 90);
+        g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        g.addColorStop(0, pick(["rgba(255,255,255,0.55)", "rgba(56,130,246,0.35)", "rgba(15,60,140,0.3)", "rgba(186,230,253,0.5)"]));
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        x.fillStyle = g;
+        x.save(); x.translate(gx, gy); x.scale(rr(1, 2.6), 1); x.beginPath(); x.arc(0, 0, gr, 0, TAU); x.fill(); x.restore();
+      }
+      x.fillStyle = "rgba(255,255,255,0.9)";
+      x.fillRect(0, 0, 1024, 34); x.fillRect(0, 478, 1024, 34);
+      x.shadowColor = "rgba(255,255,255,0.8)"; x.shadowBlur = 4;
+      for (i = 0; i < 150; i++) {
         var ix = rnd() * 1024, iy = rnd() * 512;
         x.beginPath(); x.moveTo(ix, iy);
         for (var k = 0; k < 4; k++) { ix += rr(-70, 70); iy += rr(-50, 50); x.lineTo(ix, iy); }
         x.strokeStyle = "rgba(30,64,175," + rr(0.15, 0.5).toFixed(2) + ")"; x.lineWidth = rr(1, 3); x.stroke();
       }
+      x.shadowBlur = 0;
     } else {
       // erdähnlich: Meer, Kontinente aus vielen Flecken, Polkappen
       g = x.createLinearGradient(0, 0, 0, 512);
@@ -367,7 +379,21 @@
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   }));
   planet.add(planetAtmo);
-  var planetRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 2.3, 96), new THREE.MeshBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+  // Ringe: viele feine Bänder mit Lücken statt einer vollen Scheibe
+  var ringTex = (function () {
+    var c = document.createElement("canvas");
+    c.width = c.height = 1024;
+    var x = c.getContext("2d");
+    for (var r = 322; r < 512; r += 1) {
+      var k = (r - 322) / 190;
+      var a = (0.25 + 0.6 * Math.abs(Math.sin(k * 23) * Math.sin(k * 7.3 + 1))) * (k > 0.44 && k < 0.5 ? 0.08 : 1) * Math.min(1, k * 14) * Math.min(1, (1 - k) * 10);
+      x.strokeStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+      x.lineWidth = 1.6;
+      x.beginPath(); x.arc(512, 512, r, 0, TAU); x.stroke();
+    }
+    return new THREE.CanvasTexture(c);
+  })();
+  var planetRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 2.3, 128), new THREE.MeshBasicMaterial({ map: ringTex, color: 0xcbd5e1, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
   planetRing.rotation.x = Math.PI / 2 - 0.35;
   planet.add(planetRing);
   var planetMoon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16), new THREE.MeshPhongMaterial({ color: 0x9ca3af, shininess: 4 }));
@@ -549,6 +575,9 @@
   var cur = null, tScene = 0, lastKind = "", paused = false, time = 0;
   var camPos = new THREE.Vector3(), look = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   var fovBase = 60, warp = 0, roll = 0;
+  // Geglättete Werte: Am Szenenwechsel darf nichts springen.
+  var warpS = 1, rollS = 0, cutFlash = 0, skip = null;
+  var axis = new THREE.Vector3(), dirS = new THREE.Vector3(0, 0, -1), dirT = new THREE.Vector3();
   var center = new THREE.Vector3();
 
   var SCENES = {
@@ -668,6 +697,8 @@
     lastKind = kind;
     cur = { kind: kind, dur: 15, flash: 0 };
     tScene = 0;
+    skip = null;
+    cutFlash = 0.3;
     SCENES[kind].start();
     showCaption(SCENES[kind].name());
   }
@@ -686,16 +717,37 @@
     return camZ + rel;
   }
 
+  // Wechsel anfordern (Knopf, Taste): erst in den Sprung beschleunigen, dann wechseln
+  function requestNext(kind) {
+    if (!skip) { skip = { t: 0, kind: kind || "" }; }
+  }
+
   function update(dt) {
     time += dt;
     tScene += dt;
     var u = clamp(tScene / cur.dur, 0, 1);
     SCENES[cur.kind].update(tScene, u);
 
+    // Jede Szene beginnt und endet im Sprung: Lichtstreifen und weiter Blick
+    // laufen über den Wechsel hinweg durch – so gibt es keinen Schnitt.
+    var jump = Math.max(1 - sstep(0, 1.7, tScene), sstep(cur.dur - 1.9, cur.dur - 0.1, tScene));
+    if (skip) { skip.t += dt; jump = Math.max(jump, sstep(0, 0.7, skip.t)); }
+    var warpT = Math.max(warp, jump);
+    warpS += (warpT - warpS) * (1 - Math.exp(-dt * 7));
+    rollS += (roll - rollS) * (1 - Math.exp(-dt * 3.5));
+    warp = warpS;
+    axis.x += (O.x - axis.x) * (1 - Math.exp(-dt * 1.1));
+    axis.y += (O.y - axis.y) * (1 - Math.exp(-dt * 1.1));
+
+    // Blickrichtung weich nachführen
+    dirT.subVectors(look, camPos).normalize();
+    dirS.lerp(dirT, 1 - Math.exp(-dt * 4.5)).normalize();
+    look.copy(camPos).add(dirS);
+
     camera.position.copy(camPos);
     camera.up.set(0, 1, 0);
     camera.lookAt(look);
-    camera.rotateZ(roll);
+    camera.rotateZ(rollS);
     var fov = fovBase + warp * 32;
     if (Math.abs(fov - camera.fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     sky.position.copy(camPos);
@@ -709,7 +761,7 @@
     for (var i = 0; i < SN; i++) {
       var d = shardData[i];
       q4.setFromAxisAngle(d.ax, d.a0 + time * d.sp);
-      p3.set(O.x + d.x, O.y + d.y, wrapZ(O.z + d.z, cz));
+      p3.set(axis.x + d.x, axis.y + d.y, wrapZ(d.z, cz));
       s3.set(d.s, d.s, d.s);
       m4.compose(p3, q4, s3);
       shardMesh.setMatrixAt(i, m4);
@@ -721,7 +773,7 @@
 
     for (var p = 0; p < pics.length; p++) {
       var pm = pics[p], pd = pm.userData;
-      pm.position.set(O.x + pd.x, O.y + pd.y, wrapZ(O.z + pd.z, cz));
+      pm.position.set(axis.x + pd.x, axis.y + pd.y, wrapZ(pd.z, cz));
       pm.rotation.set(pd.tilt, pd.ry + time * pd.sp, pd.tilt * 0.5);
       var dist = cz - pm.position.z;
       pm.material.opacity = 0.96 * shardMat.uniforms.uFade.value * sstep(-3, 4, dist) * (1 - sstep(150, 220, dist));
@@ -745,8 +797,10 @@
       streaks.geometry.attributes.position.needsUpdate = true;
     }
 
-    if (flashEl) { flashEl.style.opacity = (cur.flash || 0).toFixed(3); }
-    if (tScene >= cur.dur) { nextScene(); }
+    cutFlash = Math.max(0, cutFlash - dt * 1.4);
+    if (flashEl) { flashEl.style.opacity = Math.max(cur.flash || 0, cutFlash).toFixed(3); }
+    if (skip && skip.t >= 0.75) { nextScene(skip.kind || undefined); }
+    else if (tScene >= cur.dur) { nextScene(); }
   }
 
   /* ==========================================================================
@@ -815,7 +869,7 @@
   document.addEventListener("fullscreenchange", onFullChange);
   document.addEventListener("webkitfullscreenchange", onFullChange);
   if (btnFull) { btnFull.addEventListener("click", toggleFull); }
-  if (btnNext) { btnNext.addEventListener("click", function () { nextScene(); }); }
+  if (btnNext) { btnNext.addEventListener("click", function () { requestNext(); }); }
   if (btnPause) {
     btnPause.addEventListener("click", function () {
       paused = !paused;
@@ -831,11 +885,11 @@
     if (/INPUT|TEXTAREA|BUTTON|A/.test(tag) && e.key !== "f" && e.key !== "F") { return; }
     if (e.key === "f" || e.key === "F") { toggleFull(); }
     else if (e.key === " " || e.key === "p" || e.key === "P") { if (btnPause) { btnPause.click(); } e.preventDefault(); }
-    else if (e.key === "ArrowRight" || e.key === "n" || e.key === "N") { nextScene(); }
-    else if (e.key === "1") { nextScene("flug"); }
-    else if (e.key === "2") { nextScene("planet"); }
-    else if (e.key === "3") { nextScene("spiegel"); }
-    else if (e.key === "4") { nextScene("galaxie"); }
+    else if (e.key === "ArrowRight" || e.key === "n" || e.key === "N") { requestNext(); }
+    else if (e.key === "1") { requestNext("flug"); }
+    else if (e.key === "2") { requestNext("planet"); }
+    else if (e.key === "3") { requestNext("spiegel"); }
+    else if (e.key === "4") { requestNext("galaxie"); }
     wakeUi();
   });
 
