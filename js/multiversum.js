@@ -3663,7 +3663,7 @@
   canvas.addEventListener("pointerdown", function (e) {
     var xy = localXY(e);
     pointers.set(e.pointerId, { x: xy[0], y: xy[1] });
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* manche Browser lehnen das ab – dann eben ohne */ }
     fly = null;
     hideHelp();
     if (pointers.size === 1) {
@@ -3950,6 +3950,28 @@
   resize();
   window.addEventListener("resize", resize);
   updateCounters();
+
+  // Am Handy steht die Suche unter dem Info-Kasten (links oben). Dessen Unterkante wird
+  // gemessen und dem CSS als --mv-such-oben gereicht – so überdeckt die Suche nie den
+  // Umschalter „zur Karte / zur Spiegelwand“, egal wie hoch der Kasten gerade ist.
+  (function () {
+    var kasten = document.querySelector(".mv-hud--top .mv-hud__box");
+    if (!kasten) { return; }
+    var zahlen = document.querySelector(".mv-hud--top .mv-hud__stats");
+    function messen() {
+      var r = kasten.getBoundingClientRect(), st = document.body.style;
+      if (r.height <= 0) { return; }
+      st.setProperty("--mv-such-oben", Math.round(r.bottom + 8) + "px");
+      // Handy quer: Die Suche passt in die obere Reihe, zwischen Info-Kasten und Zähler
+      st.setProperty("--mv-such-links", Math.round(r.right + 10) + "px");
+      var z = zahlen && (zahlen.closest(".mv-hud__box") || zahlen).getBoundingClientRect();
+      st.setProperty("--mv-such-rechts", Math.round(z && z.width ? window.innerWidth - z.left + 10 : 150) + "px");
+    }
+    messen();
+    window.addEventListener("resize", messen);
+    if ("ResizeObserver" in window) { new ResizeObserver(messen).observe(kasten); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(messen, function () {}); }
+  })();
 
   // Die Spiegelwand beginnt immer frontal vor der ganzen Wand (nur der Ort wird gemerkt),
   // die Karte dort, wo man sie zuletzt verlassen hat.

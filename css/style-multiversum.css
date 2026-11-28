@@ -421,10 +421,11 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   .mv-hud__title { font-size: 1.1rem; }
   .mv-hud__box { padding: 7px 11px; }
   .mv-hud--bottom { gap: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
-  .mv-btn { min-height: 42px; padding: 9px 12px; font-size: 0.7rem; letter-spacing: 0.06em; }
+  .mv-btn { min-height: 44px; padding: 9px 12px; font-size: 0.72rem; letter-spacing: 0.06em; }
   .mv-btn__long { display: none; }
   .mv-zoom { bottom: auto; top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 84px); }
-  .mv-btn--icon { width: 42px; }
+  .mv-btn--icon { width: 44px; }
+
   .mv-help { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); }
   .mv-toast { font-size: 0.95rem; }
 
@@ -499,7 +500,7 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 .mv-search__input {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 44px;
   padding: 0 6px 0 18px;
   border: 0;
   background: transparent;
@@ -515,8 +516,8 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   flex: none;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -568,11 +569,23 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   .mv-search {
     left: clamp(10px, 2.5vw, 24px);
     right: 64px;
-    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 96px);
+    /* unter dem Info-Kasten: dessen Unterkante misst js/multiversum.js (--mv-such-oben) */
+    top: var(--mv-such-oben, calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 150px));
     width: auto;
     transform: none;
   }
   .mv-help { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); }
+}
+
+/* Handy quer (breit, aber niedrig): Die Suche steht in der oberen Reihe zwischen dem
+   Info-Kasten und dem Zähler – so bleibt die Mitte frei für das Bild. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .mv-search {
+    left: var(--mv-such-links, 270px);
+    right: var(--mv-such-rechts, 150px);
+    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 12px);
+  }
+  .mv-help { bottom: calc(env(safe-area-inset-bottom, 0px) + 88px); max-width: calc(100vw - 150px); border-radius: 16px; }
 }
 
 /* ==========================================================================
@@ -591,6 +604,8 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   vertical-align: middle;
   color: var(--mv-ice);
 }
+
+@media (max-width: 640px), (max-height: 520px) { .mv-hud__mode { font-size: 0.69rem; letter-spacing: 0.1em; } }
 
 .mv-hud__switch { margin-top: 7px !important; font-size: 0.78rem; }
 
@@ -615,6 +630,7 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 }
 
 @media (hover: hover) { .mv-hud__switch a:hover { color: #fff; } }
+@media (pointer: coarse), (max-height: 520px) { .mv-hud__switch { margin-top: 0 !important; } .mv-hud__switch a { min-height: 44px; } }
 .mv-hud__switch a:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 3px; border-radius: 6px; }
 
 .mv-panel__sub {
@@ -799,8 +815,8 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 42px;
-  min-width: 42px;
+  height: 44px;
+  min-width: 44px;
   padding: 0 8px 0 14px;
   border: 0;
   border-right: 1px solid var(--mv-line);
@@ -1063,4 +1079,16 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .mv-filter { animation: none; }
   .mv-chip { transition: none; }
+}
+
+/* ==========================================================================
+   Handy: alles zum Antippen ist mindestens 44 px groß
+   (auch im Querformat, wo das Fenster breit, aber niedrig ist)
+   ========================================================================== */
+@media (pointer: coarse), (max-height: 520px) {
+  .mv-chip, .mv-quick, .mv-kid { min-height: 44px; }
+  .mv-panel__close, .mv-filter__close { width: 44px; height: 44px; }
+  .mv-search__item { min-height: 44px; }
+  .mv-filter__sort, .mv-filter__q { height: 44px; }
+  .mv-fl { min-height: 44px; }
 }

@@ -514,6 +514,25 @@ Handys zieht es gerade (im Foto steht das Handy schräg) und lässt Kamera-Aussp
 die rote Linie der Vorlage weg. Die Messwerte im Skript gelten für genau diese zwei
 Vorlagen.
 
+## Handy
+
+Alle V3-Seiten sind bei 375 × 812, 390 × 844 und 430 × 932 (Hochformat) sowie im
+Querformat geprüft. Die Regeln, die dabei gelten – bitte bei neuen Bausteinen einhalten:
+
+- **Kein seitliches Scrollen.** Nichts darf breiter sein als das Fenster.
+- **Alles zum Antippen ist mindestens 44 px groß.** Wo die sichtbare Form kleiner
+  bleiben soll (Sprungmarken am Rand), wächst nur die Fläche drumherum. Die Regeln
+  dafür stehen am Ende von `css/style-v3.css` und `css/style-multiversum.css`; sie
+  greifen bei Touch-Geräten, schmalen Fenstern **und** niedrigen Fenstern (Handy quer).
+- **Klappmenü:** nie höher als das Fenster, rollt in sich; ab 700 px zwei Spalten.
+- **Multiversum:** Die Suche steht am Handy unter dem Info-Kasten, quer in der oberen
+  Reihe. Die Stelle misst `js/multiversum.js` (`--mv-such-oben`, `--mv-such-links`,
+  `--mv-such-rechts`), weil der Kasten je nach Inhalt verschieden hoch ist.
+  Gesten: ein Finger wischt, zwei Finger zoomen, Doppeltipp zoomt hinein.
+- **Screensaver:** Tippen holt die Bedienung, nach links wischen = nächste Szene.
+- **Leistung:** Spiegelwand und Screensaver messen die Rechenzeit und senken am Handy
+  selbst Auflösung, Schrittzahl und Leuchtschein (siehe die Abschnitte oben).
+
 ## Icon-Farben-Schalter entfernen
 
 Der Schalter unten links steckt vollständig in `js/icon-colors.js`. Zum

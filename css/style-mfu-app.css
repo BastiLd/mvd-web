@@ -24,7 +24,7 @@
 
   /* Das Handy: Breite, Rand um das Display, Display-Breite, ganze Höhe */
   --pw: min(300px, 62vw);
-  --pw: min(300px, 62vw, calc((100svh - 150px) / 2.2));
+  --pw: min(300px, 62vw, max(200px, calc((100svh - 150px) / 2.2)));     /* nie kleiner als 200 px (Handy quer) */
   --rand: calc(var(--pw) * 0.036);
   --sw: calc(var(--pw) - 2 * var(--rand));
   --ph: calc(var(--sw) * 2.2914 + 2 * var(--rand));
@@ -386,8 +386,6 @@
 
 /* ----------------------------------------------------------------- Schmal */
 @media (max-width: 760px) {
-  /* Der Schalter für die Social-Icons (unten links) macht Platz, solange ein Video läuft */
-  .mfu-laeuft .icon-toggle { display: none; }
   .mfu-videos__liste { grid-template-columns: minmax(0, 1fr); }
   /* liegende Karten: Bild links, Titel rechts */
   .mfu-karte { flex-direction: row; align-items: stretch; }
@@ -395,6 +393,11 @@
   .mfu-karte__play { width: 42px; height: 42px; }
   .mfu-karte__play svg { width: 17px; height: 17px; }
   .mfu-karte__text { display: flex; align-items: center; padding: 10px 12px; font-size: 0.9rem; }
+}
+
+/* Der Schalter für die Social-Icons (unten links) macht Platz, solange ein Video läuft */
+@media (max-width: 760px), (max-height: 520px) {
+  .mfu-laeuft .icon-toggle { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

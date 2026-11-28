@@ -605,3 +605,35 @@ html:has(body.v3) { background: #04050c; }
 /* Was von der Seite hereinfliegt, darf keine waagerechte Scrollleiste erzeugen */
 .v3.page-community { overflow-x: hidden; }
 .page-community main { overflow-x: clip; }
+
+/* ==========================================================================
+   Handy: Trefferflächen und Mindest-Schriftgrößen
+   Alles, was man antippt, ist mindestens 44 px groß (die sichtbare Form darf
+   kleiner bleiben – dann wächst nur die Fläche drumherum).
+   ========================================================================== */
+.v3 .topbar__brand { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (pointer: coarse), (max-width: 760px), (max-height: 520px) {
+  .v3 .social-icon { width: 44px; height: 44px; }
+  .v3 .g-entry__links .btn { min-height: 44px; }
+  .v3 .gx__skip { min-height: 44px; }
+  .v3 .gt-toc__link { min-height: 44px; }
+
+  /* Sprungmarken am rechten Rand: Der Strich bleibt schmal, die Fläche zum Antippen ist 44 px hoch */
+  .v3 .secnav ul { gap: 25px; }
+  .v3 .secnav__link { position: relative; }
+  .v3 .secnav__link::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -10px;
+    width: 64px;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 640px), (max-height: 520px) {
+  .v3 .icon-toggle__label { font-size: 0.72rem; }
+  .v3 .gx-credit__k { font-size: 0.7rem; }
+}

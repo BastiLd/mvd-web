@@ -40,7 +40,7 @@
     var lang = handy.offsetHeight, kurz = handy.offsetWidth;
     if (!lang || !kurz) { return; }
     var breit = window.innerWidth - 12;
-    var hoch = window.innerHeight - 170;
+    var hoch = window.innerHeight - (window.innerHeight < 520 ? 84 : 170);     // Handy quer: fast die ganze Höhe nutzen
     var k = Math.min(breit / lang, hoch / kurz, 1.4);
     document.body.style.setProperty("--quer", Math.max(0.4, k).toFixed(3));
   }
@@ -51,6 +51,10 @@
     var kopf = (document.getElementById("topbar") || {}).offsetHeight || 64;
     var r = raum.getBoundingClientRect();
     var oben = Math.max(kopf + 16, (window.innerHeight - (r.height + 90)) / 2);
+    if (stage.classList.contains("is-quer")) {
+      // liegend ist das Handy viel niedriger als sein Platz: die Mitte des Platzes in die Mitte unter der Kopfleiste
+      oben = (kopf + window.innerHeight) / 2 - r.height / 2;
+    }
     var ziel = Math.max(0, window.pageYOffset + r.top - oben);
     try { window.scrollTo({ top: ziel, behavior: ruhig ? "auto" : "smooth" }); }
     catch (e) { window.scrollTo(0, ziel); }

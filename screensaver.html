@@ -53,6 +53,10 @@
     font-size: 0.74rem;
     letter-spacing: 0.02em;
     text-shadow: 0 1px 4px #000;
+    /* dunkle Unterlage: auf hellen Bildern (Stern, Sonnenaufgang) sonst nicht lesbar */
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(3, 5, 13, 0.5);
     transition: opacity 0.5s ease;
   }
   .ss__quelle a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
