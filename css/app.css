@@ -1,0 +1,129 @@
+/* ==========================================================================
+   MUDE als Web-App: die Leiste unten (nur wenn html.app-mode gesetzt ist,
+   siehe js/app.js) und was auf den einzelnen Seiten dafür Platz machen muss.
+   ========================================================================== */
+
+.app-mode {
+  --appbar-h: 62px;
+  --appbar: calc(var(--appbar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+.appbar { display: none; }
+
+.app-mode .appbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: 1fr 1fr 112px 1fr 1fr;
+  align-items: stretch;
+  height: var(--appbar);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* Leistenfarbe: tiefes Violett – dieselbe Farbe bilden die Lider des Auges */
+  background: linear-gradient(180deg, #2a1a6e 0%, #1a1147 55%, #120b33 100%);
+  box-shadow: 0 -1px 0 rgba(167, 139, 250, 0.55), 0 -14px 34px rgba(0, 0, 0, 0.55);
+  transition: transform 0.4s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.appbar__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #c4b5fd;
+  font: 600 0.66rem/1 Barlow, Arial, sans-serif;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.appbar__btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appbar__btn svg { transition: transform 0.2s ease; }
+.appbar__btn[aria-current="page"] { color: #fbbf24; }
+.appbar__btn[aria-current="page"] svg { transform: translateY(-2px) scale(1.12); filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.7)); }
+.appbar__btn:active { transform: scale(0.92); }
+.appbar__btn:focus-visible, .appbar__eye:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 12px; }
+
+/* Das Auge ragt oben aus der Leiste heraus */
+.appbar__eye {
+  position: relative;
+  display: block;
+  height: var(--appbar-h);
+}
+
+.appbar__eye svg {
+  position: absolute;
+  left: 50%;
+  top: -17px;
+  width: 132px;
+  height: 88px;
+  transform: translateX(-50%);
+  overflow: visible;
+  filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.ab-socket { fill: #1f1456; stroke: rgba(167, 139, 250, 0.7); stroke-width: 1.2; }
+.ab-white { fill: #0a0620; }
+.ab-pupil { fill: #12060a; }
+.ab-m { fill: #fff; }
+.ab-glint { fill: rgba(255, 255, 255, 0.75); }
+.ab-rim { fill: none; stroke: #c4b5fd; stroke-width: 1.6; }
+.ab-iris { transition: r 0.2s ease; }
+.appbar__eye[aria-current="page"] .ab-rim { stroke: #fbbf24; stroke-width: 2.2; }
+
+/* Lider: dieselbe Farbe wie die Leiste, schließen sich von oben und unten */
+.ab-lid { fill: #1f1456; transform-box: fill-box; transform: scaleY(0); }
+.ab-lid--top { transform-origin: 50% 0; }
+.ab-lid--bot { transform-origin: 50% 100%; }
+.appbar__eye.is-blink .ab-lid { animation: abBlink 0.34s ease-in-out; }
+
+@keyframes abBlink {
+  0% { transform: scaleY(0); }
+  45%, 55% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appbar__eye.is-blink .ab-lid { animation-duration: 0.01s; }
+}
+
+/* --------------------------------------------------- Platz für die Leiste */
+.app-mode body { padding-bottom: var(--appbar); }
+.app-mode .icon-toggle { bottom: calc(var(--appbar) + 12px); }
+.app-mode .footer { padding-bottom: 26px; }
+
+/* Startseite: die Bühne endet über der Leiste */
+.app-mode.sx-on .sx-scene { bottom: var(--appbar); }
+
+/* Geschichte / Geschichte 2 */
+.app-mode .gx__hint { bottom: calc(var(--appbar) + 10px); }
+.app-mode .gx__skip { bottom: calc(var(--appbar) + 12px); }
+.app-mode .g2-hud { bottom: calc(var(--appbar) + 12px); }
+.app-mode .g2-panel, .app-mode .g2-list { bottom: calc(var(--appbar) + 82px); }
+
+/* Multiversum: die Karte endet über der Leiste */
+.app-mode .mv { bottom: var(--appbar); }
+.app-mode .page-mv { padding-bottom: 0; }
+
+/* Screensaver: Leiste verschwindet mit der übrigen Bedienung */
+.app-mode .page-screensaver { padding-bottom: 0; }
+.app-mode .ss__bar { bottom: calc(var(--appbar) + 14px); }
+.app-mode .ss__hint { bottom: calc(var(--appbar) + 70px); }
+.app-mode .ss__caption { bottom: calc(var(--appbar) + 84px); }
+.app-mode.ss-gl.ss-idle .appbar, .app-mode.ss-full .appbar { transform: translateY(130%); }
+
+@media (max-width: 380px) {
+  .app-mode .appbar { grid-template-columns: 1fr 1fr 96px 1fr 1fr; }
+  .appbar__eye svg { width: 116px; height: 78px; top: -13px; }
+  .appbar__btn { font-size: 0.6rem; }
+}

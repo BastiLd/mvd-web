@@ -1,0 +1,22 @@
+{
+  "name": "MUDE – Marvel Universe Deutsch",
+  "short_name": "MUDE",
+  "description": "Das deutsche Marvel-Creator-Netzwerk: Idee, Community, Geschichte und ein unendliches Multiversum.",
+  "lang": "de",
+  "start_url": "./index.html?quelle=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04050c",
+  "theme_color": "#04050c",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Geschichte", "url": "./geschichte-v3.html", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Multiversum", "url": "./multiversum.html", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Screensaver", "url": "./screensaver.html", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
