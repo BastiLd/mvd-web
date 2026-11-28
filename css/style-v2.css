@@ -448,8 +448,11 @@ h1, h2, h3, h4 {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: top center;
+  /* Quadratische Bilder ganz zeigen; der Rand links und rechts trägt die
+     Farbstreifen des Bildes (dunkel oben und unten, blau in der Mitte). */
+  object-fit: contain;
+  object-position: center;
+  background: linear-gradient(to bottom, #17202b 0 26%, #081d2c 26% 84.5%, #17202b 84.5% 100%);
 }
 
 .card__body { padding: clamp(20px, 2.6vw, 28px); }

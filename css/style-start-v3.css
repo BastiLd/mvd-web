@@ -260,10 +260,8 @@
 /* --- Was dich erwartet */
 .sx-on .sx-scene--cards .section-title { margin-bottom: 0.25em; }
 .sx-on .sx-scene--cards .cards__note { margin-bottom: clamp(14px, 3vh, 34px); }
-.sx-on .sx-scene--cards .card__media { aspect-ratio: 16 / 10; }
-/* Die Kartenbilder sind quadratisch, oben steht die Überschrift: Ausschnitt so
-   legen, dass Überschrift und Zeichen darunter beide im Bild sind. */
-.page-start .card__media { object-position: center 20%; }
+.sx-on .sx-scene--cards .card__media { aspect-ratio: 4 / 3; }
+/* Dass die Kartenbilder ganz gezeigt werden, regelt .card__media in style-v2.css. */
 
 /* --- Abschluss: CTA als Glasplatte, darunter die drei Wege */
 .sx-on .s3-end { padding: 0; }
