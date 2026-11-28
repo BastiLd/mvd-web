@@ -447,12 +447,12 @@ h1, h2, h3, h4 {
 .card__media {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  /* Quadratische Bilder ganz zeigen; der Rand links und rechts trägt die
-     Farbstreifen des Bildes (dunkel oben und unten, blau in der Mitte). */
-  object-fit: contain;
-  object-position: center;
-  background: linear-gradient(to bottom, #17202b 0 26%, #081d2c 26% 84.5%, #17202b 84.5% 100%);
+  /* Die Bilder sind quadratisch mit einem leeren dunklen Streifen unten.
+     Gezeigt wird die volle Breite von knapp über der Überschrift bis zum Ende
+     des blauen Felds – der leere Streifen unten fällt weg, sonst nichts. */
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  object-position: center 18%;
 }
 
 .card__body { padding: clamp(20px, 2.6vw, 28px); }
