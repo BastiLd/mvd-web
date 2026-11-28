@@ -23,7 +23,8 @@ community-v3.html    Community-Seite V3 (Discord, Bots, Kanäle) mit Scroll-Flug
 info-v3.html         Info-Seite V3
 geschichte-v3.html   Geschichte V3: zerbrechender Spiegel + ganze Geschichte als Zeitleiste
 geschichte2-v3.html  Geschichte 2: Spiegel, Flug zur MUDE-Erde, Einträge als Splitter zum Erkunden
-multiversum.html     Multiversum (V3): unendliche Karte mit Geschichte, Creatorn, Welten und Suche
+multiversum-spiegel.html  Multiversum (V3, im Menü „Multiversum“): die Spiegelwand – Kristallfacetten, die zerbrechen
+multiversum.html     Multiversum Karte (V3): unendliche Karte mit Geschichte, Creatorn, Welten und Suche
 mfu-app.html         MFU-App (Platzhalter – Text wird noch besprochen)
 screensaver.html     Screensaver: endlose Reise mit Vollbild
 v1.html            Startseite V1
@@ -35,7 +36,13 @@ info-v2.html       Info-Seite V2
 geschichte.html    Geschichte-Seite V1 (Yggdrasil als 2D-Zeichnung)
 geschichte-v2.html Geschichte-Seite V2 (Yggdrasil in 3D, Three.js)
 content/geschichte.txt     Die Geschichte als Text – die Quelle für Seite und Karte
+content/multiversum-lexikon.md        Bastis Marvel-Multiversum-Lexikon – Hauptquelle der echten Welten
+content/multiversum-mittelkap.json    MittelKaps Datenbank – Ergänzung (seine Texte kommen zusätzlich dazu)
+content/multiversum-datenabgleich.md  die Korrekturliste zwischen beiden (falsche Nummern, Streichungen)
+content/multiversum-marvel-database.json  Nachschlage-Ergebnis aus der Marvel Database
 tools/build-geschichte.py  baut den Text in geschichte-v3.html und js/story-data.js ein
+tools/build-multiversum-daten.py  führt Lexikon, MittelKaps Daten und Korrekturliste zu js/multiversum-daten.js zusammen
+tools/shader/kristall.glsl  Quelle des Kristall-Shaders (Spiegelwand, Schlucht, Lichtsäule) – gebaut wird js/kristall.shader.js
 tools/v3-chrome.py         schreibt Menü und Footer in alle V3-Seiten (eine Stelle für alle)
 css/style.css              Design V1
 css/style-creator.css      Ergänzung für creator.html
@@ -50,7 +57,8 @@ css/style-start-v3.css     Ergänzung für index.html (V3), inkl. Scroll-Bühne
 css/style-community-v3.css Ergänzung für community-v3.html
 css/style-geschichte-v3.css  Ergänzung für geschichte-v3.html
 css/style-geschichte2-v3.css Ergänzung für geschichte2-v3.html (Bedienleiste, Lese-Panel)
-css/style-multiversum.css    Ergänzung für multiversum.html
+css/style-multiversum.css    Ergänzung für beide Multiversum-Seiten (Anzeigen, Suche, Filter, Fenster)
+css/style-multiversum-spiegel.css  zusätzlich für die Spiegelwand (Farben, WebGL-Fläche, Lautsprecher)
 js/main.js         Hamburger-Menü + sanftes Einblenden der Textblöcke
 js/main-v2.js      dasselbe für V2, zusätzlich die Topbar beim Scrollen
 js/clouds.js       Wolken-Canvas in der Himmelzone von creator.html
@@ -76,7 +84,11 @@ js/screensaver.js         Screensaver: Szenen und Regisseur
 js/geburtstag.js          Countdown zum 31. August (nur in der Woche davor sichtbar)
 js/comic-art.js           malt Comic-Bilder aus einer Zahl (Splitter, Karte) – unendlich viele
 js/story-data.js          die Geschichte als Daten für die Karte (automatisch erzeugt)
-js/multiversum.js         die unendliche Karte
+js/multiversum.js         das Multiversum: Inhalt, Kamera, Suche, Filter, Fenster – für Karte UND Spiegelwand
+js/multiversum-daten.js   die echten Marvel-Welten als Daten (automatisch erzeugt)
+js/multiversum-spiegel.js die WebGL-Schicht der Spiegelwand (Scherben, Bruch, Schlucht)
+js/kristall.shader.js     der Kristall-Shader (automatisch gebaut aus tools/shader/kristall.glsl)
+js/mude-klang.js          Ton aus dem Browser: Glas-Klirren und Weltraum-Brummen (standardmäßig aus)
 assets/videos/hero.mp4   Titelvideo der V2-Startseite (16 MB)
 assets/images/
   header-beach.jpg   Strand mit den fünf Schatten   (ausgeliefert, 428 KB)
@@ -316,28 +328,88 @@ Zurückholen: `git show 76fd85b:assets/images/<Dateiname> > <Dateiname>`.
 
 ## Multiversum
 
-Oben in der Karte sitzt eine **Suche** nach Zahlen und Namen (Creator, Einträge, Orte,
-Erde-Nummern). Jede Zahl führt zu einer Erde – gibt es sie noch nicht, entsteht sie an
-einer festen Stelle. Die echten Marvel-Erden und die beiden eigenen (3131, 404) stehen
-in `EARTHS` in `js/multiversum.js`.
+Das Multiversum gibt es zweimal – mit demselben Inhalt, derselben Suche, demselben Filter
+und denselben gespeicherten Entdeckungen:
 
-`multiversum.html` ist eine Karte ohne Rand (`js/multiversum.js`, Canvas, keine
-Bibliothek). In der Mitte der Ursprung, links die Creator, nach rechts ein
-Lichtfaden mit allen Einträgen der Geschichte und am Ende „Fortsetzung folgt“.
-Rundherum entstehen beim Hinsehen Welten mit „Was wäre, wenn …?“, Portale (reisen
-weit weg), Splitter mit Sätzen aus der Geschichte, Funksprüche, Fundstücke, Nebel,
-freie Plätze für neue Creator und ganz selten der Watcher.
+| Seite | im Menü | was man sieht |
+| --- | --- | --- |
+| `multiversum-spiegel.html` | **Multiversum** | die Spiegelwand (WebGL): Kristallfacetten, die beim Hineinzoomen zerbrechen |
+| `multiversum.html` | **Multiversum Karte** | die Karte (Canvas, keine Bibliothek) |
+
+Beide Seiten laden `js/multiversum.js`. Auf der Spiegelwand liegt darunter die
+WebGL-Schicht `js/multiversum-spiegel.js`; ohne WebGL zeigt die Seite ruhig die Karte
+(ausprobieren: `multiversum-spiegel.html?ohne-gl`).
+
+### Was auf der Karte liegt
+
+In der Mitte **MUDE** (Universum 31081939) – von dort wird jede „Entfernung zu MUDE“
+gemessen. Links die Creator, nach rechts ein Lichtfaden mit allen Einträgen der
+Geschichte und am Ende „Fortsetzung folgt“.
+
+Die **echten Marvel-Welten** sind die Hauptsache: 286 Universen, 46 Planeten, 58 Reiche,
+Dimensionen und Orte und 22 kosmische Wesen (die nur als Licht erscheinen, nie als Figur).
+Earth-616, das MCU und die Ultimate-Universen liegen ganz nah an MUDE, alle anderen in
+Haufen je Kategorie. Dazwischen liegen als kleinere Füllung die zufälligen Welten mit
+„Was wäre, wenn …?“, Portale, Splitter mit Sätzen aus der Geschichte, Funksprüche,
+Fundstücke, Nebel und freie Plätze für neue Creator.
 
 * Was in einem Abschnitt der Karte liegt, wird aus seinen Koordinaten berechnet.
   Die Karte ist dadurch unendlich groß und sieht beim Zurückkommen gleich aus.
-* Geöffnetes zählt als entdeckt (im Browser gespeichert); oben stehen die Zähler,
-  für Meilensteine gibt es Meldungen.
+* Geöffnetes zählt als entdeckt (im Browser gespeichert, Schlüssel `mvd-multiversum-v1`);
+  oben stehen die Zähler, für Meilensteine gibt es Meldungen.
 * Bedienung: ziehen/wischen, Mausrad oder zwei Finger, Pfeiltasten/WASD, Enter
   öffnet, was in der Mitte liegt. Knöpfe: früher/später entlang der Geschichte,
   Ursprung, Zufallssprung, Zoom.
+* **Suche** nach Zahlen und Namen: Nummern („616“, „earth 838“, „trn1446“), Namen von
+  Welten, Helden, Planeten, Creatorn, Einträgen. Jede Zahl führt zu einer Erde – gibt es
+  sie noch nicht, entsteht sie an einer festen Stelle.
+* **Filter** (Knopf links in der Suche): Kategorien als Chips, Status, Offiziell-Grad,
+  Suche, sortierbare Liste. Die Auswahl wird gemerkt und steht in der Adresse, z. B.
+  `multiversum.html#filter=videospiele` – so lässt sie sich teilen.
+* **Entfernung zu MUDE:** steht im Fenster jeder Welt, im Schild am Mauszeiger und läuft
+  während eines Flugs oben links herunter („noch 4.218 Lj bis Earth-838“). Sie wird aus
+  der Lage auf der Karte berechnet (10 Karteneinheiten = 1 Lichtjahr) und ist immer als
+  MUDE-Wert gekennzeichnet – Marvel selbst nennt keine Entfernungen zwischen Universen.
 * Einen Creator ergänzen: in `CREATORS` in `js/multiversum.js` eintragen
   (Position, Farbe, Kanal, Text, optional Bild).
 * Direktlink auf einen Eintrag: `multiversum.html#tag-2026-01-09`.
+
+### Die echten Welten ändern
+
+Die Daten stehen nicht im Code, sondern in `content/`:
+
+1. `content/multiversum-lexikon.md` – Bastis Lexikon, die **Hauptquelle**. Seine Angaben
+   haben immer Vorrang.
+2. `content/multiversum-mittelkap.json` – MittelKaps Datenbank, die **Ergänzung**. Seine
+   Beschreibungen kommen als zusätzlicher Text dazu, seine Monde/Sonne/Bewohner als
+   „MUDE-Steckbrief“ (gekennzeichnet als Fanwert). Nichts wird ersetzt.
+3. Die Korrekturen aus `content/multiversum-datenabgleich.md` (falsche Nummern, „ohne
+   Nummer“, „streichen“) stehen als Tabellen oben in `tools/build-multiversum-daten.py`.
+
+Nach einer Änderung: `python tools/build-multiversum-daten.py` (mit `--bericht` zeigt es,
+was mit jedem Eintrag passiert ist). Liegt neben dem Repo der Ordner `Daten`, holt das
+Skript die Quellen vorher von dort. Wo eine Welt liegt, steht nicht in den Daten: Das
+rechnet `js/multiversum.js` aus festen Seeds aus (`layoutReal`), und daraus ergibt sich
+die Entfernung.
+
+### Die Spiegelwand
+
+* **Wand:** ganz vorn die Facetten der Welten mit eingravierter Nummer, dahinter eine
+  lückenlose Kristallfläche aus echten Dreiecken (Instancing, scharf bei jedem Zoom).
+* **Bruch:** Ab Zoom 0,58 bricht die Wand vom Zoompunkt aus sternförmig auf. Die Flugbahn
+  jeder Scherbe steht als Formel im Shader – deshalb setzt sich beim Hinauszoomen
+  (unter 0,40) genau derselbe Bruch rückwärts wieder zusammen.
+* **Schlucht:** dahinter der Kristall-Shader `js/kristall.shader.js` mit zwei Wänden und
+  der Lichtsäule (sie zeigt immer Richtung MUDE). Zoomt man auf eine Facette zu,
+  zerspringt nur diese und gibt die Welt frei.
+* **Zufall:** Farbton, seltene Farben, Licht und das Muster der Wand werden bei jedem
+  Besuch neu gewürfelt.
+* **Leistung:** Alle paar Sekunden wird die echte Rechenzeit eines Bildes gestoppt; ist
+  es zu langsam, geht es eine Stufe herunter (Pixeldichte, Zahl der Scherben, Leuchtschein).
+  Bei „Bewegung reduzieren“ fliegt nichts – die Wand ist einfach offen oder zu.
+* **Ton:** Lautsprecher-Knopf rechts unten, standardmäßig aus (`js/mude-klang.js`).
+* Den Shader ändern: `tools/shader/kristall.glsl`, danach neu bauen (der Befehl steht
+  oben in der Datei; gebraucht wird der Skill „weltraum-shader“).
 
 ## Icon-Farben-Schalter entfernen
 

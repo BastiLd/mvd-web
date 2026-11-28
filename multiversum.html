@@ -46,7 +46,8 @@
       <a href="community-v3.html">Community</a>
       <a href="geschichte-v3.html">Geschichte</a>
       <a href="geschichte2-v3.html">Geschichte 2</a>
-      <a href="multiversum.html" aria-current="page">Multiversum</a>
+      <a href="multiversum-spiegel.html">Multiversum</a>
+      <a href="multiversum.html" aria-current="page">Multiversum Karte</a>
       <a href="mfu-app.html">MFU-App</a>
       <a href="info-v3.html">Info</a>
       <span class="vswitch" role="group" aria-label="Andere Designs"><a href="v1.html" title="Diese Seite im Design V1">V1</a><a href="v2.html" title="Diese Seite im Design V2">V2</a></span>
@@ -66,7 +67,8 @@
       <li><a href="community-v3.html">Community</a></li>
       <li><a href="geschichte-v3.html">Geschichte</a></li>
       <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
-      <li><a href="multiversum.html" aria-current="page">Multiversum</a></li>
+      <li><a href="multiversum-spiegel.html">Multiversum</a></li>
+      <li><a href="multiversum.html" aria-current="page">Multiversum Karte</a></li>
       <li><a href="mfu-app.html">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="index.html#kontakt">Kontakt</a></li>
@@ -95,9 +97,10 @@
 
     <div class="mv-hud mv-hud--top">
       <div class="mv-hud__box">
-        <p class="mv-hud__title">Multiversum</p>
+        <p class="mv-hud__title">Multiversum <span class="mv-hud__mode">Karte</span></p>
         <p class="mv-hud__pos" id="mv-pos">Ursprung</p>
         <p class="mv-hud__scale"><span class="mv-hud__zoombar" aria-hidden="true"><span id="mv-level"></span></span><span id="mv-scale">Welten</span></p>
+        <p class="mv-hud__switch"><a href="multiversum-spiegel.html">zur Spiegelwand</a></p>
       </div>
       <div class="mv-hud__box mv-hud__stats">
         <p><span class="mv-hud__num" id="mv-found">0</span> entdeckt</p>
@@ -106,6 +109,10 @@
     </div>
 
     <form class="mv-search" id="mv-search" role="search" autocomplete="off">
+      <button class="mv-search__filter" id="mv-filter-toggle" type="button" aria-expanded="false" aria-controls="mv-filter" aria-label="Welten filtern">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
+        <span>Filter</span><span class="mv-search__n" id="mv-filter-n"></span>
+      </button>
       <label class="sr-only" for="mv-search-input">Im Multiversum suchen (Zahl oder Name)</label>
       <input class="mv-search__input" id="mv-search-input" type="search" placeholder="Suchen: Zahl oder Name" enterkeyhint="search" spellcheck="false">
       <button class="mv-search__go" type="submit" aria-label="Suchen">
@@ -113,6 +120,9 @@
       </button>
       <ul class="mv-search__list" id="mv-search-list" hidden></ul>
     </form>
+
+    <!-- Filter: Chips, Status, Offiziell-Grad, Suche und Liste – gefüllt von js/multiversum.js -->
+    <aside class="mv-filter" id="mv-filter" hidden aria-label="Welten filtern"></aside>
 
     <div class="mv-hud mv-hud--bottom" role="group" aria-label="Reisen">
       <button class="mv-btn" id="mv-prev" type="button"><span aria-hidden="true">◀</span> Früher</button>
@@ -145,6 +155,7 @@
   <script src="js/main-v2.js"></script>
   <script src="js/comic-art.js"></script>
   <script src="js/story-data.js"></script>
+  <script src="js/multiversum-daten.js"></script>
   <script src="js/multiversum.js"></script>
   <script src="js/geburtstag.js"></script>
 </body>

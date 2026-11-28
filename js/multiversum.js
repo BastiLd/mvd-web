@@ -18,6 +18,20 @@
 
    Bedienung: ziehen/wischen, Mausrad oder zwei Finger, Doppelklick zoomt
    hinein, Pfeiltasten/WASD, Enter öffnet, was in der Mitte liegt.
+
+   Seit dem Spiegel-Multiversum gibt es diese Karte zweimal – mit demselben
+   Inhalt und derselben Bedienung:
+
+     multiversum.html          die Karte (alles wird hier auf das Canvas gemalt)
+     multiversum-spiegel.html  die Spiegelwand: dort malt dieses Skript nur
+                               noch die Beschriftungen und das, was hinter
+                               einer zerbrochenen Facette zum Vorschein kommt;
+                               Wand, Splitter und Schlucht zeichnet
+                               js/multiversum-spiegel.js mit WebGL darunter.
+
+   Die echten Marvel-Welten kommen aus js/multiversum-daten.js (gebaut von
+   tools/build-multiversum-daten.py). Wo sie liegen, wird hier aus festen
+   Seeds berechnet – daraus ergibt sich auch die „Entfernung zu MUDE“.
    ========================================================================== */
 
 (function () {
@@ -32,6 +46,11 @@
 
   var TAU = Math.PI * 2;
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Spiegelwand-Seite? Dann liegt unter diesem Canvas die WebGL-Schicht (GL).
+  var SPIEGEL = document.body.classList.contains("page-mv-spiegel");
+  var GL = null;
+  var DATA = window.MUDE_MULTIVERSUM || null;
 
   var $ = function (id) { return document.getElementById(id); };
   var posEl = $("mv-pos"), foundEl = $("mv-found"), storyEl = $("mv-story"), storyTotalEl = $("mv-story-total");
@@ -59,6 +78,29 @@
   var GAL = 16 * SECTOR;        // Kantenlänge eines Galaxie-Feldes
   var WORLD_SEED = 616;
   var MIN_Z = 0.006, MAX_Z = 8;
+  // Die zufällig erzeugten Spaß-Welten sind nur noch Füllung zwischen den
+  // echten Marvel-Welten – deshalb sichtbar kleiner als früher.
+  var KLEIN = DATA ? 0.62 : 1;
+
+  /* Kategorien des Filters: Name und Farbton (für Schein, Beschriftung und die
+     Facetten der Spiegelwand). Die Reihenfolge ist die der Chips. */
+  var KATS = [
+    { id: "haupt", name: "Hauptuniversen", hue: 44 },
+    { id: "comic", name: "Comic-Realitäten", hue: 266 },
+    { id: "spider", name: "Spider-Verse", hue: 352 },
+    { id: "mcu", name: "MCU & What If…?", hue: 216 },
+    { id: "film", name: "Filme (außerhalb MCU)", hue: 26 },
+    { id: "serie", name: "Serien & Animation", hue: 174 },
+    { id: "spiel", name: "Videospiele", hue: 104 },
+    { id: "medien", name: "Weitere Medien", hue: 318 },
+    { id: "planet", name: "Planeten & Monde", hue: 196 },
+    { id: "reich", name: "Reiche & Dimensionen", hue: 286 },
+    { id: "wesen", name: "Kosmische Wesen", hue: 52 },
+    { id: "mude", name: "MUDE & Creator", hue: 2 },
+    { id: "zufall", name: "Zufallswelten", hue: 232 }
+  ];
+  var KAT = {};
+  KATS.forEach(function (k) { KAT[k.id] = k; });
 
   var HEROES = ["Iron Man", "Spider-Man", "Black Panther", "Moon Knight", "Deadpool", "Hulk", "Thor",
     "Doctor Strange", "Captain Marvel", "Loki", "Groot", "Rocket", "Ms. Marvel", "Daredevil", "Shuri",
@@ -267,11 +309,20 @@
   fixed.push(ship);
 
   var anchors = fixed.concat(storyNodes);
+  // Alles Feste gehört zur Kategorie „MUDE & Creator“ (die echten Marvel-Erden bekommen weiter unten ihre eigene).
+  anchors.forEach(function (a) { a.kat = "mude"; });
+  CREATORS.forEach(function (c) { c.children.forEach(function (s) { s.kat = "mude"; }); });
+
+  // Die zufälligen Welten weichen den festen Orten aus. Damit sich an ihnen nie
+  // etwas ändert (gespeicherte Entdeckungen!), gilt dafür die Lage der festen
+  // Orte von früher – auch wenn die echten Marvel-Erden inzwischen näher an
+  // MUDE gerückt sind.
+  var anchorPts = anchors.map(function (a) { return [a.x, a.y]; });
 
   function blocked(x, y) {
-    for (var i = 0; i < anchors.length; i++) {
-      var a = anchors[i];
-      if (Math.abs(a.x - x) < 320 && Math.abs(a.y - y) < 320) { return true; }
+    for (var i = 0; i < anchorPts.length; i++) {
+      var a = anchorPts[i];
+      if (Math.abs(a[0] - x) < 320 && Math.abs(a[1] - y) < 320) { return true; }
     }
     return false;
   }
@@ -437,6 +488,11 @@
         var sc2 = rr();
         worldBody(o, rr, sc2 < 0.3 ? 0 : (sc2 < 0.85 ? 1 : 2));
       }
+      o.kat = "zufall";
+      o.r *= KLEIN;
+      if (o.children) {
+        o.children.forEach(function (ch) { ch.kat = "zufall"; ch.orbit *= KLEIN; ch.r *= KLEIN; });
+      }
       objs.push(o);
     }
     var belt = null;
@@ -448,6 +504,403 @@
       neb = { x: (sx + r()) * SECTOR, y: (sy + r()) * SECTOR, r: 420 + r() * 700, hue: Math.floor(r() * 360), a: 0.04 + r() * 0.06 };
     }
     return { objs: objs, neb: neb, belt: belt, dens: dens };
+  }
+
+  /* ====================================================== ECHTE MARVEL-WELTEN
+     Alles aus js/multiversum-daten.js wird zu Orten auf der Karte:
+
+       Universen   große, helle, beschriftete Welten – nach Kategorien in
+                   Haufen gruppiert, die Hauptuniversen ganz nah an MUDE
+       Planeten, Reiche, Dimensionen, Orte   liegen rund um ihr Universum
+       Kosmische Wesen   Leuchterscheinungen dazwischen
+
+     Die Lage wird hier berechnet: fest über Seeds (jeder Besuch sieht dieselbe
+     Karte), organisch verteilt (jeder Platz ist der beste aus vielen
+     Versuchen, dazwischen bleiben Leerräume) und so, dass keine der zufälligen
+     Welten von früher verdrängt wird. Aus der Lage ergibt sich die
+     „Entfernung zu MUDE“ – 10 Karteneinheiten sind ein Lichtjahr.            */
+  var realObjs = [];        // alles aus dem Lexikon
+  var uniByNr = {};         // Erde-Nummer -> Universum
+  var countable = [];       // alles, was der Zähler des Filters mitzählt
+  var mudeDelta = null;     // „Delta-38 e“ – MittelKaps MUDE-eigener Planet
+
+  function realLook(o, text, rr) {
+    var w = text.toLowerCase();
+    var kind;
+    if (/lava|asche|feuer|höllen|glut/.test(w)) { kind = "lava"; }
+    else if (/eis|frost|winter/.test(w)) { kind = "ice"; }
+    else if (/kristall|sphäre|spiegel|maschine|techno|cyber|roboter|gold|künstlich|symbiont|energie/.test(w)) { kind = "crystal"; }
+    else if (/wüste|ödland|prärie|verwüstet|tote|ruine|postapokal|zombie|atomkrieg|dystop|müll|gefängnis/.test(w)) { kind = "desert"; }
+    else if (/gasriese/.test(w)) { kind = "gas"; }
+    else if (/ozean|überflutet|wasser/.test(w)) { kind = "ocean"; }
+    else if (/comic|cartoon|chibi|parodie|anime|lego|stilisiert|manga|tier-|humor|lebender/.test(w)) { kind = "comic"; }
+    else { kind = rr() < 0.74 ? "terra" : pick(rr, ["ocean", "ice", "desert", "crystal", "gas"]); }
+    o.kind = kind;
+    o.hue = kind === "terra" ? 200 + rr() * 30 : (kind === "lava" ? rr() * 25 : (kind === "desert" ? 24 + rr() * 22 :
+      (kind === "ice" ? 185 + rr() * 25 : (kind === "ocean" ? 195 + rr() * 30 : Math.floor(rr() * 360)))));
+    o.ring = /ring/.test(w) || rr() < 0.16;
+    o.tilt = (rr() - 0.5) * 0.8;
+    o.inhabited = kind === "terra" || kind === "ocean" || (kind === "desert" && rr() < 0.4);
+  }
+
+  function moonList(n, rr) {
+    var list = [];
+    for (var m = 0; m < n; m++) { list.push({ d: 1.6 + m * 0.5 + rr() * 0.3, s: 0.08 + rr() * 0.08, sp: (rr() < 0.5 ? -1 : 1) * (0.14 + rr() * 0.4) }); }
+    return list;
+  }
+
+  function buildReal() {
+    if (!DATA) { return; }
+    var eggs = {};
+    fixed.forEach(function (o) { if (o.type === "world" && o.special && !o.own && o.special !== "0815") { eggs[o.special] = o; } });
+
+    // ---- Universen ----
+    DATA.universen.forEach(function (u) {
+      var seed = Art.hash(u.id.length, parseInt(String(u.nr || "").replace(/\D/g, "").slice(-8), 10) | 0, 2026) ^ Art.hash(u.name.length, u.name.charCodeAt(0), u.name.charCodeAt(u.name.length - 1));
+      var rr = Art.rng(seed >>> 0);
+      var mk = u.mk && u.mk[0];
+      var o = eggs[u.nr];
+      if (o) {
+        // gab es schon als Easter Egg: Aussehen, Zeichen und Notiz bleiben
+        o.note = o.text || "";
+        o.alias = o.name;
+        if (u.nr === "616") { o.note = "Die Hauptrealität. Hier spielen die Comics, die alles ins Rollen gebracht haben. Wer sie findet, hat genau hingeschaut."; }
+      } else {
+        o = { id: u.id, type: "world", seed: seed >>> 0, x: 0, y: 0 };
+        realLook(o, (mk ? mk.welt : "") + " " + (u.typ || "") + " " + (u.status || "") + " " + u.name, rr);
+        var nm = mk && /^\d+$/.test(mk.monde) ? Math.min(4, parseInt(mk.monde, 10)) : Math.floor(rr() * 2.3);
+        o.moons = moonList(nm, rr);
+        fixed.push(o);
+      }
+      o.real = u;
+      o.kat = u.kat;
+      o.name = u.nr ? "Earth-" + u.nr : u.titel;
+      o.sub = u.name;
+      o.rich = (u.helden || u.ereignisse) ? 1 : 0;
+      o.r = u.kat === "haupt" ? (u.nr === "616" || u.nr === "199999" ? 200 : 170) : (o.rich ? 142 : (u.nr ? 112 : 100));
+      if (u.zustand === "zerstoert" && !eggs[u.nr]) { o.kind = rr() < 0.5 ? "lava" : "desert"; o.hue = o.kind === "lava" ? rr() * 20 : 20 + rr() * 16; o.inhabited = false; }
+      o.khue = KAT[u.kat].hue;
+      o.kids = [];
+      if (u.nr) { u.nrs.forEach(function (n) { if (!uniByNr[n]) { uniByNr[n] = o; } }); }
+      realObjs.push(o);
+    });
+
+    // ---- Planeten, Reiche, Dimensionen, Orte ----
+    function child(d, type, r, minZ) {
+      var seed = Art.hash(d.id.length, d.name.charCodeAt(0), d.name.charCodeAt(d.name.length - 1), d.name.length, 77);
+      var o = { id: d.id, type: type, real: d, kat: d.kat, name: d.name, r: r, x: 0, y: 0, seed: seed, minZ: minZ, khue: KAT[d.kat].hue };
+      o.parent = uniByNr[d.heim] || null;
+      if (o.parent) { o.parent.kids.push(o); }
+      (d.auchin || []).forEach(function (n) { if (uniByNr[n]) { uniByNr[n].kids.push(o); } });
+      fixed.push(o);
+      realObjs.push(o);
+      return o;
+    }
+    DATA.planeten.forEach(function (p) {
+      var o = child(p, "world", p.ereignisse ? 44 : 36, 0.09);
+      var rr = Art.rng(o.seed);
+      realLook(o, p.typ + " " + p.name + " " + (p.status || ""), rr);
+      if (/mond/i.test(p.typ)) { o.kind = "ice"; o.hue = 210; o.ring = false; }
+      if (/gold/i.test(p.typ)) { o.hue = 46; }
+      if (/symbiont/i.test(p.typ)) { o.hue = 280; }
+      o.moons = moonList(/phobos/i.test(p.monde) ? 2 : (rr() < 0.3 ? 1 : 0), rr);
+    });
+    DATA.reiche.forEach(function (d) {
+      var o = d.art === "ort" ? child(d, "place", 15, 0.5) : child(d, "realm", 30, 0.09);
+      o.art = d.art;
+      o.hue = d.art === "yggdrasil" ? 40 + (o.seed % 30) : (d.art === "ort" ? 150 + (o.seed % 60) : 255 + (o.seed % 90));
+    });
+
+    // ---- Kosmische Wesen ----
+    DATA.wesen.forEach(function (d, i) {
+      var seed = Art.hash(d.id.length, d.name.charCodeAt(0), d.name.length, i, 5);
+      var o = { id: d.id, type: "being", real: d, kat: "wesen", name: d.name, r: 62, x: 0, y: 0, seed: seed, khue: KAT.wesen.hue,
+        hue: [48, 205, 265, 0, 150, 190, 285, 215, 330, 120][i % 10], near: d.bei ? uniByNr[d.bei] : null };
+      fixed.push(o);
+      realObjs.push(o);
+    });
+
+    layoutReal();
+    realObjs.forEach(function (o) { o.x = Math.round(o.x); o.y = Math.round(o.y); });
+  }
+
+  /* Wohin mit ihnen? */
+  function layoutReal() {
+    var placed = [];
+    function put(o, x, y, r) { o.x = x; o.y = y; placed.push({ x: x, y: y, r: r === undefined ? o.r : r }); }
+
+    // Was schon da ist und frei bleiben muss
+    placed.push({ x: 0, y: 0, r: 620 });
+    fixed.forEach(function (o) {
+      if (o.real || o === core) { return; }
+      if (o.type === "world" || o.type === "monument" || o.type === "future") { placed.push({ x: o.x, y: o.y, r: o.r * 1.6 + 60 }); }
+    });
+    // MittelKaps „Delta-38 e“ ist ein Planet der alten Karte (Abschnitt -3 / 0) – der bleibt, wo er ist
+    sector(-3, 0).objs.forEach(function (s) {
+      if (s.type === "sun" && s.name === "Delta-38") {
+        s.children.forEach(function (c) { if (/ e$/.test(c.name)) { mudeDelta = c; } });
+      }
+    });
+
+    function clearance(x, y, r) {
+      var best = Infinity;
+      for (var i = 0; i < placed.length; i++) {
+        var p = placed[i], d = Math.hypot(p.x - x, p.y - y) - p.r - r;
+        if (d < best) { best = d; }
+      }
+      return best;
+    }
+    // Der Lichtfaden der Geschichte und die Creator bleiben frei
+    function corridor(x, y, r) { return x > -1500 - r && x < future.x + 1400 + r && Math.abs(y) < 780 + r; }
+    // Liegt hier schon eine der zufälligen Welten (oder die Bahn eines ihrer Planeten)?
+    function nearRandom(x, y, r) {
+      var m = r + 620;
+      var sx0 = Math.floor((x - m) / SECTOR), sx1 = Math.floor((x + m) / SECTOR);
+      var sy0 = Math.floor((y - m) / SECTOR), sy1 = Math.floor((y + m) / SECTOR);
+      for (var sx = sx0; sx <= sx1; sx++) {
+        for (var sy = sy0; sy <= sy1; sy++) {
+          var objs = sector(sx, sy).objs;
+          for (var i = 0; i < objs.length; i++) {
+            var o = objs[i];
+            var reach = o.type === "sun" && o.children.length ? o.children[o.children.length - 1].orbit + 26 : (o.type === "nebula" ? o.r * 0.45 : o.r);
+            if (Math.hypot(o.x - x, o.y - y) < reach + r + 34) { return true; }
+          }
+        }
+      }
+      return false;
+    }
+    // Der beste freie Platz in einem Ring um (cx, cy). Nicht der allerfreieste –
+    // das gäbe ein gleichmäßiges Muster –, sondern einer der guten, mit Zufall.
+    function spot(rr, cx, cy, r0, r1, r, gap, noCorridor) {
+      for (var round = 0; round < 9; round++) {
+        var best = null, bestS = -Infinity;
+        for (var i = 0; i < 34; i++) {
+          var a = rr() * TAU, d = Math.sqrt(lerp(r0 * r0, r1 * r1, rr()));
+          var x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+          if (!noCorridor && corridor(x, y, r)) { continue; }
+          var c = clearance(x, y, r);
+          if (c < gap) { continue; }
+          var s = Math.min(c, gap * 1.5) + rr() * gap * 3.2;
+          if (s <= bestS) { continue; }
+          if (nearRandom(x, y, r)) { continue; }
+          bestS = s; best = [x, y];
+        }
+        if (best) { return best; }
+        r1 *= 1.22;               // nichts frei: weiter draußen suchen
+      }
+      return [cx + r1, cy];
+    }
+
+    var unis = realObjs.filter(function (o) { return o.type === "world" && o.kids; });
+
+    // 1. Die Hauptuniversen: ganz nah an MUDE
+    var NEAR = { "616": [-360, -2060], "199999": [620, 2080], "1610": [-2280, -1180], "6160": [-2440, 820], "838": [2020, -1640], "828": [2300, 1520] };
+    function kidsOf(o) {
+      var rr = Art.rng(Art.hash(o.seed, 9));
+      var main = !!NEAR[o.real.nr];
+      var R = o.r;
+      o.kids.forEach(function (k) {
+        if (k.parent !== o) { return; }
+        var band = !main ? [1.9, 3.1, 40] : (k.type === "place" ? [1.42, 2.15, 22] :
+          (k.art === "yggdrasil" ? [2.3, 3.2, 44] : (k.type === "realm" ? [3.15, 4.5, 52] : [4.35, 6.5, 70])));
+        var p = spot(rr, o.x, o.y, R * band[0], R * band[1], k.r, band[2], false);
+        put(k, p[0], p[1]);
+      });
+    }
+    unis.forEach(function (o) {
+      var slot = NEAR[o.real.nr];
+      if (!slot) { return; }
+      var p = spot(Art.rng(o.seed), slot[0], slot[1], 0, 260, o.r, 120, false);
+      put(o, p[0], p[1]);
+    });
+    unis.forEach(function (o) { if (NEAR[o.real.nr]) { kidsOf(o); } });
+
+    // 2. Alle anderen: in Haufen je Kategorie, jeder Haufen in seiner Himmelsrichtung
+    //    (Winkel im Uhrzeigersinn, 0° = rechts, dort läuft der Lichtfaden)
+    var HEAPS = {
+      "mcu": [44, 3500], "mcu:whatif": [64, 5200],
+      "film": [98, 3900], "film:mk": [114, 6400],
+      "serie": [146, 4000], "serie:mk": [162, 7000],
+      "comic": [206, 3900], "comic:kompakt": [184, 7600], "comic:corps": [230, 7600],
+      "comic:exiles": [214, 10000], "comic:whatif": [196, 10600], "comic:mk": [246, 9400],
+      "spiel": [270, 3900], "medien": [294, 7000],
+      "spider": [318, 3500], "spider:mk": [304, 6200]
+    };
+    function heapOf(o) {
+      var u = o.real, k = u.kat, n = u.name;
+      if (k === "comic") {
+        if (u.abschnitt === "A3") { return /^(Captain-Britain|Spider-UK)/.test(n) ? "comic:corps" : (/^What If/.test(n) ? "comic:whatif" : "comic:exiles"); }
+        return u.abschnitt === "A10" ? "comic:kompakt" : (u.abschnitt === "MK" ? "comic:mk" : "comic");
+      }
+      if (k === "mcu") { return /^What If|Zombie-Welt des MCU|^Mysterio/.test(n) ? "mcu:whatif" : "mcu"; }
+      if (u.abschnitt === "MK" && HEAPS[k + ":mk"]) { return k + ":mk"; }
+      return HEAPS[k] ? k : "comic";
+    }
+    var heaps = {};
+    unis.forEach(function (o) {
+      if (NEAR[o.real.nr]) { return; }
+      var h = heapOf(o);
+      (heaps[h] = heaps[h] || []).push(o);
+    });
+    var discs = [];
+    Object.keys(HEAPS).forEach(function (key) {
+      var list = heaps[key];
+      if (!list) { return; }
+      var rr = Art.rng(Art.hash(key.length, key.charCodeAt(0), key.charCodeAt(key.length - 1), 31));
+      var rho = 880 * Math.sqrt(list.length) * 0.56 + 260;
+      var ang = (HEAPS[key][0] + (rr() - 0.5) * 9) * Math.PI / 180;
+      var dist = Math.max(HEAPS[key][1], 2850 + rho);
+      var cx, cy, ok;
+      for (var guard = 0; guard < 80; guard++) {
+        cx = Math.cos(ang) * dist; cy = Math.sin(ang) * dist;
+        ok = !(cx > -1500 - rho * 0.7 && cx < future.x + 1400 + rho * 0.7 && Math.abs(cy) < 780 + rho * 0.55);
+        for (var i = 0; ok && i < discs.length; i++) {
+          if (Math.hypot(discs[i].x - cx, discs[i].y - cy) < discs[i].r + rho + 520) { ok = false; }
+        }
+        if (ok) { break; }
+        dist += 260;
+      }
+      discs.push({ x: cx, y: cy, r: rho });
+      // die „reichen“ Einträge zuerst – sie bekommen die besten Plätze
+      list.sort(function (a, b) { return (b.rich - a.rich) || (a.seed - b.seed); });
+      list.forEach(function (o) {
+        var p = spot(rr, cx, cy, 0, rho, o.r, 250, false);
+        put(o, p[0], p[1]);
+      });
+    });
+    unis.forEach(function (o) { if (!NEAR[o.real.nr] && o.kids.length) { kidsOf(o); } });
+
+    // 3. Kosmische Wesen: bei „ihrer“ Welt – oder im Ring um MUDE
+    realObjs.forEach(function (o) {
+      if (o.type !== "being") { return; }
+      var rr = Art.rng(o.seed), p;
+      if (o.near) {
+        var main = !!NEAR[o.near.real.nr], R = o.near.r;
+        p = spot(rr, o.near.x, o.near.y, R * (main ? 6.9 : 2.6), R * (main ? 8.2 : 3.8), o.r, 60, false);
+      } else {
+        p = spot(rr, 0, 0, 2950, 3700, o.r, 90, false);
+      }
+      put(o, p[0], p[1]);
+    });
+  }
+
+  buildReal();
+  countable = realObjs.concat(anchors.filter(function (a) { return !a.real && a.type !== "edge" && a.type !== "ship"; }));
+
+  /* ================================================================== FILTER
+     Welche Welten zu sehen sind. Die Auswahl gilt für beide Fassungen des
+     Multiversums, wird im Browser gemerkt und steht in der Adresse
+     (#filter=videospiele), damit man sie teilen kann.                        */
+  var FILTER_KEY = "mude-multiversum-filter";
+  var STATUS = [["aktiv", "aktiv"], ["zerstoert", "zerstört"], ["unbekannt", "unbekannt"]];
+  var GRADE = [["OFF-Story", "Nummer steht direkt im Comic, Film oder Spiel"], ["OFF-HB", "Nummer aus einem offiziellen Handbuch"],
+    ["OFF-Extern", "von Regie oder Studio genannt, nicht im Werk selbst"], ["DB", "Zuordnung der Fan-Wiki Marvel Database"],
+    ["ohne", "Welt hat (noch) keine Nummer"]];
+  var HASH_NAMES = { haupt: "hauptuniversen", comic: "comics", spider: "spider-verse", mcu: "mcu", film: "filme", serie: "serien",
+    spiel: "videospiele", medien: "medien", planet: "planeten", reich: "reiche", wesen: "wesen", mude: "mude", zufall: "zufall" };
+  var filter = { kat: {}, status: {}, grad: {}, q: "", sort: "nah" };
+  var filterVersion = 1;
+
+  function filterAll() {
+    KATS.forEach(function (k) { filter.kat[k.id] = true; });
+    STATUS.forEach(function (s) { filter.status[s[0]] = true; });
+    GRADE.forEach(function (g) { filter.grad[g[0]] = true; });
+    filter.q = "";
+  }
+  filterAll();
+
+  function allOn(map, list) { return list.every(function (e) { return map[e.id || e[0]]; }); }
+  function filterIsDefault() { return allOn(filter.kat, KATS) && allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) && !filter.q; }
+
+  function normText(s) {
+    return String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function searchKey(o) {
+    if (o._key) { return o._key; }
+    var d = o.real, parts = [o.name, o.sub || "", o.alias || ""];
+    if (d) {
+      parts.push(d.name, d.titel || "", (d.nrs || []).join(" "), (d.nrs || []).map(function (n) { return "erde " + n + " earth " + n; }).join(" "),
+        d.helden || "", d.db || "", d.typ || "", d.alt || "");
+      (d.mk || []).forEach(function (m) { parts.push(m.name, m.nr); });
+    }
+    if (o.data) { parts.push(o.data.title, o.data.dateLabel); }
+    if (o.words) { parts.push(o.words); }
+    if (o.role) { parts.push(o.role, o.handle || ""); }
+    o._key = normText(parts.join(" "));
+    return o._key;
+  }
+
+  // Passt dieses Ding zur Auswahl?
+  function passes(o) {
+    if (o._fv === filterVersion) { return o._pass; }
+    var ok = filter.kat[o.kat || "zufall"] !== false;
+    var d = o.real;
+    // manche Welten gehören zu zwei Kategorien (Earth-928 ist Comic und Spider-Verse)
+    if (!ok && d && d.auch) { ok = d.auch.some(function (k) { return filter.kat[k]; }); }
+    if (ok && d) {
+      if (d.zustand && !filter.status[d.zustand]) { ok = false; }
+      if (ok && d.grad && !filter.grad[d.grad]) { ok = false; }
+    }
+    if (ok && filter.q) {
+      var key = searchKey(o), words = filter.q.split(" ");
+      ok = words.every(function (w) { return key.indexOf(w) >= 0; });
+    }
+    o._fv = filterVersion;
+    o._pass = ok;
+    return ok;
+  }
+
+  function saveFilter() {
+    try {
+      if (filterIsDefault()) { localStorage.removeItem(FILTER_KEY); }
+      else { localStorage.setItem(FILTER_KEY, filterToString()); }
+    } catch (e) { /* egal */ }
+    try {
+      var s = filterIsDefault() ? "" : "#" + filterToString();
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + s);
+      }
+    } catch (e2) { /* egal */ }
+  }
+
+  // filter=videospiele,filme&status=zerstoert&grad=off-story&q=spider
+  function filterToString() {
+    var parts = [];
+    if (!allOn(filter.kat, KATS)) { parts.push("filter=" + KATS.filter(function (k) { return filter.kat[k.id]; }).map(function (k) { return HASH_NAMES[k.id]; }).join(",")); }
+    if (!allOn(filter.status, STATUS)) { parts.push("status=" + STATUS.filter(function (s) { return filter.status[s[0]]; }).map(function (s) { return s[0]; }).join(",")); }
+    if (!allOn(filter.grad, GRADE)) { parts.push("grad=" + GRADE.filter(function (g) { return filter.grad[g[0]]; }).map(function (g) { return g[0].toLowerCase(); }).join(",")); }
+    if (filter.q) { parts.push("q=" + encodeURIComponent(filter.q)); }
+    return parts.join("&");
+  }
+
+  function filterFromString(str) {
+    if (!str || str.indexOf("=") < 0) { return false; }
+    var found = false;
+    str.split("&").forEach(function (pair) {
+      var kv = pair.split("="), k = kv[0], vals = decodeURIComponent(kv[1] || "").toLowerCase().split(",");
+      if (k === "filter") {
+        found = true;
+        KATS.forEach(function (c) { filter.kat[c.id] = vals.indexOf(HASH_NAMES[c.id]) >= 0 || vals.indexOf(c.id) >= 0; });
+      } else if (k === "status") {
+        found = true;
+        STATUS.forEach(function (s) { filter.status[s[0]] = vals.indexOf(s[0]) >= 0 || vals.indexOf(s[1]) >= 0; });
+      } else if (k === "grad") {
+        found = true;
+        GRADE.forEach(function (g) { filter.grad[g[0]] = vals.indexOf(g[0].toLowerCase()) >= 0; });
+      } else if (k === "q") {
+        found = true;
+        filter.q = normText(decodeURIComponent(kv[1] || ""));
+      }
+    });
+    return found;
+  }
+
+  // Beim Laden: erst die Adresse (geteilter Link), sonst die gemerkte Auswahl
+  var filterFromHash = filterFromString(window.location.hash.slice(1));
+  if (!filterFromHash) {
+    try { filterFromString(localStorage.getItem(FILTER_KEY) || ""); } catch (e) { /* egal */ }
   }
 
   /* ================================================================ KAMERA */
@@ -473,13 +926,16 @@
     H = canvas.clientHeight;
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
+    if (GL && GL.aktiv) { GL.groesse(W, H); }
   }
 
   function toScreen(x, y) { return [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2]; }
   function toWorld(px, py) { return [(px - W / 2) / cam.z + cam.x, (py - H / 2) / cam.z + cam.y]; }
 
+  var zoomFocus = [0, 0];   // wohin zuletzt gezoomt wurde – dort bricht die Spiegelwand zuerst
   function zoomAt(px, py, factor) {
     var before = toWorld(px, py);
+    zoomFocus = before;
     cam.z = clamp(cam.z * factor, MIN_Z, MAX_Z);
     var after = toWorld(px, py);
     cam.x += before[0] - after[0];
@@ -487,10 +943,33 @@
   }
 
   // Der Zoom wird logarithmisch geflogen – sonst rast man durch die Ebenen
-  function flyTo(x, y, z, dur, then) {
+  function flyTo(x, y, z, dur, then, ziel) {
     fly = { fx: cam.x, fy: cam.y, fz: cam.z, tx: x, ty: y, tz: clamp(z || cam.z, MIN_Z, MAX_Z), t: 0,
-      dur: reduced ? 0.01 : (dur || 1.1), then: then };
+      dur: reduced ? 0.01 : (dur || 1.1), then: then, ziel: ziel || null, arc: 0 };
     vel.x = vel.y = 0;
+  }
+
+  // Wie nah muss man heran, damit dieses Ding gut zu sehen ist?
+  function viewZoom(o) {
+    var z = clamp(105 / Math.max(8, o.r), 0.75, 3.4);
+    if (GL && GL.aktiv) { z = Math.max(z, GL.zoomFuer(o)); }
+    return clamp(z, MIN_Z, MAX_Z);
+  }
+
+  // Hinfliegen – bei weiten Strecken erst hinaus, hinüber und wieder hinein.
+  // Unterwegs zeigt die Anzeige oben links „noch 4.218 Lj bis Earth-838“.
+  function travelTo(o, z, quiet) {
+    hideHelp();
+    var zz = Math.max(z || 0, viewZoom(o));
+    var done = quiet ? null : function () { openPanel(o); };
+    var d = Math.hypot(o.x - cam.x, o.y - cam.y);
+    if (reduced || d > 900000) { warpTo(o.x, o.y, zz); if (done) { done(); } return; }
+    closePanel();
+    // neben das Fenster rücken, das gleich aufgeht (auf dem Handy: darüber)
+    var ox = quiet ? 0 : (W > 700 ? 190 / zz : 0), oy = quiet ? 0 : (W > 700 ? 0 : 110 / zz);
+    flyTo(o.x + ox, o.y + oy, zz, clamp(0.85 + Math.log(1 + d / 1400) * 0.62, 1.1, 3.6), done, o);
+    var zLow = Math.min(cam.z, zz);
+    if (d * zLow > Math.max(W, H) * 1.1) { fly.arc = clamp(Math.max(W, H) / (d * 1.45), MIN_Z * 3, zLow); }
   }
 
   function warpTo(x, y, z) {
@@ -563,13 +1042,20 @@
      werden einmal in ein kleines Canvas gemalt und danach nur noch
      hineinkopiert. Planeten gibt es in mehreren Auflösungen: zoomt man
      heran, wird eine schärfere Fassung nachgemalt. */
-  var imgCache = new Map();
+  var imgCache = new Map(), imgPixels = 0;
+  // Die scharfen Fassungen sind groß – deshalb zählt nicht nur die Anzahl, sondern auch die Fläche
+  var IMG_BUDGET = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? 14e6 : 46e6;
   function cached(key, make) {
     var c = imgCache.get(key);
     if (c) { imgCache.delete(key); imgCache.set(key, c); return c; }
     c = make();
     imgCache.set(key, c);
-    if (imgCache.size > 260) { imgCache.delete(imgCache.keys().next().value); }
+    imgPixels += c.width * c.height;
+    while ((imgCache.size > 260 || imgPixels > IMG_BUDGET) && imgCache.size > 1) {
+      var oldKey = imgCache.keys().next().value, old = imgCache.get(oldKey);
+      imgPixels -= old.width * old.height;
+      imgCache.delete(oldKey);
+    }
     return c;
   }
 
@@ -606,8 +1092,8 @@
   }
 
   function planetImg(o, screenR) {
-    // Größen in echten Bildpunkten (Retina zählt mit); nah herangezoomt bis 768
-    var buckets = [24, 48, 96, 192, 384, 768];
+    // Größen in echten Bildpunkten (Retina zählt mit); nah herangezoomt bis 1024
+    var buckets = [24, 48, 96, 192, 384, 768, 1024];
     var b = buckets[buckets.length - 1], want = screenR * DPR;
     for (var i = 0; i < buckets.length; i++) { if (buckets[i] >= want) { b = buckets[i]; break; } }
     return cached("pl:" + o.seed + ":" + o.kind + ":" + b, function () { return renderPlanet(o, b); });
@@ -880,11 +1366,16 @@
     });
   }
 
-  function artImg(seed) {
-    return cached("art:" + seed, function () {
+  // Comic-Bild eines Splitters – in der Schärfe, die gerade gebraucht wird
+  // (Zoom und Pixeldichte des Bildschirms zählen mit, Stufen bis 1024).
+  function artImg(seed, screenSize) {
+    var buckets = [128, 256, 512, 1024];
+    var b = buckets[buckets.length - 1], want = (screenSize || 256) * DPR;
+    for (var i = 0; i < buckets.length; i++) { if (buckets[i] >= want) { b = buckets[i]; break; } }
+    return cached("art:" + seed + ":" + b, function () {
       var c = document.createElement("canvas");
-      c.width = c.height = 256;
-      Art.paint(c.getContext("2d"), 0, 0, 256, Art.rng(seed >>> 0));
+      c.width = c.height = b;
+      Art.paint(c.getContext("2d"), 0, 0, b, Art.rng(seed >>> 0));
       return c;
     });
   }
@@ -904,7 +1395,138 @@
   function kicker(t) { return '<p class="mv-panel__kicker">' + esc(t) + "</p>"; }
   function para(t) { return '<div class="mv-panel__text"><p>' + esc(t) + "</p></div>"; }
 
+  /* ---- Bausteine für die Fenster der echten Welten ---- */
+  var objById = {};
+  realObjs.forEach(function (o) { objById[o.id] = o; });
+  var GRADE_TIP = {};
+  GRADE.forEach(function (g) { GRADE_TIP[g[0]] = g[1]; });
+  var ZUSTAND_NAME = { aktiv: "aktiv", zerstoert: "zerstört", unbekannt: "Status unbekannt" };
+
+  // Die Entfernung steht bei allem – berechnet aus der Lage auf der Karte.
+  function distText(o) { return fmt(distanceLy(o)) + " Lj"; }
+  function distLine(o) {
+    return '<p class="mv-panel__dist"><span>Entfernung zu MUDE</span><strong>' + distText(o) + '</strong>' +
+      '<em title="Aus der Lage auf der Karte berechnet. Marvel selbst nennt keine Entfernungen zwischen Universen.">MUDE-Wert</em></p>';
+  }
+  function badge(cls, text, tip) {
+    return '<span class="mv-badge mv-badge--' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ">" + esc(text) + "</span>";
+  }
+  function statRows(rows) {
+    var h = rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
+    return h ? '<dl class="mv-panel__stats">' + h + "</dl>" : "";
+  }
+  function section(head, text) { return text ? "<h4>" + esc(head) + "</h4><p>" + esc(text) + "</p>" : ""; }
+  function goBtn(o, text, cls) {
+    return '<button class="btn btn--' + (cls || "ghost") + '" type="button" data-go="obj:' + esc(o.id) + '">' + esc(text) + "</button>";
+  }
+  function kidChips(head, list) {
+    if (!list.length) { return ""; }
+    return '<h4>' + esc(head) + ' (' + list.length + ')</h4><p class="mv-kids">' + list.map(function (k) {
+      return '<button class="mv-kid" type="button" data-go="obj:' + esc(k.id) + '">' + esc(k.name) + "</button>";
+    }).join("") + "</p>";
+  }
+  // MittelKaps Text: kommt immer zusätzlich dazu, nie anstelle der Lexikon-Angaben
+  function mkBlocks(list) {
+    var h = "";
+    (list || []).forEach(function (m) {
+      if (!m.text) { return; }
+      h += '<div class="mv-mk"><p class="mv-mk__head">MittelKap schreibt <span>' + esc(m.name) + "</span></p><p>" + esc(m.text) + "</p>" +
+        '<p class="mv-mk__foot">' + esc(m.start) + (m.wer ? " · " + esc(m.wer) : "") + "</p>" +
+        (m.zweifel ? '<p class="mv-mk__warn">Hinweis: Diese Beschreibung passt nicht zum Lexikon-Eintrag und ist noch nicht geprüft.</p>' : "") + "</div>";
+    });
+    return h;
+  }
+  // Monde, Sonne, Bewohner aus MittelKaps Daten – sichtbar als MUDE-Fanwert
+  function fanBlock(m) {
+    if (!m) { return ""; }
+    return '<div class="mv-fan"><p class="mv-fan__head">MUDE-Steckbrief <em>MUDE-Fanwerte</em></p>' +
+      statRows([["Welt", m.welt], ["Monde", m.monde], ["Sonne", m.sonne], ["Bewohner", m.bewohner]]) +
+      '<p class="mv-fan__foot">Aus MittelKaps MUDE-Sternenkarte. In keinem Marvel-Werk steht das so.</p></div>';
+  }
+
+  function realPanelHtml(o) {
+    var d = o.real, h = "", t = "";
+    if (o.type === "being") {
+      h += kicker("Kosmisches Wesen · Leuchterscheinung") + title(d.name) + distLine(o);
+      h += statRows([["Rolle", d.typ], ["Erstauftritt", d.erst], ["Schöpfer", d.schoepfer], ["Im MCU / in Filmen", d.medien],
+        ["Erscheint bei", o.near ? o.near.name + " – " + o.near.sub : "im Ring um MUDE"]]);
+      h += '<p class="mv-panel__note">Wesen und Wächter des Multiversums zeigen sich hier nur als Licht – nie als Figur.</p>';
+      if (o.near) { h += '<p class="mv-panel__actions">' + goBtn(o.near, "Zu " + o.near.name, "red") + "</p>"; }
+      return h;
+    }
+    if (o.kat === "planet" || o.kat === "reich") {
+      var art = o.type === "place" ? "Ort auf der Erde" : (o.type === "realm" ? (o.art === "yggdrasil" ? "Reich von Yggdrasil" : "Dimension") : "Planet");
+      h += kicker(art + (o.parent ? " · gehört zu " + o.parent.name : "")) + title(d.name);
+      h += '<p class="mv-badges">' + (d.bereich ? badge("kat", d.bereich) : "") +
+        (o.kat === "planet" && d.zustand !== "unbekannt" ? badge(d.zustand, ZUSTAND_NAME[d.zustand]) : "") + "</p>";
+      h += distLine(o);
+      h += statRows([["Universum", d.universum || (o.parent ? o.parent.name : "")], [o.type === "place" ? "Lage" : "Ort / Galaxie", d.ort],
+        ["Typ", d.typ], ["Sonne", d.sonne], ["Monde", d.monde], ["Bewohner", d.bewohner],
+        [o.type === "place" ? "Wer lebt / herrscht dort" : (o.art === "dimension" ? "Herrscher / Bewohner" : "Herrscher"), d.herrscher],
+        ["Schöpfer", d.schoepfer], ["Erstauftritt", d.erst], ["Datum", d.datum], ["Status", d.status]]);
+      t = section(o.art === "yggdrasil" ? "Wichtig" : "Wichtige Ereignisse", d.ereignisse) +
+        section(o.art === "yggdrasil" ? "Im MCU" : (o.type === "place" ? "Im MCU / in Filmen" : "Film / TV / Spiele"), d.medien) +
+        section("Extra-Info", d.extra);
+      if (t) { h += '<div class="mv-panel__text">' + t + "</div>"; }
+      var homes = [];
+      if (o.parent) { homes.push(o.parent); }
+      (d.auchin || []).forEach(function (n) { if (uniByNr[n] && homes.indexOf(uniByNr[n]) < 0) { homes.push(uniByNr[n]); } });
+      if (homes.length) {
+        h += '<p class="mv-panel__actions">' + homes.map(function (p, i) { return goBtn(p, "Zu " + p.name, i ? "ghost" : "red"); }).join("") + "</p>";
+      }
+      return h;
+    }
+
+    // ---- ein Universum ----
+    h += kicker(KAT[d.kat].name + (d.medium ? " · " + d.medium : "")) + title(o.name);
+    h += '<p class="mv-panel__sub">' + esc(d.name) + "</p>";
+    h += '<p class="mv-badges">' + badge("grad", d.grad === "ohne" ? "ohne Nummer" : d.grad, GRADE_TIP[d.grad]) +
+      badge(d.zustand, ZUSTAND_NAME[d.zustand]) +
+      (d.nurmk ? badge("mk", "nur bei MittelKap", "Dieser Eintrag steht nur in MittelKaps Datenbank. Die Nummer ist mit der Marvel Database abgeglichen.") : "") + "</p>";
+    h += distLine(o);
+    h += statRows([["Nummer", d.nr ? d.titel : "keine"], ["Medium", d.medium], ["Schöpfer / Studio", d.schoepfer], ["Typ", d.typ],
+      ["Erstauftritt", d.erst], ["Datum", d.datum], ["Status", d.status || (d.dbstatus ? d.dbstatus + " (laut Marvel Database)" : "")],
+      ["Planeten / Orte", d.orte], ["Alte / andere Namen", d.alt], ["In der Marvel Database", d.db]]);
+    t = section("Bekannte Helden", d.helden) + section("Wichtige Ereignisse", d.ereignisse) + section("Extra-Info", d.extra) +
+      section("Avengers: Endgame – Encore", d.encore) + section("MUDE-Notiz", o.note);
+    if (d.namen) {
+      t += "<h4>Namensgeschichte</h4>" + d.namen.map(function (n) {
+        return "<p><strong>" + esc(n[0]) + "</strong> – " + esc(n[1]) + " <em>(" + esc(n[2]) + ")</em></p>";
+      }).join("");
+    }
+    var kids = o.kids || [];
+    t += kidChips("Planeten und Monde", kids.filter(function (k) { return k.kat === "planet"; }));
+    t += kidChips("Reiche und Dimensionen", kids.filter(function (k) { return k.type === "realm"; }));
+    t += kidChips("Orte auf der Erde", kids.filter(function (k) { return k.type === "place"; }));
+    if (t) { h += '<div class="mv-panel__text">' + t + "</div>"; }
+    h += mkBlocks(d.mk);
+    h += fanBlock(d.mk && d.mk[0]);
+    if (d.liste) {
+      h += '<details class="mv-liste"><summary>' + esc(d.liste.titel) + " (" + d.liste.zeilen.length + ")</summary><div class=\"mv-liste__wrap\"><table><thead><tr>" +
+        d.liste.kopf.map(function (k) { return "<th>" + esc(k) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        d.liste.zeilen.map(function (z) { return "<tr>" + z.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") +
+        "</tbody></table></div></details>";
+    }
+    if (o.special && earthByNo[o.special]) {
+      var all = Object.keys(earthByNo), got = all.filter(function (k) { return found.has(earthByNo[k].id) || earthByNo[k] === o; }).length;
+      h += '<p class="mv-panel__note">Besondere Erden entdeckt: ' + got + " von " + all.length + "." +
+        (o.special === "616" ? " Gefunden! Vielleicht auch, weil du „616“ getippt hast?" : "") + "</p>";
+    }
+    h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="near">Nachbarwelt besuchen</button>' +
+      '<button class="btn btn--ghost" type="button" data-go="home">Zurück zu MUDE</button>' +
+      (d.nr ? '<a class="btn btn--ghost" href="https://marvel.fandom.com/wiki/Earth-' + encodeURIComponent(d.nr) + '" target="_blank" rel="noopener">Marvel Database</a>' : "") + "</p>";
+    return h;
+  }
+
   function panelHtml(o) {
+    if (o.real) { return realPanelHtml(o); }
+    var h = panelHtmlOld(o);
+    // Die Entfernung steht bei allem (außer beim Ursprung selbst)
+    if (o.type !== "core") { h = h.replace("</h2>", "</h2>" + distLine(o)); }
+    return h;
+  }
+
+  function panelHtmlOld(o) {
     var r = Art.rng(o.seed || Art.hash(7, o.x | 0, o.y | 0));
     var h = "";
     switch (o.type) {
@@ -914,7 +1536,9 @@
              'jede und jeder behält den eigenen Kanal, zusammen wird alles größer.</p>' +
              '<p>Nach rechts läuft der Lichtfaden mit der ganzen Geschichte. Links warten die Creator. ' +
              'Zoom ganz weit hinaus, und du siehst ganze Galaxien – zoom ganz nah heran, und du findest Dinge, die man sonst übersieht.</p></div>';
-        h += '<dl class="mv-panel__stats"><dt>Universum</dt><dd>' + core.special + '</dd></dl>';
+        h += '<dl class="mv-panel__stats"><dt>Universum</dt><dd>' + core.special + '</dd>' +
+             (DATA ? "<dt>Mittelpunkt</dt><dd>Von hier aus wird jede Entfernung im Multiversum gemessen.</dd>" : "") + "</dl>";
+        if (DATA && DATA.mude && DATA.mude.mude) { h += mkBlocks([DATA.mude.mude]) + fanBlock(DATA.mude.mude); }
         h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="story0">Geschichte entlangfliegen</button>' +
              '<a class="btn btn--ghost" href="geschichte-v3.html#zeitleiste">Als Text lesen</a>' +
              '<a class="btn btn--discord" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">Zum MUDE-Discord</a></p>';
@@ -969,8 +1593,9 @@
         h += '<dl class="mv-panel__stats">' +
              "<dt>Typ</dt><dd>" + esc(KIND_NAMES[o.kind] || "Unbekannt") + (o.ring ? " mit Ringen" : "") + "</dd>" +
              "<dt>Monde</dt><dd>" + (o.moons ? o.moons.length : 0) + "</dd>" +
-             "<dt>Bewohner</dt><dd>" + (o.inhabited ? (1 + Math.floor(r() * 14)) + "," + Math.floor(r() * 10) + " Mrd." : "keine bekannt") + "</dd>" +
-             "<dt>Entfernung</dt><dd>" + fmt(distanceLy(o)) + " Lichtjahre vom Ursprung</dd></dl>";
+             "<dt>Bewohner</dt><dd>" + (o.inhabited ? (1 + Math.floor(r() * 14)) + "," + Math.floor(r() * 10) + " Mrd." : "keine bekannt") + "</dd></dl>";
+        // MittelKap hat diesen Planeten der Karte in seine Datenbank aufgenommen – ein MUDE-eigener Eintrag
+        if (o === mudeDelta && DATA && DATA.mude && DATA.mude.delta38) { h += mkBlocks([DATA.mude.delta38]); }
         if (o.special === "616") { h += '<p class="mv-panel__note">Gefunden! Vielleicht auch, weil du „616“ getippt hast?</p>'; }
         if (o.special && earthByNo[o.special]) {
           var all = Object.keys(earthByNo), got = all.filter(function (k) { return found.has(earthByNo[k].id) || earthByNo[k] === o; }).length;
@@ -982,8 +1607,7 @@
         h += kicker("Sonnensystem") + title(o.name);
         h += para("Ein Stern mit " + o.children.length + " Planeten. Zoom heran – jeder Planet lässt sich einzeln öffnen.");
         h += '<dl class="mv-panel__stats"><dt>Planeten</dt><dd>' + o.children.map(function (c) { return esc(c.name); }).join(", ") + "</dd>" +
-             "<dt>Farbe</dt><dd>" + (o.hue > 180 ? "blauer Riese" : (o.hue > 35 ? "gelber Stern" : (o.hue > 20 ? "orangener Stern" : "roter Zwerg"))) + "</dd>" +
-             "<dt>Entfernung</dt><dd>" + fmt(distanceLy(o)) + " Lichtjahre vom Ursprung</dd></dl>";
+             "<dt>Farbe</dt><dd>" + (o.hue > 180 ? "blauer Riese" : (o.hue > 35 ? "gelber Stern" : (o.hue > 20 ? "orangener Stern" : "roter Zwerg"))) + "</dd></dl>";
         break;
 
       case "galaxy":
@@ -992,8 +1616,7 @@
           ? "Hier liegt der Ursprung, der Lichtfaden der Geschichte und die Creator. Zoom hinein, um sie zu finden."
           : "Zoom hinein: zwischen den Spiralarmen liegen Welten, Sonnen, Portale und vielleicht etwas Goldenes.");
         h += '<dl class="mv-panel__stats"><dt>Welten</dt><dd>etwa ' + fmt(o.worlds) + "</dd>" +
-             "<dt>Durchmesser</dt><dd>" + fmt(o.R * 2 / 10) + " Lichtjahre</dd>" +
-             "<dt>Entfernung</dt><dd>" + fmt(distanceLy(o)) + " Lichtjahre vom Ursprung</dd></dl>";
+             "<dt>Durchmesser</dt><dd>" + fmt(o.R * 2 / 10) + " Lichtjahre</dd></dl>";
         h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="enter">Hineinzoomen</button></p>';
         break;
 
@@ -1133,11 +1756,29 @@
         toast(bh ? "Spaghettifiziert … und wieder zusammengesetzt." : "Willkommen in einer neuen Gegend");
       }
       else if (go.indexOf("entry:") === 0) { goStory(Number(go.slice(6))); }
+      else if (go.indexOf("obj:") === 0 && objById[go.slice(4)]) { travelTo(objById[go.slice(4)]); }
+      else if (go === "near" && openObj) { var nb = neighbour(openObj); if (nb) { travelTo(nb); } }
     });
   }
 
+  // Die nächste echte Welt, die zur Auswahl passt und noch nicht besucht wurde (sonst einfach die nächste)
+  function neighbour(from) {
+    var best = null, bestD = Infinity, bestNew = null, bestNewD = Infinity;
+    realObjs.forEach(function (o) {
+      if (o === from || o.type !== "world" || !o.kids || !passes(o)) { return; }
+      var d = Math.hypot(o.x - from.x, o.y - from.y);
+      if (d < bestD) { bestD = d; best = o; }
+      if (!found.has(o.id) && d < bestNewD) { bestNewD = d; bestNew = o; }
+    });
+    return bestNew && bestNewD < bestD * 4 ? bestNew : best;
+  }
+
   /* ================================================================ REISEN */
-  function homeZoom() { return clamp(Math.min(W / 2200, H / 1250), 0.42, 0.9); }
+  function homeZoom() {
+    // Spiegelwand: Start weiter draußen, frontal vor der ganzen Wand
+    if (GL && GL.aktiv) { return clamp(Math.min(W / 5600, H / 3300), 0.14, 0.32); }
+    return clamp(Math.min(W / 2200, H / 1250), 0.42, 0.9);
+  }
 
   function goHome() {
     closePanel();
@@ -1150,8 +1791,8 @@
     i = clamp(i, 0, storyNodes.length - 1);
     var n = storyNodes[i];
     var far = Math.hypot(n.x - cam.x, n.y - cam.y) > 40000;
-    if (far) { warpTo(n.x, n.y, 0.9); openPanel(n); return; }
-    var z = Math.max(cam.z, 0.9);
+    var z = Math.max(cam.z, 0.9, GL && GL.aktiv ? GL.zoomFuer(n) : 0);
+    if (far) { warpTo(n.x, n.y, z); openPanel(n); return; }
     flyTo(n.x + (W > 700 ? 160 / z : 0), n.y + (W > 700 ? 0 : 120 / z), z, 1.1, function () { openPanel(n); });
   }
 
@@ -1610,7 +2251,7 @@
       if (R > 18) {
         var pa = ctx.globalAlpha;
         ctx.globalAlpha = pa * 0.55;
-        ctx.drawImage(artImg(o.seed), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
+        ctx.drawImage(artImg(o.seed, R * 2.3), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
         ctx.globalAlpha = pa;
       }
       var g = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
@@ -1663,8 +2304,51 @@
     },
 
     world: function (o, x, y, R, isHover) {
-      glow(x, y, R * 2, hueRgb(o.hue, 85, 60), o.special ? 0.45 : 0.22);
+      var uni = o.real && o.kids;          // ein echtes Universum: größer, heller, in der Farbe seiner Kategorie
+      if (uni && R < 5.5) {
+        // von ganz weit draußen: ein Lichtpunkt in der Farbe der Kategorie
+        ctx.globalCompositeOperation = "lighter";
+        glow(x, y, o.kat === "haupt" ? 11 : 7.5, hueRgb(o.khue, 95, 66), 0.95);
+        ctx.globalCompositeOperation = "source-over";
+        if (isHover || (o.kat === "haupt" && R > 2.2)) { label(o.name, x, y + 16, 12, hsl(o.khue, 95, 82, 1)); }
+        return;
+      }
+      if (uni) { glow(x, y, R * 2.7, hueRgb(o.khue, 90, 62), 0.4); }
+      else { glow(x, y, R * 2, hueRgb(o.hue, 85, 60), o.special || o.real ? 0.45 : 0.22); }
       drawPlanetBody(o, x, y, R);
+      if (uni && R > 7) {
+        ctx.strokeStyle = hsl(o.khue, 95, 74, 0.6);
+        ctx.lineWidth = Math.max(1, R * 0.028);
+        ctx.beginPath(); ctx.arc(x, y, R * 1.17, 0, TAU); ctx.stroke();
+      }
+      if (o.real && o.real.zustand === "zerstoert" && R > 10) {
+        // zerstörte Welt: dunkler, mit glühenden Rissen
+        var cr = Art.rng(o.seed ^ 0x51ed);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip();
+        ctx.fillStyle = "rgba(10,2,6,0.38)";
+        ctx.fillRect(x - R, y - R, R * 2, R * 2);
+        ctx.lineCap = "round";
+        for (var ck = 0; ck < 4; ck++) {
+          var ca = cr() * TAU, cxp = x + Math.cos(ca) * R * 0.15, cyp = y + Math.sin(ca) * R * 0.15;
+          ctx.beginPath(); ctx.moveTo(cxp, cyp);
+          for (var cs = 0; cs < 5; cs++) { ca += (cr() - 0.5) * 1.1; cxp += Math.cos(ca) * R * 0.26; cyp += Math.sin(ca) * R * 0.26; ctx.lineTo(cxp, cyp); }
+          ctx.strokeStyle = "rgba(251,113,60,0.85)"; ctx.lineWidth = Math.max(1, R * 0.035); ctx.stroke();
+          ctx.strokeStyle = "rgba(254,240,200,0.8)"; ctx.lineWidth = Math.max(0.5, R * 0.012); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (o.real) {
+        var showName = isHover || (uni ? (R > 16 || o.kat === "haupt") : cam.z > 0.62);
+        if (showName) {
+          var fs = clamp(R * 0.2, uni ? 13 : 12, 20);
+          label(o.name, x, y + R * 1.3 + fs * 0.9, fs, hsl(o.khue, 95, uni ? 82 : 86, 1));
+          if (uni && (isHover || R > 44)) {
+            var sub = o.sub.length > 44 ? o.sub.slice(0, 42) + " …" : o.sub;
+            label(sub, x, y + R * 1.3 + fs * 0.9 + fs * 1.5, Math.max(11, fs * 0.72), "#fff", "Barlow, sans-serif", 600);
+          }
+        }
+      }
       if (o.icon && R > 16) {
         // ein kleines Zeichen kreist um die Welt und verrät, was hier los ist
         var ia = time * 0.45 + (o.seed % 628) / 100;
@@ -1678,9 +2362,99 @@
         ctx.fillText(o.icon, ix, iy);
         ctx.restore();
       }
-      if (isHover || cam.z > 0.75 || o.special) {
+      if (!o.real && (isHover || cam.z > 0.75 || o.special)) {
         label(o.name, x, y + R * 1.32 + 16, o.special ? 16 : 14, o.special ? "#fde68a" : "#fff");
       }
+    },
+
+    // Reich oder Dimension: ein schwebendes Prisma, in dem es wirbelt
+    realm: function (o, x, y, R, isHover) {
+      var ygg = o.art === "yggdrasil";
+      glow(x, y, R * 2.6, hueRgb(o.hue, 90, 62), 0.34);
+      var pts = ygg ? [[0, -1.15], [1, -0.55], [1, 0.55], [0, 1.15], [-1, 0.55], [-1, -0.55]] : [[0, -1.3], [0.8, 0], [0, 1.3], [-0.8, 0]];
+      var rot = Math.sin(time * 0.3 + o.seed % 9) * 0.14;
+      polyPath(pts, x, y, R, rot);
+      var g = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
+      g.addColorStop(0, hsl(o.hue, 95, 84, 0.9));
+      g.addColorStop(0.5, hsl(o.hue + 25, 85, 46, 0.78));
+      g.addColorStop(1, hsl(o.hue + 50, 80, 16, 0.9));
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      // der Wirbel im Inneren
+      ctx.translate(x, y);
+      ctx.rotate(time * (ygg ? 0.25 : -0.45) + o.seed % 7);
+      ctx.lineCap = "round";
+      for (var k = 0; k < 3; k++) {
+        ctx.beginPath();
+        for (var s = 0; s <= 14; s++) {
+          var t = s / 14, a = k * (TAU / 3) + t * 3.6, d = t * R * 0.95;
+          if (s === 0) { ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); } else { ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d); }
+        }
+        ctx.strokeStyle = hsl(o.hue - 20, 100, 90, 0.5);
+        ctx.lineWidth = Math.max(0.8, R * 0.05);
+        ctx.stroke();
+      }
+      ctx.restore();
+      polyPath(pts, x, y, R, rot);
+      ctx.lineWidth = isHover ? 2.4 : Math.max(1, R * 0.05);
+      ctx.strokeStyle = isHover ? "#fff" : hsl(ygg ? 46 : o.hue, 95, 86, 0.95);
+      ctx.stroke();
+      if ((isHover || cam.z > 1.05)) { label(o.name, x, y + R * 1.3 + 13, 13, hsl(o.hue, 95, 88, 1)); }
+    },
+
+    // Ort auf der Erde: eine kleine Markierung
+    place: function (o, x, y, R, isHover) {
+      glow(x, y, R * 2.4, hueRgb(o.hue, 90, 60), 0.4);
+      ctx.fillStyle = hsl(o.hue, 85, 62, 0.95);
+      ctx.beginPath();
+      ctx.moveTo(x, y + R * 1.1);
+      ctx.bezierCurveTo(x - R * 1.3, y - R * 0.3, x - R * 0.8, y - R * 1.3, x, y - R * 1.3);
+      ctx.bezierCurveTo(x + R * 0.8, y - R * 1.3, x + R * 1.3, y - R * 0.3, x, y + R * 1.1);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.lineWidth = Math.max(1, R * 0.09);
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(x, y - R * 0.45, R * 0.34, 0, TAU); ctx.fill();
+      if ((isHover || cam.z > 1.5)) { label(o.name, x, y + R * 1.3 + 12, 12, hsl(o.hue, 90, 88, 1)); }
+    },
+
+    // Kosmisches Wesen: eine Leuchterscheinung – nur Licht, keine Figur
+    being: function (o, x, y, R, isHover) {
+      var rgb = hueRgb(o.hue, 95, 66);
+      var pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(time * 1.1 + o.seed % 11);
+      ctx.globalCompositeOperation = "lighter";
+      glow(x, y, R * (3.4 + pulse * 0.5), rgb, 0.3);
+      glow(x, y, R * 1.7, rgb, 0.55);
+      glow(x, y, R * 0.8, "255,250,235", 0.9);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(time * 0.06 * (o.seed % 2 ? 1 : -1) + o.seed % 6);
+      var rays = 5 + (o.seed % 4);
+      for (var k = 0; k < rays * 2; k++) {
+        var a = (k / (rays * 2)) * TAU, long = k % 2 === 0;
+        var len = R * (long ? 2.5 + pulse * 0.5 : 1.3), wdt = R * (long ? 0.085 : 0.05);
+        var g = ctx.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+        g.addColorStop(0, "rgba(255,255,255,0.85)");
+        g.addColorStop(0.3, "rgba(" + rgb + ",0.5)");
+        g.addColorStop(1, "rgba(" + rgb + ",0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a + 1.57) * wdt, Math.sin(a + 1.57) * wdt);
+        ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+        ctx.lineTo(Math.cos(a - 1.57) * wdt, Math.sin(a - 1.57) * wdt);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "rgba(" + rgb + "," + (0.35 + pulse * 0.3).toFixed(2) + ")";
+      ctx.lineWidth = Math.max(0.8, R * 0.025);
+      ctx.beginPath(); ctx.ellipse(x, y, R * 1.5, R * 0.5, 0.5 + (o.seed % 5) * 0.3, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x, y, R * 1.2, R * 0.36, -0.7 + (o.seed % 3) * 0.4, 0, TAU); ctx.stroke();
+      if ((isHover || cam.z > 0.42)) { label(o.name, x, y + R * 1.5 + 14, 14, "#fef3c7"); }
     },
 
     sun: function (o, x, y, R, isHover) {
@@ -2119,8 +2893,138 @@
     if (o.type === "nebula") { return o.r * 0.45; }
     if (o.type === "creator" || o.type === "core") { return o.r * 1.2; }
     if (o.type === "sun") { return o.r * 1.1; }
-    if (o.type === "satellite" || o.type === "ship") { return o.r * 1.8; }
+    if (o.type === "satellite" || o.type === "ship" || o.type === "place") { return o.r * 1.8; }
+    if (o.type === "being" || o.type === "realm") { return o.r * 1.3; }
     return o.r * 1.15;
+  }
+
+  /* Filter: Was nicht zur Auswahl passt, wird dunkel und splittert weg. */
+  var frameNo = 0;
+  var bursts = [];
+  function visOf(o, dt) {
+    var want = passes(o) ? 1 : 0;
+    if (o.vis === undefined || o._f < frameNo - 1) { o.vis = want; }      // war gerade nicht im Bild: ohne Übergang
+    else if (o.vis !== want) {
+      // (auf der Spiegelwand lässt die WebGL-Schicht die Facette selbst zerspringen)
+      if (!want && o.vis === 1 && !reduced && !(GL && GL.aktiv) && bursts.length < 90) {
+        bursts.push({ x: o.x, y: o.y, r: o.r, t: 0, hue: o.khue || o.hue || 210, seed: o.seed || 1 });
+      }
+      o.vis = reduced ? want : clamp(o.vis + (want ? 1 : -1) * dt * 2.4, 0, 1);
+    }
+    o._f = frameNo;
+    return o.vis;
+  }
+
+  function drawBursts(dt) {
+    for (var i = bursts.length - 1; i >= 0; i--) {
+      var b = bursts[i];
+      b.t += dt * 1.5;
+      if (b.t >= 1) { bursts.splice(i, 1); continue; }
+      var p = toScreen(b.x, b.y), R = Math.max(5, b.r * cam.z);
+      if (p[0] < -200 || p[0] > W + 200 || p[1] < -200 || p[1] > H + 200) { continue; }
+      var rr = Art.rng(b.seed);
+      for (var k = 0; k < 8; k++) {
+        var a = rr() * TAU, sp = 0.8 + rr() * 1.8, sz = R * (0.14 + rr() * 0.24);
+        var d = R * (0.3 + b.t * sp * 1.6), px = p[0] + Math.cos(a) * d, py = p[1] + Math.sin(a) * d + b.t * b.t * R * 0.5;
+        polyPath([[0, -1.2], [0.8, 0.5], [-0.7, 0.8]], px, py, sz, a + b.t * (rr() - 0.5) * 9);
+        ctx.fillStyle = hsl(b.hue + (rr() - 0.5) * 40, 80, 72, (1 - b.t) * 0.75);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255," + ((1 - b.t) * 0.8).toFixed(2) + ")";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+  }
+
+  /* Hover-Schild am Mauszeiger: Name und Entfernung zu MUDE */
+  function typeLabel(o) {
+    return o.name || ({ shard: "Splitter der Geschichte", gold: "Goldener Splitter", join: "Dein Universum?", comet: "Komet" })[o.type] || "";
+  }
+  function drawHoverTag() {
+    if (!hover || !pointer.inside || drag || hover.type === "comet") { return; }
+    var txt = hover.type === "core" ? "MUDE · Mittelpunkt des Multiversums" :
+      typeLabel(hover) + " · " + distText(hover) + " bis MUDE";
+    ctx.font = "600 13px Barlow, sans-serif";
+    var w = ctx.measureText(txt).width + 22;
+    var x = clamp(pointer.x + 18 + w / 2, w / 2 + 8, W - w / 2 - 8);
+    var y = clamp(pointer.y + 30, 90, H - 20);
+    ctx.globalAlpha = 1;
+    label(txt, x, y, 13, "#fde68a", "Barlow, sans-serif", 600);
+  }
+
+  /* Beschriftung einer geschlossenen Facette der Spiegelwand – wie eingraviert,
+     mit einem Schimmer, der langsam darüberläuft. */
+  function facetText(o) {
+    var d = o.real;
+    switch (o.type) {
+      case "core": return ["MUDE", "31081939"];
+      case "creator": return [o.name, o.role];
+      case "story": var dp = o.data.date.split("-"); return [dp[2] + "." + dp[1] + ".", o.data.title];
+      case "world":
+        if (d && o.kids) { return [d.nr ? d.nr : o.name, d.name]; }
+        if (d) { return [o.name, ""]; }
+        return [o.name.replace(/^Erde-/, ""), o.special ? "Erde" : ""];
+      case "future": return ["?", "Fortsetzung folgt"];
+      case "portal": return ["Portal", ""];
+      case "blackhole": return ["Schwarzes Loch", ""];
+      case "shard": return ["Splitter", ""];
+      case "signal": return ["Funkspruch", ""];
+      case "relic": return ["Fundstück", ""];
+      case "station": return ["Außenposten", ""];
+      case "gold": return ["Gold", ""];
+      case "join": return ["+", "Dein Universum?"];
+      case "watcher": return ["Auge", ""];
+      case "monument": return [o.label || o.name, o.name];
+      default: return [o.name || "", ""];
+    }
+  }
+  function facetLabel(o, x, y, R, a, isHover) {
+    if (R < 9 || a < 0.02) { return; }
+    var t = facetText(o), main = String(t[0]);
+    if (!main) { return; }
+    var fs = Math.min(R * 0.58, 64);
+    ctx.font = Math.round(fs) + "px Anton, Impact, sans-serif";
+    var w = ctx.measureText(main).width, maxW = R * 1.62;
+    if (w > maxW) { fs *= maxW / w; w = maxW; }
+    if (fs < 8) { return; }
+    ctx.font = Math.round(fs) + "px Anton, Impact, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var prev = ctx.globalAlpha;
+    var sub = t[1] && fs > 15 && R > 46;
+    var ty = y - (sub ? fs * 0.16 : 0);
+    // eingraviert: dunkle Kante unten rechts, helle oben links
+    ctx.globalAlpha = prev * a * 0.6;
+    ctx.fillStyle = "#07041a";
+    ctx.fillText(main, x + Math.max(1, fs * 0.045), ty + Math.max(1, fs * 0.055));
+    ctx.globalAlpha = prev * a * 0.35;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(main, x - Math.max(0.6, fs * 0.03), ty - Math.max(0.6, fs * 0.03));
+    // der Schimmer
+    var sh = reduced ? 0.3 : ((time * 0.11 + (o.seed % 97) / 97) % 1);
+    var g = ctx.createLinearGradient(x - w, ty - fs, x + w, ty + fs);
+    var c0 = isHover ? "#ffffff" : "#efe6ff", c1 = "#fde68a";
+    g.addColorStop(0, c0);
+    g.addColorStop(clamp(sh - 0.12, 0, 1), c0);
+    g.addColorStop(clamp(sh, 0, 1), c1);
+    g.addColorStop(clamp(sh + 0.12, 0, 1), c0);
+    g.addColorStop(1, c0);
+    ctx.globalAlpha = prev * a * (isHover ? 1 : 0.92);
+    ctx.fillStyle = g;
+    ctx.fillText(main, x, ty);
+    if (sub) {
+      var st = String(t[1]);
+      var ss = Math.max(10, Math.min(fs * 0.34, 15));
+      ctx.font = "600 " + Math.round(ss) + "px Barlow, sans-serif";
+      while (st.length > 6 && ctx.measureText(st).width > R * 1.5) { st = st.slice(0, -4) + "…"; }
+      ctx.globalAlpha = prev * a * 0.55;
+      ctx.fillStyle = "#07041a";
+      ctx.fillText(st, x + 1, ty + fs * 0.62 + 1);
+      ctx.globalAlpha = prev * a * 0.9;
+      ctx.fillStyle = "#f5f0ff";
+      ctx.fillText(st, x, ty + fs * 0.62);
+    }
+    ctx.globalAlpha = prev;
   }
 
   // Lichtpunkt-Fassung für die mittlere Zoomstufe
@@ -2171,8 +3075,10 @@
     var p = toScreen(0, 0);
     var m = 60;
     if (p[0] > -40 && p[0] < W + 40 && p[1] > -40 && p[1] < H + 40) { return; }
-    var cx = W / 2, cy = H / 2, dx = p[0] - cx, dy = p[1] - cy;
-    var k = Math.min((W / 2 - m) / Math.abs(dx || 1), (H / 2 - m - 40) / Math.abs(dy || 1));
+    // der Pfeil bleibt unter den Anzeigen oben und über den Knöpfen unten
+    var top = 150, bot = H - 118;
+    var cx = W / 2, cy = (top + bot) / 2, dx = p[0] - cx, dy = p[1] - cy;
+    var k = Math.min((W / 2 - m) / Math.abs(dx || 1), ((bot - top) / 2) / Math.abs(dy || 1));
     var ax = cx + dx * k, ay = cy + dy * k, ang = Math.atan2(dy, dx);
     ctx.save();
     ctx.translate(ax, ay);
@@ -2225,45 +3131,57 @@
   }
 
   function draw(dt) {
+    frameNo++;
+    // Spiegelwand: Darunter zeichnet WebGL die Wand – dieses Canvas bleibt durchsichtig
+    // und zeigt nur Beschriftungen und das, was hinter einer zerbrochenen Facette liegt.
+    var gl = GL && GL.aktiv ? GL : null;
+    var deep = gl ? gl.tiefe : 1;             // 0 = Wand ist ganz, 1 = Schlucht
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#03040b";
-    ctx.fillRect(0, 0, W, H);
-
-    drawStars();
+    if (gl) {
+      ctx.clearRect(0, 0, W, H);
+    } else {
+      ctx.fillStyle = "#03040b";
+      ctx.fillRect(0, 0, W, H);
+      drawStars();
+    }
 
     var z = cam.z;
     var galA = 1 - sstep(0.07, 0.14, z);     // Galaxien: weit draußen
     var objA = sstep(0.055, 0.11, z);         // Welten: näher dran
+    var realA = realObjs.length ? sstep(0.011, 0.024, z) : 0;   // die echten Universen bleiben viel länger zu sehen
     var dotMode = z < 0.28;                   // dazwischen nur als Lichtpunkte
 
-    if (galA > 0.01) { drawGalaxies(galA); } else { visibleGals.length = 0; }
+    if (galA > 0.01) { drawGalaxies(galA * (realA > 0 ? 1 - realA * 0.45 : 1)); } else { visibleGals.length = 0; }
 
     visibleObjs.length = 0;
-    if (objA > 0.01) {
+    if (objA > 0.01 || realA > 0.01) {
       var hw = W / 2 / z, hh = H / 2 / z;
       var x0 = Math.floor((cam.x - hw) / SECTOR) - 1, x1 = Math.floor((cam.x + hw) / SECTOR) + 1;
       var y0 = Math.floor((cam.y - hh) / SECTOR) - 1, y1 = Math.floor((cam.y + hh) / SECTOR) + 1;
       var secs = [];
-      for (var sx = x0; sx <= x1; sx++) {
-        for (var sy = y0; sy <= y1; sy++) { secs.push(sector(sx, sy)); }
+      if (objA > 0.01) {
+        for (var sx = x0; sx <= x1; sx++) {
+          for (var sy = y0; sy <= y1; sy++) { secs.push(sector(sx, sy)); }
+        }
       }
 
-      if (!dotMode) {
-        ctx.globalAlpha = objA;
+      var fillOn = filter.kat.zufall !== false;
+      if (!dotMode && fillOn && deep > 0.02) {
+        ctx.globalAlpha = objA * deep;
         secs.forEach(function (s) { if (s.neb) { drawNebulaBg(s.neb); } });
         secs.forEach(function (s) { if (s.belt) { drawBelt(s.belt); } });
         ctx.globalAlpha = 1;
       }
-      drawStrand(objA);
+      drawStrand(objA * (filter.kat.mude !== false ? 1 : 0.15));
 
       if (dotMode) {
         ctx.globalCompositeOperation = "lighter";
         secs.forEach(function (s) {
           s.objs.forEach(function (o) {
             var col = dotColor(o);
-            if (!col) { return; }
+            if (!col || !passes(o)) { return; }
             var p = toScreen(o.x, o.y);
             if (p[0] < -10 || p[0] > W + 10 || p[1] < -10 || p[1] > H + 10) { return; }
             visibleObjs.push(o);
@@ -2278,6 +3196,9 @@
 
       var drawObj = function (o) {
         if (o.minZ && z < o.minZ) { return; }
+        // echte Universen und kosmische Wesen sieht man schon von ganz weit draußen
+        var oa = o.real && (o.kids || o.type === "being") ? Math.max(objA, realA) : objA;
+        if (oa <= 0.01) { return; }
         var p = toScreen(o.x, o.y);
         var R = o.r * z;
         var reach;
@@ -2285,12 +3206,26 @@
         else if (o.type === "edge") { reach = Infinity; }
         else { reach = R * (o.type === "nebula" ? 1.4 : 3) + 60; }
         if (p[0] < -reach || p[0] > W + reach || p[1] < -reach || p[1] > H + reach) { return; }
-        visibleObjs.push(o);
+        var vis = visOf(o, dt);
+        if (vis <= 0.01) { return; }
+        if (vis > 0.4) { visibleObjs.push(o); }
         var isHover = hover === o || openObj === o;
         var isNew = !found.has(o.id);
-        ctx.globalAlpha = objA;
-        DRAW[o.type](o, p[0], p[1], R, isHover, isNew);
+        // Spiegelwand: Wie weit ist die Facette vor dieser Welt schon zersprungen? (0 = ganz, 1 = offen)
+        var open = 1;
+        if (gl && o.type !== "nebula" && o.type !== "edge") {
+          open = gl.sehen(o, R, vis, isHover, isNew, oa);
+          if (open < 0.98) { ctx.globalAlpha = oa * vis; facetLabel(o, p[0], p[1], R, 1 - open, isHover); }
+        } else if (gl && o.type === "nebula") {
+          open = deep;
+        }
+        if (open > 0.02) {
+          ctx.globalAlpha = oa * vis * open;
+          // In der Spiegelwelt gibt es keine Figuren: Der Watcher zeigt sich dort nur als Licht.
+          DRAW[gl && o.type === "watcher" ? "being" : o.type](o, p[0], p[1], R, isHover, isNew);
+        }
         if (isNew && o.type !== "nebula" && o.type !== "edge" && R > 6) {
+          ctx.globalAlpha = oa * vis;
           sparkle(p[0] + R * 0.95, p[1] - R * 0.95, Math.max(4, Math.min(9, R * 0.16)), o.x * 0.01);
         }
         ctx.globalAlpha = 1;
@@ -2320,7 +3255,8 @@
       ship.dir = sa2 + Math.PI / 2;
       fixed.forEach(drawObj);
       storyNodes.forEach(drawObj);
-      drawComets(dt);
+      if (deep > 0.5 && fillOn) { drawComets(dt); }
+      drawBursts(dt);
     }
 
     if (warpFx > 0) {
@@ -2348,6 +3284,7 @@
     }
 
     drawOriginArrow();
+    drawHoverTag();
   }
 
   /* ================================================================= SUCHE
@@ -2379,17 +3316,23 @@
       add(s, s.data.title, s.data.dateLabel, s.data.date + " eintrag geschichte " + (i + 1), 1);
     });
     fixed.forEach(function (o) {
-      if (o.type === "world" && o.special) {
+      if (o.real) {
+        // echte Welten: Nummer, Name, Helden, MittelKaps Name … – dazu die Entfernung
+        var what = o.kids ? o.sub : (o.type === "being" ? "Kosmisches Wesen" : (o.parent ? KAT[o.kat].name + " · " + o.parent.name : KAT[o.kat].name));
+        add(o, o.name, what + " · " + distText(o), searchKey(o));
+      } else if (o.type === "world" && o.special) {
         add(o, o.name, o.own ? "nur bei MUDE" : "Marvel-Multiversum", (o.words || "") + " erde " + o.special, 0.9);
       } else if (o.type === "monument" || o.type === "edge" || o.type === "future" || o.type === "ship") {
         add(o, o.name, "", (o.label || "") + " " + (o.text || ""), 1);
       }
     });
+    if (mudeDelta) { add(mudeDelta, mudeDelta.name, "MUDE-Sternenkarte · Planet im System Delta-38", "delta 38 e mude sternenkarte"); }
     return list;
   }
 
   function earthFor(num) {
     if (num === core.special) { return core; }
+    if (uniByNr[num]) { return uniByNr[num]; }
     if (earthByNo[num]) { return earthByNo[num]; }
     if (virtualEarths[num]) { return virtualEarths[num]; }
     var seed = Art.hash(parseInt(num.slice(-9), 10) | 0, num.length, 4711);
@@ -2408,27 +3351,25 @@
     var n = norm(q), out = [];
     if (!n) { return out; }
     var parts = n.split(" ");
-    var num = /^(?:erde )?(\d{1,12})$/.exec(n);
+    // „616“, „erde 616“, „earth 838“, „trn1446“, „1610b“
+    var num = /^(?:erde |earth )?((?:trn)?\d{1,12}[a-z]?)$/.exec(n);
+    var nr = num ? num[1].toUpperCase() : "";
     SEARCH.forEach(function (it) {
       if (!parts.every(function (p) { return it.key.indexOf(p) >= 0; })) { return; }
       var lab = norm(it.label);
       var score = lab === n ? 0 : (lab.indexOf(n) === 0 ? 1 : (lab.indexOf(n) >= 0 ? 2 : 3));
-      if (num && it.o.special === num[1]) { score = -1; }
+      if (it.o.real && it.o.kids) { score -= 0.4; }          // die echten Universen sind die Hauptsache
+      if (num && (it.o.special === nr || (it.o.real && it.o.real.nrs && it.o.real.nrs.indexOf(nr) >= 0))) { score = -1; }
       out.push({ it: it, score: score });
     });
     out.sort(function (a, b) { return a.score - b.score; });
-    out = out.slice(0, 7).map(function (r) { return r.it; });
+    out = out.slice(0, 9).map(function (r) { return r.it; });
     // Reine Zahl (oder „Erde 1234“): es gibt immer eine Erde mit dieser Nummer
-    if (num && !earthByNo[num[1]] && num[1] !== core.special) { out.push({ virtual: num[1], label: "Erde-" + num[1], sub: "dorthin springen" }); }
+    if (num && /^\d+$/.test(nr) && !earthByNo[nr] && !uniByNr[nr] && nr !== core.special) { out.push({ virtual: nr, label: "Erde-" + nr, sub: "dorthin springen" }); }
     return out;
   }
 
-  function goToObject(o, z) {
-    hideHelp();
-    var far = Math.hypot(o.x - cam.x, o.y - cam.y) > 7000;
-    if (far) { warpTo(o.x, o.y, z || 0.9); openPanel(o); }
-    else { flyTo(o.x, o.y, z || 0.9, 1.3, function () { openPanel(o); }); }
-  }
+  function goToObject(o, z) { travelTo(o, z); }
 
   function chooseResult(r) {
     searchList.hidden = true;
@@ -2489,6 +3430,188 @@
     });
   }
 
+  /* ====================================================== FILTER-BEDIENUNG
+     Das Feld mit den Chips (links, auf dem Handy von unten): Kategorien an- und
+     abwählen, Status, Offiziell-Grad, Suche – und darunter die Liste der
+     sichtbaren Welten, sortierbar nach Entfernung zu MUDE.                   */
+  var filterBox = $("mv-filter"), filterToggle = $("mv-filter-toggle"), filterN = $("mv-filter-n");
+  var filterMore = false, filterTimer = 0;
+  var countById = {};
+  countable.forEach(function (o) { countById[o.id] = o; });
+
+  function listName(o) {
+    if (o.type === "story") { return [o.data.dateLabel, o.data.title]; }
+    if (o.type === "creator") { return [o.name, o.role]; }
+    if (o.type === "core") { return ["MUDE", "Ursprung · Universum " + core.special]; }
+    if (o.real && o.kids) { return [o.name, o.sub]; }
+    if (o.real) { return [o.name, (o.type === "being" ? "Kosmisches Wesen" : (o.real.typ || KAT[o.kat].name)) + (o.parent ? " · " + o.parent.name : "")]; }
+    return [o.name || "", o.type === "monument" ? "Versteckter Ort" : (o.own ? "nur bei MUDE" : "")];
+  }
+
+  function chipHtml(group, id, text, on, tip, hue) {
+    return '<button class="mv-chip" type="button" data-g="' + group + '" data-id="' + esc(id) + '" aria-pressed="' + (on ? "true" : "false") + '"' +
+      (tip ? ' title="' + esc(tip) + '"' : "") + (hue !== undefined ? ' style="--h:' + hue + '"' : "") + ">" + esc(text) + "</button>";
+  }
+
+  function buildFilterUi() {
+    if (!filterBox) { return; }
+    var h = '<div class="mv-filter__head"><h2 class="mv-filter__title">Welten filtern</h2>' +
+      '<button class="mv-filter__close" type="button" data-act="close" aria-label="Filter schließen">×</button></div>' +
+      '<p class="mv-filter__sum" id="mv-filter-sum" aria-live="polite"></p>' +
+      '<p class="mv-filter__quick">' +
+        '<button class="mv-quick" type="button" data-act="alle">Alles zeigen</button>' +
+        '<button class="mv-quick mv-quick--spiel" type="button" data-act="spiel">Nur Videospiele</button>' +
+        '<button class="mv-quick" type="button" data-act="echt">Nur echte Marvel-Welten</button>' +
+      '</p><div class="mv-filter__scroll">';
+    h += '<fieldset class="mv-filter__set"><legend>Kategorien</legend><div class="mv-chips">' +
+      KATS.map(function (k) { return chipHtml("kat", k.id, k.name, filter.kat[k.id], "", k.hue); }).join("") + "</div></fieldset>";
+    h += '<fieldset class="mv-filter__set"><legend>Status <small>der echten Welten</small></legend><div class="mv-chips">' +
+      STATUS.map(function (s) { return chipHtml("status", s[0], s[1], filter.status[s[0]]); }).join("") + "</div></fieldset>";
+    h += '<fieldset class="mv-filter__set"><legend>Wie offiziell ist die Nummer?</legend><div class="mv-chips">' +
+      GRADE.map(function (g) { return chipHtml("grad", g[0], g[0] === "ohne" ? "ohne Nummer" : g[0], filter.grad[g[0]], g[1]); }).join("") + "</div></fieldset>";
+    h += '<div class="mv-filter__find"><label class="sr-only" for="mv-filter-q">In den Welten suchen (Nummer oder Name)</label>' +
+      '<input class="mv-filter__q" id="mv-filter-q" type="search" placeholder="Nummer oder Name" autocomplete="off" spellcheck="false" enterkeyhint="search">' +
+      '<label class="sr-only" for="mv-filter-sort">Sortieren</label><select class="mv-filter__sort" id="mv-filter-sort">' +
+      '<option value="nah">nächste zuerst</option><option value="fern">fernste zuerst</option>' +
+      '<option value="nr">nach Nummer</option><option value="name">nach Name</option></select></div>';
+    h += '<ol class="mv-filter__list" id="mv-filter-list"></ol>';
+    h += '<p class="mv-filter__fact" id="mv-filter-fact"></p></div>';
+    filterBox.innerHTML = h;
+    $("mv-filter-q").value = filter.q;
+    $("mv-filter-sort").value = filter.sort;
+
+    filterBox.addEventListener("click", function (e) {
+      var chip = e.target.closest(".mv-chip"), act = e.target.closest("[data-act]"), item = e.target.closest("[data-obj]");
+      if (chip) {
+        var g = chip.getAttribute("data-g"), id = chip.getAttribute("data-id");
+        filter[g][id] = !filter[g][id];
+        applyFilter();
+      } else if (act) {
+        var a = act.getAttribute("data-act");
+        if (a === "close") { toggleFilter(false); }
+        else if (a === "more") { filterMore = true; renderFilterList(); }
+        else { quickFilter(a); }
+      } else if (item && countById[item.getAttribute("data-obj")]) {
+        if (W < 700) { toggleFilter(false); }
+        travelTo(countById[item.getAttribute("data-obj")]);
+      }
+    });
+    $("mv-filter-q").addEventListener("input", function () {
+      filter.q = normText(this.value);
+      window.clearTimeout(filterTimer);
+      filterTimer = window.setTimeout(applyFilter, 140);
+    });
+    $("mv-filter-q").addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { this.blur(); } });
+    $("mv-filter-sort").addEventListener("change", function () { filter.sort = this.value; filterMore = false; renderFilterList(); });
+  }
+
+  // Schnellwahl
+  function quickFilter(what) {
+    filterAll();
+    if (what === "spiel") { KATS.forEach(function (k) { filter.kat[k.id] = k.id === "spiel"; }); }
+    else if (what === "echt") { filter.kat.mude = false; filter.kat.zufall = false; }
+    var q = $("mv-filter-q");
+    if (q) { q.value = ""; }
+    applyFilter();
+    if (what === "spiel") {
+      // Alles andere wird dunkel und splittert weg – und die Kamera zeigt, wo die Spiele-Welten liegen
+      fitTo(realObjs.filter(function (o) { return o.kids && passes(o); }));
+      toast("Nur Videospiele · " + countVisible() + " Welten leuchten");
+    }
+  }
+
+  function fitTo(list) {
+    if (!list.length) { return; }
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    list.forEach(function (o) { x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x); y0 = Math.min(y0, o.y); y1 = Math.max(y1, o.y); });
+    var z = clamp(Math.min(W / (x1 - x0 + 1400), (H - 160) / (y1 - y0 + 1400)), 0.06, 0.7);
+    closePanel();
+    flyTo((x0 + x1) / 2, (y0 + y1) / 2, z, 1.7);
+  }
+
+  function countVisible() {
+    var n = 0;
+    countable.forEach(function (o) { if (passes(o)) { n++; } });
+    return n;
+  }
+
+  function nrValue(o) {
+    var d = o.real;
+    if (!d || !d.nr) { return 1e15; }
+    var n = parseInt(String(d.nr).replace(/\D/g, ""), 10);
+    return (/^TRN/.test(d.nr) ? 1e13 : 0) + (isNaN(n) ? 1e12 : n);
+  }
+
+  function renderFilterList() {
+    var listEl = $("mv-filter-list");
+    if (!listEl || !filterBox || filterBox.hidden) { return; }
+    var list = countable.filter(passes);
+    var s = filter.sort;
+    // Bei „nach Name“ zählt bei Universen der Name der Welt, nicht „Earth-…“
+    function nameOf(o) { var n = listName(o); return o.real && o.kids ? n[1] : n[0]; }
+    list.sort(s === "fern" ? function (a, b) { return distanceLy(b) - distanceLy(a); } :
+      (s === "nr" ? function (a, b) { return nrValue(a) - nrValue(b) || distanceLy(a) - distanceLy(b); } :
+      (s === "name" ? function (a, b) { return nameOf(a).localeCompare(nameOf(b), "de"); } :
+      function (a, b) { return distanceLy(a) - distanceLy(b); })));
+    var max = filterMore ? list.length : 60;
+    var h = list.slice(0, max).map(function (o) {
+      var n = listName(o);
+      return '<li><button class="mv-fl" type="button" data-obj="' + esc(o.id) + '" style="--h:' + (o.khue !== undefined ? o.khue : KAT[o.kat || "mude"].hue) + '">' +
+        '<span class="mv-fl__name">' + esc(n[0]) + '</span><span class="mv-fl__dist">' + distText(o) + '</span>' +
+        '<span class="mv-fl__sub">' + esc(n[1] || "") + "</span></button></li>";
+    }).join("");
+    if (list.length > max) { h += '<li><button class="mv-fl mv-fl--more" type="button" data-act="more">… und ' + (list.length - max) + " weitere zeigen</button></li>"; }
+    if (!list.length) { h = '<li class="mv-filter__none">Keine Welt passt zu dieser Auswahl.</li>'; }
+    listEl.innerHTML = h;
+  }
+
+  function refreshFilterUi() {
+    var n = countVisible(), total = countable.length;
+    var sum = n + " von " + total + " Welten sichtbar" + (filter.kat.zufall ? " · dazu die Zufallswelten" : "");
+    var sumEl = $("mv-filter-sum");
+    if (sumEl) { sumEl.textContent = sum; }
+    if (filterN) { filterN.textContent = n + "/" + total; }
+    if (filterToggle) { filterToggle.classList.toggle("is-set", !filterIsDefault()); filterToggle.title = sum; }
+    if (filterBox) {
+      Array.prototype.forEach.call(filterBox.querySelectorAll(".mv-chip"), function (c) {
+        c.setAttribute("aria-pressed", filter[c.getAttribute("data-g")][c.getAttribute("data-id")] ? "true" : "false");
+      });
+    }
+    renderFilterList();
+  }
+
+  function applyFilter() {
+    filterVersion++;
+    filterMore = false;
+    saveFilter();
+    refreshFilterUi();
+  }
+
+  function toggleFilter(on) {
+    if (!filterBox) { return; }
+    var show = on === undefined ? filterBox.hidden : on;
+    filterBox.hidden = !show;
+    if (filterToggle) { filterToggle.setAttribute("aria-expanded", show ? "true" : "false"); }
+    document.body.classList.toggle("mv-filter-open", show);
+    if (show) {
+      renderFilterList();
+      var fact = $("mv-filter-fact");
+      if (fact && DATA && DATA.wusstest && DATA.wusstest.length) {
+        fact.textContent = "Wusstest du? " + DATA.wusstest[Math.floor(Math.random() * DATA.wusstest.length)];
+      }
+      hideHelp();
+    }
+  }
+
+  if (filterBox && DATA) {
+    buildFilterUi();
+    refreshFilterUi();
+    if (filterToggle) { filterToggle.addEventListener("click", function () { toggleFilter(); }); }
+    if (filterFromHash && window.matchMedia && window.matchMedia("(min-width: 900px)").matches) { toggleFilter(true); }
+  } else if (filterToggle) {
+    filterToggle.hidden = true;
+  }
+
   /* ============================================================== EINGABE */
   var pointers = new Map();
   var drag = null;
@@ -2527,6 +3650,8 @@
       toast("Komet gefangen! (" + flags.comets + ")");
       return;
     }
+    // Spiegelwand: Eine geschlossene Facette wird angeflogen – dabei zerspringt sie und gibt die Welt frei
+    if (GL && GL.aktiv && o.type !== "galaxy" && GL.zu(o)) { travelTo(o); return; }
     openPanel(o);
   }
 
@@ -2668,7 +3793,12 @@
     var inPanel = panel && panel.contains(t);
     var typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA");
     if (typing) { return; }
-    if (e.key === "Escape") { closePanel(); return; }
+    if (e.key === "Escape") {
+      if (panel && !panel.hidden) { closePanel(); }
+      else if (filterBox && !filterBox.hidden) { toggleFilter(false); }
+      return;
+    }
+    if (filterBox && filterBox.contains(t)) { return; }   // im Filterfeld scrollen die Pfeiltasten die Liste
     if (inPanel) { return; } // im Fenster scrollen die Pfeiltasten den Text
     if (e.key.length === 1 || e.key.indexOf("Arrow") === 0) { secretKeys(e.key); }
     if (MOVE_KEYS[e.key]) { keys[e.key.toLowerCase()] = MOVE_KEYS[e.key]; fly = null; hideHelp(); e.preventDefault(); }
@@ -2699,7 +3829,11 @@
   function updateHud() {
     var z = cam.z;
     var txt;
-    if (storyNodes.length && cam.x > 450 && cam.x < future.x + 600 && Math.abs(cam.y) < 900 && z > 0.2) {
+    if (fly && fly.ziel) {
+      // unterwegs: die Entfernung zum Ziel läuft live herunter
+      var rest = Math.hypot(fly.tx - cam.x, fly.ty - cam.y) / 10;
+      txt = rest < 1 ? "Angekommen: " + typeLabel(fly.ziel) : "noch " + fmt(rest) + " Lj bis " + typeLabel(fly.ziel);
+    } else if (storyNodes.length && cam.x > 450 && cam.x < future.x + 600 && Math.abs(cam.y) < 900 && z > 0.2) {
       var i = currentStoryIndex();
       txt = i >= 0 ? "Zeitfaden · " + storyNodes[i].data.dateLabel : "Zeitfaden";
     } else if (Math.abs(cam.x) < 1600 && Math.abs(cam.y) < 1200 && z > 0.2) {
@@ -2723,8 +3857,14 @@
   }
 
   var last = performance.now();
+  var echtesBild = false;   // true = vom Browser angestoßen (nicht beim Vorspulen zum Prüfen)
   function frame(now) {
     window.requestAnimationFrame(frame);
+    echtesBild = true;
+    tick(now);
+    echtesBild = false;
+  }
+  function tick(now) {
     var raw = Math.min(0.25, Math.max(0.001, (now - last) / 1000));
     var dt = Math.min(0.05, raw);
     last = now;
@@ -2751,7 +3891,9 @@
       var k = easeInOut(clamp(fly.t, 0, 1));
       cam.x = lerp(fly.fx, fly.tx, k);
       cam.y = lerp(fly.fy, fly.ty, k);
-      cam.z = Math.exp(lerp(Math.log(fly.fz), Math.log(fly.tz), k));
+      var lz = lerp(Math.log(fly.fz), Math.log(fly.tz), k);
+      if (fly.arc) { var bow = Math.sin(Math.PI * k); lz = Math.min(lz, lerp(lz, Math.log(fly.arc), bow * bow)); }
+      cam.z = Math.exp(lz);
       if (fly.t >= 1) {
         var then = fly.then;
         fly = null;
@@ -2764,33 +3906,75 @@
 
     draw(dt);
     updateHud();
+    if (GL && GL.aktiv) {
+      GL.zeichne({ zeit: time, dt: raw, echt: echtesBild, x: cam.x, y: cam.y, z: cam.z, W: W, H: H, flug: !!fly,
+        zx: zoomFocus[0], zy: zoomFocus[1], hover: hover, offen: openObj });
+    }
   }
+
+  /* ==================================================== ANDOCKSTELLE SPIEGEL
+     Auf der Spiegelwand-Seite meldet sich hier die WebGL-Schicht an
+     (js/multiversum-spiegel.js, vorher geladen). Sie bekommt, was sie zum
+     Zeichnen braucht, und liefert zurück:
+
+       aktiv          läuft WebGL? (sonst zeigt die Seite ruhig die Karte)
+       tiefe          0 = Wand ist ganz … 1 = Schlucht
+       sehen(o, …)    diese Welt ist im Bild → wie weit ist ihre Facette offen (0…1)?
+       zu(o)          ist ihre Facette noch geschlossen?
+       zoomFuer(o)    ab welchem Zoom sie zerspringt
+       groesse(w, h)  Fenstergröße hat sich geändert
+       zeichne(st)    ein Bild zeichnen                                       */
+  var API = {
+    canvas: canvas, cam: cam, KAT: KAT, core: core, reduced: reduced,
+    toast: toast, fmt: fmt, hueRgb: hueRgb, clamp: clamp, lerp: lerp, sstep: sstep,
+    passes: passes, rng: Art.rng, hash: Art.hash,
+    filterAktiv: function () { return !filterIsDefault(); },
+    zoomGrenzen: [MIN_Z, MAX_Z],
+    // zum Ausprobieren in der Konsole: MUDE_MV.flieg("erde-838")
+    flieg: function (id) { var o = objById[id] || countById[id]; if (o) { travelTo(o); } return !!o; },
+    // zum Prüfen: die Zeit um so viele Sekunden vorspulen (rechnet die Bilder dazwischen wirklich)
+    vor: function (sek) { var n = Math.round((sek || 1) * 60); for (var i = 0; i < n; i++) { tick(last + 1000 / 60); } return cam.z; },
+    zoom: function (px, py, f) { zoomAt(px, py, f); },
+    alle: function () { return countable; },
+    filter: function (s) { filterAll(); filterFromString(s); applyFilter(); },
+    sichtbar: function () { return visibleObjs; }
+  };
+  window.MUDE_MV = API;
+  if (SPIEGEL && typeof window.MUDE_SPIEGEL === "function") {
+    try { GL = window.MUDE_SPIEGEL(API) || null; } catch (e) { GL = null; if (window.console) { console.warn("Spiegelwand:", e); } }
+  }
+  if (SPIEGEL && !(GL && GL.aktiv)) { document.body.classList.add("mv-ohne-gl"); }
+  API.spiegel = GL;   // zum Nachsehen in der Konsole: MUDE_MV.spiegel.zustand()
 
   /* ==================================================================== Los */
   resize();
   window.addEventListener("resize", resize);
   updateCounters();
 
+  // Die Spiegelwand beginnt immer frontal vor der ganzen Wand (nur der Ort wird gemerkt),
+  // die Karte dort, wo man sie zuletzt verlassen hat.
+  var CAM_KEY = GL && GL.aktiv ? "mvd-mv-cam-spiegel" : "mvd-mv-cam";
   var restored = false;
   try {
-    var saved = JSON.parse(sessionStorage.getItem("mvd-mv-cam"));
+    var saved = JSON.parse(sessionStorage.getItem(CAM_KEY));
     if (saved && isFinite(saved.x) && isFinite(saved.y) && isFinite(saved.z)) {
       cam.x = saved.x; cam.y = saved.y; cam.z = clamp(saved.z, MIN_Z, MAX_Z);
+      if (GL && GL.aktiv) { cam.z = Math.min(cam.z, homeZoom()); }
       restored = true;
     }
   } catch (e) { /* egal */ }
   if (!restored) { cam.x = -200; cam.y = 0; cam.z = homeZoom(); }
 
   window.addEventListener("pagehide", function () {
-    try { sessionStorage.setItem("mvd-mv-cam", JSON.stringify({ x: cam.x, y: cam.y, z: cam.z })); } catch (e) { /* egal */ }
+    try { sessionStorage.setItem(CAM_KEY, JSON.stringify({ x: cam.x, y: cam.y, z: cam.z })); } catch (e) { /* egal */ }
   });
 
   var hash = window.location.hash.slice(1);
-  if (hash) {
+  if (hash && hash.indexOf("=") < 0) {
     var target = storyNodes.filter(function (n) { return n.id === hash; })[0];
     if (target) {
-      cam.x = target.x - 600; cam.y = target.y; cam.z = 0.9;
-      window.setTimeout(function () { goStory(target.index); }, 300);
+      cam.x = target.x - 600; cam.y = target.y; cam.z = GL && GL.aktiv ? homeZoom() : 0.9;
+      window.setTimeout(function () { goStory(target.index); }, GL && GL.aktiv ? 900 : 300);
     }
   }
 
