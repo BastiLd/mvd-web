@@ -750,6 +750,16 @@
   margin-top: 1.8em;
 }
 
+/* Quellenangabe für das Himmelsfoto hinter dem Schwarzen Loch (Pflicht der Lizenz) */
+.gt-next__quelle {
+  margin-top: 2.6em;
+  font-size: 0.8rem;
+  color: rgba(223, 230, 247, 0.55);
+}
+
+.gt-next__quelle a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.gt-next__quelle a:hover { color: #fff; }
+
 /* Handy und schmale Tablets: das Verzeichnis wird zur Leiste oben ---------- */
 
 @media (max-width: 899px) {

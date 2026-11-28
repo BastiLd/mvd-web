@@ -588,6 +588,12 @@
           <a class="btn btn--red" href="multiversum.html">Ins Multiversum</a>
           <a class="btn btn--ghost" href="creator-v3.html">Für Creator</a>
         </p>
+        <!-- Pflicht, solange das Himmelsfoto hinter dem Schwarzen Loch verwendet wird (Lizenz CC BY 4.0) -->
+        <p class="gt-next__quelle">
+          Himmelsfoto hinter dem Schwarzen Loch:
+          <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a>,
+          <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>
+        </p>
       </div>
     </section>
 
@@ -648,6 +654,12 @@
        die ruhige Titelfläche, ohne Fehler und ohne leere Seite. -->
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"
           onerror="document.documentElement.classList.add('no-three')"></script>
+  <!-- Das Schwarze Loch: der Shader (gebaut aus tools/shader/mude-loch.glsl), die beiden
+       Hüllen, die ihn zeichnen, und zuletzt js/schwarzes-loch.js, das sie für Zeitleiste
+       und Intro einstellt. Fehlt eine der Dateien, bleibt der Sternenhintergrund. -->
+  <script src="js/mude-loch.shader.js"></script>
+  <script src="js/webgl-huelle.js"></script>
+  <script src="js/three-huelle.js"></script>
   <script src="js/schwarzes-loch.js"></script>
   <script src="js/geschichte-intro.js"></script>
   <script src="js/geburtstag.js"></script>
