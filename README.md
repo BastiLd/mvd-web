@@ -309,6 +309,11 @@ die Vorgeschichte aus dem `<template id="g2-vorgeschichte">` in der Seite.
 In `HAUPT.jpg`, `1-Teil-DEINS-IST-DEINS.jpg` und `Alles-Zusammen.jpg` stand „MVD“ im Bild.
 Das wurde per Skript durch „MUDE“ ersetzt (alte Fassungen: `git show 4f120a5:assets/images/…`).
 
+Die drei alten Kartenbilder (`1-Teil-DEINS-IST-DEINS.jpg`, `2-TEIL-ZUSAMMEN.jpg`,
+`3-TEIL-COMMUNITY-KOOMT.jpg`) gibt es nicht mehr: An ihrer Stelle stehen überall
+`karte-kanal.jpg`, `karte-zusammenarbeit.jpg` und `karte-community.jpg` (1024 × 1024).
+Zurückholen: `git show 76fd85b:assets/images/<Dateiname> > <Dateiname>`.
+
 ## Multiversum
 
 Oben in der Karte sitzt eine **Suche** nach Zahlen und Namen (Creator, Einträge, Orte,
