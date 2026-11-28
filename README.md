@@ -43,6 +43,8 @@ content/multiversum-marvel-database.json  Nachschlage-Ergebnis aus der Marvel Da
 tools/build-geschichte.py  baut den Text in geschichte-v3.html und js/story-data.js ein
 tools/build-multiversum-daten.py  führt Lexikon, MittelKaps Daten und Korrekturliste zu js/multiversum-daten.js zusammen
 tools/shader/kristall.glsl  Quelle des Kristall-Shaders (Spiegelwand, Schlucht, Lichtsäule) – gebaut wird js/kristall.shader.js
+tools/shader/screensaver/   Quellen der Screensaver-Bilder (je Bild-Art eine .glsl-Datei)
+tools/build-screensaver-szenen.mjs  baut daraus js/screensaver-szenen.js (braucht den Skill weltraum-shader)
 tools/v3-chrome.py         schreibt Menü und Footer in alle V3-Seiten (eine Stelle für alle)
 css/style.css              Design V1
 css/style-creator.css      Ergänzung für creator.html
@@ -80,7 +82,9 @@ js/creators.js            die Creator an EINER Stelle (Name, Kanal, Kanalbild, V
 js/start-v3.js            Scroll-Bühne der Startseite (Video wächst, kippt um, Abschnitte fliegen)
 js/scroll-fly.js          Scroll-Flug für beliebige Elemente (data-fly), z. B. Community-Seite
 js/geschichte2.js         Geschichte 2: Erde, Splitter-Zeitleiste, Steuerung (dockt am Intro an)
-js/screensaver.js         Screensaver: Szenen und Regisseur
+js/screensaver.js         Screensaver: Szenen und Regisseur (reines WebGL, Übergänge, Messung)
+js/screensaver-szenen.js  die Shader der Screensaver-Bilder (automatisch gebaut)
+js/webgl-huelle.js        Hülle des Skills weltraum-shader (Leuchtschein, Himmelsfoto, Geräte-Stufe)
 js/geburtstag.js          Countdown zum 31. August (nur in der Woche davor sichtbar)
 js/comic-art.js           malt Comic-Bilder aus einer Zahl (Splitter, Karte) – unendlich viele
 js/story-data.js          die Geschichte als Daten für die Karte (automatisch erzeugt)
@@ -410,6 +414,72 @@ die Entfernung.
 * **Ton:** Lautsprecher-Knopf rechts unten, standardmäßig aus (`js/mude-klang.js`).
 * Den Shader ändern: `tools/shader/kristall.glsl`, danach neu bauen (der Befehl steht
   oben in der Datei; gebraucht wird der Skill „weltraum-shader“).
+
+## Screensaver
+
+`screensaver.html` – „Das wäre ein toller Hintergrund!“. Eine Reise, die sich selbst
+steuert: 13 Bilder, bei jedem Besuch in anderer Reihenfolge und mit neu gewürfelten
+Farben, Blickwinkeln und Formen. Jedes Bild ist wie ein Hintergrundbild aufgebaut
+(Motiv im Drittel, Planet angeschnitten, eine klare Lichtquelle, langsame Kamera).
+
+| Taste | Bild | Shader |
+|---|---|---|
+| 1 | Am Ereignishorizont – rotierendes Schwarzes Loch, flach | `ss-loch` |
+| 2 | Der Lichtstrudel – dasselbe Loch von schräg oben | `ss-loch` |
+| 3 | Das Wurmloch | `ss-wurmloch` |
+| 4 | Die MUDE-Erde – mit dem Schriftzug auf der Oberfläche | `ss-planet` |
+| 5 | Sonnenaufgang über dem Planetenhorizont | `ss-planet` |
+| 6 | Der Ringplanet – Ringe mit Schatten, zwei Monde | `ss-planet` |
+| 7 | Nachtseite – Stadtlichter, die Sonne fast verdeckt | `ss-planet` |
+| 8 | Stern (Roter Zwerg … Blauer Riese) mit Protuberanzen | `ss-stern` |
+| 9 | Die Spiralgalaxie mit Galaxienhaufen in der Ferne | `ss-galaxie` |
+| 0 | Sternenwiege – Flug durch einen Nebel | `ss-nebel` |
+| – | Die Milchstraße | `ss-himmel` |
+| – | Die Kristallschlucht – Creator-Videos als Scherben | `kristall` |
+| – | Die Spiegelwand – mit dem MUDE-Schriftzug | `kristall` |
+
+Zwischen zwei Bildern liegt ein Übergang, nie zweimal derselbe hintereinander:
+**der Spiegel zerspringt**, **ein Wurmloch öffnet sich** (darin sieht man schon das
+nächste Bild), **Lichtsprung**, **Überblendung durch Nebel**.
+
+Bedienung: Vollbild (Knopf, Doppelklick, Taste F), nächste Szene (Knopf, Pfeil
+rechts, am Handy nach links wischen), Pause (Leertaste), Ton (Lautsprecher-Knopf,
+**standardmäßig aus**: Glas-Klirren beim Spiegel, leises Weltraum-Brummen). Nach ein
+paar Sekunden ohne Bewegung verschwindet alles außer dem Bild.
+
+Technik in Kürze (`js/screensaver.js`):
+
+- **Reines WebGL**, Three.js wird auf dieser Seite nicht mehr geladen. Jedes Bild ist
+  ein Fragment-Shader; Bild A und Bild B werden in Zwischenbilder gezeichnet, im
+  Übergang gemischt, darüber liegt der Leuchtschein.
+- **Kein Ruckeln beim Wechsel:** Der Shader des nächsten Bildes wird schon übersetzt,
+  während das aktuelle läuft, und einmal klein vorgezeichnet. Der Wechsel beginnt
+  erst, wenn er bereit ist. Das erste Bild ist immer eines, das schnell übersetzt.
+- **Leistung:** Alle paar Sekunden wird die echte Rechenzeit eines Bildes gemessen
+  (nicht die Bildrate). Ist sie zu hoch, sinkt die Auflösung dieses Shaders, ist sie
+  niedrig, steigt sie wieder; letzte Stufe: Leuchtschein aus. Schwächere Geräte
+  bekommen von Anfang an weniger Schritte und Lagen (`WeltraumShader.stufe()`).
+  Gemessen (RTX 3050, 1320 × 800): 1–2,5 ms je Bild, Schwarzes Loch 4–5 ms,
+  Kristallschlucht 9 ms – das Ziel für 60 Bilder/s sind 16 ms.
+- **„Bewegung reduzieren“:** Standbilder, die alle 20 Sekunden ruhig überblenden
+  (testen: `screensaver.html?ruhig`). Ohne WebGL bleibt der Glas-Hintergrund der
+  Seite stehen (testen: `screensaver.html?ohne-gl`). Ein bestimmtes Bild zum
+  Ansehen: `screensaver.html?szene=aufgang` (Namen stehen in `SZENEN`).
+- **Himmelsfoto:** Hinter Planeten, Stern, Loch und Wurmloch liegt das echte Foto der
+  Milchstraße (ESO/S. Brunier, CC BY 4.0). Die Nennung „Himmelsfoto: ESO/S. Brunier“
+  steht unten rechts bei der Bedienung und blendet mit jedem dieser Bilder kurz ein –
+  sie darf nicht entfernt werden.
+
+### Ein Bild ändern oder ein neues bauen
+
+1. Shader in `tools/shader/screensaver/` ändern (oder eine neue `.glsl`-Datei anlegen
+   und in `tools/build-screensaver-szenen.mjs` eintragen). Zum Abstimmen dient die
+   Vorschau des Skills *weltraum-shader* (Regler, Zeitmessung).
+2. `node tools/build-screensaver-szenen.mjs` schreibt `js/screensaver-szenen.js`.
+3. In `js/screensaver.js` steht jede Komposition in der Liste `SZENEN`:
+   `start(s)` würfelt die Werte eines Besuchs, `bild(s, t, seite)` stellt Kamera und
+   bewegte Werte für jedes Bild. Ein neuer Eintrag dort genügt, damit das Bild in die
+   Reihenfolge kommt.
 
 ## Icon-Farben-Schalter entfernen
 
