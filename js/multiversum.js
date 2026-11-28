@@ -298,7 +298,7 @@
       kind: home ? "spiral" : (kindRoll < 0.62 ? "spiral" : (kindRoll < 0.84 ? "ellipse" : "irregular")),
       seed: Art.hash(gx, gy, 77)
     };
-    g.name = home ? "Heimatgalaxie MUDE" : pick(r, GALAXY_A) + pick(r, GALAXY_B) + (r() < 0.4 ? " " + (2 + Math.floor(r() * 98)) : "");
+    g.name = home ? "31081939" : pick(r, GALAXY_A) + pick(r, GALAXY_B) + (r() < 0.4 ? " " + (2 + Math.floor(r() * 98)) : "");
     g.worlds = Math.round(800 + r() * 9000);
     galCache.set(key, g);
     if (galCache.size > 3000) { galCache.delete(galCache.keys().next().value); }
