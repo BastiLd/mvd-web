@@ -326,3 +326,14 @@ Nicht in den Seiten selbst, sondern in `tools/v3-chrome.py` (Liste `NAV`, Footer
 Social-Media-Adressen). Danach `python tools/v3-chrome.py` – das Skript schreibt alles
 zwischen `<!-- V3:KOPF:… -->` und `<!-- V3:FUSS:… -->` in jede V3-Seite neu. Menüpunkte
 zu Seiten, die es noch nicht gibt, lässt es automatisch weg.
+
+## Web-App
+
+Die Seite lässt sich auf dem Handy „zum Startbildschirm hinzufügen“ (`manifest.webmanifest`,
+`sw.js`, Icons in `assets/icons/`). Läuft sie als App, blendet `js/app.js` unten eine Leiste
+ein (`css/app.css`): Community, Geschichte, in der Mitte die Startseite als rotes Auge,
+Multiversum und „Mehr“ (öffnet das Menü). Beim Antippen blinzelt das Auge.
+
+Im normalen Browser ausprobieren: `?app=1` an die Adresse hängen (`?app=0` schaltet es
+wieder aus). Der Service Worker fragt immer zuerst das Netz und nimmt nur ohne Verbindung
+die zuletzt gesehene Fassung – veraltete Seiten gibt es dadurch nicht.
