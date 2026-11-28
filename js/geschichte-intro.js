@@ -948,26 +948,63 @@
     ctx.globalCompositeOperation = "source-over";
 
     var cx = ox + bw / 2;
-    var size = land ? bh * 0.54 : bw * 0.92;
-    var cy = oy + bh * (land ? 0.335 : 0.37);
+    // Was man am Anfang wirklich sieht (der Kasten hat etwas Rand drumherum)
+    var visH = bh / LAYOUT, visW = bw / LAYOUT, visTop = oy + (bh - visH) / 2;
+    var radial = !!(HOOK && HOOK.poster === "radial");
+    var size, cy, ts, ty;
+    if (radial) {
+      // Geschichte 2: Bild läuft rund aus (wie bisher)
+      size = land ? bh * 0.54 : bw * 0.92;
+      cy = oy + bh * (land ? 0.335 : 0.37);
+      ts = land ? bh * 0.125 : bw * 0.15;
+      ty = oy + (land ? bh * 0.745 : bh * 0.66);
+    } else if (land) {
+      // Geschichte: das ganze Bild, so groß wie es unter die Menüleiste passt
+      size = Math.min(visH * 0.76, visW * 0.9);
+      cy = visTop + visH * 0.085 + size / 2;
+      ts = visH * 0.1;
+      ty = visTop + visH * 0.81;
+    } else {
+      size = visW * 0.96;
+      cy = visTop + visH * 0.1 + size / 2;
+      ts = bw * 0.15;
+      ty = Math.max(oy + bh * 0.66, cy + size / 2 + ts * 0.75);
+    }
     if (poster) {
       var tmp = document.createElement("canvas");
       tmp.width = tmp.height = Math.max(2, Math.round(size));
-      var tc = tmp.getContext("2d");
-      tc.drawImage(poster, 0, 0, tmp.width, tmp.height);
+      var tc = tmp.getContext("2d"), tw = tmp.width;
+      tc.drawImage(poster, 0, 0, tw, tw);
       tc.globalCompositeOperation = "destination-in";
-      var mg = tc.createRadialGradient(tmp.width / 2, tmp.height / 2, tmp.width * 0.26, tmp.width / 2, tmp.height / 2, tmp.width * 0.5);
-      mg.addColorStop(0, "rgba(0,0,0,1)");
-      mg.addColorStop(1, "rgba(0,0,0,0)");
-      tc.fillStyle = mg;
-      tc.fillRect(0, 0, tmp.width, tmp.height);
-      ctx.drawImage(tmp, cx - tmp.width / 2, cy - tmp.height / 2);
+      var mg;
+      if (radial) {
+        // breites Oval statt Kreis: so bleiben das U und das E von „UNIVERSE“ lesbar
+        tc.save();
+        tc.translate(tw / 2, tw / 2);
+        tc.scale(1.3, 1);
+        mg = tc.createRadialGradient(0, 0, tw * 0.36, 0, 0, tw * 0.56);
+        mg.addColorStop(0, "rgba(0,0,0,1)");
+        mg.addColorStop(1, "rgba(0,0,0,0)");
+        tc.fillStyle = mg;
+        tc.fillRect(-tw, -tw, tw * 2, tw * 2);
+        tc.restore();
+      }
+      // weicher Rand ringsum, damit keine harte Bildkante im Spiegel steht
+      var fe = radial ? 0.07 : 0.035;
+      [[0, 0, tw, 0], [0, 0, 0, tw]].forEach(function (d) {
+        mg = tc.createLinearGradient(d[0], d[1], d[2], d[3]);
+        mg.addColorStop(0, "rgba(0,0,0,0)");
+        mg.addColorStop(fe, "rgba(0,0,0,1)");
+        mg.addColorStop(1 - fe, "rgba(0,0,0,1)");
+        mg.addColorStop(1, "rgba(0,0,0,0)");
+        tc.fillStyle = mg;
+        tc.fillRect(0, 0, tw, tw);
+      });
+      ctx.drawImage(tmp, cx - tw / 2, cy - tw / 2);
     } else {
       comicTitle(ctx, "MARVEL UNIVERSE DE", cx, cy + m * 0.05, land ? bh * 0.13 : bw * 0.12, bw * 0.86);
     }
 
-    var ts = land ? bh * 0.125 : bw * 0.15;
-    var ty = oy + (land ? bh * 0.745 : bh * 0.66);
     comicTitle(ctx, "DIE GESCHICHTE", cx, ty, ts, bw * 0.88);
 
     ctx.save();

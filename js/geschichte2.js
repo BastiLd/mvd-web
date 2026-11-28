@@ -69,6 +69,7 @@
      ========================================================================== */
   window.MVDIntroHook = {
     keepScene: true,
+    poster: "radial", // Titelbild im Spiegel läuft rund aus
     introLength: function () { return INTRO * vh; },
     init: init,
     update: update,
