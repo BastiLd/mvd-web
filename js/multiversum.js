@@ -150,7 +150,8 @@
   }
 
   var fixed = [];
-  var core = { id: "core", type: "core", x: 0, y: 0, r: 120, name: "Marvel Universe DE", seed: 9012026 };
+  // Das Universum, in dem MUDE liegt, trägt die Nummer 31081939 (so findet es auch die Suche).
+  var core = { id: "core", type: "core", x: 0, y: 0, r: 120, name: "Marvel Universe DE", seed: 9012026, special: "31081939" };
   fixed.push(core);
 
   var CREATORS = [
@@ -908,11 +909,12 @@
     var h = "";
     switch (o.type) {
       case "core":
-        h += kicker("Der Ursprung") + title("Marvel Universe DE");
+        h += kicker("Der Ursprung · Universum " + core.special) + title("Marvel Universe DE");
         h += '<div class="mv-panel__text"><p>Ein Spiegel, viele Welten. MUDE verbindet deutsche Marvel-Creator – ' +
              'jede und jeder behält den eigenen Kanal, zusammen wird alles größer.</p>' +
              '<p>Nach rechts läuft der Lichtfaden mit der ganzen Geschichte. Links warten die Creator. ' +
              'Zoom ganz weit hinaus, und du siehst ganze Galaxien – zoom ganz nah heran, und du findest Dinge, die man sonst übersieht.</p></div>';
+        h += '<dl class="mv-panel__stats"><dt>Universum</dt><dd>' + core.special + '</dd></dl>';
         h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="story0">Geschichte entlangfliegen</button>' +
              '<a class="btn btn--ghost" href="geschichte-v3.html#zeitleiste">Als Text lesen</a>' +
              '<a class="btn btn--discord" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">Zum MUDE-Discord</a></p>';
@@ -2368,7 +2370,7 @@
     function add(o, label, sub, words, z) {
       list.push({ o: o, label: label, sub: sub || "", key: norm(label + " " + (sub || "") + " " + (words || "")), z: z });
     }
-    add(core, "Der Ursprung", "Marvel Universe DE · MUDE", "start mitte home", 0.9);
+    add(core, "Der Ursprung", "Marvel Universe DE · MUDE · Universum " + core.special, "start mitte home erde " + core.special, 0.9);
     CREATORS.forEach(function (c) {
       add(c, c.name, c.role, (c.handle || "") + " creator", 1);
       c.children.forEach(function (s) { add(s, s.name, "kreist um " + c.name, "", 1.6); });
@@ -2387,6 +2389,7 @@
   }
 
   function earthFor(num) {
+    if (num === core.special) { return core; }
     if (earthByNo[num]) { return earthByNo[num]; }
     if (virtualEarths[num]) { return virtualEarths[num]; }
     var seed = Art.hash(parseInt(num.slice(-9), 10) | 0, num.length, 4711);
@@ -2416,7 +2419,7 @@
     out.sort(function (a, b) { return a.score - b.score; });
     out = out.slice(0, 7).map(function (r) { return r.it; });
     // Reine Zahl (oder „Erde 1234“): es gibt immer eine Erde mit dieser Nummer
-    if (num && !earthByNo[num[1]]) { out.push({ virtual: num[1], label: "Erde-" + num[1], sub: "dorthin springen" }); }
+    if (num && !earthByNo[num[1]] && num[1] !== core.special) { out.push({ virtual: num[1], label: "Erde-" + num[1], sub: "dorthin springen" }); }
     return out;
   }
 
@@ -2700,7 +2703,7 @@
       var i = currentStoryIndex();
       txt = i >= 0 ? "Zeitfaden · " + storyNodes[i].data.dateLabel : "Zeitfaden";
     } else if (Math.abs(cam.x) < 1600 && Math.abs(cam.y) < 1200 && z > 0.2) {
-      txt = "Ursprung";
+      txt = "Ursprung · Universum " + core.special;
     } else if (z < 0.14) {
       txt = galaxy(Math.round(cam.x / GAL), Math.round(cam.y / GAL)).name;
     } else {
