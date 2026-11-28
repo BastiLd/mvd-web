@@ -185,8 +185,9 @@ Die V2-Fassung zeichnet ihn in 3D (Three.js, `js/geschichte-tree-v2.js`).
 mit „Die Geschichte“ füllt den Bildschirm. Beim Scrollen laufen Risse von einer
 zufälligen Stelle aus über das Glas (oder von der Stelle, auf die man tippt), die
 Splitter drehen sich um und zeigen auf der Rückseite Bilder, dann fliegt alles
-auseinander und die Kamera stürzt durch Glasstaub und Nebel – Lichtstreifen, weißer
-Blitz, Zeitleiste. Wie im Vorspann von *What If…?* laufen dabei Abspannzeilen mit
+auseinander und die Kamera stürzt durch Glasstaub und Nebel – Lichtstreifen, dann
+taucht ein blaues Schwarzes Loch auf, man fällt hinein, und im Schwarz beginnt die
+Zeitleiste (in „Geschichte 2“ fliegt man stattdessen zur Erde). Wie im Vorspann von *What If…?* laufen dabei Abspannzeilen mit
 Momenten aus der Geschichte.
 
 * **Nie zweimal gleich:** Aufprallpunkt, Rissmuster (Voronoi-Zellen mit langen
@@ -212,6 +213,27 @@ Ein Hintergrundvideo hinter dem Sturzflug ist für später vorgesehen.
 Comic Neue zum Lesen). Zeigen auf einen Eintrag markiert rechts die Überschrift,
 ein Klick springt hin und lässt ihn aufleuchten. Beim Lesen läuft die Markierung
 links mit. Unter 900 px Breite wird das Verzeichnis zur aufklappbaren Leiste oben.
+
+**Das Schwarze Loch** (`js/schwarzes-loch.js`): ein Shader, der für jeden Bildpunkt
+einen Lichtstrahl rückwärts verfolgt und von der Schwerkraft biegen lässt
+(Schwarzschild-Lösung, Längen in Schwarzschild-Radien). Schatten, Lichtring, die
+über das Loch gebogene Rückseite der Scheibe, die helle Seite (Doppler-Effekt) und
+verzerrte Sterne und Planeten ergeben sich daraus von selbst – nichts davon ist
+gemalt. Gebraucht wird er zweimal:
+
+* **Im Intro** hängt er sich über `window.MVDIntroHook` an `js/geschichte-intro.js`
+  und wird in ein kleineres Zwischenbild gerechnet, das hinter Splittern und
+  Lichtstreifen liegt.
+* **Hinter der Zeitleiste** (`<canvas id="gt-hole">`, reines WebGL ohne Three.js)
+  steht ein großes Schwarzes Loch. Ganz oben leuchtet es rot, ganz unten so blau wie
+  das aus dem Intro; dabei steigt die Kamera von flach über der Scheibe nach oben.
+  Drei Planeten kreisen darum (Wasser-, Eis- und Wüstenwelt).
+
+Stellschrauben oben in der Datei: `FARBEN` (Licht je nach Scrollposition),
+`PLANETEN` (Bahn, Größe, Farbe) und `Q` (Schritte je Lichtstrahl und Auflösung je
+Leistungsstufe). Alle paar Sekunden wird ein Bild gestoppt; dauert es zu lange,
+sinkt die Auflösung. Ohne WebGL bleibt der Sternenhintergrund aus CSS stehen, bei
+`prefers-reduced-motion` steht das Bild still und ändert sich nur beim Scrollen.
 
 ## Geschichte ändern
 

@@ -11,6 +11,8 @@
         hindurch in einen Himmel aus Glasstaub. Einzelne große Splitter
         rauschen dicht vorbei.
      4. Lichtstreifen, ein weißer Blitz – und man landet in der Zeitleiste.
+        (Geschichte V3: statt des Blitzes fällt man in ein Schwarzes Loch,
+        siehe js/schwarzes-loch.js. Geschichte 2: Flug zur Erde.)
 
    Nichts davon ist zweimal gleich: Aufprallpunkt, Rissmuster, Bilder,
    Einblendungen und Flugbahnen werden bei jedem Bruch neu ausgewürfelt.
@@ -41,7 +43,9 @@
 
   // Andockstelle für Seiten, die nach dem Intro weitermachen (Geschichte 2):
   // window.MVDIntroHook = { introLength(), init(api), update(dt, t, q), layout(w, h),
-  //                         static(), keepScene: true }
+  //                         static(), keepScene: true, noFlash: true }
+  // keepScene: Szene bleibt am Ende stehen (kein Blitz, kein Ausblenden);
+  // noFlash: nur der weiße Blitz entfällt (js/schwarzes-loch.js – Sturz ins Loch).
   var HOOK = window.MVDIntroHook || null;
 
   var TAU = Math.PI * 2;
@@ -849,6 +853,7 @@
   var stars = makeStars();
   var dust = makeDust();
   var streaks = makeStreaks();
+  stars.renderOrder = -3; // ganz hinten – eine Andockstelle darf noch etwas davor legen
   scene.add(stars, dust, streaks);
   var nebula = makeNebula();
 
@@ -1499,6 +1504,8 @@
     // Nebel: erst sichtbar, wenn der Spiegel weg ist; blendet aus, bevor
     // eine Wolke die Kamera erreicht (sonst würde sie das Bild zukleistern).
     var fog = sstep(0.46, 0.6, q) * (1 - sstep(0.97, 1, q));
+    var dive = !!(HOOK && HOOK.noFlash); // am Ende wartet ein Schwarzes Loch: Nebel und Streifen räumen das Feld
+    if (dive) { fog *= 1 - sstep(0.6, 0.78, q); }
     for (var n = 0; n < nebula.length; n++) {
       var sp = nebula[n];
       var ahead = camZ - sp.position.z;
@@ -1507,6 +1514,7 @@
     }
 
     var warp = sstep(0.74, 0.86, q) * (1 - sstep(0.985, 1, q));
+    if (dive) { warp *= 1 - sstep(0.9, 0.975, q); }
     streaks.material.uniforms.uWarp.value = warp;
     streaks.material.uniforms.uStretch.value = 1 + 14 * sstep(0.74, 0.97, q);
     streaks.material.uniforms.uCamZ.value = camZ;
@@ -1515,8 +1523,9 @@
     // Ebenen über dem Bild (mit Andockstelle bleibt die Szene am Ende stehen:
     // kein weißer Blitz, kein Ausblenden)
     var endFx = !(HOOK && HOOK.keepScene);
+    var endFlash = endFx && !(HOOK && HOOK.noFlash);
     setOpacity(hint, 1 - sstep(0.015, 0.05, q));
-    setOpacity(flashEl, 0.22 * band(0.044, 0.052, 0.06, 0.09, q) + (endFx ? band(0.9, 0.955, 0.958, 0.99, q) : 0));
+    setOpacity(flashEl, 0.22 * band(0.044, 0.052, 0.06, 0.09, q) + (endFlash ? band(0.9, 0.955, 0.958, 0.99, q) : 0));
     setOpacity(fadeEl, endFx ? sstep(0.965, 0.998, q) : 0);
     credits.forEach(function (c) { setOpacity(c.el, band(c.a, c.a + 0.025, c.b - 0.025, c.b, q), true); });
     stage.classList.toggle("is-aim", q < 0.06);

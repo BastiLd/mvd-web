@@ -126,6 +126,8 @@
          tools/build-geschichte.py aus content/geschichte.txt erzeugt –
          dort ändern, nicht hier. -->
     <section class="gt" id="zeitleiste" aria-labelledby="gt-heading">
+      <!-- Hintergrund: das Schwarze Loch (js/schwarzes-loch.js). Oben rot, unten blau. -->
+      <div class="gt__hole" aria-hidden="true"><canvas id="gt-hole"></canvas></div>
       <div class="gt__head">
         <!-- GESCHICHTE:META:START -->
         <p class="gt__kicker">25 Einträge · Januar bis August 2026</p>
@@ -646,6 +648,7 @@
        die ruhige Titelfläche, ohne Fehler und ohne leere Seite. -->
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"
           onerror="document.documentElement.classList.add('no-three')"></script>
+  <script src="js/schwarzes-loch.js"></script>
   <script src="js/geschichte-intro.js"></script>
   <script src="js/geburtstag.js"></script>
 </body>
