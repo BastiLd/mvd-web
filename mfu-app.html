@@ -21,108 +21,13 @@
 <meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
-<style>
-  /* Nur diese Seite: ein Handy aus Glas als Platzhalter */
-  .app-hero {
-    min-height: 100vh;
-    min-height: 100svh;
-    display: grid;
-    place-items: center;
-    padding: calc(var(--topbar-h) + 30px) clamp(18px, 5vw, 40px) 60px;
-  }
-  .app-hero__inner {
-    max-width: var(--wrap);
-    width: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(30px, 6vw, 90px);
-    align-items: center;
-  }
-  .app-phone {
-    position: relative;
-    width: min(270px, 62vw);
-    aspect-ratio: 9 / 18.5;
-    margin: 0 auto;
-    border-radius: 38px;
-    background: linear-gradient(155deg, rgba(186, 230, 253, 0.22), rgba(37, 99, 235, 0.1) 40%, rgba(6, 8, 20, 0.7));
-    box-shadow: inset 0 0 0 2px rgba(186, 230, 253, 0.45), inset 0 0 0 10px rgba(4, 5, 12, 0.55),
-      0 40px 90px rgba(0, 0, 0, 0.6), 0 0 80px rgba(37, 99, 235, 0.35);
-    transform: rotate(-6deg);
-    animation: appFloat 7s ease-in-out infinite alternate;
-    overflow: hidden;
-  }
-  .app-phone::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 0 38%, rgba(255, 255, 255, 0.18) 40% 46%, transparent 48%);
-    animation: appShine 5.5s ease-in-out infinite;
-  }
-  .app-phone__notch {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    width: 34%;
-    height: 14px;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    background: rgba(4, 5, 12, 0.85);
-  }
-  .app-phone__icon {
-    position: absolute;
-    left: 50%;
-    top: 46%;
-    display: grid;
-    place-items: center;
-    width: 46%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 26%;
-    background: linear-gradient(140deg, #7c3aed, #e2231a);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 40px rgba(124, 58, 237, 0.6);
-    font-family: var(--font-comic);
-    font-size: clamp(1.6rem, 6vw, 2.4rem);
-    letter-spacing: 0.04em;
-    color: #fff;
-  }
-  .app-phone__dots {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 12%;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-  }
-  .app-phone__dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--v3-ice);
-    opacity: 0.35;
-    animation: appDot 1.4s ease-in-out infinite;
-  }
-  .app-phone__dots i:nth-child(2) { animation-delay: 0.2s; }
-  .app-phone__dots i:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes appFloat { to { transform: rotate(-3deg) translateY(-14px); } }
-  @keyframes appShine { 0%, 100% { transform: translateX(-70%); } 50% { transform: translateX(70%); } }
-  @keyframes appDot { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
-  .app-title { font-size: clamp(2.8rem, 8vw, 5.4rem); margin: 0 0 0.2em; line-height: 1; }
-  .app-lead { max-width: 34em; font-size: 1.1rem; color: var(--v3-text); }
-  .app-hero .s3-soon { margin: 0.6em 0 0; }
-  @media (max-width: 800px) {
-    .app-hero__inner { grid-template-columns: minmax(0, 1fr); text-align: center; }
-    .app-lead { margin-left: auto; margin-right: auto; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .app-phone, .app-phone::before, .app-phone__dots i { animation: none; }
-  }
-</style>
+<link rel="stylesheet" href="css/style-mfu-app.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -174,26 +79,110 @@
   </nav>
   <!-- V3:KOPF:END -->
 
-  <main>
-    <!-- Platzhalter: Der Text für diese Seite wird noch besprochen. -->
-    <section class="app-hero">
-      <div class="app-hero__inner">
-        <div class="app-phone" aria-hidden="true">
-          <span class="app-phone__notch"></span>
-          <span class="app-phone__icon">MFU</span>
-          <span class="app-phone__dots"><i></i><i></i><i></i></span>
-        </div>
+  <main class="mfu">
+    <!-- Der Text im Kopf ist ein Platzhalter: Was hier stehen soll, wird noch besprochen. -->
+    <header class="mfu-kopf">
+      <picture>
+        <source srcset="img/mfu-logo.webp" type="image/webp">
+        <img class="mfu-logo" src="img/mfu-logo.png" alt="Logo der MFU-App" width="512" height="512" fetchpriority="high">
+      </picture>
+      <p class="s3-kicker">Eigener Bereich</p>
+      <h1 class="v3-title app-title">Die <span class="hl">MFU-App</span></h1>
+      <p class="app-lead">
+        Die App bekommt hier ihren eigenen Platz. Was genau auf dieser Seite stehen wird,
+        wird gerade noch besprochen.
+      </p>
+      <p class="s3-soon">Inhalt folgt</p>
+    </header>
 
-        <div>
-          <p class="s3-kicker">Eigener Bereich</p>
-          <h1 class="v3-title app-title">Die <span class="hl">MFU-App</span></h1>
-          <p class="app-lead">
-            Die App bekommt hier ihren eigenen Platz. Was genau auf dieser Seite stehen wird,
-            wird gerade noch besprochen.
-          </p>
-          <p class="s3-soon">Inhalt folgt</p>
+    <!-- Das Handy als 3D-Objekt. Play: es dreht sich gerade, im Display läuft das Video (js/mfu-app.js). -->
+    <section class="mfu-stage" id="mfu-stage" aria-label="Die MFU-App im Video">
+      <div class="mfu-raum">
+        <div class="mfu-schweb">
+          <div class="mfu-handy" id="mfu-handy">
+            <i class="mfu-handy__tiefe" style="--k:1"></i>
+            <i class="mfu-handy__tiefe" style="--k:2"></i>
+            <i class="mfu-handy__tiefe" style="--k:3"></i>
+            <i class="mfu-handy__tiefe" style="--k:4"></i>
+            <i class="mfu-handy__tiefe" style="--k:5"></i>
+            <i class="mfu-handy__tiefe" style="--k:6"></i>
+            <i class="mfu-handy__tiefe" style="--k:7"></i>
+            <i class="mfu-handy__tiefe" style="--k:8"></i>
+            <i class="mfu-handy__rueck"></i>
+            <i class="mfu-handy__taste"></i>
+            <i class="mfu-handy__taste mfu-handy__taste--b"></i>
+            <div class="mfu-handy__front">
+              <div class="mfu-bild">
+                <div class="mfu-bild__app">
+                  <div class="mfu-bild__leiste"><span class="mfu-insel"></span></div>
+                  <picture>
+                    <source srcset="img/mfu-app-screen.webp" type="image/webp">
+                    <img src="img/mfu-app-screen.jpg" alt="Startbildschirm der MFU-App: Suche, Banner „Echo“, „Dein nächstes Abenteuer“, Charaktere und „Entdecke das Universum“" width="538" height="1182" decoding="async">
+                  </picture>
+                </div>
+                <div class="mfu-bild__video" id="mfu-video"></div>
+                <div class="mfu-bild__glanz"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+      <div class="mfu-schatten" aria-hidden="true"></div>
+
+      <div class="mfu-steuer">
+        <a class="mfu-play" id="mfu-play" href="https://www.youtube.com/watch?v=xhDgCQVOk54" target="_blank" rel="noopener"
+           data-video="xhDgCQVOk54" data-titel="MFU APP TRAILER – Marvel Fan Universe App Trailer" aria-label="Trailer abspielen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.52.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
+        </a>
+        <p class="mfu-titel" id="mfu-titel" aria-live="polite">MFU APP TRAILER – Marvel Fan Universe App Trailer</p>
+      </div>
+
+      <!-- erscheinen rechts unten, solange ein Video läuft -->
+      <div class="mfu-knoepfe" id="mfu-knoepfe" hidden>
+        <button class="mfu-zu" id="mfu-zu" type="button" aria-label="Video schließen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="mfu-drehen" id="mfu-drehen" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3" width="9" height="15" rx="2"/><path d="M3 15a9 9 0 0 0 5 6M21 9a9 9 0 0 0-3.2-4.6"/><path d="M8 21H4.6M8 21v-3.4M17.8 4.4h3.4M17.8 4.4V7.8"/></svg>
+          Drehen
+        </button>
+      </div>
+    </section>
+
+    <section class="mfu-videos" aria-labelledby="mfu-videos-titel">
+      <h2 class="mfu-videos__titel" id="mfu-videos-titel">Weitere Videos</h2>
+      <ul class="mfu-videos__liste">
+        <li>
+          <a class="mfu-karte" href="https://www.youtube.com/watch?v=V2Di0XLXpDc" target="_blank" rel="noopener"
+             data-video="V2Di0XLXpDc" data-titel="Die Marvel Fan App: Alpha JETZT verfügbar! Exklusiver Einblick &amp; alle Infos!">
+            <span class="mfu-karte__bild">
+              <img src="https://i.ytimg.com/vi/V2Di0XLXpDc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
+              <span class="mfu-karte__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.52.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></span>
+            </span>
+            <span class="mfu-karte__text">Die Marvel Fan App: Alpha JETZT verfügbar! Exklusiver Einblick &amp; alle Infos!</span>
+          </a>
+        </li>
+        <li>
+          <a class="mfu-karte" href="https://www.youtube.com/watch?v=iCBIXbFRVdM" target="_blank" rel="noopener"
+             data-video="iCBIXbFRVdM" data-titel="Marvel Fan Universe App Alpha Premiere! Jetzt Teilnehmen">
+            <span class="mfu-karte__bild">
+              <img src="https://i.ytimg.com/vi/iCBIXbFRVdM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
+              <span class="mfu-karte__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.52.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></span>
+            </span>
+            <span class="mfu-karte__text">Marvel Fan Universe App Alpha Premiere! Jetzt Teilnehmen</span>
+          </a>
+        </li>
+        <li>
+          <a class="mfu-karte" href="https://www.youtube.com/watch?v=fgqkEN469o4" target="_blank" rel="noopener"
+             data-video="fgqkEN469o4" data-titel="MFU APP DEEP DIVE – Marvel Fan Universe App Deep Dive">
+            <span class="mfu-karte__bild">
+              <img src="https://i.ytimg.com/vi/fgqkEN469o4/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
+              <span class="mfu-karte__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.52.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></span>
+            </span>
+            <span class="mfu-karte__text">MFU APP DEEP DIVE – Marvel Fan Universe App Deep Dive</span>
+          </a>
+        </li>
+      </ul>
     </section>
   </main>
 
@@ -246,6 +235,7 @@
   <script defer src="js/main-v2.js"></script>
   <script defer src="js/icon-colors.js"></script>
   <script defer src="js/cosmos-v3.js"></script>
+  <script defer src="js/mfu-app.js"></script>
   <script defer src="js/geburtstag.js"></script>
 </body>
 </html>

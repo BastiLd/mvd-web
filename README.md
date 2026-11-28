@@ -25,7 +25,7 @@ geschichte-v3.html   Geschichte V3: zerbrechender Spiegel + ganze Geschichte als
 geschichte2-v3.html  Geschichte 2: Spiegel, Flug zur MUDE-Erde, Einträge als Splitter zum Erkunden
 multiversum-spiegel.html  Multiversum (V3, im Menü „Multiversum“): die Spiegelwand – Kristallfacetten, die zerbrechen
 multiversum.html     Multiversum Karte (V3): unendliche Karte mit Geschichte, Creatorn, Welten und Suche
-mfu-app.html         MFU-App (Platzhalter – Text wird noch besprochen)
+mfu-app.html         MFU-App: Logo, 3D-Handy mit Trailer, weitere Videos (der Text ist noch Platzhalter)
 screensaver.html     Screensaver: endlose Reise mit Vollbild
 v1.html            Startseite V1
 v2.html            Startseite V2
@@ -46,6 +46,7 @@ tools/shader/kristall.glsl  Quelle des Kristall-Shaders (Spiegelwand, Schlucht, 
 tools/shader/screensaver/   Quellen der Screensaver-Bilder (je Bild-Art eine .glsl-Datei)
 tools/build-screensaver-szenen.mjs  baut daraus js/screensaver-szenen.js (braucht den Skill weltraum-shader)
 tools/v3-chrome.py         schreibt Menü und Footer in alle V3-Seiten (eine Stelle für alle)
+tools/mfu-bilder.py        schneidet MFU-Logo und App-Bildschirm aus den Vorlagen (schreibt nach img/)
 css/style.css              Design V1
 css/style-creator.css      Ergänzung für creator.html
 css/style-info.css         Ergänzung für info.html
@@ -61,6 +62,7 @@ css/style-geschichte-v3.css  Ergänzung für geschichte-v3.html
 css/style-geschichte2-v3.css Ergänzung für geschichte2-v3.html (Bedienleiste, Lese-Panel)
 css/style-multiversum.css    Ergänzung für beide Multiversum-Seiten (Anzeigen, Suche, Filter, Fenster)
 css/style-multiversum-spiegel.css  zusätzlich für die Spiegelwand (Farben, WebGL-Fläche, Lautsprecher)
+css/style-mfu-app.css        Ergänzung für mfu-app.html (3D-Handy, Knöpfe, Video-Karten, Farben der App)
 js/main.js         Hamburger-Menü + sanftes Einblenden der Textblöcke
 js/main-v2.js      dasselbe für V2, zusätzlich die Topbar beim Scrollen
 js/clouds.js       Wolken-Canvas in der Himmelzone von creator.html
@@ -93,6 +95,8 @@ js/multiversum-daten.js   die echten Marvel-Welten als Daten (automatisch erzeug
 js/multiversum-spiegel.js die WebGL-Schicht der Spiegelwand (Scherben, Bruch, Schlucht)
 js/kristall.shader.js     der Kristall-Shader (automatisch gebaut aus tools/shader/kristall.glsl)
 js/mude-klang.js          Ton aus dem Browser: Glas-Klirren und Weltraum-Brummen (standardmäßig aus)
+js/mfu-app.js             MFU-App: Play, Drehen, Videos im Handy (YouTube erst beim Klick)
+img/                      MFU-Logo und App-Bildschirm (WebP + PNG/JPG), erzeugt von tools/mfu-bilder.py
 assets/videos/hero.mp4   Titelvideo der V2-Startseite (16 MB)
 assets/images/
   header-beach.jpg   Strand mit den fünf Schatten   (ausgeliefert, 428 KB)
@@ -480,6 +484,35 @@ Technik in Kürze (`js/screensaver.js`):
    `start(s)` würfelt die Werte eines Besuchs, `bild(s, t, seite)` stellt Kamera und
    bewegte Werte für jedes Bild. Ein neuer Eintrag dort genügt, damit das Bild in die
    Reihenfolge kommt.
+
+## MFU-App
+
+`mfu-app.html` – oben das MFU-Logo, darunter ein Handy als echtes 3D-Objekt (CSS-3D,
+schräg gestellt), in dessen Display der Startbildschirm der App zu sehen ist.
+
+- **Play** (der runde rote Knopf): Das Handy dreht sich gerade in die Bildmitte, im
+  Display läuft der Trailer. Rechts unten erscheinen **✕** (Video schließen, auch Esc)
+  und **Drehen**.
+- **Drehen:** Querformat – das Video füllt das Display. Noch einmal: zurück ins
+  Hochformat, das Video läuft dann mittig mit Rand oben und unten.
+- **Weitere Videos:** Die drei Karten darunter spielen im selben Handy.
+- **YouTube lädt erst beim Klick** (`youtube-nocookie.com`, startet dann von selbst).
+  Vorher stehen nur Vorschaubilder von `i.ytimg.com` auf der Seite. Ohne JavaScript
+  sind Play-Knopf und Karten normale Links zu YouTube.
+- **Farben:** aus Logo und App – Navy/Royalblau, kräftiges Rot, Weiß und das
+  Metallic-Blau der Buchstaben (`--mfu-*` in `css/style-mfu-app.css`).
+- **Der Text im Kopf ist ein Platzhalter** („Eigener Bereich“, „Inhalt folgt“ …) und
+  wird noch mit dem Inhaber besprochen.
+
+Videos ändern: In `mfu-app.html` stehen ID und Titel an jedem Knopf bzw. jeder Karte
+(`data-video`, `data-titel`, dazu `href` und das Vorschaubild mit derselben ID).
+
+Bilder neu schneiden: `python tools/mfu-bilder.py [Logo-Vorlage] [App-Vorlage]`
+(braucht Pillow und numpy). Das Skript schneidet das Logo ohne den hellen Rand aus,
+rundet die Ecken und macht den Hintergrund durchsichtig; den Bildschirm des vorderen
+Handys zieht es gerade (im Foto steht das Handy schräg) und lässt Kamera-Aussparung und
+die rote Linie der Vorlage weg. Die Messwerte im Skript gelten für genau diese zwei
+Vorlagen.
 
 ## Icon-Farben-Schalter entfernen
 
