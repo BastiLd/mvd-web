@@ -1042,9 +1042,9 @@
   var SOURCES = [
     { src: "assets/images/hero-video-poster.jpg", poster: true },
     { src: "assets/images/HAUPT.jpg" },
-    { src: "assets/images/1-Teil-DEINS-IST-DEINS.jpg", crop: [0, 0, 433, 420] },
-    { src: "assets/images/2-TEIL-ZUSAMMEN.jpg", crop: [0, 0, 431, 420] },
-    { src: "assets/images/3-TEIL-COMMUNITY-KOOMT.jpg", crop: [0, 0, 432, 420] },
+    { src: "assets/images/karte-kanal.jpg", crop: [0, 0, 1024, 1024] },
+    { src: "assets/images/karte-zusammenarbeit.jpg", crop: [0, 0, 1024, 1024] },
+    { src: "assets/images/karte-community.jpg", crop: [0, 0, 1024, 1024] },
     { src: "assets/images/header-beach.jpg" },
     { src: "assets/images/montrigor-avatar.jpg" }
   ];

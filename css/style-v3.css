@@ -537,7 +537,7 @@ html:has(body.v3) { background: #04050c; }
     radial-gradient(ellipse at 50% 40%, rgba(37, 99, 235, 0.6) 0%, transparent 65%);
   background-color: #070b1f;
 }
-.s3-tile--community { background-image: url("../assets/images/3-TEIL-COMMUNITY-KOOMT.jpg"); background-position: center 30%; }
+.s3-tile--community { background-image: url("../assets/images/karte-community.jpg"); background-position: center 30%; }
 .s3-tile--creator { background-image: url("../assets/images/HAUPT.jpg"); background-position: center 40%; }
 .s3-tile--screensaver {
   background-image:

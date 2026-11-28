@@ -308,7 +308,7 @@
     var Art = window.MVDComicArt;
     var fillN = Math.round((jobs.length * (data.fuellung || 0)) / Math.max(0.05, 1 - (data.fuellung || 0)));
     if (!jobs.length) { fillN = 8; }
-    var locals = ["assets/images/HAUPT.jpg", "assets/images/hero-video-poster.jpg", "assets/images/2-TEIL-ZUSAMMEN.jpg"];
+    var locals = ["assets/images/HAUPT.jpg", "assets/images/hero-video-poster.jpg", "assets/images/karte-zusammenarbeit.jpg"];
     for (var f = 0; f < fillN; f++) {
       if (Art && f % 3 !== 2) {
         (function (seed) {
