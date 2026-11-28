@@ -450,9 +450,9 @@ h1, h2, h3, h4 {
   /* Die Bilder sind quadratisch mit einem leeren dunklen Streifen unten.
      Gezeigt wird die volle Breite von knapp über der Überschrift bis zum Ende
      des blauen Felds – der leere Streifen unten fällt weg, sonst nichts. */
-  aspect-ratio: 6 / 5;
+  aspect-ratio: 1024 / 837;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center 16.6%;
 }
 
 .card__body { padding: clamp(20px, 2.6vw, 28px); }

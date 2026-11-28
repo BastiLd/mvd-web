@@ -260,7 +260,7 @@
 /* --- Was dich erwartet */
 .sx-on .sx-scene--cards .section-title { margin-bottom: 0.25em; }
 .sx-on .sx-scene--cards .cards__note { margin-bottom: clamp(14px, 3vh, 34px); }
-.sx-on .sx-scene--cards .card__media { aspect-ratio: 6 / 5; }
+.sx-on .sx-scene--cards .card__media { aspect-ratio: 1024 / 837; }
 /* Dass die Kartenbilder ganz gezeigt werden, regelt .card__media in style-v2.css. */
 
 /* --- Abschluss: CTA als Glasplatte, darunter die drei Wege */
