@@ -3,47 +3,146 @@
 
    Liegt UNTER dem Canvas von js/multiversum.js. Inhalt, Suche, Filter,
    Fenster und Entdeckungen sind dieselben wie auf der Karte – hier kommt
-   nur dazu, wie man sich bewegt:
+   nur dazu, wie man sich bewegt und wie es aussieht. Vorbild sind die
+   Videos und Bilder der Inhaber (die Kristallschlucht aus „What If…?“) und
+   der Spiegel der Geschichte-Seite:
 
-     Schlucht    Eine tiefe Kristallschlucht: links und rechts ragen riesige,
-                 glänzende Kristalle in Blau, Türkis, Violett und Pink aus
-                 den Wänden, nach oben und unten ohne Ende. Weit vorn in der
-                 Mitte steht eine glühende Lichtsäule (weiß, gelb, orange),
-                 Funken treiben nach oben. Kein Boden, keine Decke.
+     Spiegelwand  Links und rechts eine Wand aus zerbrochenem Spiegel: lauter
+                  flache Scherben, jede etwas anders gekippt – darum zeigt jede
+                  ein anderes Licht (Violett, Indigo, Blau, Magenta, Türkis und
+                  das Glühen der Lichtsäule). Zwischen den Scherben feine Spalten
+                  mit heller Schliffkante. Nach oben und unten ohne Ende, kein
+                  Boden, keine Decke. Ein paar Scherben stehen aus der Wand,
+                  kleine Splitter schweben in der Luft.
 
-     Splitter    An den Wänden, auf Augenhöhe, hängen die Splitter – jeder ist
-                 eine Schublade (ein Universum), leuchtet in der Farbe seiner
-                 Gruppe und ist beschriftet wie auf der Karte. Vorn MUDE,
-                 Creator, Community und die Hauptuniversen, dahinter je
-                 Gruppe ein Abschnitt (Name schwebt darüber). Der Filter nimmt
-                 Splitter heraus, die Schlucht schließt die Lücken.
+     Lichtsäule   Weit vorn in der Mitte eine senkrechte Säule aus Licht (weißer
+                  Kern, gelb, orange, rot), Funken steigen auf, Glitzer fällt.
 
-     Bewegen     Ziehen oder Pfeil links/rechts: umschauen. Mausrad, Wischen
-                 nach oben/unten oder Pfeil hoch/runter: vor und zurück.
-                 Klick auf einen Splitter: links die Infos. Doppelklick (oder
-                 „Hineinfliegen“): Hypersprung, Drehung zum Splitter, Anflug,
-                 er zerspringt – dahinter liegt die Schublade wie auf der Karte.
-                 Zurück setzen sich die Scherben wieder zusammen.
+     Welten       Auf Augenhöhe hängen große Spiegel – jeder ist eine Schublade
+                  (ein Universum) und zeigt seine Galaxie in seiner Farbe, mit
+                  leuchtendem Rand, beschriftet wie auf der Karte. Vorn MUDE,
+                  Creator, Community und die Hauptuniversen, dahinter je Gruppe
+                  ein Abschnitt. Der Filter nimmt Spiegel heraus, die Lücken
+                  schließen sich.
 
-   Farben werden je Besuch neu gewürfelt. „Bewegung reduzieren“ überspringt
-   die Flüge. Ohne WebGL meldet sich die Schicht nicht an – dann zeigt die
-   Seite ruhig die Karte. Braucht three.min.js; meldet sich bei
-   js/multiversum.js über window.MUDE_SPIEGEL(api) an.
+     Bewegen      Ziehen oder Pfeil links/rechts: umschauen. Mausrad, Wischen
+                  oder Pfeil hoch/runter: vor und zurück. Klick: links die Infos.
+                  Doppelklick (oder „Hineinfliegen“): Hypersprung, Drehung zum
+                  Spiegel, Anflug – dann zerbricht er wie der Spiegel der
+                  Geschichte-Seite: Risse laufen vom Aufprall aus, die Scherben
+                  kippen, blitzen und fliegen an einem vorbei, dahinter liegt
+                  das Licht der Welt – und man landet bei ihrer Erde (Karte).
+                  Zurück setzen sich die Scherben wieder zusammen.
+
+   Die Stimmung (Violett, Türkis oder Rosa wie in den Videos) wird je Besuch
+   neu gewürfelt. „Bewegung reduzieren“ überspringt die Flüge. Ohne WebGL
+   meldet sich die Schicht nicht an – dann zeigt die Seite ruhig die Karte.
+   Braucht three.min.js; meldet sich bei js/multiversum.js über
+   window.MUDE_SPIEGEL(api) an.
    ========================================================================== */
 
 (function () {
   "use strict";
 
   var TAU = Math.PI * 2;
-  var HALL = 4.2;        // so weit von der Mitte hängen die Splitter
-  var AUGE = 0;          // Augenhöhe (die Schlucht geht nach oben und unten weiter)
-  var FOV = 62;          // Bildwinkel (hochkant breiter, sonst sieht man die Wände nicht)
-  var LAENGE = 560;      // so lang ist die Schlucht höchstens
+  var HALL = 4.2;            // so weit von der Mitte hängen die Spiegel der Welten
+  var WAND = 4.95;           // dahinter die Spiegelwand
+  var AUGE = 0;              // Augenhöhe (die Wände gehen nach oben und unten weiter)
+  var FOV = 62;              // Bildwinkel (hochkant breiter, sonst sieht man die Wände nicht)
+  var KIPP = Math.atan2(1, 0.45);   // die Welten-Spiegel drehen sich etwas zum Eingang hin
+  var ECKEN = 7;             // Ecken eines Welten-Spiegels
+  var SAEULE_WEIT = 75;      // so weit vorn steht die Lichtsäule
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function ease(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function hsl(THREE, h, s, l) { return new THREE.Color().setHSL(((h % 360) + 360) % 360 / 360, s, l); }
+  function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+
+  // Drei Stimmungen wie in den Videos der Inhaber – je Besuch eine, leicht verschoben
+  var STIMMUNGEN = [
+    { name: "Violett", w: 0.5,
+      farben: [[0.20, 0.10, 0.56], [0.10, 0.22, 0.74], [0.52, 0.10, 0.56], [0.32, 0.16, 0.72], [0.06, 0.34, 0.56]],
+      oben: [0.36, 0.09, 0.48], mitte: [0.12, 0.17, 0.62], unten: [0.05, 0.03, 0.17], saeule: [1.0, 0.52, 0.16], dunst: [0.13, 0.05, 0.22] },
+    { name: "Türkis", w: 0.25,
+      farben: [[0.04, 0.36, 0.52], [0.06, 0.20, 0.64], [0.05, 0.52, 0.40], [0.16, 0.12, 0.52], [0.03, 0.30, 0.44]],
+      oben: [0.05, 0.36, 0.44], mitte: [0.05, 0.18, 0.52], unten: [0.02, 0.05, 0.12], saeule: [1.0, 0.34, 0.08], dunst: [0.03, 0.10, 0.16] },
+    { name: "Rosa", w: 0.25,
+      farben: [[0.42, 0.08, 0.44], [0.20, 0.08, 0.56], [0.66, 0.18, 0.50], [0.10, 0.16, 0.60], [0.34, 0.06, 0.26]],
+      oben: [0.50, 0.12, 0.44], mitte: [0.20, 0.10, 0.50], unten: [0.06, 0.02, 0.13], saeule: [1.0, 0.62, 0.46], dunst: [0.16, 0.04, 0.18] }
+  ];
+
+  // dieselbe Drehung wie CSS hue-rotate (Helligkeit bleibt)
+  function farbDreh(c, grad) {
+    var a = grad * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    return [
+      clamp((0.213 + co * 0.787 - si * 0.213) * c[0] + (0.715 - co * 0.715 - si * 0.715) * c[1] + (0.072 - co * 0.072 + si * 0.928) * c[2], 0, 1),
+      clamp((0.213 - co * 0.213 + si * 0.143) * c[0] + (0.715 + co * 0.285 + si * 0.14) * c[1] + (0.072 - co * 0.072 - si * 0.283) * c[2], 0, 1),
+      clamp((0.213 - co * 0.213 - si * 0.787) * c[0] + (0.715 - co * 0.715 + si * 0.715) * c[1] + (0.072 + co * 0.928 + si * 0.072) * c[2], 0, 1)
+    ];
+  }
+
+  /* ------------------------------------------------------------ GLSL, das alle teilen */
+  var GLSL = [
+    "uniform vec3 uKam;",
+    "uniform float uZeit;",
+    "uniform vec3 uOben;",
+    "uniform vec3 uMitte;",
+    "uniform vec3 uUnten;",
+    "uniform vec3 uSaeule;",
+    "uniform vec3 uDunst;",
+    "uniform vec3 uF0;",
+    "uniform vec3 uF1;",
+    "uniform vec3 uF2;",
+    "uniform vec3 uF3;",
+    "uniform vec3 uF4;",
+    "float h11(float x) { return fract(sin(x * 12.9898) * 43758.5453); }",
+    "vec2 h22(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }",
+    "vec3 h32(vec2 p) { return fract(sin(vec3(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)))) * 43758.5453); }",
+    // die Farbe einer Scherbe (fünf Töne der Stimmung)
+    "vec3 tonVon(float k) {",
+    "  vec3 c = uF0;",
+    "  c = mix(c, uF1, step(0.4, k));",
+    "  c = mix(c, uF2, step(0.6, k));",
+    "  c = mix(c, uF3, step(0.76, k));",
+    "  c = mix(c, uF4, step(0.9, k));",
+    "  return c;",
+    "}",
+    // Was sich in den Spiegeln zeigt (r = Richtung in der Welt): oben Violett/Magenta, unten
+    // tiefes Indigo, quer ein blaues Band – und vorn die Lichtsäule (weißer Kern, orange, rot).
+    "vec3 umgebung(vec3 r) {",
+    "  vec3 c = mix(uUnten, uMitte * 0.7, smoothstep(-0.7, 0.0, r.y));",
+    "  c = mix(c, uOben * 0.8, smoothstep(0.0, 0.85, r.y));",
+    // ein paar helle Flecken ringsum (wie andere Scherben, die Licht zurückwerfen)
+    "  float fleck = pow(max(0.0, sin(r.x * 7.0 + 1.3) * sin(r.y * 6.0 - 0.7) * sin(r.z * 5.0 + 2.1)), 3.0);",
+    "  c += mix(uMitte, vec3(0.9, 0.85, 1.0), 0.3) * fleck * 1.2;",
+    "  float vorn = max(0.0, -r.z);",
+    "  float quer = abs(r.x) / max(0.08, vorn);",
+    "  float saeule = exp(-quer * quer * 12.0) * smoothstep(0.05, 0.5, vorn);",
+    "  c += mix(uSaeule * vec3(1.0, 0.5, 0.42), vec3(1.0, 0.93, 0.78), exp(-quer * quer * 80.0)) * saeule * 2.3;",
+    "  c += uSaeule * pow(vorn, 5.0) * 0.42;",
+    "  c += uOben * pow(max(0.0, r.y), 6.0) * 0.7;",
+    "  return c;",
+    "}",
+    // Das Bild einer Welt: ihre Galaxie in ihrer Farbe, Gas dahinter, Sterne
+    "vec3 bildDerWelt(vec2 p, vec3 farbe, float saat) {",
+    "  float r = length(p);",
+    "  float a = atan(p.y, p.x);",
+    "  float arme = 2.0 + floor(fract(saat * 7.31) * 2.0);",
+    "  float spirale = a * arme + log(r + 0.04) * 5.5 - uZeit * 0.15 + saat * 6.2831;",
+    "  float arm = pow(0.5 + 0.5 * cos(spirale), 2.5);",
+    "  float scheibe = exp(-r * 3.3);",
+    "  vec3 c = mix(vec3(0.02, 0.015, 0.06), farbe * 0.24, 0.45 + 0.35 * sin(p.x * 2.3 + saat * 17.0) * cos(p.y * 1.9 - saat * 9.0));",
+    "  c += farbe * (arm * scheibe * 2.2 + scheibe * 0.35);",
+    "  c += mix(farbe, vec3(1.0), 0.6) * exp(-r * r * 40.0) * 1.6;",
+    "  vec2 g = p * 14.0 + saat * 31.0;",
+    "  vec2 ip = floor(g);",
+    "  vec2 fp = fract(g) - 0.5;",
+    "  vec3 hs = h32(ip);",
+    "  float st = step(0.86, hs.x) * (1.0 - smoothstep(0.0, 0.12, length(fp - (hs.yz - 0.5) * 0.6)));",
+    "  c += vec3(0.9, 0.92, 1.0) * st * (0.4 + hs.y);",
+    "  return c;",
+    "}"
+  ].join("\n");
 
   window.MUDE_SPIEGEL = function (api) {
     var THREE = window.THREE;
@@ -60,179 +159,391 @@
 
     var rnd = Math.random;
     var ruhig = !!api.reduced;
-    // je Besuch neu gewürfelt: Grundton der Kristalle und Farbe der Lichtsäule
-    var LOOK = { ton: 220 + (rnd() - 0.5) * 30, saeule: 28 + rnd() * 16, funken: 0.7 + rnd() * 0.6 };
-    var PALETTE = [LOOK.ton, LOOK.ton + 45, LOOK.ton - 45, 300 + rnd() * 20, 180 + rnd() * 15];
 
-    renderer.setClearColor(0x07031a, 1);
+    /* ------------------------------------------------------------ Stimmung dieses Besuchs */
+    var wurf = rnd(), ST = STIMMUNGEN[0];
+    for (var si = 0, acc = 0; si < STIMMUNGEN.length; si++) { acc += STIMMUNGEN[si].w; if (wurf <= acc) { ST = STIMMUNGEN[si]; break; } }
+    // zum Prüfen: multiversum-spiegel.html?stimmung=0 (Violett), 1 (Türkis), 2 (Rosa)
+    var erzwungen = /[?&]stimmung=(\d)/.exec(window.location.search);
+    if (erzwungen && STIMMUNGEN[+erzwungen[1]]) { ST = STIMMUNGEN[+erzwungen[1]]; }
+    var DREH = (rnd() - 0.5) * 24;
+    function farbe(c) { var d = farbDreh(c, DREH); return new THREE.Vector3(d[0], d[1], d[2]); }
+    var U = {
+      uKam: { value: new THREE.Vector3() },
+      uZeit: { value: 0 },
+      uOben: { value: farbe(ST.oben) },
+      uMitte: { value: farbe(ST.mitte) },
+      uUnten: { value: farbe(ST.unten) },
+      uSaeule: { value: new THREE.Vector3(ST.saeule[0], ST.saeule[1], ST.saeule[2]) },
+      uDunst: { value: farbe(ST.dunst) },
+      uF0: { value: farbe(ST.farben[0]) },
+      uF1: { value: farbe(ST.farben[1]) },
+      uF2: { value: farbe(ST.farben[2]) },
+      uF3: { value: farbe(ST.farben[3]) },
+      uF4: { value: farbe(ST.farben[4]) }
+    };
+    var LOOK = { stimmung: ST.name, dreh: Math.round(DREH), saat: Math.floor(rnd() * 900) };
+
+    var dunst = U.uDunst.value;
+    renderer.setClearColor(new THREE.Color(dunst.x * 0.7, dunst.y * 0.7, dunst.z * 0.7), 1);
     var scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(hsl(THREE, LOOK.ton + 40, 0.65, 0.07), 0.026);
     var camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 420);
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Himmel hinter allem: oben tiefes Blau-Violett, in der Mitte ein warmer Schein, unten Dunkel
-    (function () {
-      var c = document.createElement("canvas");
-      c.width = 8; c.height = 256;
-      var g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, "#0a0626");
-      gr.addColorStop(0.42, "#2a1150");
-      gr.addColorStop(0.5, "#5a1d4f");
-      gr.addColorStop(0.58, "#2a1150");
-      gr.addColorStop(1, "#05020f");
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 8, 256);
-      var t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      scene.background = t;
-    })();
-
-    /* ------------------------------------------------------------ Licht */
-    scene.add(new THREE.AmbientLight(0x2a1d55, 0.7));
-    scene.add(new THREE.HemisphereLight(hsl(THREE, LOOK.ton, 0.8, 0.6), hsl(THREE, 305, 0.7, 0.45), 1.1));
-    var saeulenLicht = new THREE.DirectionalLight(hsl(THREE, LOOK.saeule, 1, 0.62), 2.4);   // die Lichtsäule beleuchtet die Kristalle von vorn
-    scene.add(saeulenLicht);
-    scene.add(saeulenLicht.target);
-    var lampe = new THREE.PointLight(0xd8e6ff, 22, 20, 1.5);
-    scene.add(lampe);
-    var farbLichter = [hsl(THREE, 305, 1, 0.6), hsl(THREE, 185, 1, 0.55)].map(function (c) {
-      var l = new THREE.PointLight(c, 40, 30, 1.4);
-      scene.add(l);
-      return l;
-    });
-
-    // Glanz am Rand (Fresnel) und ein eigenes Leuchten – so sehen die Kristalle aus wie Glas
-    function kristallMaterial(selbst, rand) {
-      var mat = new THREE.MeshPhongMaterial({ flatShading: true, shininess: 180, specular: 0xffffff, transparent: true, opacity: 0.96 });
-      mat.onBeforeCompile = function (sh) {
-        sh.uniforms.uRand = { value: rand };
-        sh.uniforms.uSelbst = { value: selbst };
-        sh.fragmentShader = sh.fragmentShader
-          .replace("#include <common>", "#include <common>\nuniform vec3 uRand; uniform float uSelbst;")
-          .replace("#include <opaque_fragment>",
-            "float fres = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.2);\n" +
-            "#if defined( USE_COLOR )\n outgoingLight += vColor * uSelbst + vColor * fres * 0.9;\n#endif\n" +
-            "outgoingLight += uRand * fres * 0.55;\n#include <opaque_fragment>");
-      };
-      return mat;
-    }
-
-    // Ein Kristall: sechseckige Säule mit Spitzen an beiden Enden, leicht unregelmäßig
-    function kristallForm(spitzig) {
-      var n = 6, ring = [], pos = [];
-      for (var i = 0; i < n; i++) {
-        var a = i / n * TAU + (rnd() - 0.5) * 0.35, r = 0.42 + rnd() * 0.16;
-        ring.push([Math.cos(a) * r, Math.sin(a) * r]);
-      }
-      var oben = [0.04, 1.1 + spitzig * 0.4, 0.02], unten = [-0.03, -1.1 - spitzig * 0.3, 0.0];
-      for (var k = 0; k < n; k++) {
-        var p = ring[k], q = ring[(k + 1) % n];
-        // Seitenfläche (zwei Dreiecke) – Reihenfolge so, dass die Flächen nach außen zeigen
-        pos.push(p[0], -0.55, p[1], q[0], 0.55, q[1], q[0], -0.55, q[1]);
-        pos.push(p[0], -0.55, p[1], p[0], 0.55, p[1], q[0], 0.55, q[1]);
-        // Spitzen
-        pos.push(p[0], 0.55, p[1], oben[0], oben[1], oben[2], q[0], 0.55, q[1]);
-        pos.push(q[0], -0.55, q[1], unten[0], unten[1], unten[2], p[0], -0.55, p[1]);
-      }
-      var geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      geo.computeVertexNormals();
-      return geo;
-    }
-
-    /* ------------------------------------------------------------ Schlucht: Kristallwände */
-    var dummy = new THREE.Object3D();
-    var wandMat = kristallMaterial(0.12, hsl(THREE, LOOK.ton - 20, 0.9, 0.75));
-    (function () {
-      var proSeite = 1500, n = proSeite * 2, mesh = new THREE.InstancedMesh(kristallForm(0.3), wandMat, n);
-      var c = new THREE.Color(), k = 0;
-      [-1, 1].forEach(function (seite) {
-        for (var i = 0; i < proSeite; i++) {
-          var tief = Math.pow(rnd(), 0.75);
-          var y = -20 + rnd() * 46;
-          // nahe an der Augenhöhe bleiben die Wände weiter weg – die Mitte der Schlucht bleibt frei
-          var frei = Math.abs(y - AUGE) < 5 ? 1.3 : 0.6;
-          dummy.position.set(seite * (HALL + frei + tief * 7.5), y, 6 - rnd() * LAENGE);
-          // sie wachsen steil aus der Wand, leicht schräg
-          dummy.rotation.set((rnd() - 0.5) * 0.9, rnd() * TAU, -seite * (0.05 + rnd() * 0.45));
-          var breit = 0.5 + rnd() * 1.5;
-          dummy.scale.set(breit, (1.2 + rnd() * 3.2) * (0.6 + tief * 0.9), breit * (0.7 + rnd() * 0.5));
-          dummy.updateMatrix();
-          mesh.setMatrixAt(k, dummy.matrix);
-          var h = PALETTE[Math.floor(rnd() * PALETTE.length)] + (rnd() - 0.5) * 18;
-          var hell = rnd() < 0.08 ? 0.72 : 0.3 + rnd() * 0.32;
-          c.copy(hsl(THREE, h, 0.7 + rnd() * 0.25, hell * (0.55 + 0.45 * (1 - tief))));
-          mesh.setColorAt(k, c);
-          k++;
-        }
+    /* ------------------------------------------------------------ Spiegelwand (links und rechts)
+       Zwei große Flächen, die mit der Kamera mitwandern. Das Muster aus Scherben steht fest in der
+       Welt (Voronoi-Zellen über Länge und Höhe der Wand); jede Scherbe ist etwas anders gekippt. */
+    var WAND_VS = [
+      "varying vec3 vW;",
+      "void main() {",
+      "  vec4 w = modelMatrix * vec4(position, 1.0);",
+      "  vW = w.xyz;",
+      "  gl_Position = projectionMatrix * viewMatrix * w;",
+      "}"
+    ].join("\n");
+    var WAND_FS = [
+      GLSL,
+      "uniform float uSeite;",
+      "uniform float uSaat;",
+      "varying vec3 vW;",
+      "void main() {",
+      "  vec2 q = vec2(vW.z, vW.y) / 0.95 + uSaat;",
+      "  vec2 n = floor(q);",
+      "  vec2 f = fract(q);",
+      "  vec2 mg = vec2(0.0);",
+      "  vec2 mr = vec2(0.0);",
+      "  float md = 8.0;",
+      "  for (int j = -1; j <= 1; j++) {",
+      "    for (int i = -1; i <= 1; i++) {",
+      "      vec2 g = vec2(float(i), float(j));",
+      "      vec2 r = g + 0.12 + 0.76 * h22(n + g) - f;",
+      "      float d = dot(r, r);",
+      "      if (d < md) { md = d; mr = r; mg = g; }",
+      "    }",
+      "  }",
+      "  float kante = 8.0;",
+      "  for (int j = -2; j <= 2; j++) {",
+      "    for (int i = -2; i <= 2; i++) {",
+      "      vec2 g = mg + vec2(float(i), float(j));",
+      "      vec2 r = g + 0.12 + 0.76 * h22(n + g) - f;",
+      "      vec2 dd = r - mr;",
+      "      if (dot(dd, dd) > 0.00001) { kante = min(kante, dot(0.5 * (mr + r), normalize(dd))); }",
+      "    }",
+      "  }",
+      "  vec3 h = h32(n + mg);",
+      // jede Scherbe ist in zwei spitze Hälften gebrochen (eigene Neigung) – so entstehen die
+      // dreieckigen Facetten wie in der Schlucht aus dem Video
+      "  vec2 mitte = n + mg + 0.12 + 0.76 * h22(n + mg);",
+      "  float wa = h.x * 6.2831;",
+      "  vec2 ri = vec2(cos(wa), sin(wa));",
+      "  float teil = dot(n + f - mitte, ri) - (h.y - 0.5) * 0.3;",
+      "  float halb = step(0.0, teil);",
+      "  vec3 hh = fract(h * (1.0 + halb * 7.31) + halb * 0.37);",
+      // jede Fläche etwas anders gekippt – deshalb fängt jede ein anderes Licht
+      "  vec3 nn = normalize(vec3(-uSeite, 0.0, 0.0) + vec3(0.0, (hh.y - 0.5) * 1.3, (hh.x - 0.5) * 1.5));",
+      "  vec3 V = normalize(vW - uKam);",
+      "  vec3 R = reflect(V, nn);",
+      "  float ndv = max(0.0, dot(-V, nn));",
+      "  float fres = pow(1.0 - ndv, 2.5);",
+      "  vec3 col = tonVon(hh.z) * (0.1 + 0.32 * ndv) + umgebung(R) * (0.2 + 0.9 * hh.x * hh.x) * (0.35 + 0.65 * fres);",
+      // Glanz: Flächen, die genau zur Lichtsäule oder nach oben zeigen, blitzen hell auf
+      "  float glanzS = pow(max(0.0, dot(R, normalize(vec3(0.0, 0.15, -1.0)))), 40.0);",
+      "  float glanzO = pow(max(0.0, dot(R, normalize(vec3(0.0, 1.0, -0.3)))), 18.0);",
+      "  col += mix(uSaeule, vec3(1.0, 0.95, 0.85), 0.35) * glanzS * 1.1 + mix(uOben, vec3(1.0), 0.5) * glanzO * 0.8;",
+      // Funkeln: ab und zu blitzt eine Scherbe auf
+      "  float funk = pow(max(0.0, sin(uZeit * (0.35 + h.y) + h.x * 50.0)), 30.0) * step(0.55, h.y);",
+      "  col += vec3(0.95, 0.9, 1.0) * funk;",
+      // Kanten: schmaler dunkler Spalt, daneben eine helle Schliffkante; in der Ferne weich (kein Flimmern)
+      "  float w = fwidth(kante) + 0.002;",
+      "  float weit = clamp(fwidth(q.x) * 7.0, 0.0, 1.0);",
+      "  float spalt = smoothstep(0.003, 0.003 + w * 1.6, kante);",
+      "  float bruchlinie = smoothstep(0.0, fwidth(teil) * 1.5 + 0.004, abs(teil));",   // der Bruch quer durch die Scherbe
+      "  float schliff = (1.0 - smoothstep(0.006 + w, 0.03 + w * 2.0, kante)) * spalt;",
+      "  col = mix(col * (0.45 + 0.55 * spalt) * (0.62 + 0.38 * bruchlinie), col * 0.85, weit)",
+      "      + vec3(0.92, 0.9, 1.0) * schliff * (0.35 + 0.8 * fres) * (1.0 - weit);",
+      // das Licht der Säule fällt auf die Wand, nach oben und unten wird es dunkler
+      "  float zurSaeule = length(vec2(vW.x, vW.z - (uKam.z - " + SAEULE_WEIT.toFixed(1) + ")));",
+      "  col += uSaeule * exp(-zurSaeule * 0.05) * 0.35;",
+      "  col *= 1.0 - smoothstep(5.0, 34.0, abs(vW.y - uKam.y)) * 0.55;",
+      "  float d = length(vW - uKam);",
+      "  vec3 ferne = mix(uDunst, uSaeule * 0.32, smoothstep(45.0, 90.0, -(vW.z - uKam.z)) * 0.6);",
+      "  col = mix(col, ferne, smoothstep(12.0, 95.0, d) * 0.9);",
+      "  gl_FragColor = vec4(col, 1.0);",
+      "}"
+    ].join("\n");
+    function wandFlaeche(seite) {
+      var g = new THREE.PlaneGeometry(190, 130, 1, 1);
+      g.rotateY(seite < 0 ? Math.PI / 2 : -Math.PI / 2);
+      g.translate(seite * WAND, 0, -62);
+      var m = new THREE.ShaderMaterial({
+        uniforms: Object.assign({}, U, { uSeite: { value: seite }, uSaat: { value: LOOK.saat + (seite > 0 ? 37 : 0) } }),
+        vertexShader: WAND_VS, fragmentShader: WAND_FS, side: THREE.DoubleSide,
+        extensions: { derivatives: true }
       });
+      var mesh = new THREE.Mesh(g, m);
       mesh.frustumCulled = false;
       scene.add(mesh);
-    })();
+      return mesh;
+    }
+    var waende = [wandFlaeche(-1), wandFlaeche(1)];
+
+    /* ------------------------------------------------------------ Scherben aus der Wand und in der Luft
+       Flache Spiegelstücke, die etwas aus der Wand ragen (oben und unten, nicht auf Augenhöhe),
+       und kleine Splitter, die in der Schlucht schweben. Sie wandern mit der Kamera mit. */
+    var SCHERBE_VS = [
+      "attribute vec4 aTon;",
+      "varying vec3 vW;",
+      "varying vec3 vN;",
+      "varying vec4 vTon;",
+      "void main() {",
+      "  vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);",
+      "  vW = w.xyz;",
+      "  vN = normalize(mat3(modelMatrix * instanceMatrix) * vec3(0.0, 0.0, 1.0));",
+      "  vTon = aTon;",
+      "  gl_Position = projectionMatrix * viewMatrix * w;",
+      "}"
+    ].join("\n");
+    var SCHERBE_FS = [
+      GLSL,
+      "varying vec3 vW;",
+      "varying vec3 vN;",
+      "varying vec4 vTon;",
+      "void main() {",
+      "  vec3 N = normalize(vN);",
+      "  vec3 V = normalize(vW - uKam);",
+      "  if (dot(N, V) > 0.0) { N = -N; }",
+      "  vec3 R = reflect(V, N);",
+      "  float fres = pow(1.0 - max(0.0, dot(-V, N)), 2.5);",
+      "  vec3 col = tonVon(vTon.x) * 0.35 + umgebung(R) * (0.45 + 0.55 * fres);",
+      "  col += vec3(1.0) * pow(max(0.0, sin(uZeit * (0.5 + vTon.y) + vTon.z * 40.0)), 40.0) * 0.8;",
+      "  float d = length(vW - uKam);",
+      "  col = mix(col, uDunst, smoothstep(12.0, 90.0, d) * 0.9);",
+      "  gl_FragColor = vec4(col, 1.0);",
+      "}"
+    ].join("\n");
+    var scherbenMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: SCHERBE_VS, fragmentShader: SCHERBE_FS, side: THREE.DoubleSide });
+    function scherbenFeld(anzahl, form, setze) {
+      var geo = form.clone();
+      var ton = new Float32Array(anzahl * 4);
+      for (var i = 0; i < anzahl; i++) { ton[i * 4] = rnd(); ton[i * 4 + 1] = rnd(); ton[i * 4 + 2] = rnd(); ton[i * 4 + 3] = rnd(); }
+      geo.setAttribute("aTon", new THREE.InstancedBufferAttribute(ton, 4));
+      var mesh = new THREE.InstancedMesh(geo, scherbenMat, anzahl);
+      mesh.frustumCulled = false;
+      var daten = [];
+      for (var k = 0; k < anzahl; k++) { daten.push(setze({}, k)); }
+      scene.add(mesh);
+      return { mesh: mesh, daten: daten };
+    }
+    // ein schmales, spitzes Spiegelstück (zwei Dreiecke)
+    var klinge = new THREE.BufferGeometry();
+    klinge.setAttribute("position", new THREE.Float32BufferAttribute([-0.35, -0.9, 0, 0.4, -0.75, 0, 0.05, 1.1, 0, -0.35, -0.9, 0, 0.05, 1.1, 0, -0.42, 0.35, 0], 3));
+    var splitterForm = new THREE.BufferGeometry();
+    splitterForm.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.4, 0, 0.55, -0.3, 0, 0, 0.7, 0], 3));
+    var FELD = 170;           // so lang ist das Stück der Schlucht um die Kamera, in dem sie stehen
+    var ragend = scherbenFeld(ruhig ? 260 : 520, klinge, function (d) {
+      d.seite = rnd() < 0.5 ? -1 : 1;
+      var oben = rnd() < 0.5 ? 1 : -1;
+      d.y = oben * (3.4 + Math.pow(rnd(), 1.4) * 26);
+      d.z = -rnd() * FELD;
+      d.x = d.seite * (WAND - 0.05 - rnd() * 0.5);
+      d.rx = (rnd() - 0.5) * 0.7; d.ry = -d.seite * (0.35 + rnd() * 0.9); d.rz = (rnd() - 0.5) * 0.9;
+      d.s = 0.5 + Math.pow(rnd(), 2) * 2.6;
+      return d;
+    });
+    var schwebend = scherbenFeld(ruhig ? 90 : 220, splitterForm, function (d) {
+      d.x = (rnd() - 0.5) * (HALL * 1.9); d.y = AUGE + (rnd() - 0.5) * 9; d.z = -rnd() * 80;
+      d.rx = rnd() * TAU; d.ry = rnd() * TAU; d.vx = (rnd() - 0.5) * 0.6; d.vy = (rnd() - 0.5) * 0.5;
+      d.s = 0.04 + Math.pow(rnd(), 3) * 0.22; d.w = rnd() * TAU;
+      return d;
+    });
+    var dummy = new THREE.Object3D();
+    function felderSetzen(dt) {
+      ragend.daten.forEach(function (d, k) {
+        var zz = d.z + Math.round((kam.z - d.z) / FELD) * FELD;          // bleibt fest in der Welt, kommt immer wieder
+        if (zz > kam.z + 20) { zz -= FELD; }
+        if (zz < kam.z - FELD + 20) { zz += FELD; }
+        dummy.position.set(d.x, d.y, zz);
+        dummy.rotation.set(d.rx, d.ry, d.rz);
+        dummy.scale.setScalar(d.s);
+        dummy.updateMatrix();
+        ragend.mesh.setMatrixAt(k, dummy.matrix);
+      });
+      ragend.mesh.instanceMatrix.needsUpdate = true;
+      schwebend.daten.forEach(function (d, k) {
+        if (!ruhig) {
+          d.rx += dt * d.vx; d.ry += dt * d.vy;
+          d.y += Math.sin(zeit * 0.4 + d.w) * dt * 0.05;
+        }
+        var zz = d.z + Math.round((kam.z - 30 - d.z) / 80) * 80;
+        dummy.position.set(d.x + Math.sin(zeit * 0.2 + d.w) * 0.2, d.y, zz);
+        dummy.rotation.set(d.rx, d.ry, 0);
+        dummy.scale.setScalar(d.s);
+        dummy.updateMatrix();
+        schwebend.mesh.setMatrixAt(k, dummy.matrix);
+      });
+      schwebend.mesh.instanceMatrix.needsUpdate = true;
+    }
 
     /* ------------------------------------------------------------ Lichtsäule weit vorn */
-    var saeule = new THREE.Mesh(new THREE.PlaneGeometry(30, 160), new THREE.ShaderMaterial({
-      uniforms: { uZeit: { value: 0 }, uFarbe: { value: hsl(THREE, LOOK.saeule, 1, 0.55) } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    var saeule = new THREE.Mesh(new THREE.PlaneGeometry(34, 170), new THREE.ShaderMaterial({
+      uniforms: { uZeit: U.uZeit, uSaeule: U.uSaeule },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: [
-        "uniform float uZeit; uniform vec3 uFarbe; varying vec2 vUv;",
-        "void main(){",
-        "  float x = abs(vUv.x - 0.5) * 2.0;",
-        "  float flack = 0.85 + 0.15 * sin(vUv.y * 40.0 + uZeit * 3.0) * sin(vUv.y * 13.0 - uZeit * 1.7);",
-        "  float kern = exp(-x * x * 260.0) * flack;",
-        "  float mitte = exp(-x * x * 45.0) * (0.8 + 0.2 * flack);",
-        "  float aussen = exp(-x * x * 7.0) * 0.45;",
-        "  vec3 c = vec3(1.0, 0.98, 0.9) * kern * 1.6 + mix(uFarbe, vec3(1.0, 0.85, 0.4), 0.4) * mitte + vec3(0.9, 0.2, 0.15) * aussen;",
-        "  float rand = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.75, vUv.y);",
+        "uniform float uZeit;",
+        "uniform vec3 uSaeule;",
+        "varying vec2 vUv;",
+        "float h(float x) { return fract(sin(x * 91.7) * 43758.5453); }",
+        "void main() {",
+        "  float x = (vUv.x - 0.5) * 2.0;",
+        "  float ax = abs(x);",
+        // senkrechte Lichtfasern, die nach oben ziehen
+        "  float spalte = floor((x + 1.0) * 70.0);",
+        "  float faser = 0.6 + 0.4 * sin(vUv.y * (30.0 + h(spalte) * 60.0) - uZeit * (2.0 + h(spalte + 3.0) * 4.0) + h(spalte) * 40.0);",
+        "  float kern = exp(-ax * ax * 900.0) * 2.2;",
+        "  float mitte = exp(-ax * ax * 120.0) * (0.75 + 0.25 * faser);",
+        "  float aussen = exp(-ax * ax * 14.0) * (0.55 + 0.45 * faser);",
+        "  float hof = exp(-ax * 2.6) * 0.35;",
+        "  vec3 c = vec3(1.0, 0.98, 0.92) * kern + mix(uSaeule, vec3(1.0, 0.9, 0.55), 0.55) * mitte",
+        "          + uSaeule * aussen * 0.9 + vec3(0.85, 0.16, 0.10) * hof;",
+        "  float rand = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.78, vUv.y);",
         "  gl_FragColor = vec4(c * rand, 1.0);",
         "}"
       ].join("\n"),
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
     }));
     scene.add(saeule);
 
-    // Schein-Textur (runder, weicher Fleck) für Glühen und Funken
+    // Schein-Textur (runder, weicher Fleck) für Funken und Glitzer
     function scheinTextur() {
       var c = document.createElement("canvas");
-      c.width = c.height = 128;
-      var g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      c.width = c.height = 64;
+      var g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
       gr.addColorStop(0, "rgba(255,255,255,1)");
-      gr.addColorStop(0.25, "rgba(255,255,255,0.45)");
+      gr.addColorStop(0.3, "rgba(255,255,255,0.45)");
       gr.addColorStop(1, "rgba(255,255,255,0)");
       g.fillStyle = gr;
-      g.fillRect(0, 0, 128, 128);
+      g.fillRect(0, 0, 64, 64);
       var t = new THREE.CanvasTexture(c);
       t.colorSpace = THREE.SRGBColorSpace;
       return t;
     }
     var SCHEIN = scheinTextur();
-    var saeulenSchein = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({
-      map: SCHEIN, color: hsl(THREE, LOOK.saeule, 1, 0.5), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    scene.add(saeulenSchein);
 
-    // Funken: treiben langsam nach oben, rund um die Kamera
-    var NFU = 520, funkPos = new Float32Array(NFU * 3), funkDaten = [];
-    for (var fu = 0; fu < NFU; fu++) {
-      funkDaten.push({ x: (rnd() - 0.5) * HALL * 2.2, y: -8 + rnd() * 18, z: -rnd() * 70, v: 0.2 + rnd() * 0.7, w: rnd() * TAU });
+    // Funken steigen auf (warm), Glitzer fällt (kalt) – rund um die Kamera
+    function teilchen(n, farbe, groesse, steigt) {
+      var pos = new Float32Array(n * 3), daten = [];
+      for (var i = 0; i < n; i++) {
+        daten.push({ x: (rnd() - 0.5) * HALL * 2.1, y: -8 + rnd() * 18, z: -rnd() * 70, v: (0.2 + rnd() * 0.8) * steigt, w: rnd() * TAU });
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      var p = new THREE.Points(geo, new THREE.PointsMaterial({ map: SCHEIN, color: farbe, size: groesse,
+        transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      p.frustumCulled = false;
+      scene.add(p);
+      return { n: n, pos: pos, daten: daten, geo: geo };
     }
-    var funkGeo = new THREE.BufferGeometry();
-    funkGeo.setAttribute("position", new THREE.BufferAttribute(funkPos, 3));
-    var funken = new THREE.Points(funkGeo, new THREE.PointsMaterial({ map: SCHEIN, color: hsl(THREE, LOOK.saeule + 6, 1, 0.65), size: 0.12 * LOOK.funken,
-      transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-    funken.frustumCulled = false;
-    scene.add(funken);
+    var funken = teilchen(ruhig ? 160 : 420, new THREE.Color(1.0, 0.62, 0.25), 0.11, 1);
+    var glitzer = teilchen(ruhig ? 120 : 300, new THREE.Color(0.8, 0.85, 1.0), 0.07, -0.45);
+    function teilchenZeichnen(T, dt) {
+      for (var k = 0; k < T.n; k++) {
+        var f = T.daten[k];
+        f.y += f.v * dt * (ruhig ? 0 : 1);
+        if (f.y > 10) { f.y -= 18; }
+        if (f.y < -8) { f.y += 18; }
+        var zz = kam.z + f.z;
+        if (zz > kam.z + 3) { f.z -= 70; zz -= 70; }
+        if (zz < kam.z - 70) { f.z += 70; zz += 70; }
+        T.pos[k * 3] = f.x + Math.sin(zeit * 0.7 + f.w) * 0.3;
+        T.pos[k * 3 + 1] = f.y;
+        T.pos[k * 3 + 2] = zz;
+      }
+      T.geo.attributes.position.needsUpdate = true;
+    }
 
-    /* ------------------------------------------------------------ Splitter (die Universen) */
+    /* ------------------------------------------------------------ Welten-Spiegel (die Universen) */
     var D_ALL = api.drawers;
     var N = D_ALL.length;
-    var splitterMat = kristallMaterial(0.75, new THREE.Color(0xffffff));
-    var splitter = new THREE.InstancedMesh(kristallForm(0.6), splitterMat, N);
-    splitter.frustumCulled = false;
-    var schein = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ map: SCHEIN, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), N);
-    schein.frustumCulled = false;
-    scene.add(schein);
-    scene.add(splitter);
+    var WELT_VS = [
+      "attribute float aEcke;",
+      "attribute float aRand;",
+      "attribute vec3 aFarbe;",
+      "attribute vec4 aDaten;",    // x = Saat, y = Maus darüber, z = Drehung der Ecken
+      "attribute vec4 aE1;",       // Radien der Ecken 0–3
+      "attribute vec4 aE2;",       // Radien der Ecken 4–6
+      "varying vec2 vP;",
+      "varying float vRand;",
+      "varying vec3 vFarbe;",
+      "varying vec4 vDaten;",
+      "varying vec3 vW;",
+      "varying vec3 vN;",
+      "void main() {",
+      "  vec2 p = vec2(0.0);",
+      "  if (aEcke >= 0.0) {",
+      "    float r = aEcke < 4.0 ? (aEcke < 2.0 ? (aEcke < 1.0 ? aE1.x : aE1.y) : (aEcke < 3.0 ? aE1.z : aE1.w))",
+      "                          : (aEcke < 6.0 ? (aEcke < 5.0 ? aE2.x : aE2.y) : aE2.z);",
+      "    float a = (aEcke + 0.5) / " + ECKEN.toFixed(1) + " * 6.2831853 + aDaten.z;",
+      "    p = vec2(cos(a) * 0.8, sin(a)) * r;",
+      "  }",
+      "  vP = p;",
+      "  vRand = aRand;",
+      "  vFarbe = aFarbe;",
+      "  vDaten = aDaten;",
+      "  vec4 w = modelMatrix * instanceMatrix * vec4(p, 0.0, 1.0);",
+      "  vW = w.xyz;",
+      "  vN = normalize(mat3(modelMatrix * instanceMatrix) * vec3(0.0, 0.0, 1.0));",
+      "  gl_Position = projectionMatrix * viewMatrix * w;",
+      "}"
+    ].join("\n");
+    var WELT_FS = [
+      GLSL,
+      "varying vec2 vP;",
+      "varying float vRand;",
+      "varying vec3 vFarbe;",
+      "varying vec4 vDaten;",
+      "varying vec3 vW;",
+      "varying vec3 vN;",
+      "void main() {",
+      "  vec3 c = bildDerWelt(vP, vFarbe, vDaten.x);",
+      "  vec3 N = normalize(vN);",
+      "  vec3 V = normalize(vW - uKam);",
+      "  if (dot(N, V) > 0.0) { N = -N; }",
+      "  vec3 R = reflect(V, N);",
+      "  float fres = pow(1.0 - max(0.0, dot(-V, N)), 3.0);",
+      "  c = c * (0.85 + 0.35 * vDaten.y) + umgebung(R) * (0.14 + 0.6 * fres);",
+      "  c += mix(uSaeule, vec3(1.0), 0.5) * pow(max(0.0, dot(R, normalize(vec3(0.0, 0.15, -1.0)))), 30.0) * 0.8;",
+      // ein Lichtstreif wandert langsam über das Glas
+      "  float glanz = 1.0 - smoothstep(0.0, 0.1, abs(fract(dot(vP, vec2(0.5, 0.35)) - uZeit * 0.09 + vDaten.x) - 0.5));",
+      "  c += vec3(0.75, 0.82, 1.0) * glanz * 0.2;",
+      // leuchtender Rand in der Farbe der Gruppe
+      "  float rand = 1.0 - smoothstep(0.0, 0.06, vRand);",
+      "  c = mix(c, vFarbe * 1.4 + vec3(0.2), rand * (0.6 + 0.5 * vDaten.y));",
+      "  c += vec3(1.0) * (1.0 - smoothstep(0.0, 0.03, vRand)) * (0.55 + 0.6 * vDaten.y);",
+      "  float d = length(vW - uKam);",
+      "  c = mix(c, uDunst, smoothstep(18.0, 95.0, d) * 0.85);",
+      "  gl_FragColor = vec4(c, 1.0);",
+      "}"
+    ].join("\n");
+    var weltGeo = (function () {
+      var pos = [], ecke = [], rand = [];
+      for (var i = 0; i < ECKEN; i++) {
+        pos.push(0, 0, 0, 0, 0, 0, 0, 0, 0);
+        ecke.push(-1, i, (i + 1) % ECKEN);
+        rand.push(1, 0, 0);
+      }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("aEcke", new THREE.Float32BufferAttribute(ecke, 1));
+      g.setAttribute("aRand", new THREE.Float32BufferAttribute(rand, 1));
+      g.setAttribute("aFarbe", new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3));
+      g.setAttribute("aDaten", new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4));
+      g.setAttribute("aE1", new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4));
+      g.setAttribute("aE2", new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4));
+      return g;
+    })();
+    var welten = new THREE.InstancedMesh(weltGeo, new THREE.ShaderMaterial({ uniforms: U, vertexShader: WELT_VS, fragmentShader: WELT_FS, side: THREE.DoubleSide }), N);
+    welten.frustumCulled = false;
+    scene.add(welten);
 
     // Abschnitte: Eingang (MUDE und Hauptuniversen), MUDE-Welten, dann die Gruppen
     var ORDNUNG = ["eingang", "eigen", "comics", "whatif", "mcuzweige", "spider", "serien", "filme", "spiele", "medien"];
@@ -246,35 +557,61 @@
       var s = D.kind === "mude" ? 2.6 : (D.district === "haupt" ? 2 + (D.G - 1500) / 1200 :
         (D.kind === "creator" || D.kind === "community" ? 1.45 + D.G / 3600 : 0.95 + (D.G - 560) / 1100));
       var prio = D.kind === "mude" ? 0 : (D.district === "haupt" ? 1 : (D.kind === "creator" ? 2 : (D.kind === "community" ? 3 : 4)));
-      return { D: D, i: i, sec: sec, prio: prio, s: s, y: AUGE - 0.6 + rnd() * 1.6, roll: (rnd() - 0.5) * 0.7,
+      // die Form des Spiegels: sieben Ecken, jede etwas anders weit draußen (bleibt konvex)
+      var radien = [];
+      for (var k = 0; k < ECKEN; k++) { radien.push(0.88 + rnd() * 0.24); }
+      return { D: D, i: i, sec: sec, prio: prio, s: s, y: AUGE - 0.4 + rnd() * 1.0, saat: rnd(), dreh: rnd() * TAU / ECKEN, radien: radien,
         x: 0, z: 0, tx: 0, tz: 0, seite: 1, sicht: 0, soll: 0, hover: 0, kaputt: 0, sx: -1, sy: -1, spx: 0, sd: 0 };
     });
-    E.forEach(function (e) {
-      e.col = hsl(THREE, e.D.hue, 0.85, 0.55); e.colH = hsl(THREE, e.D.hue, 0.9, 0.75);
-      e.glow = hsl(THREE, e.D.hue, 0.95, 0.4); e.glowH = hsl(THREE, e.D.hue, 0.95, 0.62);
-    });
+    (function () {
+      var fa = weltGeo.attributes.aFarbe.array, da = weltGeo.attributes.aDaten.array, e1 = weltGeo.attributes.aE1.array, e2 = weltGeo.attributes.aE2.array;
+      E.forEach(function (e) {
+        var c = new THREE.Color().setHSL(((e.D.hue % 360) + 360) % 360 / 360, 0.85, 0.58);
+        e.farbe = c;
+        fa[e.i * 3] = c.r; fa[e.i * 3 + 1] = c.g; fa[e.i * 3 + 2] = c.b;
+        da[e.i * 4] = e.saat; da[e.i * 4 + 1] = 0; da[e.i * 4 + 2] = e.dreh; da[e.i * 4 + 3] = 0;
+        e1[e.i * 4] = e.radien[0]; e1[e.i * 4 + 1] = e.radien[1]; e1[e.i * 4 + 2] = e.radien[2]; e1[e.i * 4 + 3] = e.radien[3];
+        e2[e.i * 4] = e.radien[4]; e2[e.i * 4 + 1] = e.radien[5]; e2[e.i * 4 + 2] = e.radien[6]; e2[e.i * 4 + 3] = 1;
+      });
+      weltGeo.attributes.aFarbe.needsUpdate = true;
+      weltGeo.attributes.aE1.needsUpdate = true;
+      weltGeo.attributes.aE2.needsUpdate = true;
+    })();
     var byD = new Map();
     E.forEach(function (e) { byD.set(e.D, e); });
-    E.sort(function (a, b) { return ORDNUNG.indexOf(a.sec) - ORDNUNG.indexOf(b.sec) || a.prio - b.prio || a.i - b.i; });
+    var reihe = E.slice().sort(function (a, b) { return ORDNUNG.indexOf(a.sec) - ORDNUNG.indexOf(b.sec) || a.prio - b.prio || a.i - b.i; });
 
-    var tore = [];          // Abschnitte: [{sec, z, name, hue}] – ihr Name schwebt über den Splittern
+    // Lage und Ausrichtung eines Welten-Spiegels (Mitte, Normale zur Schlucht hin, Größe)
+    function groesseVon(e) { return e.s * 0.75; }
+    function drehungVon(e) { return -e.seite * KIPP; }
+    function normaleVon(e) { var r = drehungVon(e); return [Math.sin(r), 0, Math.cos(r)]; }
+    function eckenVon(e) {           // die Ecken im Spiegel selbst (wie im Shader)
+      var out = [];
+      for (var k = 0; k < ECKEN; k++) {
+        var a = (k + 0.5) / ECKEN * TAU + e.dreh, r = e.radien[k];
+        out.push([Math.cos(a) * 0.8 * r, Math.sin(a) * r]);
+      }
+      return out;
+    }
+
+    var tore = [];          // Abschnitte: [{sec, z, name, hue}] – ihr Name schwebt über den Spiegeln
     var gangEnde = -20;
 
-    // Wohin jeder sichtbare Splitter gehört (Lücken schließen sich)
+    // Wohin jeder sichtbare Spiegel gehört (Lücken schließen sich)
     function ordnen(sofort) {
       tore = [];
       var z = -6, links = true;
       ORDNUNG.forEach(function (sec) {
-        var liste = E.filter(function (e) { return e.sec === sec && api.passes(e.D.obj); });
+        var liste = reihe.filter(function (e) { return e.sec === sec && api.passes(e.D.obj); });
         if (!liste.length) { return; }
         if (sec !== "eingang") { z -= 4; }
-        tore.push({ sec: sec, z: z + 2, name: NAMEN[sec] || sec, hue: FARBE[sec] || LOOK.saeule });
+        tore.push({ sec: sec, z: z + 2, name: NAMEN[sec] || sec, hue: FARBE[sec] || 44 });
         liste.forEach(function (e, k) {
           e.seite = links ? -1 : 1;
           links = !links;
           e.tx = e.seite * HALL;
           e.tz = z;
-          z -= k % 2 ? Math.max(2.8, e.s * 1.5) : 1.1;
+          z -= k % 2 ? Math.max(2.9, e.s * 1.55) : 1.1;
         });
         z -= 2;
       });
@@ -290,70 +627,267 @@
     var NS = 900;
     var streifPos = new Float32Array(NS * 6);
     var streifDaten = [];
-    for (var si = 0; si < NS; si++) {
-      var a = rnd() * TAU, r = 0.6 + rnd() * (HALL + 2);
-      streifDaten.push({ x: Math.cos(a) * r, y: AUGE + Math.sin(a) * r * 0.9, z: -rnd() * 60 });
+    for (var sti = 0; sti < NS; sti++) {
+      var sa = rnd() * TAU, sr = 0.6 + rnd() * (HALL + 2);
+      streifDaten.push({ x: Math.cos(sa) * sr, y: AUGE + Math.sin(sa) * sr * 0.9, z: -rnd() * 60 });
     }
     var streifGeo = new THREE.BufferGeometry();
     streifGeo.setAttribute("position", new THREE.BufferAttribute(streifPos, 3));
-    var streifMat = new THREE.LineBasicMaterial({ color: 0xffe8c8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    var streifMat = new THREE.LineBasicMaterial({ color: 0xffe8c8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     var streifen = new THREE.LineSegments(streifGeo, streifMat);
     streifen.frustumCulled = false;
     scene.add(streifen);
 
-    /* ------------------------------------------------------------ Scherben (Zerspringen) */
-    var NF = 150;
-    var triGeo = new THREE.BufferGeometry();
-    triGeo.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.4, 0, 0.55, -0.35, 0.05, 0, 0.7, -0.04, -0.5, -0.4, 0, 0, 0.7, -0.04, 0.05, 0.1, 0.18], 3));
-    triGeo.computeVertexNormals();
-    var scherbMat = kristallMaterial(0.9, new THREE.Color(0xffffff));
-    scherbMat.side = THREE.DoubleSide;
-    var scherben = new THREE.InstancedMesh(triGeo, scherbMat, NF);
-    scherben.frustumCulled = false;
-    scherben.visible = false;
-    scene.add(scherben);
-    var blitz = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: SCHEIN, color: 0xffffff, transparent: true, opacity: 0,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    scene.add(blitz);
-    var fliegen = [];
-    for (var fi = 0; fi < NF; fi++) { fliegen.push({}); }
-    var bruch = null;      // { e, t, dir: +1 auseinander / -1 zusammen }
+    /* ------------------------------------------------------------ Der Bruch eines Welten-Spiegels
+       Wie der Spiegel der Geschichte-Seite (js/geschichte-intro.js): Voronoi-Zellen um den
+       Aufprall – innen winzige Splitter, außen lange Scherben. Jede Scherbe ist ein flaches
+       Prisma: vorn das Bild der Welt, hinten Spiegelglas, dazwischen eine helle Kante. */
+    function schnitt(poly, nx, ny, c) {
+      var out = [];
+      for (var i = 0; i < poly.length; i++) {
+        var a = poly[i], b = poly[(i + 1) % poly.length];
+        var da = nx * a[0] + ny * a[1] - c, db = nx * b[0] + ny * b[1] - c;
+        if (da <= 0) { out.push(a); }
+        if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+          var t = da / (da - db);
+          out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+      }
+      return out;
+    }
+    function flaeche(p) {
+      var a = 0, cx = 0, cy = 0;
+      for (var i = 0; i < p.length; i++) {
+        var x0 = p[i][0], y0 = p[i][1], x1 = p[(i + 1) % p.length][0], y1 = p[(i + 1) % p.length][1], cr = x0 * y1 - x1 * y0;
+        a += cr; cx += (x0 + x1) * cr; cy += (y0 + y1) * cr;
+      }
+      a *= 0.5;
+      if (Math.abs(a) < 1e-7) { return { a: 0, x: p[0][0], y: p[0][1] }; }
+      return { a: Math.abs(a), x: cx / (6 * a), y: cy / (6 * a) };
+    }
+    function bruchMuster(umriss, ix, iy, ziel) {
+      var seeds = [];
+      function add(x, y) { if (Math.abs(x) < 1.2 && Math.abs(y) < 1.2) { seeds.push([x, y]); } }
+      for (var i = 0; i < Math.round(ziel * 0.16); i++) {
+        var a = rnd() * TAU, r = 0.02 + Math.pow(rnd(), 0.8) * 0.16;
+        add(ix + Math.cos(a) * r, iy + Math.sin(a) * r);
+      }
+      var sp = [], nSp = 8 + Math.floor(rnd() * 5);
+      for (var k = 0; k < nSp; k++) { sp.push(k / nSp * TAU + (rnd() - 0.5) * 0.45); }
+      var rr = 0.22;
+      for (var ring = 0; ring < 5; ring++) {
+        for (var j = 0; j < sp.length; j++) {
+          if (rnd() < 0.2) { continue; }
+          var a0 = sp[j], a1 = j + 1 < sp.length ? sp[j + 1] : sp[0] + TAU;
+          var am = a0 + (a1 - a0) * (0.35 + rnd() * 0.3), r2 = rr * (0.85 + rnd() * 0.3);
+          add(ix + Math.cos(am) * r2, iy + Math.sin(am) * r2);
+        }
+        rr *= 1.45 + rnd() * 0.3;
+      }
+      var rect = [[-1.2, -1.2], [1.2, -1.2], [1.2, 1.2], [-1.2, 1.2]], zellen = [];
+      seeds.forEach(function (s, i) {
+        var order = [];
+        seeds.forEach(function (o, j) { if (j !== i) { order.push([(o[0] - s[0]) * (o[0] - s[0]) + (o[1] - s[1]) * (o[1] - s[1]), j]); } });
+        order.sort(function (a, b) { return a[0] - b[0]; });
+        var poly = rect;
+        for (var q = 0; q < order.length && poly.length >= 3; q++) {
+          var o = seeds[order[q][1]], nx = o[0] - s[0], ny = o[1] - s[1];
+          poly = schnitt(poly, nx, ny, (nx * (o[0] + s[0]) + ny * (o[1] + s[1])) / 2);
+        }
+        // auf den Umriss des Spiegels zuschneiden
+        for (var u = 0; u < umriss.length && poly.length >= 3; u++) {
+          var A = umriss[u], B = umriss[(u + 1) % umriss.length];
+          var ex = B[0] - A[0], ey = B[1] - A[1];
+          poly = schnitt(poly, ey, -ex, ey * A[0] - ex * A[1]);
+        }
+        if (poly.length < 3) { return; }
+        var f = flaeche(poly);
+        if (f.a < 0.0006) { return; }
+        zellen.push({ poly: poly, cx: f.x, cy: f.y });
+      });
+      return zellen;
+    }
+    function scherbenGeo(z, ix, iy) {
+      var p = z.poly, n = p.length, cx = z.cx, cy = z.cy, hz = 0.02;
+      var pos = [], nor = [], ap = [], face = [], edge = [], dist = [];
+      function v(x, y, zz, nx, ny, nz, f, e) {
+        pos.push(x - cx, y - cy, zz); nor.push(nx, ny, nz); ap.push(x, y); face.push(f); edge.push(e);
+        dist.push(Math.hypot(x - ix, y - iy));
+      }
+      for (var i = 0; i < n; i++) {
+        var a = p[i], b = p[(i + 1) % n];
+        var ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1;
+        var h = Math.abs((a[0] - cx) * ey - (a[1] - cy) * ex) / el;   // Abstand Mitte – Kante (für die Risslinie)
+        v(cx, cy, hz, 0, 0, 1, 0, h); v(a[0], a[1], hz, 0, 0, 1, 0, 0); v(b[0], b[1], hz, 0, 0, 1, 0, 0);
+        v(cx, cy, -hz, 0, 0, -1, 1, h); v(b[0], b[1], -hz, 0, 0, -1, 1, 0); v(a[0], a[1], -hz, 0, 0, -1, 1, 0);
+        var nx = ey / el, ny = -ex / el;
+        v(a[0], a[1], hz, nx, ny, 0, 2, 0); v(a[0], a[1], -hz, nx, ny, 0, 2, 0); v(b[0], b[1], hz, nx, ny, 0, 2, 0);
+        v(b[0], b[1], hz, nx, ny, 0, 2, 0); v(a[0], a[1], -hz, nx, ny, 0, 2, 0); v(b[0], b[1], -hz, nx, ny, 0, 2, 0);
+      }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+      g.setAttribute("aP", new THREE.Float32BufferAttribute(ap, 2));
+      g.setAttribute("aFace", new THREE.Float32BufferAttribute(face, 1));
+      g.setAttribute("aEdge", new THREE.Float32BufferAttribute(edge, 1));
+      g.setAttribute("aD", new THREE.Float32BufferAttribute(dist, 1));
+      return g;
+    }
+    var BRUCH_U = Object.assign({}, U, {
+      uFarbe: { value: new THREE.Vector3(1, 1, 1) }, uSaat: { value: 0 }, uRiss: { value: 0 }, uAlpha: { value: 1 }, uBlitz: { value: 0 }
+    });
+    var bruchMat = new THREE.ShaderMaterial({
+      uniforms: BRUCH_U,
+      vertexShader: [
+        "attribute vec2 aP;",
+        "attribute float aFace;",
+        "attribute float aEdge;",
+        "attribute float aD;",
+        "varying vec2 vP;",
+        "varying float vFace;",
+        "varying float vEdge;",
+        "varying float vD;",
+        "varying vec3 vW;",
+        "varying vec3 vN;",
+        "void main() {",
+        "  vP = aP; vFace = aFace; vEdge = aEdge; vD = aD;",
+        "  vec4 w = modelMatrix * vec4(position, 1.0);",
+        "  vW = w.xyz;",
+        "  vN = normalize(mat3(modelMatrix) * normal);",
+        "  gl_Position = projectionMatrix * viewMatrix * w;",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        GLSL,
+        "uniform vec3 uFarbe;",
+        "uniform float uSaat;",
+        "uniform float uRiss;",
+        "uniform float uAlpha;",
+        "uniform float uBlitz;",
+        "varying vec2 vP;",
+        "varying float vFace;",
+        "varying float vEdge;",
+        "varying float vD;",
+        "varying vec3 vW;",
+        "varying vec3 vN;",
+        "void main() {",
+        "  vec3 N = normalize(vN);",
+        "  vec3 V = normalize(vW - uKam);",
+        "  if (dot(N, V) > 0.0) { N = -N; }",
+        "  vec3 R = reflect(V, N);",
+        "  float fres = pow(1.0 - max(0.0, dot(-V, N)), 2.5);",
+        "  vec3 c;",
+        "  if (vFace < 0.5) {",
+        "    c = bildDerWelt(vP, uFarbe, uSaat) + umgebung(R) * (0.1 + 0.6 * fres);",
+        "  } else if (vFace < 1.5) {",
+        "    c = mix(uF0, uF2, 0.5) * 0.35 + umgebung(R) * (0.45 + 0.55 * fres);",
+        "  } else {",
+        "    c = vec3(0.78, 0.86, 1.0) * (0.9 + fres);",
+        "  }",
+        // der Riss: eine helle Linie an der Kante, sobald er hier angekommen ist
+        "  float da = step(vD, uRiss) * step(vFace, 1.5);",
+        "  float riss = (1.0 - smoothstep(0.0, 0.006 + fwidth(vEdge) * 1.2, vEdge)) * da;",
+        "  float schein = (1.0 - smoothstep(0.0, 0.05, vEdge)) * da;",
+        "  c += vec3(1.0, 0.97, 0.92) * riss * 1.6 + mix(uFarbe, vec3(0.75, 0.85, 1.0), 0.5) * schein * 0.35;",
+        "  c += vec3(0.85, 0.9, 1.0) * uBlitz * (0.3 + fres);",
+        "  gl_FragColor = vec4(c, uAlpha);",
+        "}"
+      ].join("\n"),
+      transparent: true, side: THREE.DoubleSide,
+      extensions: { derivatives: true }
+    });
+    // Das Licht der Welt hinter dem Spiegel: scheint durch die Risse und füllt am Ende das Bild
+    var weltLicht = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+      uniforms: { uFarbe: BRUCH_U.uFarbe, uLicht: { value: 0 }, uZeit: U.uZeit },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: [
+        "uniform vec3 uFarbe;",
+        "uniform float uLicht;",
+        "uniform float uZeit;",
+        "varying vec2 vUv;",
+        "void main() {",
+        "  vec2 p = (vUv - 0.5) * 2.0;",
+        "  float r = length(p);",
+        "  float kern = exp(-r * r * 9.0);",
+        "  float wolke = 0.5 + 0.5 * sin(p.x * 6.0 + uZeit * 0.5 + sin(p.y * 5.0) * 1.3) * sin(p.y * 4.5 - uZeit * 0.35 + sin(p.x * 3.0));",
+        "  vec2 g = floor(p * 110.0);",
+        "  float st = step(0.94, fract(sin(dot(g, vec2(12.9898, 78.233))) * 43758.5453)) * (1.0 - smoothstep(0.0, 0.3, length(fract(p * 110.0) - 0.5)));",
+        "  vec3 tief = mix(vec3(0.02, 0.03, 0.09), uFarbe * 0.42, 0.25 + 0.75 * wolke);",
+        "  vec3 c = tief + uFarbe * wolke * wolke * 0.35 + mix(uFarbe, vec3(1.0, 0.97, 0.92), 0.5) * kern * 0.55 + vec3(1.0) * st * 0.9;",
+        // deckend: dahinter liegt die neue Welt, nicht mehr die Wand
+        "  gl_FragColor = vec4(c * (0.7 + 0.25 * uLicht), clamp(uLicht, 0.0, 1.0) * smoothstep(1.0, 0.72, r));",
+        "}"
+      ].join("\n"),
+      transparent: true, depthWrite: false
+    }));
+    weltLicht.visible = false;
+    scene.add(weltLicht);
+    var bruchGruppe = new THREE.Group();
+    scene.add(bruchGruppe);
+    var bruch = null;      // { e, t, scherben: [...] }
 
     function bruchStart(e, dir) {
-      var col = e.col;
-      fliegen.forEach(function (f, k) {
-        f.u = (rnd() - 0.5) * 0.9 * e.s; f.v = (rnd() - 0.5) * 1.6 * e.s;
-        f.vn = 0.8 + rnd() * 4.2; f.vu = (rnd() - 0.5) * 6; f.vv = (rnd() - 0.4) * 5;
-        f.ax = rnd() * TAU; f.ay = rnd() * TAU; f.sx = (rnd() - 0.5) * 14; f.sy = (rnd() - 0.5) * 14;
-        f.g = 0.06 + Math.pow(rnd(), 2) * 0.32;
-        var c = rnd() < 0.18 ? new THREE.Color(0xffffff) : col.clone().offsetHSL((rnd() - 0.5) * 0.06, 0, (rnd() - 0.3) * 0.3);
-        scherben.setColorAt(k, c);
+      bruchEnde();
+      var umriss = eckenVon(e);
+      var ix = (rnd() - 0.5) * 0.12, iy = (rnd() - 0.5) * 0.12;
+      var zellen = bruchMuster(umriss, ix, iy, ruhig ? 26 : 46);
+      var maxD = 0.3;
+      zellen.forEach(function (z) { maxD = Math.max(maxD, Math.hypot(z.cx - ix, z.cy - iy)); });
+      var scherben = zellen.map(function (z) {
+        var mesh = new THREE.Mesh(scherbenGeo(z, ix, iy), bruchMat);
+        mesh.frustumCulled = false;
+        bruchGruppe.add(mesh);
+        var d = Math.hypot(z.cx - ix, z.cy - iy), dn = d / maxD;
+        var u = rnd() * 2 - 1, th = rnd() * TAU, rr = Math.sqrt(1 - u * u);
+        return {
+          mesh: mesh, cx: z.cx, cy: z.cy, dn: dn,
+          los: 0.3 + dn * 0.2 + rnd() * 0.05,                     // innen zuerst: dort öffnet sich das Loch
+          ux: (z.cx - ix) / (d || 1), uy: (z.cy - iy) / (d || 1),
+          weit: 0.8 + rnd() * 2.2 + dn * 1.2,
+          vor: 1.5 + rnd() * 4.5 - dn * 1.2,                       // auf die Kamera zu
+          achse: new THREE.Vector3(rr * Math.cos(th), rr * Math.sin(th), u),
+          dreh: (rnd() < 0.5 ? -1 : 1) * (2.5 + rnd() * 7)
+        };
       });
-      scherben.instanceColor.needsUpdate = true;
-      bruch = { e: e, t: dir > 0 ? 0 : 1, dir: dir };
-      scherben.visible = true;
+      bruchGruppe.position.set(e.tx, e.y, e.tz);
+      bruchGruppe.rotation.set(0, drehungVon(e), 0);
+      bruchGruppe.scale.setScalar(groesseVon(e));
+      bruchGruppe.updateMatrixWorld(true);
+      BRUCH_U.uFarbe.value.set(e.farbe.r, e.farbe.g, e.farbe.b);
+      BRUCH_U.uSaat.value = e.saat;
+      bruch = { e: e, t: dir > 0 ? 0 : 1, dir: dir, scherben: scherben, maxD: maxD };
       var K = window.MudeKlang;
-      if (dir > 0 && K && K.bereit && K.bereit()) { K.klirr(1.1); }
-      if (dir < 0 && K && K.bereit && K.bereit()) { K.klirr(0.35); }
+      if (K && K.bereit && K.bereit()) { K.klirr(dir > 0 ? 1.15 : 0.4); }
     }
+    function bruchEnde() {
+      if (!bruch) { return; }
+      bruch.scherben.forEach(function (s) { bruchGruppe.remove(s.mesh); s.mesh.geometry.dispose(); });
+      bruch = null;
+      weltLicht.visible = false;
+    }
+    var qTmp = new THREE.Quaternion();
     function bruchZeichnen() {
-      if (!bruch) { scherben.visible = false; blitz.material.opacity = 0; return; }
-      var e = bruch.e, t = ease(bruch.t), n = -e.seite;   // n zeigt in die Schlucht
-      fliegen.forEach(function (f, k) {
-        dummy.position.set(e.x + n * (0.1 + f.vn * t), e.y + f.v + f.vv * t - 2.4 * t * t, e.z + f.u + f.vu * t);
-        dummy.rotation.set(f.ax + f.sx * t, f.ay + f.sy * t, 0);
-        dummy.scale.setScalar(f.g * e.s * (1 - t * 0.25));
-        dummy.updateMatrix();
-        scherben.setMatrixAt(k, dummy.matrix);
+      if (!bruch) { weltLicht.visible = false; return; }
+      var t = bruch.t, e = bruch.e;
+      // 1. Risse laufen vom Aufprall nach außen, 2. die Scherben lösen sich, 3. sie fliegen auf einen zu
+      BRUCH_U.uRiss.value = bruch.maxD * 1.15 * sstep(0.0, 0.3, t);
+      BRUCH_U.uBlitz.value = Math.sin(Math.PI * clamp((t - 0.28) / 0.35, 0, 1)) * 0.5;
+      BRUCH_U.uAlpha.value = 1 - sstep(0.8, 1, t);
+      bruch.scherben.forEach(function (s) {
+        var p = clamp((t - s.los) / (1 - s.los), 0, 1), k = p * p;
+        var spalt = sstep(0.22, 0.42, t) * 0.03;
+        s.mesh.position.set(s.cx + s.ux * (spalt + k * s.weit), s.cy + s.uy * (spalt + k * s.weit) - k * k * 0.8, k * s.vor);
+        qTmp.setFromAxisAngle(s.achse, k * s.dreh + sstep(0.25, 0.45, t) * 0.12);
+        s.mesh.quaternion.copy(qTmp);
       });
-      scherben.instanceMatrix.needsUpdate = true;
-      scherbMat.opacity = 1 - t * 0.8;
-      // ein Lichtblitz in der Mitte des Splitters
-      blitz.position.set(e.x + n * 0.3, e.y, e.z);
-      blitz.lookAt(camera.position);
-      blitz.scale.setScalar(e.s * (1.5 + t * 7));
-      blitz.material.opacity = Math.sin(Math.PI * clamp(t * 1.4, 0, 1)) * 0.95;
-      blitz.material.color.copy(e.colH).lerp(new THREE.Color(0xffffff), 0.6);
+      // das Licht der Welt hinter dem Spiegel
+      weltLicht.visible = true;
+      // es liegt zwischen Spiegel und Wand, gleichlaufend zur Wand – die Kamera fliegt bis kurz davor
+      var gr = groesseVon(e) * (2.6 + sstep(0.35, 1, t) * 6);
+      weltLicht.position.set(e.seite * (HALL + 0.5), e.y, e.tz);
+      weltLicht.rotation.set(0, -e.seite * Math.PI / 2, 0);
+      weltLicht.scale.set(gr, gr, 1);
+      weltLicht.material.uniforms.uLicht.value = sstep(0.12, 0.55, t) * 1.05 + sstep(0.82, 1, t) * 0.7;
     }
 
     /* ------------------------------------------------------------ Kamera und Zustand */
@@ -369,62 +903,34 @@
       camera.position.set(kam.x, kam.y, kam.z);
       camera.lookAt(kam.x + dir.x, kam.y + dir.y, kam.z + dir.z);
       if (Math.abs(camera.fov - kam.fov) > 0.01) { camera.fov = kam.fov; camera.updateProjectionMatrix(); }
-      lampe.position.set(kam.x + dir.x * 1.5, kam.y + 1.2, kam.z + dir.z * 1.5);
-      // Säule, ihr Schein und ihr Licht bleiben immer weit vorn in der Mitte
-      saeule.position.set(0, 0, kam.z - 75);
-      saeulenSchein.position.set(0, 0, kam.z - 74);
-      saeulenLicht.position.set(0, 3, kam.z - 60);
-      saeulenLicht.target.position.set(0, 0, kam.z + 10);
-      farbLichter[0].position.set(-HALL - 2, 5, kam.z - 14);
-      farbLichter[1].position.set(HALL + 2, -4, kam.z - 22);
+      U.uKam.value.set(kam.x, kam.y, kam.z);
+      // Wände, Säule: wandern mit der Kamera (das Muster der Wand steht trotzdem fest in der Welt)
+      waende[0].position.z = kam.z;
+      waende[1].position.z = kam.z;
+      saeule.position.set(0, AUGE, kam.z - SAEULE_WEIT);
     }
 
-    function splitterSetzen(dt) {
-      var o = dummy, c = new THREE.Color();
-      E.forEach(function (e, k) {
+    function weltenSetzen(dt) {
+      var da = weltGeo.attributes.aDaten.array;
+      reihe.forEach(function (e) {
+        var k = e.i;
         var ziel = e.soll * (bruch && bruch.e === e ? 0 : 1) * (e.kaputt ? 0 : 1);
         e.sicht = ruhig ? ziel : clamp(e.sicht + (ziel > e.sicht ? 1 : -1) * dt * 3, Math.min(e.sicht, ziel), Math.max(e.sicht, ziel));
         if (e.sicht === 0 && ziel === 0) { e.x = e.tx; e.z = e.tz; }
         e.x = lerp(e.x, e.tx, ruhig ? 1 : 1 - Math.exp(-dt * 4));
         e.z = lerp(e.z, e.tz, ruhig ? 1 : 1 - Math.exp(-dt * 4));
         e.hover = lerp(e.hover, hoverE === e ? 1 : 0, 1 - Math.exp(-dt * 10));
-        var sc = e.s * e.sicht * (1 + e.hover * 0.12);
+        var sc = groesseVon(e) * e.sicht * (1 + e.hover * 0.07);
         var wipp = ruhig ? 0 : Math.sin(zeit * 0.8 + e.i) * 0.05;
-        o.position.set(e.x, e.y + wipp, e.z);
-        o.rotation.set(0, (e.seite < 0 ? Math.PI / 2 : -Math.PI / 2) + (ruhig ? 0 : zeit * 0.15 + e.i), e.roll);
-        o.scale.set(Math.max(0.0001, sc * 0.55), Math.max(0.0001, sc * 0.62), Math.max(0.0001, sc * 0.55));
-        o.updateMatrix();
-        splitter.setMatrixAt(k, o.matrix);
-        c.copy(e.col).lerp(e.colH, e.hover);
-        splitter.setColorAt(k, c);
-        // der Schein dahinter
-        o.position.set(e.x + e.seite * 0.25, e.y, e.z);
-        o.rotation.set(0, e.seite < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
-        o.scale.setScalar(Math.max(0.0001, sc * (3.4 + e.hover * 1.2)));
-        o.updateMatrix();
-        schein.setMatrixAt(k, o.matrix);
-        c.copy(e.glow).lerp(e.glowH, e.hover);
-        schein.setColorAt(k, c);
+        dummy.position.set(e.x, e.y + wipp, e.z);
+        dummy.rotation.set(0, drehungVon(e) + (ruhig ? 0 : Math.sin(zeit * 0.3 + e.i) * 0.04), 0);
+        dummy.scale.setScalar(Math.max(0.0001, sc));
+        dummy.updateMatrix();
+        welten.setMatrixAt(k, dummy.matrix);
+        da[k * 4 + 1] = e.hover;
       });
-      splitter.instanceMatrix.needsUpdate = true;
-      splitter.instanceColor.needsUpdate = true;
-      schein.instanceMatrix.needsUpdate = true;
-      schein.instanceColor.needsUpdate = true;
-    }
-
-    function funkenZeichnen(dt) {
-      for (var k = 0; k < NFU; k++) {
-        var f = funkDaten[k];
-        f.y += f.v * dt * (ruhig ? 0 : 1);
-        if (f.y > 10) { f.y -= 18; }
-        var zz = kam.z + f.z;
-        if (zz > kam.z + 3) { f.z -= 70; zz -= 70; }
-        if (zz < kam.z - 70) { f.z += 70; zz += 70; }
-        funkPos[k * 3] = f.x + Math.sin(zeit * 0.7 + f.w) * 0.3;
-        funkPos[k * 3 + 1] = f.y;
-        funkPos[k * 3 + 2] = zz;
-      }
-      funkGeo.attributes.position.needsUpdate = true;
+      welten.instanceMatrix.needsUpdate = true;
+      weltGeo.attributes.aDaten.needsUpdate = true;
     }
 
     function streifenZeichnen(staerke, tempo) {
@@ -459,7 +965,7 @@
       if (!ablauf) { return; }
       var st = ablauf.stuecke[ablauf.i];
       ablauf.t += dt / (ruhig ? 0.001 : st.dauer);
-      var k = st.lin ? clamp(ablauf.t, 0, 1) : ease(ablauf.t);
+      var k = st.lin ? clamp(ablauf.t, 0, 1) : (st.rein ? Math.pow(clamp(ablauf.t, 0, 1), 2.2) : ease(ablauf.t));
       ["x", "y", "z", "gier", "nick", "fov"].forEach(function (p) { kam[p] = lerp(st.von[p], st.bis[p], k); });
       if (st.jede) { st.jede(clamp(ablauf.t, 0, 1)); }
       if (ablauf.t >= 1) {
@@ -472,7 +978,13 @@
 
     var sprungTempo = 0, sprungStaerke = 0;
 
-    // Hypersprung zu einer Schublade – und hinein
+    // Wo die Kamera vor einem Welten-Spiegel steht: auf seiner Normalen, so weit weg, dass er gut drei Viertel des Bildes füllt
+    function vorDem(e, faktor) {
+      var n = normaleVon(e), weit = groesseVon(e) / Math.tan(FOV * Math.PI / 360) / 0.78 * (faktor || 1);
+      return { x: e.tx + n[0] * weit, y: e.y, z: e.tz + n[2] * weit, gier: e.seite * KIPP, nick: 0, fov: FOV };
+    }
+
+    // Hypersprung zu einer Schublade – und durch ihren Spiegel hindurch
     function springe(D, dann) {
       var e = byD.get(D);
       if (!e) { if (dann) { dann(); } return; }
@@ -482,25 +994,27 @@
       modus = "sprung";
       aktiv = e;
       hoverE = null;
-      var weit = Math.abs(kam.z - e.tz);
-      var gierZiel = e.seite < 0 ? -Math.PI / 2 : Math.PI / 2;
+      var ziel = vorDem(e, 1.05), nah = vorDem(e, 0.9), n = normaleVon(e);
+      var weit = Math.abs(kam.z - ziel.z);
       var K = window.MudeKlang;
       if (weit > 6 && K && K.bereit && K.bereit() && K.sprung) { K.sprung(clamp(weit / 80, 0.4, 1.3)); }
       fahrt([
         { dauer: 0.35, bis: { x: 0, y: AUGE, gier: 0, nick: 0 } },
-        { dauer: clamp(0.5 + weit / 140, 0.55, 1.5), bis: { z: e.tz, fov: FOV }, jede: function (t) {
+        { dauer: clamp(0.5 + weit / 140, 0.55, 1.5), bis: { z: ziel.z + 1.5, fov: FOV }, jede: function (t) {
           sprungStaerke = Math.sin(Math.PI * t);
           sprungTempo = weit > 6 ? sprungStaerke * 90 : 0;
           kam.fov = FOV + sprungStaerke * (weit > 6 ? 22 : 4);
         } },
-        { dauer: 0.55, bis: { gier: gierZiel, fov: FOV }, jede: function () { sprungStaerke = 0; sprungTempo = 0; } },
-        { dauer: 0.65, bis: { x: e.tx - e.seite * (1.3 + e.s * 0.5), y: e.y } },
-        { dauer: 0.7, bis: { x: e.tx - e.seite * (0.6 + e.s * 0.3) }, jede: function (t) {
+        { dauer: 0.55, bis: { gier: ziel.gier, fov: FOV }, jede: function () { sprungStaerke = 0; sprungTempo = 0; } },
+        { dauer: 0.7, bis: { x: ziel.x, y: ziel.y, z: ziel.z } },
+        { dauer: 0.45, bis: { x: nah.x, z: nah.z } },
+        // der Bruch: Risse, Scherben lösen sich und fliegen vorbei, die Kamera fliegt durch das Loch
+        { dauer: 1.7, rein: true, bis: { x: e.seite * (HALL + 0.12), z: e.tz, gier: e.seite * Math.PI / 2, fov: FOV + 14 }, jede: function (t) {
           if (!bruch) { bruchStart(e, 1); }
           bruch.t = t;
         } }
       ], function () {
-        bruch = null;
+        bruchEnde();
         e.kaputt = 1;
         modus = "schublade";
         sichtbar(false);
@@ -509,15 +1023,15 @@
     }
 
     var aktiv = null;
-    // Kamera steht vor dem (zersprungenen) Splitter, ohne Fahrt
+    // Kamera steht vor dem (zersprungenen) Spiegel, ohne Fahrt
     function vorSplitter(e) {
       if (!e) { return; }
-      kam.x = e.tx - e.seite * (0.6 + e.s * 0.3); kam.y = e.y; kam.z = e.tz;
-      kam.gier = e.seite < 0 ? -Math.PI / 2 : Math.PI / 2; kam.nick = 0; kam.fov = FOV;
+      var v = vorDem(e, 0.6);
+      kam.x = v.x; kam.y = v.y; kam.z = v.z; kam.gier = v.gier; kam.nick = 0; kam.fov = FOV;
       e.x = e.tx; e.z = e.tz;
     }
 
-    // Aus der Schublade zurück in die Schlucht: Scherben setzen sich zusammen, Kamera tritt zurück
+    // Aus der Schublade zurück in die Schlucht: die Scherben setzen sich zusammen, die Kamera tritt zurück
     function zurueck(D) {
       var e = byD.get(D) || aktiv;
       sichtbar(true);
@@ -526,14 +1040,15 @@
       modus = "zurueck";
       e.kaputt = 0;
       bruchStart(e, -1);
+      var weg = vorDem(e, 1.25);
       fahrt([
-        { dauer: 0.7, bis: { x: e.tx - e.seite * (1.8 + e.s * 0.5) }, jede: function (t) { if (bruch) { bruch.t = 1 - t; } },
-          dann: function () { bruch = null; } },
-        { dauer: 0.7, bis: { x: 0, y: AUGE, gier: e.seite * 0.35, nick: 0 } }
+        { dauer: 0.9, bis: { x: weg.x, z: weg.z }, jede: function (t) { if (bruch) { bruch.t = 0.62 * (1 - t); } },
+          dann: function () { bruchEnde(); e.sicht = 1; } },     // wieder ganz – ohne Aufblenden
+        { dauer: 0.7, bis: { x: 0, y: AUGE, z: weg.z + 1, gier: e.seite * 0.35, nick: 0 } }
       ], function () { modus = "gang"; aktiv = null; });
     }
 
-    // Seite lädt mit offener Schublade (#erde=616): gleich drin, Schlucht dahinter vorbereitet
+    // Seite lädt mit offener Schublade (#erde=616): gleich drin, die Schlucht dahinter vorbereitet
     function setzeSchublade(D) {
       var e = byD.get(D);
       if (!e) { return; }
@@ -576,8 +1091,8 @@
       kam.v -= ky * dt * 40;
     }
 
-    // Treffer: über die Lage auf dem Bildschirm (Splitter und sein Schild darunter) –
-    // so zählt jeder Klick, auch am Rand eines Splitters.
+    // Treffer: über die Lage auf dem Bildschirm (Spiegel und sein Schild darunter) –
+    // so zählt jeder Klick, auch am Rand eines Spiegels.
     function pick(px, py) {
       if (modus !== "gang" || !W) { hoverE = null; return null; }
       var best = null, bestS = Infinity;
@@ -585,7 +1100,7 @@
         if (e.sicht < 0.5 || e.kaputt || e.sx < 0) { return; }
         var r = Math.max(18, e.spx * 0.8);
         var dx = px - e.sx, dy = py - e.sy, d = Math.hypot(dx, dy * 0.7);
-        var aufSchild = Math.abs(dx) < Math.max(70, e.spx) && dy > 0 && dy < e.spx * 0.75 + 46;
+        var aufSchild = Math.abs(dx) < Math.max(70, e.spx) && dy > 0 && dy < e.spx * 0.85 + 46;
         if (d < r || aufSchild) {
           var sc = e.sd + (aufSchild && d >= r ? 2 : 0);
           if (sc < bestS) { bestS = sc; best = e; }
@@ -605,7 +1120,7 @@
       if (modus === "schublade") { return; }
       var f = H / (2 * Math.tan(camera.fov * Math.PI / 360));
       E.forEach(function (e) {
-        if (e.sicht < 0.3 || e.kaputt) { return; }
+        if (e.sicht < 0.3 || e.kaputt || (bruch && bruch.e === e)) { return; }
         v3.set(e.x, e.y, e.z);
         var rel = v3.clone().sub(camera.position), d = rel.length();
         if (d > 50 || rel.dot(dir) < 0.3) { return; }
@@ -613,7 +1128,7 @@
         if (v3.z > 1) { return; }
         var px = e.s / d * f;
         e.sx = (v3.x + 1) / 2 * W; e.sy = (1 - v3.y) / 2 * H; e.spx = px; e.sd = d;
-        schilder.splitter.push({ D: e.D, x: e.sx, y: e.sy + px * 0.72, px: px, d: d, a: e.sicht * clamp((50 - d) / 12, 0, 1) });
+        schilder.splitter.push({ D: e.D, x: e.sx, y: e.sy + px * 0.8, px: px, d: d, a: e.sicht * clamp((50 - d) / 12, 0, 1) });
       });
       schilder.splitter.sort(function (a, b) { return a.d - b.d; });
       tore.forEach(function (t) {
@@ -653,9 +1168,11 @@
         if (kam.z <= gangEnde || kam.z >= 4) { kam.v = 0; }
       }
       blick();
-      saeule.material.uniforms.uZeit.value = zeit;
-      splitterSetzen(dt);
-      funkenZeichnen(dt);
+      U.uZeit.value = zeit;
+      weltenSetzen(dt);
+      felderSetzen(dt);
+      teilchenZeichnen(funken, dt);
+      teilchenZeichnen(glitzer, dt);
       bruchZeichnen();
       streifenZeichnen(sprungStaerke, sprungTempo);
       renderer.render(scene, camera);
@@ -666,15 +1183,15 @@
       if (st.echt && mess > 22 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); groesse(W, H); mess = 0; }
     }
 
-    // In der Schlucht schwebt leise ein Klangteppich (nur wenn der Ton an ist)
-    var summt = false;
-    function hummen() {
+    // Im Gang klingt leise der Weltraum (Planetentöne, Glasklingen – kein Dröhnen), nur wenn der Ton an ist
+    var klingt = false;
+    function klangraum() {
       var K = window.MudeKlang;
       if (!K) { return; }
       var soll = modus !== "schublade" && K.bereit();
-      if (soll !== summt) { summt = soll; K.brummen(soll); }
+      if (soll !== klingt) { klingt = soll; (K.schweben || K.brummen)(soll); }
     }
-    window.setInterval(hummen, 500);
+    window.setInterval(klangraum, 500);
 
     renderer.domElement.addEventListener("webglcontextlost", function (ev) {
       ev.preventDefault();
@@ -684,7 +1201,7 @@
     });
     if (window.MudeKlang) {
       window.MudeKlang.knopf(document.getElementById("mv-klang"));
-      window.MudeKlang.wechsel.push(function () { summt = false; });
+      window.MudeKlang.wechsel.push(function () { klingt = false; });
     }
 
     ordnen(true);
@@ -712,7 +1229,10 @@
         return best ? best.name : "Eingang";
       },
       // zum Ausprobieren in der Konsole: MUDE_MV.spiegel.zustand()
-      zustand: function () { return { modus: modus, kamera: Object.assign({}, kam), msProBild: +mess.toFixed(2), dpr: dpr, gangEnde: gangEnde, look: LOOK }; }
+      zustand: function () {
+        return { modus: modus, kamera: Object.assign({}, kam), msProBild: +mess.toFixed(2), dpr: dpr, gangEnde: gangEnde, look: LOOK,
+          bruch: bruch ? +bruch.t.toFixed(3) : null };
+      }
     };
     document.body.classList.add("mv-gl-an");
     return schicht;

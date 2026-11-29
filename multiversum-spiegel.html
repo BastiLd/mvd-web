@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Multiversum – MUDE (Marvel Universe Deutsch)</title>
-<meta name="description" content="Die Spiegelwand des Multiversums: Hunderte Marvel-Welten als Kristallfacetten. Zoom hinein, die Wand zerbricht – dahinter liegt eine Schlucht aus Licht, Splittern und Welten.">
+<meta name="description" content="Die Spiegelwand des Multiversums: eine Schlucht aus zerbrochenem Spiegel, jede Marvel-Welt ein Spiegel darin. Flieg hinein – der Spiegel zerbricht, und du landest bei ihrer Erde.">
 <meta name="theme-color" content="#05030f">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MUDE">
 <meta property="og:title" content="Multiversum – MUDE">
-<meta property="og:description" content="Die Spiegelwand des Multiversums: Hunderte Marvel-Welten als Kristallfacetten – zoom hinein, und die Wand zerbricht.">
+<meta property="og:description" content="Die Spiegelwand des Multiversums: jede Marvel-Welt ein Spiegel – flieg hinein, und er zerbricht.">
 <meta property="og:url" content="https://bastild.github.io/mvd-web/multiversum-spiegel.html">
 <meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -90,6 +90,7 @@
        (multiversum.html). Ohne WebGL zeigt diese Seite ruhig die Karte. -->
   <main class="mv" id="mv">
     <h1 class="sr-only">Das MUDE-Multiversum – die Spiegelwand</h1>
+    <canvas class="mv__himmel" id="mv-himmel" aria-hidden="true"></canvas>
     <canvas class="mv__gl" id="mv-gl" aria-hidden="true"></canvas>
     <canvas class="mv__canvas" id="mv-canvas" tabindex="0"
             aria-label="Spiegel-Gang des MUDE-Multiversums. Pfeil links und rechts schaut sich um, Pfeil hoch und runter geht vor und zurück. Jeder Splitter ist ein Universum."></canvas>
@@ -179,6 +180,8 @@
           onerror="document.documentElement.classList.add('no-three')"></script>
   <script defer src="js/mude-klang.js"></script>
   <script defer src="js/multiversum-spiegel.js"></script>
+  <script defer src="js/mv-kosmos.shader.js"></script>
+  <script defer src="js/webgl-huelle.js"></script>
   <script defer src="js/multiversum.js"></script>
   <script defer src="js/geburtstag.js"></script>
 </body>
