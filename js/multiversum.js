@@ -1038,10 +1038,30 @@
     ["haupt", "Hauptuniversen", "Die sechs großen Marvel-Welten: Comics, MCU, Ultimate …"],
     ["alle", "Alle Erden anzeigen", "Alle echten Marvel-Erden aus Comics, Filmen, Serien und Spielen"],
     ["mude", "MUDE-Projekt", "Alles, was MUDE selbst erfunden hat: Erde-31081939, Geschichte, Creator, Community"],
-    ["unlogisch", "Unlogisches ausblenden", "Zufallswelten, Witz-/Meta-Welten und ungeprüfte Einträge verstecken"]
+    ["unlogisch", "Unlogisches ausblenden", "Nur logische Welten: blendet Gag-, Kids- und abgedrehte Welten aus (dazu Zufallswelten und ungeprüfte Einträge)"]
   ];
   var SWITCH_DEFAULT = { haupt: true, alle: false, mude: true, unlogisch: true };
-  var filter = { kat: {}, status: {}, grad: {}, q: "", sort: "nah", haupt: true, alle: false, mude: true, unlogisch: true };
+
+  /* Feinfilter: Gruppen mit Untergruppen. Eine Gruppe lässt sich ganz aus- und
+     einschalten oder aufklappen und Stück für Stück wählen. Die ersten acht
+     betreffen die Erden (Schubladen), die letzten zwei das, was in einer
+     Schublade liegt. Die Untergruppe jeder Erde steht in den Daten („unter“). */
+  var FEIN = [
+    { id: "comics", name: "Comics", hue: 266, subs: [["comic-haupt", "Hauptwelten (616, 1610, 6160)"], ["comic-alt", "Alternative Realitäten"], ["comic-corps", "Captain-Britain-Corps & Exiles"]] },
+    { id: "mcu", name: "MCU Filme & Serien", hue: 216, subs: [["mcu-haupt", "MCU-Hauptwelten (199999, 838, 828)"], ["mcu-zweige", "Zweige & Varianten"]] },
+    { id: "whatif", name: "What If…?", hue: 190, subs: [["whatif-serie", "What If…? (Serie)"], ["whatif-comic", "What If? (Comics)"]] },
+    { id: "spider", name: "Spider-Man & Spider-Verse", hue: 352, subs: [["spider", "Spider-Verse"]] },
+    { id: "serien", name: "Serien & Animation", hue: 174, subs: [["anim-modern", "Marvel Animationsserien"], ["anim-retro", "Retro & Klassiker (Animation)"], ["anim-kids", "Kids & Junior"], ["realserien", "Realserien"]] },
+    { id: "filme", name: "Filme außerhalb des MCU", hue: 26, subs: [["filme", "Sony, Fox & Co."]] },
+    { id: "spiele", name: "Videospiele", hue: 104, subs: [["spiele", "Videospiele"]] },
+    { id: "medien", name: "Weitere Medien", hue: 318, subs: [["medien", "Romane, Musical, Parks …"]] },
+    { id: "sonder", name: "Sonderorte & Dimensionen", hue: 286, innen: true, subs: [["sonder-tva", "TVA"], ["sonder-dunkel", "Dunkle Dimension"], ["sonder-quanten", "Quantenebene"], ["sonder-anderswelt", "Anderswelt"], ["sonder-nexus", "Omniversal Nexus"], ["reiche", "weitere Reiche & Dimensionen"]] },
+    { id: "inhalt", name: "Planeten, Orte & Wesen", hue: 196, innen: true, subs: [["planeten", "Planeten & Monde"], ["orte", "Orte auf der Erde"], ["wesen", "Kosmische Wesen"]] }
+  ];
+  var FEIN_SUBS = [];
+  FEIN.forEach(function (g) { g.subs.forEach(function (sb) { FEIN_SUBS.push(sb[0]); }); });
+  var feinOffen = {};     // welche Gruppen im Filterfeld aufgeklappt sind
+  var filter = { kat: {}, status: {}, grad: {}, unter: {}, q: "", sort: "nah", haupt: true, alle: false, mude: true, unlogisch: true };
   var filterVersion = 1;
 
   function filterAll() {
@@ -1049,13 +1069,15 @@
     STATUS.forEach(function (s) { filter.status[s[0]] = true; });
     GRADE.forEach(function (g) { filter.grad[g[0]] = true; });
     SWITCHES.forEach(function (s) { filter[s[0]] = SWITCH_DEFAULT[s[0]]; });
+    FEIN_SUBS.forEach(function (id) { filter.unter[id] = true; });
     filter.q = "";
   }
   filterAll();
 
   function allOn(map, list) { return list.every(function (e) { return map[e.id || e[0]]; }); }
   function switchesDefault() { return SWITCHES.every(function (s) { return filter[s[0]] === SWITCH_DEFAULT[s[0]]; }); }
-  function filterIsDefault() { return switchesDefault() && allOn(filter.kat, KATS) && allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) && !filter.q; }
+  function feinDefault() { return FEIN_SUBS.every(function (id) { return filter.unter[id]; }); }
+  function filterIsDefault() { return switchesDefault() && feinDefault() && allOn(filter.kat, KATS) && allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) && !filter.q; }
 
   function normText(s) {
     return String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
@@ -1087,15 +1109,21 @@
     return "mude";
   }
 
+  // Untergruppe eines Dings in einer Schublade (für „Sonderorte & Dimensionen“, „Planeten, Orte & Wesen“)
+  function innenGruppe(o) {
+    if (o.sonder) { return "sonder-" + o.sonder.key; }
+    if (o.type === "realm") { return SONDER_BY_LEX[o.real.name] ? "sonder-" + SONDER_BY_LEX[o.real.name].key : "reiche"; }
+    if (o.type === "place") { return "orte"; }
+    if (o.type === "being") { return "wesen"; }
+    return "planeten";
+  }
+
   // Ist diese echte Erde nach den Schaltern und Chips zu sehen?
   function erdePasses(d) {
     if (d === forcedReal) { return true; }
     var ok = d.kat === "haupt" ? (filter.haupt || filter.alle) : filter.alle;
-    if (ok && filter.unlogisch && d.unlogisch) { ok = false; }
-    if (ok && d.kat !== "haupt" && filter.kat[d.kat] === false) {
-      // manche Welten gehören zu zwei Kategorien (Earth-928 ist Comic und Spider-Verse)
-      ok = !!(d.auch && d.auch.some(function (k) { return filter.kat[k]; }));
-    }
+    if (ok && filter.unlogisch && (d.unlogisch || d.kids)) { ok = false; }
+    if (ok && d.unter && filter.unter[d.unter] === false) { ok = false; }
     if (ok && d.zustand && !filter.status[d.zustand]) { ok = false; }
     if (ok && d.grad && !filter.grad[d.grad]) { ok = false; }
     return ok;
@@ -1105,13 +1133,15 @@
   function passes(o) {
     if (o._fv === filterVersion) { return o._pass; }
     var g = groupOf(o), ok;
-    if (g === "teil") { ok = passes(o.inD.obj); }
+    if (g === "teil") {
+      ok = passes(o.inD.obj) && !(o.sonder && filter.unter["sonder-" + o.sonder.key] === false);
+    }
     else if (g === "mude") { ok = filter.mude; }
     else if (g === "zufall") { ok = !filter.unlogisch || o.gesucht; }
     else if (g === "erde") { ok = erdePasses(o.real); }
     else {
       // Planeten, Reiche, Wesen: ihr Chip muss an sein, und ihre Welt muss zu sehen sein
-      ok = filter.kat[o.kat] !== false || !!o.sonder;
+      ok = filter.unter[innenGruppe(o)] !== false;
       var home = o.home || o.parent || o.near || null;
       if (ok && home && home.real) { ok = erdePasses(home.real); }
       else if (ok && !home) { ok = filter.haupt || filter.alle; }
@@ -1170,6 +1200,7 @@
     }
     if (!filter.mude) { parts.push("mude=aus"); }
     if (!filter.unlogisch) { parts.push("unlogisch=aus"); }
+    if (!feinDefault()) { parts.push("ohne=" + FEIN_SUBS.filter(function (id) { return !filter.unter[id]; }).join(",")); }
     if (!allOn(filter.kat, CHIP_KATS)) { parts.push("filter=" + CHIP_KATS.filter(function (k) { return filter.kat[k.id]; }).map(function (k) { return HASH_NAMES[k.id]; }).join(",")); }
     if (!allOn(filter.status, STATUS)) { parts.push("status=" + STATUS.filter(function (s) { return filter.status[s[0]]; }).map(function (s) { return s[0]; }).join(",")); }
     if (!allOn(filter.grad, GRADE)) { parts.push("grad=" + GRADE.filter(function (g) { return filter.grad[g[0]]; }).map(function (g) { return g[0].toLowerCase(); }).join(",")); }
@@ -1186,6 +1217,9 @@
         found = true;
         filter.alle = vals[0] === "alle";
         filter.haupt = vals[0] !== "keine";
+      } else if (k === "ohne") {
+        found = true;
+        FEIN_SUBS.forEach(function (id) { filter.unter[id] = vals.indexOf(id) < 0; });
       } else if (k === "mude" || k === "unlogisch") {
         found = true;
         filter[k] = vals[0] !== "aus";
@@ -3814,8 +3848,8 @@
       var fs1 = clamp(e.Rs * 0.26, 11, 24), fs2 = clamp(fs1 * 0.7, 10, 16);
       var y = e.p[1] + Math.max(e.Rs * 0.92, 7) + fs1 * 0.95;
       var c1 = D.kind === "uni" ? hsl(D.hue, 95, 82, 1) : (D.kind === "mude" ? "#fca5a5" : hsl(D.hue, 90, 80, 1));
-      var unl = D.obj.real && D.obj.real.unlogisch;
-      D._lb = twoLines(D.line1, e.Rs > 9 || isH ? D.line2 + (unl ? " · unlogisch" : "") : "", e.p[0], y, fs1, fs2, c1, "#fff", e.a, isH);
+      var unl = D.obj.real && (D.obj.real.unlogisch ? " · unlogisch" : (D.obj.real.kids ? " · Kids" : ""));
+      D._lb = twoLines(D.line1, e.Rs > 9 || isH ? D.line2 + (unl || "") : "", e.p[0], y, fs1, fs2, c1, "#fff", e.a, isH);
     });
   }
 
@@ -4192,10 +4226,9 @@
       '<p class="mv-filter__sum" id="mv-filter-sum" aria-live="polite"></p>' +
       '<div class="mv-filter__switches" role="group" aria-label="Was ist zu sehen?">' + SWITCHES.map(switchHtml).join("") + "</div>" +
       '<div class="mv-filter__scroll">';
-    h += '<details class="mv-filter__more"' + (allOn(filter.kat, KATS) && allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) ? "" : " open") + '>' +
-      '<summary>Mehr Filter <small>Kategorien, Status, Offiziell-Grad</small></summary>';
-    h += '<fieldset class="mv-filter__set"><legend>Kategorien <small>wenn „Alle Erden“ an ist</small></legend><div class="mv-chips">' +
-      CHIP_KATS.map(function (k) { return chipHtml("kat", k.id, k.name, filter.kat[k.id], "", k.hue); }).join("") + "</div></fieldset>";
+    h += '<div class="mv-fein" id="mv-fein"></div>';
+    h += '<details class="mv-filter__more"' + (allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) ? "" : " open") + '>' +
+      '<summary>Mehr Filter <small>Status, Offiziell-Grad</small></summary>';
     h += '<fieldset class="mv-filter__set"><legend>Status <small>der echten Welten</small></legend><div class="mv-chips">' +
       STATUS.map(function (s) { return chipHtml("status", s[0], s[1], filter.status[s[0]]); }).join("") + "</div></fieldset>";
     h += '<fieldset class="mv-filter__set"><legend>Wie offiziell ist die Nummer?</legend><div class="mv-chips">' +
@@ -4216,6 +4249,8 @@
       var chip = e.target.closest(".mv-chip"), act = e.target.closest("[data-act]"), item = e.target.closest("[data-obj]");
       var sw = e.target.closest("[data-sw]");
       if (sw) { toggleSwitch(sw.getAttribute("data-sw")); return; }
+      var fg = e.target.closest("[data-fein]");
+      if (fg) { feinKlick(fg.getAttribute("data-fein"), fg.getAttribute("data-was")); return; }
       if (chip) {
         var g = chip.getAttribute("data-g"), id = chip.getAttribute("data-id");
         filter[g][id] = !filter[g][id];
@@ -4237,6 +4272,62 @@
     });
     $("mv-filter-q").addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { this.blur(); } });
     $("mv-filter-sort").addEventListener("change", function () { filter.sort = this.value; filterMore = false; renderFilterList(); });
+  }
+
+  /* ---- Feinfilter: Gruppen und Untergruppen ---- */
+  function feinZustand(g) {
+    var an = g.subs.filter(function (sb) { return filter.unter[sb[0]]; }).length;
+    return an === g.subs.length ? "true" : (an ? "mixed" : "false");
+  }
+  function renderFein() {
+    var box = $("mv-fein");
+    if (!box) { return; }
+    var h = '<p class="mv-fein__head">Gruppen <small>ganz an/aus – oder aufklappen und einzeln wählen</small></p>';
+    FEIN.forEach(function (g, i) {
+      if (i === 8) { h += '<p class="mv-fein__head">In den Schubladen</p>'; }
+      var multi = g.subs.length > 1, offen = !!feinOffen[g.id];
+      h += '<div class="mv-fein__g" style="--h:' + g.hue + '">' +
+        '<button class="mv-chip mv-fein__chip" type="button" data-fein="' + g.id + '" data-was="gruppe" aria-pressed="' + feinZustand(g) + '">' + esc(g.name) + "</button>" +
+        (multi ? '<button class="mv-fein__auf" type="button" data-fein="' + g.id + '" data-was="auf" aria-expanded="' + offen + '" aria-label="' + esc(g.name) + ' aufklappen">' + (offen ? "▴" : "▾") + "</button>" : "") +
+        (g.innen ? "" : '<button class="mv-fein__nur" type="button" data-fein="' + g.id + '" data-was="nur" title="Nur diese Gruppe zeigen">nur</button>') + "</div>";
+      if (multi && offen) {
+        h += '<div class="mv-chips mv-fein__subs">' + g.subs.map(function (sb) {
+          return '<button class="mv-chip" type="button" data-fein="' + sb[0] + '" data-was="unter" aria-pressed="' + (filter.unter[sb[0]] ? "true" : "false") + '" style="--h:' + g.hue + '">' + esc(sb[1]) + "</button>";
+        }).join("") + "</div>";
+      }
+    });
+    box.innerHTML = h;
+  }
+  function feinGruppe(id) { return FEIN.filter(function (g) { return g.id === id; })[0]; }
+  // Wer eine Erden-Gruppe einschaltet, will sie sehen – dafür muss „Alle Erden“ an sein
+  function alleNoetig(g) {
+    if (!g.innen && !filter.alle) { filter.alle = true; toast("„Alle Erden anzeigen“ ist jetzt an"); }
+  }
+  function feinKlick(id, was) {
+    var g;
+    if (was === "auf") { feinOffen[id] = !feinOffen[id]; renderFein(); return; }
+    if (was === "unter") {
+      g = FEIN.filter(function (x) { return x.subs.some(function (sb) { return sb[0] === id; }); })[0];
+      filter.unter[id] = !filter.unter[id];
+      if (filter.unter[id]) { alleNoetig(g); }
+    } else if (was === "gruppe") {
+      g = feinGruppe(id);
+      var an = feinZustand(g) !== "true";
+      g.subs.forEach(function (sb) { filter.unter[sb[0]] = an; });
+      if (an) { alleNoetig(g); }
+    } else if (was === "nur") {
+      g = feinGruppe(id);
+      FEIN.forEach(function (x) { if (!x.innen) { x.subs.forEach(function (sb) { filter.unter[sb[0]] = x === g; }); } });
+      alleNoetig(g);
+      toast("Nur " + g.name);
+    }
+    applyFilter();
+    // „nur …“: die Karte zeigt gleich, wo diese Welten liegen
+    if (was === "nur" && !(GL && GL.gang && GL.aktiv)) {
+      var f = fitVisible();
+      closePanel();
+      flyTo(f.x, f.y, f.z, 1.5);
+    }
   }
 
   // „Alles auf Standard“: Hauptuniversen und MUDE an, Unlogisches aus, alle Chips an
@@ -4300,10 +4391,11 @@
     if (filterN) { filterN.textContent = n + "/" + total; }
     if (filterToggle) { filterToggle.classList.toggle("is-set", !filterIsDefault()); filterToggle.title = sum; }
     if (filterBox) {
-      Array.prototype.forEach.call(filterBox.querySelectorAll(".mv-chip"), function (c) {
+      Array.prototype.forEach.call(filterBox.querySelectorAll(".mv-chip[data-g]"), function (c) {
         c.setAttribute("aria-pressed", filter[c.getAttribute("data-g")][c.getAttribute("data-id")] ? "true" : "false");
       });
     }
+    renderFein();
     // die Schalter – im Filterfeld und in der Leiste unter der Suche
     Array.prototype.forEach.call(document.querySelectorAll("[data-sw]"), function (b) {
       var id = b.getAttribute("data-sw"), on = id === "haupt" ? filter.haupt || filter.alle : filter[id];
@@ -4421,7 +4513,10 @@
     h += '<h2 class="mv-drawer__title" id="mv-drawer-title">' + esc(D.line1) + "</h2>";
     h += '<p class="mv-drawer__sub">' + esc(D.line2) + "</p>";
     var u = D.obj.real;
-    if (u && u.unlogisch) { h += '<p class="mv-badges">' + badge("unlogisch", "unlogisch", u.unlogisch) + "</p>"; }
+    if (u && (u.unlogisch || u.kids)) {
+      h += '<p class="mv-badges">' + (u.unlogisch ? badge("unlogisch", "unlogisch", u.unlogisch) : "") +
+        (u.kids ? badge("unlogisch", "Kids & Junior", "Kinderwelt – „Unlogisches ausblenden“ blendet sie aus") : "") + "</p>";
+    }
     h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
       '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
       (D.kind === "creator" || D.kind === "community" ? "Über diese Schublade" : "Alles über diese Welt") + "</button></p>";

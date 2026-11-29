@@ -230,6 +230,37 @@ WITZ_META = {
     "1218": "Witz-/Meta-Welt (unsere echte Welt)",
 }
 
+# Feinfilter (Gruppen und Untergruppen im Filterfeld). Jede Welt bekommt eine
+# Untergruppe „unter“; Kinderwelten zusätzlich „kids“ – die blendet „Unlogisches
+# ausblenden“ mit aus (Wunsch des Inhabers: Gag-, Kids- und abgedrehte Welten).
+KIDS = {"91119", "21642", "17154", "32102", "17741", "14042", "18878", "11429", "13122"}
+KIDS_NAME = r"^Iron Man und seine fantastischen Freunde"
+REALSERIE = {"17040", "17372", "400005", "51778", "TRN836", "730911"}
+REALSERIE_NAME = r"^(Spider-Noir|Mutant X)"
+RETRO_ZWEIG = {"13393", "31393", "33489"}     # Zweige in X-Men: TAS und Spider-Man: TAS
+
+
+def untergruppe(e):
+    n, nr, kat = e["name"], e["nr"], e["kat"]
+    if "What If" in n and kat in ("mcu", "comic"):
+        return "whatif-serie" if kat == "mcu" else "whatif-comic"
+    if kat == "haupt":
+        return "comic-haupt" if nr in ("616", "1610", "6160") else "mcu-haupt"
+    if kat == "comic":
+        return "comic-corps" if e["abschnitt"] == "A3" else "comic-alt"
+    if kat == "mcu":
+        return "mcu-zweige"
+    if kat == "serie":
+        if nr in KIDS or re.match(KIDS_NAME, n):
+            return "anim-kids"
+        if nr in REALSERIE or re.match(REALSERIE_NAME, n) or re.match(REALSERIE_NAME, e["titel"]):
+            return "realserien"
+        if nr in RETRO_ZWEIG or (e.get("jahr") and e["jahr"] < 2000):
+            return "anim-retro"
+        return "anim-modern"
+    return {"film": "filme", "spider": "spider", "spiel": "spiele", "medien": "medien"}[kat]
+
+
 # Die fünf Sonderorte, die jede Schublade an denselben Stellen zeigt
 # (Schlüssel, Anzeigename, Name im Lexikon Teil B3).
 SONDERORTE = [
@@ -803,6 +834,10 @@ def main():
         j = jahr(e)
         if j:
             e["jahr"] = j
+    for key, e in uni.items():
+        e["unter"] = untergruppe(e)
+        if e["nr"] in KIDS or e["unter"] == "anim-kids":
+            e["kids"] = 1
     for nr in WITZ_META:
         if nr not in uni:
             sys.exit(f"WITZ_META: Earth-{nr} gibt es nicht")
@@ -857,6 +892,11 @@ def main():
         print("Größe:", {s: sum(1 for e in liste if s <= e["groesse"] < s + 0.25) for s in (0, 0.25, 0.5, 0.75)},
               "· voll:", sum(1 for e in liste if e["groesse"] >= 1))
         print("Ohne Jahr:", sum(1 for e in liste if "jahr" not in e))
+        je_unter = {}
+        for e in liste:
+            je_unter[e["unter"]] = je_unter.get(e["unter"], 0) + 1
+        print("Untergruppen:", je_unter)
+        print("Kids:", ", ".join(e["erde"] for e in liste if e.get("kids")))
     print(f"{zahlen['universen']} Universen ({zahlen['mitNummer']} mit Nummer, {zahlen['nurMittelKap']} nur von MittelKap, "
           f"{zahlen['mitMittelKap']} mit MittelKaps Text), {len(planeten)} Planeten, {len(reiche)} Reiche/Dimensionen/Orte, "
           f"{len(wesen)} Wesen -> js/{ZIEL.name} ({ZIEL.stat().st_size // 1024} KB)")
