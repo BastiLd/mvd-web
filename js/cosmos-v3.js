@@ -52,7 +52,8 @@
   var TINTS = [
     { face: "150,215,255", edge: "214,242,255", side: "178,232,255" },  // Eisblau
     { face: "150,215,255", edge: "214,242,255", side: "178,232,255" },
-    { face: "150,215,255", edge: "214,242,255", side: "178,232,255" },
+    { face: "176,150,255", edge: "228,214,255", side: "200,180,255" },  // Kristallviolett – die Farbe der Spiegelwand
+    { face: "126,132,255", edge: "206,210,255", side: "160,168,255" },  // Indigo (ebenfalls von der Spiegelwand)
     { face: "170,190,255", edge: "220,228,255", side: "190,205,255" },  // Violett
     { face: "255,120,110", edge: "255,200,195", side: "255,160,150" },  // Rot
     { face: "255,205,110", edge: "255,236,190", side: "255,220,150" }   // Gold

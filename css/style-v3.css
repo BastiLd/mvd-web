@@ -55,6 +55,13 @@ html:has(body.v3) { background: #04050c; }
 .v3 a { color: inherit; }
 .v3 p a:not(.btn) { color: var(--v3-ice); text-underline-offset: 3px; }
 
+/* Tastatur-Bedienung: überall derselbe gut sichtbare Rahmen in Eisblau (einzelne
+   Bausteine dürfen ihn mit einer eigenen Regel überschreiben) */
+.v3 :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--v3-ice);
+  outline-offset: 3px;
+}
+
 /* ------------------------------------------------------------------ Topbar */
 .v3 .topbar,
 .v3 .topbar.is-stuck {
@@ -104,6 +111,23 @@ html:has(body.v3) { background: #04050c; }
 }
 
 .v3 .menu { background: rgba(6, 9, 24, 0.97); border-top-color: var(--red); }
+
+/* Das Klappmenü hat viele Einträge. Es darf nie höher werden als das Fenster – sonst
+   wären die letzten Punkte nicht erreichbar –, also rollt es notfalls in sich.
+   Ab mittlerer Breite stehen die Einträge in zwei Spalten. */
+.v3 .menu {
+  max-height: calc(100vh - var(--topbar-h) - env(safe-area-inset-top, 0px));
+  max-height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.v3 .menu a { padding-top: 13px; padding-bottom: 13px; }
+@media (min-width: 700px) {
+  .v3 .menu ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; }
+  .v3 .menu li:nth-last-child(2) a { border-bottom: 0; }
+}
 .v3 .menu a[aria-current="page"] { color: var(--v3-ice); }
 .v3 .menu__version { color: var(--v3-gold) !important; }
 
@@ -581,3 +605,35 @@ html:has(body.v3) { background: #04050c; }
 /* Was von der Seite hereinfliegt, darf keine waagerechte Scrollleiste erzeugen */
 .v3.page-community { overflow-x: hidden; }
 .page-community main { overflow-x: clip; }
+
+/* ==========================================================================
+   Handy: Trefferflächen und Mindest-Schriftgrößen
+   Alles, was man antippt, ist mindestens 44 px groß (die sichtbare Form darf
+   kleiner bleiben – dann wächst nur die Fläche drumherum).
+   ========================================================================== */
+.v3 .topbar__brand { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (pointer: coarse), (max-width: 760px), (max-height: 520px) {
+  .v3 .social-icon { width: 44px; height: 44px; }
+  .v3 .g-entry__links .btn { min-height: 44px; }
+  .v3 .gx__skip { min-height: 44px; }
+  .v3 .gt-toc__link { min-height: 44px; }
+
+  /* Sprungmarken am rechten Rand: Der Strich bleibt schmal, die Fläche zum Antippen ist 44 px hoch */
+  .v3 .secnav ul { gap: 25px; }
+  .v3 .secnav__link { position: relative; }
+  .v3 .secnav__link::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -10px;
+    width: 64px;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 640px), (max-height: 520px) {
+  .v3 .icon-toggle__label { font-size: 0.72rem; }
+  .v3 .gx-credit__k { font-size: 0.7rem; }
+}

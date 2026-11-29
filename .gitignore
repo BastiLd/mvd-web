@@ -1,2 +1,5 @@
 # Original-Bilder (sehr groß). Ausgeliefert werden die optimierten .jpg-Dateien.
 assets/images/*.png
+
+# Vorschau-Einstellungen der Werkzeuge
+.claude/

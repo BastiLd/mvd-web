@@ -1,0 +1,406 @@
+/* ==========================================================================
+   MFU-App (mfu-app.html) – wird NACH style-v3.css geladen
+
+   Aufbau von oben nach unten: großes MFU-Logo · Text · ein Handy als echtes
+   3D-Objekt (CSS-3D, schräg gestellt, im Display der Startbildschirm der App) ·
+   Play-Knopf · die weiteren Videos.
+
+   Klick auf Play: Das Handy dreht sich gerade (Klasse .is-spielt auf .mfu-stage),
+   im Display läuft das Video. „Drehen“ legt es ins Querformat (.is-quer), dann
+   füllt das Video das Display. Die Abläufe steuert js/mfu-app.js.
+
+   Farben: aus Logo und App – Navy und Royalblau, kräftiges Rot, Weiß und das
+   Metallic-Blau der Buchstaben „MFU“. Schrift, Glas-Hintergrund und rote
+   Markierung bleiben die von MUDE.
+   ========================================================================== */
+
+.page-app {
+  --mfu-navy: #0f1733;
+  --mfu-blau: #364977;            /* Grundfarbe der App (aus dem Bildschirmfoto gemessen) */
+  --mfu-royal: #3d66e8;
+  --mfu-rot: #d92b1e;
+  --mfu-stahl: #b9cdea;
+  --mfu-metall: linear-gradient(180deg, #f4f8ff 0%, #c3d4ee 26%, #7391bf 50%, #d3e2f7 72%, #5a77a6 100%);
+
+  /* Das Handy: Breite, Rand um das Display, Display-Breite, ganze Höhe */
+  --pw: min(300px, 62vw);
+  --pw: min(300px, 62vw, max(200px, calc((100svh - 150px) / 2.2)));     /* nie kleiner als 200 px (Handy quer) */
+  --rand: calc(var(--pw) * 0.036);
+  --sw: calc(var(--pw) - 2 * var(--rand));
+  --ph: calc(var(--sw) * 2.2914 + 2 * var(--rand));
+  --quer: 1;                      /* Vergrößerung im Querformat – setzt js/mfu-app.js */
+}
+
+.mfu {
+  position: relative;
+  padding: calc(var(--topbar-h) + clamp(18px, 4vh, 40px)) clamp(16px, 5vw, 40px) clamp(50px, 8vh, 90px);
+}
+
+/* Blauer Schein hinter allem: das Navy und Royalblau der App */
+.mfu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 8%, rgba(61, 102, 232, 0.34) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 34% at 50% 52%, rgba(54, 73, 119, 0.5) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 24% at 50% 96%, rgba(217, 43, 30, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- Kopf */
+.mfu-kopf {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.mfu-logo {
+  display: block;
+  width: clamp(150px, 21vw, 232px);
+  height: auto;
+  margin: 0 auto clamp(14px, 2.6vh, 26px);
+  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 46px rgba(61, 102, 232, 0.5));
+}
+
+.page-app .s3-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--mfu-stahl);
+}
+
+.app-title { font-size: clamp(2.6rem, 7vw, 4.8rem); margin: 0 0 0.2em; line-height: 1; }
+.app-lead { max-width: 34em; margin: 0 auto; font-size: 1.08rem; color: var(--v3-text); }
+.mfu-kopf .s3-soon { margin: 0.8em 0 0; }
+
+/* ------------------------------------------------------------------ Bühne */
+.mfu-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: clamp(22px, 5vh, 50px) auto 0;
+  /* Beim Abspielen holt js das Handy in die Bildmitte; etwas Luft unter der Kopfleiste */
+  scroll-margin-top: calc(var(--topbar-h) + 12px);
+}
+
+.mfu-raum {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--ph);
+  perspective: 1500px;
+  perspective-origin: 50% 42%;
+}
+
+.mfu-schweb {
+  transform-style: preserve-3d;
+  animation: mfuSchweb 6.5s ease-in-out infinite alternate;
+}
+@keyframes mfuSchweb {
+  from { transform: translateY(5px) rotateY(-2deg); }
+  to { transform: translateY(-9px) rotateY(3deg); }
+}
+.is-spielt .mfu-schweb { animation-play-state: paused; }
+
+.mfu-handy {
+  position: relative;
+  width: var(--pw);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  transform: rotateY(-31deg) rotateX(9deg) rotateZ(4deg);
+  transition: transform 1.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.is-spielt .mfu-handy { transform: none; }
+.is-spielt.is-quer .mfu-handy { transform: rotateZ(-90deg) scale(var(--quer)); }
+
+/* Dicke: mehrere Lagen hintereinander – so bleiben die runden Ecken auch an der Seite rund */
+.mfu-handy__tiefe {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--pw) * 0.125);
+  background: linear-gradient(90deg, #6f8cb9 0%, #e3ecfa 9%, #7e9bc8 30%, #51709f 52%, #c9daf2 86%, #5d7aa8 100%);
+  transform: translateZ(calc(var(--k) * -1.7px));
+}
+.mfu-handy__rueck {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--pw) * 0.125);
+  background: linear-gradient(160deg, #24376e, var(--mfu-navy) 70%);
+  transform: translateZ(-15.3px);
+}
+.mfu-handy__taste {
+  position: absolute;
+  right: -2.5px;
+  top: 24%;
+  width: 3px;
+  height: 11%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #e3ecfa, #6f8cb9);
+  transform: translateZ(-7px);
+}
+.mfu-handy__taste--b { right: auto; left: -2.5px; top: 19%; height: 6%; }
+
+.mfu-handy__front {
+  position: absolute;
+  inset: 0;
+  padding: var(--rand);
+  border-radius: calc(var(--pw) * 0.125);
+  background: #04060b;
+  box-shadow: inset 0 0 0 1.5px var(--mfu-stahl), inset 0 0 0 3px #172039;
+}
+
+/* Das Display */
+.mfu-bild {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--pw) * 0.094);
+  background: #000;
+}
+.mfu-bild__app {
+  position: absolute;
+  inset: 0;
+  background: var(--mfu-blau);
+}
+.mfu-bild__leiste { position: relative; height: 4.1%; }
+.mfu-insel {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 29%;
+  height: 64%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #04060b;
+}
+.mfu-bild__app img { display: block; width: 100%; height: auto; }
+
+.mfu-bild__video {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+/* erst einblenden, wenn das Handy fast gerade steht */
+.is-spielt .mfu-bild__video { opacity: 1; visibility: visible; transition: opacity 0.5s ease 0.75s, visibility 0s linear 0.75s; }
+/* Hochformat: Das Video (16:9) liegt mittig, oben und unten bleibt Rand */
+.mfu-bild__video iframe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: var(--sw);
+  height: calc(var(--sw) * 9 / 16);
+  border: 0;
+  background: #000;
+  transform: translate(-50%, -50%);
+}
+/* Querformat: Das Handy liegt, das Video ist dagegen gedreht und füllt die Höhe des Displays */
+.is-quer .mfu-bild__video iframe {
+  width: calc(var(--sw) * 16 / 9);
+  height: var(--sw);
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.mfu-bild__glanz {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.04) 26%, transparent 34%);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.is-spielt .mfu-bild__glanz { opacity: 0; }
+
+.mfu-schatten {
+  width: calc(var(--pw) * 0.86);
+  height: 28px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), transparent);
+  filter: blur(7px);
+  transition: transform 1.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
+  transform: translateX(-10%) scaleX(1.12);
+}
+.is-spielt .mfu-schatten { transform: none; opacity: 0.75; }
+.is-spielt.is-quer .mfu-schatten { opacity: 0; }
+
+/* --------------------------------------------------------------- Bedienung */
+.mfu-steuer {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: clamp(10px, 2vh, 18px);
+  text-align: center;
+}
+
+/* Der runde rote Knopf mit weißem Ring – wie der Abenteuer-Knopf in der App */
+.mfu-play {
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  color: #fff;
+  text-decoration: none;
+  background: radial-gradient(circle at 34% 28%, #ff6a5c 0%, var(--mfu-rot) 52%, #8f140d 100%);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.94), 0 0 0 10px rgba(61, 102, 232, 0.4), 0 18px 40px rgba(217, 43, 30, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.mfu-play svg { width: 34px; height: 34px; margin-left: 5px; }
+.mfu-play[hidden] { display: none; }
+@media (hover: hover) {
+  .mfu-play:hover { transform: scale(1.07); box-shadow: 0 0 0 4px #fff, 0 0 0 12px rgba(61, 102, 232, 0.55), 0 22px 46px rgba(217, 43, 30, 0.62); }
+}
+.mfu-play:active { transform: scale(0.95); }
+.page-app .mfu-play:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 12px; }
+
+.mfu-titel {
+  max-width: 34em;
+  margin: 0;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* „Video schließen“ und „Drehen“: erscheinen rechts unten, solange ein Video läuft */
+.mfu-knoepfe {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 74;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.3s ease;
+  animation: mfuKnoepfeRein 0.45s ease both;
+}
+.app-mode .mfu-knoepfe { bottom: calc(var(--appbar) + 14px); }
+.mfu-knoepfe[hidden] { display: none; }
+.mfu-knoepfe.is-weg { opacity: 0; pointer-events: none; }
+@keyframes mfuKnoepfeRein { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.mfu-zu {
+  display: inline-grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #2b3f7a, var(--mfu-navy));
+  color: #fff;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--mfu-stahl), 0 14px 34px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease;
+}
+.mfu-zu svg { width: 21px; height: 21px; }
+
+.mfu-drehen {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 22px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mfu-metall);
+  color: var(--mfu-navy);
+  font: 700 0.98rem/1 Barlow, Arial, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 30px rgba(61, 102, 232, 0.45);
+  transition: transform 0.2s ease;
+}
+.mfu-drehen svg { width: 22px; height: 22px; transition: transform 0.5s ease; }
+.mfu-drehen[aria-pressed="true"] svg { transform: rotate(-90deg); }
+@media (hover: hover) {
+  .mfu-drehen:hover, .mfu-zu:hover { transform: translateY(-2px) scale(1.05); }
+}
+.mfu-drehen:active, .mfu-zu:active { transform: scale(0.95); }
+
+/* ------------------------------------------------------------ Weitere Videos */
+.mfu-videos {
+  max-width: 1040px;
+  margin: clamp(34px, 7vh, 70px) auto 0;
+}
+.mfu-videos__titel {
+  margin: 0 0 clamp(14px, 2.4vh, 22px);
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(3, 5, 13, 0.9);
+}
+.mfu-videos__liste {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 22px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mfu-karte {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(54, 73, 119, 0.78), rgba(15, 23, 51, 0.94));
+  box-shadow: inset 0 0 0 1px rgba(185, 205, 234, 0.36), 0 16px 34px rgba(0, 0, 0, 0.42);
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.mfu-karte__bild { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0a1024; }
+.mfu-karte__bild img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.mfu-karte__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ff6a5c 0%, var(--mfu-rot) 55%, #8f140d 100%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.mfu-karte__play svg { width: 22px; height: 22px; margin-left: 3px; }
+.mfu-karte__text { flex: 1; margin: 0; padding: 12px 15px 15px; font-size: 0.96rem; font-weight: 600; line-height: 1.32; }
+.mfu-karte[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--mfu-rot), 0 0 0 3px rgba(217, 43, 30, 0.35), 0 16px 34px rgba(0, 0, 0, 0.42); }
+@media (hover: hover) {
+  .mfu-karte:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--mfu-stahl), 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 34px rgba(61, 102, 232, 0.35); }
+  .mfu-karte:hover .mfu-karte__bild img { transform: scale(1.05); }
+}
+.page-app .mfu-karte:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 4px; }
+
+/* ----------------------------------------------------------------- Schmal */
+@media (max-width: 760px) {
+  .mfu-videos__liste { grid-template-columns: minmax(0, 1fr); }
+  /* liegende Karten: Bild links, Titel rechts */
+  .mfu-karte { flex-direction: row; align-items: stretch; }
+  .mfu-karte__bild { flex: 0 0 44%; aspect-ratio: 16 / 10; }
+  .mfu-karte__play { width: 42px; height: 42px; }
+  .mfu-karte__play svg { width: 17px; height: 17px; }
+  .mfu-karte__text { display: flex; align-items: center; padding: 10px 12px; font-size: 0.9rem; }
+}
+
+/* Der Schalter für die Social-Icons (unten links) macht Platz, solange ein Video läuft */
+@media (max-width: 760px), (max-height: 520px) {
+  .mfu-laeuft .icon-toggle { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mfu-schweb { animation: none; }
+  .mfu-handy, .mfu-schatten, .mfu-bild__video, .is-spielt .mfu-bild__video, .mfu-knoepfe { transition: none; animation: none; }
+}

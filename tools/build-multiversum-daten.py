@@ -1,0 +1,761 @@
+#!/usr/bin/env python3
+"""Führt die Daten des Multiversums zu js/multiversum-daten.js zusammen.
+
+Aufruf (im Ordner "MVD Web"):
+
+    python tools/build-multiversum-daten.py             # bauen
+    python tools/build-multiversum-daten.py --bericht   # zusätzlich zeigen, was mit jedem Eintrag passiert ist
+
+Quellen (alle im Ordner content/):
+
+  multiversum-lexikon.md           Bastis Lexikon – die HAUPTQUELLE. Seine Angaben
+                                   haben immer Vorrang.
+  multiversum-mittelkap.json       MittelKaps Datenbank (DEFAULT_UNIVERSES) – die
+                                   ERGÄNZUNG. Seine Beschreibungen kommen als
+                                   zusätzlicher Text dazu, nichts wird ersetzt.
+  multiversum-marvel-database.json Nachschlage-Ergebnis aus der Marvel Database
+                                   (Titel und Status je Nummer).
+  multiversum-datenabgleich.md     Die Korrekturliste. Sie ist unten als Tabellen
+                                   eingetragen (KORREKTUREN) – wer dort etwas
+                                   ändert, ändert es bitte auch hier.
+
+Liegt neben dem Repo der Ordner "Daten" (so wie bei Basti), werden die drei
+Dateien daraus vorher frisch nach content/ geholt.
+
+Was herauskommt (js/multiversum-daten.js, window.MUDE_MULTIVERSUM):
+
+  universen   alle Realitäten, zusammengeführt über die Erde-Nummer
+  planeten    Planeten, Monde und Welten – jeder hängt an seinem Universum (heim)
+  reiche      die zehn Reiche, Dimensionen und Orte auf der Erde – ebenso
+  wesen       kosmische Wesen und Wächter
+  zeitleiste, wusstest   Zeitleiste 1939–2027 und die „Wusstest du?“-Sätze
+
+Die Lage auf der Karte und die Entfernung zu MUDE stehen NICHT hier: die
+rechnet js/multiversum.js aus (fest über Seeds), damit Bild und Zahl immer
+zusammenpassen.
+"""
+
+import json
+import pathlib
+import re
+import shutil
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+LEXIKON = CONTENT / "multiversum-lexikon.md"
+MITTELKAP = CONTENT / "multiversum-mittelkap.json"
+DATENBANK = CONTENT / "multiversum-marvel-database.json"
+ZIEL = ROOT / "js" / "multiversum-daten.js"
+AUSSEN = ROOT.parent / "Daten"
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except AttributeError:
+    pass
+
+BERICHT = "--bericht" in sys.argv
+NR = r"(?:TRN)?\d+[A-Z]?"
+
+
+# ============================================================================
+# KORREKTUREN – aus content/multiversum-datenabgleich.md (Stand 28.11.2026)
+# ============================================================================
+
+# --- Abschnitt 3: MittelKaps Nummer ist falsch -> richtige Nummer -------------
+MK_NUMMER = {
+    "Erde-41633": "43166",      # Kahhori & der Tesserakt
+    "Erde-56337": "TRN1092",    # Hela findet die Zehn Ringe
+    "Erde-91918": "TRN1093",    # Avengers im Jahr 1602 (MCU)
+    "Erde-94241": "625",        # Nebula im Nova Corps
+    "Erde-82432": "TRN1089",    # Peter Quill greift die Erde an
+    "Erde-665": "TRN1492",      # Agatha in Hollywood
+    "Erde-688": "688B",         # Sony's Spider-Man Universe
+    "Erde-TRN871": "1226",      # Hit-Monkey (zusammen mit M.O.D.O.K.)
+    "Erde-TRN892": "21642",     # Spidey und seine Super-Freunde
+    "Erde-TRN1013": "32102",    # Moon Girl and Devil Dinosaur
+    "Erde-TRN646": "17741",     # Marvel Future Avengers
+    "Erde-96099": "652975",     # Pryde of the X-Men
+    "Erde-700089": "17372",     # The Gifted
+    "Erde-917": "135263",       # Fantastic Four: World's Greatest Heroes
+    "Erde-199673": "2772",      # Doctor Strange: The Sorcerer Supreme
+    "Erde-2772": "10022",       # Planet Hulk
+    "Erde-16101": "15866",      # Fan4stic (Konzept) – doppelt, Fant4stic ist 15866
+    "Erde-791218": "600043",    # Captain America (1979)
+    "Erde-600043": "634962",    # Silver Surfer (90er)
+    "Erde-5106": "96173",       # Doctor Strange (1978)
+    "Erde-96173": "700029",     # Generation X (1996)
+    "Erde-8306": "5724",        # Nick Fury (1998)
+    "Erde-61608": "58460",      # Man-Thing (2005)
+    "Erde-12091": "71166",      # Fantastic Four: The End
+    "Erde-1081": "8101",        # Marvel Apes
+    "Erde-1983": "999",         # Spider-Cat
+    "Erde-TRN1200": "TRN1446",  # Marvel Rivals
+    "Erde-TRN565": "517",       # Contest of Champions
+    "Erde-TRN688": "78149",     # Marvel Strike Force
+    "Erde-TRN852": "22145",     # Midnight Suns
+    "Erde-TRN814": "38264",     # Marvel's Avengers (Spiel)
+    "Erde-TRN912": "21178",     # Marvel's Guardians of the Galaxy (Spiel)
+    "Erde-TRN011": "6109",      # Ultimate Alliance 1 & 2 (Teil 1)
+    # Schreibweisen mit Zusatz
+    "Erde-199999 (im Film auch 616)": "199999",
+    "Erde-20051 / 20052": "20051",
+}
+
+# --- Abschnitt 3: „keine Nummer gefunden“ -> Eintrag bleibt, aber ohne Nummer --
+MK_OHNE_NUMMER = {
+    "Erde-625",          # Mysterio gewinnt
+    "Erde-TRN1068",      # Iron Man und seine fantastischen Freunde
+    "Erde-135263",       # Iron Man: Rise of Technovore
+    "Erde-10102",        # Thor: Tales of Asgard
+    "Erde-10022",        # Marvel Universe vs. The Punisher
+    "Erde-1031",         # X-Men: The End
+    "Erde-7192",         # Fantastic Four: 1234
+    "Erde-3290",         # Skrull Kill Krew
+    "Erde-5555 (Conan)", # Hyborisches Zeitalter – gehört zur Vergangenheit von 616
+    "Erde-TRN732",       # Loki-Zweig
+    "Erde-13863",        # Avengers Confidential
+    "Erde-50232",        # Mutant X (TV)
+    "Erde-80920",        # Hulk Vs.
+}
+
+# --- Abschnitt 3: „streichen“ ---------------------------------------------------
+MK_STREICHEN = {"Erde-19919", "Erde-000", "Erde-2600"}
+
+# --- „Nummer richtig, Beschreibung falsch“: Steckbrief ja, Text nein -----------
+MK_TEXT_FALSCH = {"Erde-818"}
+
+# --- Im Abgleich nicht erwähnt, Beschreibung passt aber nicht zum Lexikon.
+#     Der Text kommt mit, wird aber als ungeprüft gekennzeichnet. ---------------
+MK_ZWEIFEL = {"Erde-6606", "Erde-2109"}
+
+# --- MittelKaps Eintrag gehört zu einem Lexikon-Eintrag ohne Nummer ------------
+MK_ZU_LEXIKON = {"Erde-8810": "x:aeltere-filme"}   # Fantastic Four (1994)
+
+# --- MUDE-eigene Einträge (bleiben drin, sind keine Marvel-Welten) --------------
+MK_EIGEN = {"Erde-31081939": "mude", "Delta-38 E": "delta38"}
+
+# --- Abschnitt 1: Korrekturen an Bastis Lexikon ---------------------------------
+WHAT_IF = [   # Nummern der What-If…?-Folgen (im Lexikon fehlten sie)
+    ("82111", "Captain Carter"),
+    ("21818", "T'Challa als Star-Lord"),
+    ("51825", "Die Avengers werden ermordet"),
+    ("91233", "Strange Supreme"),
+    ("89521", "MCU-Zombies"),
+    ("32938", "Killmonger rettet Tony Stark"),
+    ("72124", "Party-Thor"),
+    ("29929", "Infinity Ultron"),
+    ("TRN1089", "Peter Quill greift die Avengers an"),
+    ("625", "Nebula im Nova Corps"),
+    ("43166", "Kahhori"),
+    ("TRN1092", "Hela mit den Zehn Ringen"),
+    ("TRN1093", "Avengers 1602"),
+    ("TRN1492", "Agatha in Hollywood"),
+]
+
+
+# ============================================================================
+# Zuordnung zu den Kategorien des Filters
+# ============================================================================
+KATEGORIEN = [
+    ("haupt", "Hauptuniversen"),
+    ("comic", "Comic-Realitäten"),
+    ("spider", "Spider-Verse"),
+    ("mcu", "MCU & What If…?"),
+    ("film", "Filme (außerhalb MCU)"),
+    ("serie", "Serien & Animation"),
+    ("spiel", "Videospiele"),
+    ("medien", "Weitere Medien"),
+    ("planet", "Planeten & Monde"),
+    ("reich", "Reiche & Dimensionen"),
+    ("wesen", "Kosmische Wesen"),
+    ("mude", "MUDE & Creator"),
+    ("zufall", "Zufallswelten"),
+]
+ABSCHNITT_KAT = {"A1": "haupt", "A2": "comic", "A3": "comic", "A4": "spider", "A5": "mcu",
+                 "A6": "film", "A7": "serie", "A8": "spiel", "A9": "medien", "A10": "comic"}
+# Die Hauptuniversen liegen ganz nah an MUDE (so führt sie auch MittelKap).
+HAUPT = ["616", "199999", "1610", "6160", "838", "828"]
+# Zweite Kategorie: Die Welt erscheint auch, wenn nur diese Kategorie gewählt ist.
+AUCH = {
+    "616": ["comic", "spider"], "199999": ["mcu"], "1610": ["comic", "spider"], "6160": ["comic"],
+    "838": ["mcu"], "828": ["mcu"], "10005": ["film"],
+    # „Siehe auch“ aus dem Lexikon-Abschnitt Spider-Verse
+    "928": ["spider"], "90214": ["spider"], "8311": ["spider"], "001": ["spider"], "833": ["spider"],
+    "1048": ["spider"], "51778": ["spider"], "6799": ["spider"], "688B": ["spider"],
+    "96283": ["spider"], "120703": ["spider"], "15513": ["spiel"], "89521": ["serie"],
+}
+MK_KAT = {
+    "Hauptuniversen (Comics & MCU)": "haupt",
+    "MCU What If...? & Abzweigende Zeitlinien": "mcu",
+    "Disney+ & TV-Animationsserien": "serie",
+    "Weitere Kinofilme & Realserien": "film",
+    "Spider-Verse-Universen (Animationsfilme & Erweiterungen)": "spider",
+    "Berühmte Comic-Events & Alternative Realitäten": "comic",
+    "Videospiele & Besondere Meta-Universen": "spiel",
+}
+
+# Kosmische Wesen, die in der Nähe einer bestimmten Welt erscheinen (sonst: im Ring um MUDE)
+WESEN_BEI = {
+    "Galactus": "616", "Silver Surfer": "828", "Doctor Doom": "616", "Thanos": "199999",
+    "Kang / He Who Remains": "6311", "Time Variance Authority (TVA)": "199999",
+    "Captain Britain Corps": "6", "Saturnyne": "9", "Council of Reeds": "616", "Exiles": "12",
+    "Knull": "616", "Annihilus": "616", "Dormammu": "616", "Mephisto": "616",
+    "Molecule Man": "15513", "Beyonder": "15513",
+}
+# Dimensionen, die nicht an Earth-616 hängen
+DIM_HEIM = {"Battlerealm": "517", "Cancerverse": "10011", "Mirror Dimension (Spiegeldimension)": "199999"}
+# Dimensionen aus den Comics, die auch im MCU eine Rolle spielen (stehen dort mit in der Liste)
+DIM_AUCH_MCU = {"Dark Dimension", "Astralebene", "Quantenreich / Microverse", "Seelenwelt (Soulworld)", "Ahnen-Ebene / Djalia",
+                "TVA-Hauptquartier", "Olymp", "K'un-Lun", "Die „Void“ des Sentry"}
+
+
+# ============================================================================
+# Helfer
+# ============================================================================
+def leer(text):
+    text = (text or "").strip()
+    return "" if text in ("–", "-", "—") else text
+
+
+def slug(text):
+    t = text.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("ō", "o"), ("ā", "a"), ("'", ""), ("’", "")):
+        t = t.replace(a, b)
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def zellen(zeile):
+    return [z.strip() for z in zeile.strip().strip("|").split("|")]
+
+
+def tabellen(text):
+    """Jede Markdown-Tabelle als (Überschrift davor, Spaltennamen, Zeilen als dict)."""
+    zeilen = text.splitlines()
+    kopfzeile = ""
+    i = 0
+    while i < len(zeilen):
+        z = zeilen[i]
+        m = re.match(r"^(#{2,3})\s+(.*)$", z)
+        if m:
+            kopfzeile = m.group(2).strip()
+        if z.startswith("|") and i + 1 < len(zeilen) and re.match(r"^\|\s*-{3}", zeilen[i + 1]):
+            spalten = zellen(z)
+            reihen = []
+            i += 2
+            while i < len(zeilen) and zeilen[i].startswith("|"):
+                werte = zellen(zeilen[i])
+                if len(werte) != len(spalten):
+                    sys.exit(f"Lexikon, Zeile {i + 1}: {len(werte)} Zellen statt {len(spalten)}: {zeilen[i][:70]}")
+                reihen.append({s: leer(w) for s, w in zip(spalten, werte)})
+                i += 1
+            yield kopfzeile, spalten, reihen
+            continue
+        i += 1
+
+
+def nummern(zelle):
+    """'Earth-41633 / 18315 / 66250' -> ['41633', '18315', '66250']; ohne Nummer -> []"""
+    if not zelle.startswith("Earth-"):
+        return []
+    return re.findall(NR, zelle)
+
+
+def zustand(status, db_status=""):
+    """Aus dem Status-Text wird für den Filter 'aktiv', 'zerstoert' oder 'unbekannt'."""
+    t = (status or "").lower()
+    if re.search(r"zerstört|aufgelöst|gelöscht|ausgelöscht|verschlungen|vernichtet", t):
+        return "zerstoert"
+    if re.search(r"aktiv|existiert|intakt|wiederhergestellt|beschädigt|verwüstet|in gefahr|gefährdet|"
+                 r"verschlossen|beendet|später zum|wechselnd|im wandel|aktuelle hauptwelt|inkursion", t):
+        return "aktiv"
+    if db_status == "Existing":
+        return "aktiv"
+    if db_status in ("Destroyed", "Merged"):
+        return "zerstoert"
+    return "unbekannt"
+
+
+def sauber(wiki):
+    """Wiki-Schreibweise aus einem Titel der Marvel Database entfernen."""
+    t = (wiki or "").strip()
+    if t.startswith("|"):
+        m = re.search(r"Aliases\s*=\s*(.+)$", t)
+        t = m.group(1).strip() if m else ""
+    t = re.sub(r"\{\{(?:sl|ml)\|([^}|]+)(?:\|[^}]*)?\}\}", r"\1", t)
+    t = re.sub(r"\{\{[^}]*\}\}", "", t)
+    t = t.replace("''", "").strip(" *")
+    return "" if re.match(r"^Earth-" + NR + "$", t) else t
+
+
+def hol_aktuelle_quellen():
+    """Liegt der Ordner "Daten" neben dem Repo, werden die Quellen von dort geholt."""
+    if not AUSSEN.is_dir():
+        return
+    paare = [("Marvel-Multiversum-Lexikon.md", LEXIKON),
+             ("marvel-database-abgleich.json", DATENBANK),
+             ("Datenabgleich-Multiversum.md", CONTENT / "multiversum-datenabgleich.md")]
+    for name, ziel in paare:
+        quelle = AUSSEN / name
+        if quelle.exists() and (not ziel.exists() or quelle.read_bytes() != ziel.read_bytes()):
+            shutil.copyfile(quelle, ziel)
+            print(f"aktualisiert: content/{ziel.name}")
+    quelle = AUSSEN / "MITTELKAPDATENmarvel_multiversum_datenbank.html"
+    if quelle.exists():
+        daten = mittelkap_aus_html(quelle.read_text(encoding="utf-8"))
+        neu = json.dumps(daten, ensure_ascii=False, indent=1)
+        if not MITTELKAP.exists() or MITTELKAP.read_text(encoding="utf-8") != neu:
+            MITTELKAP.write_text(neu, encoding="utf-8", newline="\n")
+            print(f"aktualisiert: content/{MITTELKAP.name} ({len(daten)} Einträge)")
+
+
+def mittelkap_aus_html(html):
+    """DEFAULT_UNIVERSES aus MittelKaps HTML-Datei herauslesen."""
+    start = html.index("const DEFAULT_UNIVERSES = [")
+    block = html[start:html.index("\n    ];", start)]
+    liste, cur = [], None
+    for zeile in block.splitlines():
+        s = zeile.strip()
+        if s.startswith("{"):
+            cur = {}
+        elif s.startswith("}"):
+            if cur is not None:
+                liste.append(cur)
+            cur = None
+        elif cur is not None:
+            m = re.match(r'^([a-z]+):\s*(".*")\s*,?$', s)
+            if m:
+                cur[m.group(1)] = json.loads(m.group(2))
+    return liste
+
+
+# ============================================================================
+# 1. Lexikon lesen
+# ============================================================================
+def universum_aus_zeile(z, abschnitt):
+    zelle = z.get("Nummer", "")
+    nrs = nummern(zelle)
+    e = {
+        "nr": nrs[0] if nrs else "",
+        "nrs": nrs,
+        "titel": zelle,
+        "name": z.get("Name", ""),
+        "abschnitt": abschnitt,
+        "medium": z.get("Medium", ""),
+        "schoepfer": z.get("Schöpfer / Studio / Entwickler", ""),
+        "typ": z.get("Typ", ""),
+        "erst": z.get("Erstauftritt", ""),
+        "datum": z.get("Release-Datum", ""),
+        "status": z.get("Status", ""),
+        "helden": z.get("Bekannte Helden", ""),
+        "ereignisse": z.get("Wichtige Ereignisse", ""),
+        "orte": z.get("Planeten / Orte", ""),
+        "alt": z.get("Alte / andere Namen", ""),
+        "grad": z.get("Quelle", ""),
+        "extra": z.get("Extra-Info", ""),
+        "mk": [],
+    }
+    if e["grad"] in ("unbenannt", "ohne Nummer", ""):
+        e["grad"] = "ohne" if not nrs else (e["grad"] or "DB")
+    return e
+
+
+def lies_lexikon(text):
+    uni, planeten, reiche, wesen = {}, [], [], []
+    extras = {"zeitleiste": [], "mcu": [], "encore": [], "rivals": [], "namen": []}
+    doppelt = []
+    for kopf, spalten, reihen in tabellen(text):
+        code = kopf.split(" ")[0]
+        if re.match(r"^A\d+$", code):
+            for z in reihen:
+                e = universum_aus_zeile(z, code)
+                key = e["nr"] or "x:" + slug(e["titel"])
+                if code == "A5" and e["nrs"][:2] == ["616", "199999"]:
+                    # Die MCU-Hauptwelt: im Handbuch 199999, im Film „616“ – nicht dieselbe Welt wie die Comic-616
+                    key, e["nr"], e["nrs"] = "199999", "199999", ["199999"]
+                if key in uni:
+                    doppelt.append((key, e))
+                    continue
+                uni[key] = e
+        elif code == "B1":
+            for z in reihen:
+                planeten.append({
+                    "id": "planet-" + slug(z["Name"]), "name": z["Name"], "kat": "planet",
+                    "bereich": z["Bereich"], "universum": z["Universum"], "ort": z["Ort / Galaxie"], "typ": z["Typ"],
+                    "sonne": z["Sonne"], "monde": z["Monde"], "bewohner": z["Bewohner"], "herrscher": z["Herrscher"],
+                    "schoepfer": z["Schöpfer"], "erst": z["Erstauftritt"], "datum": z["Release-Datum"],
+                    "status": z["Status"], "ereignisse": z["Wichtige Ereignisse"], "medien": z["Film / TV / Spiele"],
+                    "extra": z["Extra-Info"],
+                })
+        elif code == "B2":
+            for z in reihen:
+                reiche.append({
+                    "id": "reich-" + slug(z["Reich"]), "name": z["Reich"], "kat": "reich", "art": "yggdrasil",
+                    "typ": "Reich von Yggdrasil", "bewohner": z["Bewohner"], "herrscher": z["Herrscher"],
+                    "ereignisse": z["Wichtig"], "medien": z["Im MCU"], "erst": z["Erstauftritt"],
+                })
+        elif code == "B3":
+            for z in reihen:
+                reiche.append({
+                    "id": "dim-" + slug(z["Name"]), "name": z["Name"], "kat": "reich", "art": "dimension",
+                    "typ": z["Typ"], "herrscher": z["Herrscher / Bewohner"], "erst": z["Erstauftritt"],
+                    "medien": z["Film / TV / Spiele"], "extra": z["Extra-Info"],
+                })
+        elif code == "B4":
+            for z in reihen:
+                reiche.append({
+                    "id": "ort-" + slug(z["Ort"]), "name": z["Ort"], "kat": "reich", "art": "ort",
+                    "typ": "Ort auf der Erde", "ort": z["Lage"], "herrscher": z["Wer lebt / herrscht dort"],
+                    "erst": z["Erstauftritt"], "medien": z["Im MCU / in Filmen"],
+                })
+        elif code == "B5":
+            for z in reihen:
+                wesen.append({
+                    "id": "wesen-" + slug(z["Wesen / Gruppe"]), "name": z["Wesen / Gruppe"], "kat": "wesen",
+                    "typ": z["Rolle"], "erst": z["Erstauftritt"], "schoepfer": z["Schöpfer"],
+                    "medien": z["Im MCU / in Filmen"],
+                })
+        elif kopf.startswith("Teil D"):
+            extras["zeitleiste"] = [[z["Jahr"], z["Was kam dazu?"], z["Medium"]] for z in reihen]
+        elif kopf.startswith("MCU-Liste"):
+            extras["mcu"] = [[z["Titel"], z["Art"], z["Start"], z["Welten / Notiz"]] for z in reihen]
+        elif kopf.startswith("Avengers: Endgame"):
+            extras["encore"] = reihen
+        elif kopf.startswith("Marvel Rivals"):
+            extras["rivals"] = [[z["Saison"], z["Start"], z["Inhalt"]] for z in reihen]
+        elif kopf.startswith("Namensgeschichte"):
+            extras["namen"] = reihen
+    m = re.search(r"## Wusstest du\?\n\n((?:- .*\n?)+)", text)
+    extras["wusstest"] = [z[2:].strip() for z in m.group(1).splitlines()] if m else []
+    return uni, planeten, reiche, wesen, extras, doppelt
+
+
+# ============================================================================
+# 2. Korrekturen am Lexikon (Abgleich, Abschnitt 1)
+# ============================================================================
+def korrigiere_lexikon(uni, log):
+    def umnummern(alt, neu, grad=None, zusatz="", name=None):
+        e = uni.pop(alt)
+        e["nr"] = neu
+        e["nrs"] = [neu] + [n for n in e["nrs"] if n not in (neu, alt)]
+        e["titel"] = "Earth-" + neu
+        if name:
+            e["name"] = name
+        if grad:
+            e["grad"] = grad
+        if zusatz:
+            e["alt"] = (e["alt"] + "; " if e["alt"] else "") + zusatz
+        uni[neu] = e
+        log.append(f"Lexikon: {alt} -> Earth-{neu}")
+        return e
+
+    # Earth-688 ist eine Comic-Welt; Sonys Filmwelt ist Earth-688B
+    umnummern("688", "688B", zusatz="im Lexikon zuerst als Earth-688 geführt – 688 ist die Comic-Welt „Arachnamorphosis“ (What If…? #88)")
+
+    # Earth-617: läuft in der Marvel Database als Earth-TRN953
+    e = uni["617"]
+    e["nrs"].append("TRN953")
+    e["alt"] = (e["alt"] + "; " if e["alt"] else "") + "in der Marvel Database Earth-TRN953 – 617 steht dort nur als zweiter Name"
+
+    # Earth-312500 ist die Comic-Welt „Spider-Man: Last Stand“
+    e = uni["312500"]
+    e["alt"] = "im Lexikon zuerst als „Peter-Parker-Variante“ aus Spider-Man: Across the Spider-Verse (2023) geführt"
+    e["name"] = "Spider-Man: Last Stand"
+    e["medium"] = "Comic"
+    e["erst"] = "Amazing Spider-Man Bd. 2 #500"
+    e["datum"] = ""
+    log.append("Lexikon: Earth-312500 als Comic-Welt „Spider-Man: Last Stand“ geführt")
+
+    # Earth-23291: in der Marvel Database „Secret Wars 2099“
+    e = uni["23291"]
+    e["alt"] = (e["alt"] + "; " if e["alt"] else "") + "in der Marvel Database „Secret Wars 2099“"
+
+    # Earth-7355 / 8558: inzwischen bestätigt
+    e = uni["7355"]
+    e["extra"] = "Inzwischen bestätigt: Beide Welten haben eigene Seiten in der Marvel Database (Erstauftritt Avengers: Endgame – Encore)."
+
+    # Your Friendly Neighborhood Spider-Man: Nummer aus MittelKaps Liste, vom Abgleich bestätigt
+    umnummern("x:your-friendly-neighborhood-spider-man", "86445", grad="DB",
+              name="Your Friendly Neighborhood Spider-Man – eigene Realität der Animationsserie",
+              zusatz="im Lexikon ohne Nummer geführt; Earth-86445 laut Marvel Database")
+
+    # ---- What If…?: die Sammelzeile wird durch die einzelnen Welten ersetzt ----
+    sammel = uni.pop("x:what-if-welten")
+    zombies = umnummern("x:zombie-welt-what-if-marvel-zombies", "89521", grad="DB")
+    zombies["name"] = "Zombie-Welt des MCU (What If…? / Marvel Zombies)"
+    for nr, name in WHAT_IF:
+        if nr in uni:
+            continue
+        uni[nr] = {
+            "nr": nr, "nrs": [nr], "titel": "Earth-" + nr, "name": "What If…?: " + name, "abschnitt": "A5",
+            "medium": "TV", "schoepfer": sammel["schoepfer"], "typ": "Parallelwelt aus der Serie What If…?",
+            "erst": "What If…? (Serie)", "datum": "", "status": "", "helden": "", "ereignisse": "", "orte": "",
+            "alt": "", "grad": "DB",
+            "extra": "Eine der Welten aus What If…? (" + sammel["datum"] + "). Erzähler ist der Watcher (Uatu).",
+            "mk": [],
+        }
+        log.append(f"Lexikon: What-If-Welt Earth-{nr} ergänzt ({name})")
+    uni["82111"]["schoepfer"] = uni["82111"]["schoepfer"] or sammel["schoepfer"]
+
+    # ---- Spiele: Nummern ergänzt ----
+    e = umnummern("x:battlerealm-splitterwelten", "517", name="Marvel Contest of Champions – Battlerealm-Splitterwelten",
+                  zusatz="im Lexikon ohne Nummer geführt; der Battlerealm selbst ist Earth-15513")
+    e = umnummern("x:marvel-rivals-chronoverse", "TRN1446", grad="DB",
+                  zusatz="in der Marvel Database Earth-TRN1446 („Collapsed Timeline“), dazu Earth-TRN1700 (Zombies) und Earth-TRN1931 („Path to Doomsday“)")
+    e["nrs"] += ["TRN1700", "TRN1931"]
+
+    rest = uni.pop("x:weitere-spiele-ohne-bekannte-nummer")
+    einzeln = [
+        ("22145", "Marvel's Midnight Suns", "Firaxis / 2K", "Marvel's Midnight Suns", "02.12.2022", "DB"),
+        ("78149", "Marvel Strike Force", "FoxNext / Scopely", "Marvel Strike Force", "2018", "DB"),
+        ("TRN765", "Marvel Ultimate Alliance 3: The Black Order", "Team Ninja / Nintendo", "Marvel Ultimate Alliance 3", "19.07.2019", "DB"),
+    ]
+    for nr, name, wer, erst, datum, grad in einzeln:
+        uni[nr] = dict(rest, nr=nr, nrs=[nr], titel="Earth-" + nr, name=name, schoepfer=wer, erst=erst, datum=datum,
+                       grad=grad, alt="im Lexikon ohne Nummer geführt", mk=[])
+        log.append(f"Lexikon: Spiel Earth-{nr} ergänzt ({name})")
+    uni["x:weitere-spiele-ohne-bekannte-nummer"] = dict(
+        rest, name="Marvel Snap, Marvel 1943: Rise of Hydra",
+        schoepfer="Second Dinner (Marvel Snap, 18.10.2022); Skydance New Media (Marvel 1943: Rise of Hydra)", mk=[])
+
+    # ---- sprechende Schlüssel für Einträge, an die MittelKaps Text angehängt wird ----
+    uni["x:aeltere-filme"] = uni.pop("x:ohne-nummer-aeltere-filme")
+    uni["x:aeltere-filme"]["titel"] = "Ältere Filme"
+
+
+# ============================================================================
+# 3. MittelKaps Datenbank dazunehmen
+# ============================================================================
+def mk_block(m, zweifel=False, ohne_text=False):
+    b = {
+        "nr": m["num"], "name": m["name"], "wer": m["creator"], "start": m["release"],
+        "welt": m["type"], "monde": m["moon"], "sonne": m["sun"], "bewohner": m["pop"],
+    }
+    if not ohne_text:
+        b["text"] = m["desc"]
+    if zweifel:
+        b["zweifel"] = 1
+    return b
+
+
+def medium_aus_mk(m, kat):
+    """Medium und Kategorie für Einträge, die nur MittelKap hat (aus seinem Feld „release“)."""
+    s = m["release"].lower()
+    fest = kat in ("spider", "mcu")          # diese beiden Gruppen bleiben, wie MittelKap sie einsortiert hat
+    if s.startswith(("serie", "pilotfolge", "tv-serie", "realserie")):
+        return "TV", kat if fest else "serie"
+    if s.startswith(("kinofilm", "animationsfilm", "anime-film", "tv-film", "film")):
+        return "Film", kat if fest else "film"
+    if s.startswith("videospiel"):
+        return "Spiel", "spiel"
+    if s.startswith(("comic", "literatur")):
+        return "Comic", kat if fest else "comic"
+    return {"serie": "TV", "film": "Film", "spiel": "Spiel"}.get(kat, "Comic"), kat
+
+
+def nimm_mittelkap(uni, mk, log):
+    eigen = {}
+    for m in mk:
+        num = m["num"]
+        if num in MK_STREICHEN:
+            log.append(f"MittelKap: {num} „{m['name']}“ gestrichen")
+            continue
+        if num in MK_EIGEN:
+            eigen[MK_EIGEN[num]] = mk_block(m)
+            log.append(f"MittelKap: {num} „{m['name']}“ ist ein MUDE-eigener Eintrag")
+            continue
+        kat = MK_KAT.get(m["cat"], "comic")
+        if num in MK_ZU_LEXIKON:
+            uni[MK_ZU_LEXIKON[num]]["mk"].append(mk_block(m))
+            log.append(f"MittelKap: {num} „{m['name']}“ -> zu Lexikon-Eintrag ohne Nummer")
+            continue
+        if num in MK_OHNE_NUMMER:
+            medium, kat2 = medium_aus_mk(m, kat)
+            key = "x:" + slug(m["name"])
+            uni[key] = {
+                "nr": "", "nrs": [], "titel": m["name"], "name": m["name"], "abschnitt": "MK", "kat": kat2,
+                "medium": medium, "schoepfer": m["creator"], "typ": "", "erst": m["release"], "datum": "",
+                "status": "", "helden": "", "ereignisse": "", "orte": "",
+                "alt": "bei MittelKap als " + num.replace(" (Conan)", "") + " geführt – unter dieser Nummer steht in der Marvel Database eine andere Welt",
+                "grad": "ohne", "extra": "", "mk": [mk_block(m)], "nurmk": 1,
+            }
+            if num == "Erde-5555 (Conan)":
+                uni[key]["extra"] = "Keine eigene Nummer: Conans Zeit gehört zur Vergangenheit von Earth-616."
+            log.append(f"MittelKap: {num} „{m['name']}“ -> ohne Nummer")
+            continue
+        nr = MK_NUMMER.get(num)
+        korrigiert = nr is not None and not num.startswith("Erde-" + nr)
+        if nr is None:
+            mm = re.match(r"^Erde-(" + NR + r")$", num)
+            if not mm:
+                sys.exit(f"MittelKap: Nummer nicht lesbar: {num}")
+            nr = mm.group(1)
+        if nr in uni:
+            uni[nr]["mk"].append(mk_block(m, zweifel=num in MK_ZWEIFEL, ohne_text=num in MK_TEXT_FALSCH))
+            log.append(f"MittelKap: {num} „{m['name']}“ -> zu Earth-{nr}" + (" (Nummer korrigiert)" if korrigiert else ""))
+            continue
+        medium, kat2 = medium_aus_mk(m, kat)
+        uni[nr] = {
+            "nr": nr, "nrs": [nr], "titel": "Earth-" + nr, "name": m["name"], "abschnitt": "MK", "kat": kat2,
+            "medium": medium, "schoepfer": m["creator"], "typ": "", "erst": m["release"], "datum": "",
+            "status": "", "helden": "", "ereignisse": "", "orte": "",
+            "alt": ("bei MittelKap als " + num + " geführt") if korrigiert else "",
+            "grad": "DB", "extra": "", "mk": [mk_block(m)], "nurmk": 1,
+        }
+        log.append(f"MittelKap: {num} „{m['name']}“ -> NEU als Earth-{nr}" + (" (Nummer korrigiert)" if korrigiert else ""))
+    return eigen
+
+
+# ============================================================================
+# 4. Alles fertig machen
+# ============================================================================
+def heimat(text):
+    keys = []
+    for teil in re.split(r"\s*/\s*", text):
+        t = teil.strip()
+        m = re.search(r"Earth-(" + NR + ")", t)
+        if m:
+            keys.append(m.group(1))
+        elif t.startswith("MCU"):
+            keys.append("199999")
+        elif "Rivals" in t:
+            keys.append("TRN1446")
+    return keys
+
+
+def kurz(e):
+    """Leere Felder weglassen – die Datei soll klein bleiben."""
+    return {k: v for k, v in e.items() if v not in ("", [], None)}
+
+
+def main():
+    hol_aktuelle_quellen()
+    text = LEXIKON.read_text(encoding="utf-8")
+    mk = json.loads(MITTELKAP.read_text(encoding="utf-8"))
+    db = json.loads(DATENBANK.read_text(encoding="utf-8"))
+    log = []
+
+    uni, planeten, reiche, wesen, extras, doppelt = lies_lexikon(text)
+    for key, e in doppelt:
+        log.append(f"Lexikon: Earth-{key} steht zweimal – zweite Zeile („{e['name']}“) nicht übernommen")
+    korrigiere_lexikon(uni, log)
+    eigen = nimm_mittelkap(uni, mk, log)
+
+    # ---- Kategorie, Status, Marvel Database, Extras ----
+    uni["x:hyborisches-zeitalter-conan-der-barbar"]["kat"] = "comic"
+    uni["x:hyborisches-zeitalter-conan-der-barbar"]["medium"] = "Comic"
+    for key, e in uni.items():
+        e["id"] = ("erde-" + e["nr"]) if e["nr"] else ("welt-" + re.sub(r"^welt-(der-)?", "", key[2:]))
+        e["kat"] = "haupt" if key in HAUPT else (e.get("kat") or ABSCHNITT_KAT[e["abschnitt"]])
+        if key in AUCH:
+            e["auch"] = [k for k in AUCH[key] if k != e["kat"]]
+        d = db.get("Earth-" + e["nr"]) if e["nr"] else None
+        db_status = ""
+        if d and not d.get("redirect"):
+            db_status = d.get("Status", "") if d.get("Status") in ("Existing", "Destroyed", "Merged") else ""
+            titel = sauber(d.get("Title", ""))
+            if titel:
+                e["db"] = titel
+        e["zustand"] = zustand(e["status"], db_status)
+        if not e["status"] and db_status:
+            e["dbstatus"] = {"Existing": "existiert", "Destroyed": "zerstört", "Merged": "verschmolzen"}[db_status]
+
+    for z in extras["namen"]:
+        heute = z["Heute"]
+        keys = nummern("Earth-" + heute) if heute.startswith("Spider-Verse") else re.findall(r"Earth-(" + NR + ")", heute)
+        if heute.startswith("MCU"):
+            keys = ["199999"]
+        if heute.startswith("Spider-Verse"):
+            keys = ["1610B", "616B", "928B"]
+        for k in keys:
+            if k in uni:
+                uni[k].setdefault("namen", []).append([z["Früher / andere Bezeichnung"], z["Was ist passiert?"], z["Status"]])
+    for z in extras["encore"]:
+        for k in nummern(z["Nummer"]):
+            if k in uni:
+                uni[k]["encore"] = z["Was passiert"]
+    uni["7355"]["encore"] = "Inkursions-Paar auf dem TVA-Monitor – inzwischen in der Marvel Database bestätigt"
+    uni["199999"]["liste"] = {"titel": "MCU-Liste: alle Filme und Serien", "kopf": ["Titel", "Art", "Start", "Welten / Notiz"], "zeilen": extras["mcu"]}
+    uni["TRN1446"]["liste"] = {"titel": "Marvel Rivals: alle Saisons", "kopf": ["Saison", "Start", "Inhalt"], "zeilen": extras["rivals"]}
+
+    # ---- Planeten, Reiche, Wesen an ihr Universum hängen ----
+    for p in planeten:
+        keys = heimat(p["universum"]) or ["616"]
+        p["heim"], p["auchin"] = keys[0], keys[1:]
+        p["zustand"] = zustand(p["status"])
+    for r in reiche:
+        if r["art"] == "yggdrasil":
+            r["heim"] = "616"
+            r["auchin"] = ["199999"] if r["medien"] and r["medien"] != "nur erwähnt" else []
+        elif r["art"] == "dimension":
+            r["heim"] = DIM_HEIM.get(r["name"], "199999" if r["erst"].startswith("MCU") else "616")
+            r["auchin"] = ["199999"] if r["name"] in DIM_AUCH_MCU else []
+        else:
+            r["heim"] = "199999" if r["erst"].startswith("MCU") else "616"
+            r["auchin"] = ["199999"] if r["heim"] == "616" and r["medien"] and not r["medien"].startswith(("–", "statt", "Fox", "Inhumans")) else []
+        r["zustand"] = "aktiv"
+    for w in wesen:
+        w["bei"] = WESEN_BEI.get(w["name"], "")
+        w["zustand"] = "aktiv"
+    for ding in planeten + reiche:
+        for k in [ding["heim"]] + ding.get("auchin", []):
+            if k not in uni:
+                sys.exit(f"{ding['name']}: Universum {k} fehlt")
+    for w in wesen:
+        if w["bei"] and w["bei"] not in uni:
+            sys.exit(f"{w['name']}: Universum {w['bei']} fehlt")
+
+    # ---- prüfen ----
+    ids = {}
+    for e in list(uni.values()) + planeten + reiche + wesen:
+        if e["id"] in ids:
+            sys.exit(f"Kennung doppelt: {e['id']}")
+        ids[e["id"]] = 1
+
+    # ---- schreiben ----
+    reihenfolge = {k: i for i, (k, _) in enumerate(KATEGORIEN)}
+    liste = sorted(uni.values(), key=lambda e: (reihenfolge[e["kat"]], 0 if e["nr"] else 1))
+
+    def block(name, eintraege):
+        return f' "{name}": [\n' + ",\n".join("  " + json.dumps(kurz(e), ensure_ascii=False, separators=(",", ":")) for e in eintraege) + "\n ]"
+
+    zahlen = {
+        "universen": len(liste), "mitNummer": sum(1 for e in liste if e["nr"]), "planeten": len(planeten),
+        "reiche": len(reiche), "wesen": len(wesen),
+        "ausLexikon": sum(1 for e in liste if not e.get("nurmk")), "nurMittelKap": sum(1 for e in liste if e.get("nurmk")),
+        "mitMittelKap": sum(1 for e in liste if e["mk"]),
+    }
+    teile = [
+        ' "stand": ' + json.dumps(re.search(r"Stand: ([^*]+)\*\*", text).group(1).strip(), ensure_ascii=False),
+        ' "zahlen": ' + json.dumps(zahlen),
+        ' "kategorien": ' + json.dumps([{"id": k, "name": n} for k, n in KATEGORIEN], ensure_ascii=False),
+        ' "mude": ' + json.dumps(eigen, ensure_ascii=False, separators=(",", ":")),
+        block("universen", liste), block("planeten", planeten), block("reiche", reiche), block("wesen", wesen),
+        ' "zeitleiste": ' + json.dumps(extras["zeitleiste"], ensure_ascii=False, separators=(",", ":")),
+        ' "wusstest": ' + json.dumps(extras["wusstest"], ensure_ascii=False, separators=(",", ":")),
+    ]
+    js = ("/* Automatisch erzeugt von tools/build-multiversum-daten.py aus content/multiversum-lexikon.md\n"
+          "   (Hauptquelle), content/multiversum-mittelkap.json (Ergänzung) und der Korrekturliste\n"
+          "   content/multiversum-datenabgleich.md. Nicht von Hand ändern – Quellen anpassen und\n"
+          "   das Skript neu starten. */\n"
+          "window.MUDE_MULTIVERSUM = {\n" + ",\n".join(teile) + "\n};\n")
+    with open(ZIEL, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(js)
+
+    if BERICHT:
+        print("\n".join(log))
+        print()
+        je = {}
+        for e in liste:
+            je[e["kat"]] = je.get(e["kat"], 0) + 1
+        print("je Kategorie:", je)
+        print("Zustand:", {z: sum(1 for e in liste if e["zustand"] == z) for z in ("aktiv", "zerstoert", "unbekannt")})
+        print("Offiziell-Grad:", {g: sum(1 for e in liste if e["grad"] == g) for g in sorted({e["grad"] for e in liste})})
+    print(f"{zahlen['universen']} Universen ({zahlen['mitNummer']} mit Nummer, {zahlen['nurMittelKap']} nur von MittelKap, "
+          f"{zahlen['mitMittelKap']} mit MittelKaps Text), {len(planeten)} Planeten, {len(reiche)} Reiche/Dimensionen/Orte, "
+          f"{len(wesen)} Wesen -> js/{ZIEL.name} ({ZIEL.stat().st_size // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()

@@ -29,7 +29,9 @@ NAV = [
     ("Community", "community-v3.html", "community"),
     ("Geschichte", "geschichte-v3.html", "geschichte"),
     ("Geschichte 2", "geschichte2-v3.html", "geschichte2"),
-    ("Multiversum", "multiversum.html", "multiversum"),
+    # "Multiversum" ist die Spiegelwand; die frühere Karte bleibt daneben erreichbar
+    ("Multiversum", "multiversum-spiegel.html", "multiversum"),
+    ("Multiversum Karte", "multiversum.html", "multiversum-karte"),
     ("MFU-App", "mfu-app.html", "app"),
     ("Info", "info-v3.html", "info"),
 ]
@@ -42,7 +44,8 @@ SEITEN = {
     "info-v3.html": ("info", "info.html", "info-v2.html"),
     "geschichte-v3.html": ("geschichte", "geschichte.html", "geschichte-v2.html"),
     "geschichte2-v3.html": ("geschichte2", "geschichte.html", "geschichte-v2.html"),
-    "multiversum.html": ("multiversum", "v1.html", "v2.html"),
+    "multiversum-spiegel.html": ("multiversum", "v1.html", "v2.html"),
+    "multiversum.html": ("multiversum-karte", "v1.html", "v2.html"),
     "mfu-app.html": ("app", "v1.html", "v2.html"),
     "screensaver.html": ("screensaver", "v1.html", "v2.html"),
 }
@@ -127,7 +130,8 @@ def fuss(page, cur, v1, v2, ind):
             icons.append(f'{ind}      <span class="social-icon social-icon--soon" data-brand="{brand}" title="{title}">{svg}</span>')
     links = [("Startseite", "index.html"), ("Für Creator", "creator-v3.html"), ("Community", "community-v3.html"),
              ("Geschichte", "geschichte-v3.html"), ("Geschichte 2", "geschichte2-v3.html"),
-             ("Multiversum", "multiversum.html"), ("Screensaver", "screensaver.html"),
+             ("Multiversum", "multiversum-spiegel.html"), ("Multiversum Karte", "multiversum.html"),
+             ("Screensaver", "screensaver.html"),
              ("MFU-App", "mfu-app.html"), ("Info", "info-v3.html"),
              ("Kontakt", href("#kontakt", page)), ("Design V1", v1), ("Design V2", v2)]
     return "\n".join([
