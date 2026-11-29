@@ -1,25 +1,40 @@
 /* ==========================================================================
    Multiversum – der Eingang durch Yggdrasil, den Weltenbaum
 
-   Bevor man im Spiegel-Gang steht, sieht man den Weltenbaum: Sein Stamm ist ein
-   Zopf aus leuchtenden grünen Zeitfäden, die Krone ein Nebel voller Welten.
-   Scrollen (oder Wischen, Pfeil runter, Leertaste, ein Klick) fliegt auf ihn zu
-   und mitten in die Fäden hinein – dann zerspringt das Bild wie ein Spiegel, und
-   dahinter liegt der Gang. Zurückscrollen fliegt wieder hinaus, solange das Bild
-   noch ganz ist.
+   Bevor man im Spiegel-Gang steht, sieht man den Weltenbaum im dunklen Nebel:
+   Sein Stamm ist ein Zopf aus leuchtenden grünen Zeitfäden, die Krone ein Nebel
+   voller Welten. Scrollen (oder Wischen, Pfeil runter, Leertaste, ein Klick)
+   fliegt auf ihn zu, unter der Krone hindurch an den Stamm, zwischen die
+   leuchtenden Ranken und durch einen Tunnel aus Licht – erst dann zerspringt das
+   Bild wie ein Spiegel, und dahinter liegt der Gang. Zurückscrollen fliegt wieder
+   hinaus, solange das Bild noch ganz ist.
 
-   Bild und Flug sind mit Higgsfield gemacht (29.11.2026): das Standbild mit
-   GPT Image 2.6 in 4K (assets/yggdrasil/yggdrasil-4k.webp, fürs Handy die
-   1080er Fassung), der Flug mit Kling 3.0 (5 Sekunden), zerlegt in 61 Einzelbilder
-   (assets/yggdrasil/f000 … f060.webp). Sie laden der Reihe nach grob → fein, so
-   kann man sofort losscrollen; zwischen zwei Bildern wird überblendet.
+   Gemacht mit Higgsfield (29.11.2026), nach dem Yggdrasil aus „Loki“ (Staffel 2,
+   Finale, 0:08–0:20) – nur in Gegenrichtung und ohne Figuren:
+   - Standbild: GPT Image 2.6 in 4K (assets/yggdrasil/yggdrasil-4k.webp, fürs Handy
+     die 1080er Fassung).
+   - Flug: Kling 4.0, 14 Sekunden in 4K, aus dem Standbild, drei Etappen-Bildern
+     (Stamm mit Ranken, mitten in den Fasern, Lichttunnel) als Vorlage.
+   Je nach Gerät kommt der Flug in einer anderen Stufe:
+     4k    das 4K-Video (assets/yggdrasil/flug-4k.mp4, 37 MB) – nur auf großen
+           Bildschirmen (ab 2600 echten Pixeln Breite)
+     1080  dasselbe Video in 1920 × 1080 (flug-1080.mp4, 13 MB) – Computer
+           Die Grafikkarte entpackt das Video, die Seite spult es beim Scrollen
+           vor und zurück (alle 12 Bilder ein Schlüsselbild, darum geht das flott).
+     720   Einzelbilder fürs Handy und Tablet (assets/yggdrasil/720/f000 … f112.webp,
+           jedes dritte Bild, nur der 4:3-Ausschnitt aus der Mitte, 6 MB) – Spulen
+           in Videos ruckelt dort. Sie laden grob → fein, so kann man sofort
+           losscrollen; zwischen zwei Bildern wird überblendet.
+   Klappt ein Video nicht, nimmt die Seite die Einzelbilder.
+   Zum Prüfen: ?ygg=4k|1080|720 erzwingt eine Stufe.
+
    Das Zerspringen rechnet die Seite selbst, wie der Spiegelbruch auf der Karte
    (js/multiversum.js): Voronoi-Zellen um den Aufprall, innen kleine Splitter,
    außen lange Scherben, die auf einen zufliegen.
 
    Der Eingang fällt weg bei „Bewegung reduzieren“, mit #… in der Adresse
    (Sprung zu einer Welt), beim Zurückblättern im Verlauf und mit ?ohne-intro.
-   ?intro erzwingt ihn. Zum Prüfen: MUDE_YGG.zu(0…1), MUDE_YGG.zerspringen().
+   ?intro erzwingt ihn. Zum Prüfen: MUDE_YGG.zu(0…1), .zerspringen(), .zustand().
    ========================================================================== */
 
 (function () {
@@ -28,8 +43,9 @@
   if (!document.body || !document.body.classList.contains("page-mv-spiegel")) { return; }
 
   var TAU = Math.PI * 2;
-  var N = 61;
+  var N = 113;                       // Einzelbilder der Handy-Stufe (jedes dritte Bild des Clips)
   var PFAD = "assets/yggdrasil/";
+  var RAD_WEG = 4600;                // so viele Pixel Mausrad für den ganzen Flug
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 
@@ -40,6 +56,18 @@
       (ruhig || /[?&]ohne-intro\b/.test(such) || window.location.hash.length > 1 || nav.type === "back_forward")) { return; }
 
   var grob = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+  /* ------------------------------------------------------------------ Stufe wählen */
+  var dprEcht = window.devicePixelRatio || 1;
+  var physBreite = window.innerWidth * dprEcht;
+  var netz = navigator.connection || {};
+  var sparen = !!netz.saveData || /(^|-)2g$|^3g$/.test(netz.effectiveType || "");
+  function videoGeht() {
+    try { return !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.640033"'); } catch (e) { return false; }
+  }
+  var erzwungen = /[?&]ygg=(4k|1080|720)\b/.exec(such);
+  var stufe = erzwungen ? erzwungen[1] :
+    (grob || sparen || !videoGeht() ? "720" : (physBreite >= 2600 ? "4k" : "1080"));
 
   /* ------------------------------------------------------------------ Aufbau */
   var el = document.createElement("div");
@@ -64,18 +92,78 @@
   var ctx = canvas.getContext("2d");
   var cw = 0, ch = 0;
   function groesse() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = window.innerWidth, h = window.innerHeight;
-    var s = Math.min(dpr, 2560 / Math.max(1, w));          // nicht breiter als 2560 Pixel rechnen
+    // in voller Schärfe rechnen, aber nicht breiter als 2560 Pixel (beim 4K-Video zeigt das Video selbst die 4K)
+    var s = Math.min(Math.min(dprEcht, 2), 2560 / Math.max(1, w));
     cw = canvas.width = Math.round(w * s);
     ch = canvas.height = Math.round(h * s);
     schmutzig = true;
   }
 
-  /* ------------------------------------------------------------------ Bilder */
-  var gross = window.innerWidth * Math.min(2, window.devicePixelRatio || 1) > 1700;
+  /* ------------------------------------------------------------------ Standbild */
   var still = new Image();
   still.decoding = "async";
+  still.onload = function () { schmutzig = true; el.classList.add("ygg--da"); starteFlug(); };
+  still.onerror = function () { el.classList.add("ygg--da"); starteFlug(); };
+  still.src = PFAD + (physBreite > 1700 && !sparen ? "yggdrasil-4k.webp" : "yggdrasil-1080.webp");
+
+  /* ------------------------------------------------------------------ Flug: Video (4K) */
+  var video = null, videoDa = false, sucht = false, dauer = 14;
+  function videoStart() {
+    video = document.createElement("video");
+    video.className = "ygg__film";
+    video.muted = true;
+    video.setAttribute("muted", "");
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.preload = "auto";
+    video.setAttribute("aria-hidden", "true");
+    // Spulen geht nur, wenn der Server Teilstücke liefert (GitHub Pages kann das). Sonst laden wir
+    // das Video einmal ganz in den Speicher – dann ist es überall spulbar.
+    function spulbar() { return video.seekable && video.seekable.length && video.seekable.end(0) > 1; }
+    video.addEventListener("loadedmetadata", function () { if (!spulbar() && !alsBlob) { ganzLaden(); } });
+    video.addEventListener("loadeddata", function () {
+      if (!spulbar()) { return; }
+      videoDa = true;
+      dauer = video.duration || dauer;
+      schmutzig = true;
+    });
+    video.addEventListener("seeked", function () { sucht = false; schmutzig = true; });
+    video.addEventListener("error", aufBilderWechseln);
+    // kommt das Video nicht in Gang, lieber die Einzelbilder
+    frist = window.setTimeout(function () { if (!videoDa && modus === "video") { aufBilderWechseln(); } }, 9000);
+    el.insertBefore(video, canvas);
+    video.src = PFAD + (stufe === "4k" ? "flug-4k.mp4" : "flug-1080.mp4");
+  }
+  var alsBlob = false, frist = 0;
+  function ganzLaden() {
+    alsBlob = true;
+    window.clearTimeout(frist);
+    frist = window.setTimeout(function () { if (!videoDa && modus === "video") { aufBilderWechseln(); } }, 40000);
+    var url = video.currentSrc || video.src;
+    fetch(url).then(function (r) { if (!r.ok) { throw new Error("HTTP " + r.status); } return r.blob(); })
+      .then(function (b) { if (video && modus === "video") { video.src = URL.createObjectURL(b); video.load(); } })
+      .catch(aufBilderWechseln);
+  }
+  function aufBilderWechseln() {
+    if (modus !== "video") { return; }
+    modus = "bilder";
+    stufe = "720";
+    if (video && video.parentNode) { video.parentNode.removeChild(video); }
+    video = null;
+    bilderStart();
+  }
+  // Das Video folgt dem Scrollen: immer nur einen Sprung auf einmal, dann den nächsten
+  function videoFolgen() {
+    if (!video || !videoDa || sucht) { return; }
+    var t = clamp(p, 0, 1) * Math.max(0, dauer - 0.05);
+    if (Math.abs(video.currentTime - t) > 1 / 60) {
+      sucht = true;
+      try { video.currentTime = t; } catch (e) { sucht = false; }
+    }
+  }
+
+  /* ------------------------------------------------------------------ Flug: Einzelbilder */
   var bilder = new Array(N);
   var reihe = [];
   [16, 8, 4, 2, 1].forEach(function (s) {
@@ -91,22 +179,29 @@
         laufend++;
         im.onload = function () { bilder[i] = im; laufend--; schmutzig = true; ladeWeiter(); };
         im.onerror = function () { laufend--; ladeWeiter(); };
-        im.src = PFAD + "f" + ("00" + i).slice(-3) + ".webp";
+        im.src = PFAD + stufe + "/f" + ("00" + i).slice(-3) + ".webp";
       })(reihe[naechster++]);
     }
   }
-  still.onload = function () { schmutzig = true; el.classList.add("ygg--da"); ladeWeiter(); };
-  still.onerror = function () { el.classList.add("ygg--da"); ladeWeiter(); };
-  still.src = PFAD + (gross ? "yggdrasil-4k.webp" : "yggdrasil-1080.webp");
+  function bilderStart() { ladeWeiter(); }
+
+  var modus = stufe === "720" ? "bilder" : "video";
+  var gestartet = false;
+  function starteFlug() {
+    if (gestartet) { return; }
+    gestartet = true;
+    if (modus === "video") { videoStart(); } else { bilderStart(); }
+  }
 
   function bildBei(i, richtung) {
     for (var j = i; j >= 0 && j < N; j += richtung) { if (bilder[j]) { return j; } }
     return -1;
   }
-  // Bild bildschirmfüllend (wie object-fit: cover), mit Zoom um die Mitte
+  // Bild oder Video bildschirmfüllend (wie object-fit: cover), mit Zoom um die Mitte
   function cover(im, alpha, zoom) {
     if (!im || alpha <= 0.002) { return; }
-    var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    var iw = im.videoWidth || im.naturalWidth || im.width, ih = im.videoHeight || im.naturalHeight || im.height;
+    if (!iw || !ih) { return; }
     var s = Math.max(cw / iw, ch / ih) * (zoom || 1);
     ctx.globalAlpha = alpha;
     ctx.drawImage(im, (cw - iw * s) / 2, (ch - ih * s) / 2, iw * s, ih * s);
@@ -116,13 +211,30 @@
   /* ------------------------------------------------------------------ Flug */
   var ziel = 0, p = 0, zeit = 0, autoFlug = false, aktiv = true, schmutzig = true;
 
-  function zeichneFlug() {
+  function zeichneFlug(fuerBruch) {
+    var stand;
+    if (modus === "video") {
+      // Das Video liegt unter dem Canvas; das Canvas zeigt nur am Anfang das scharfe Standbild.
+      // Für den Bruch kommt das aktuelle Videobild ins Canvas.
+      stand = videoDa ? 1 - sstep(0.004, 0.04, p) : 1;
+      if (fuerBruch && videoDa) {
+        ctx.fillStyle = "#03100c";
+        ctx.fillRect(0, 0, cw, ch);
+        cover(video, 1);
+        if (stand > 0) { cover(still, stand); }
+        return;
+      }
+      ctx.clearRect(0, 0, cw, ch);
+      if (!videoDa) { ctx.fillStyle = "#03100c"; ctx.fillRect(0, 0, cw, ch); }
+      if (stand > 0 && still.naturalWidth) { cover(still, stand, 1.012 + 0.012 * Math.sin(zeit * 0.45) * (1 - p * 20)); }
+      return;
+    }
     ctx.fillStyle = "#03100c";
     ctx.fillRect(0, 0, cw, ch);
     var f = p * (N - 1), i0 = Math.floor(f);
     var j0 = bildBei(i0, -1), j1 = bildBei(Math.min(N - 1, i0 + 1), 1);
     // am Anfang das scharfe Standbild, es geht weich in die Bilder des Flugs über
-    var stand = (j0 < 0 && j1 < 0) ? 1 : 1 - sstep(0.004, 0.045, p);
+    stand = (j0 < 0 && j1 < 0) ? 1 : 1 - sstep(0.004, 0.04, p);
     if (stand < 1) {
       if (j0 >= 0) { cover(bilder[j0], 1); }
       if (j1 >= 0 && j1 !== j0) { cover(bilder[j1], j0 < 0 ? 1 : clamp((f - j0) / Math.max(1, j1 - j0), 0, 1)); }
@@ -203,7 +315,8 @@
   function zerspringen(schnell) {
     if (bruch || !aktiv) { return; }
     if (!cw) { groesse(); }
-    zeichneFlug();
+    zeichneFlug(true);
+    if (video) { video.style.visibility = "hidden"; }   // ab jetzt zeigen nur noch die Scherben das Bild
     var bild = document.createElement("canvas");
     bild.width = cw; bild.height = ch;
     bild.getContext("2d").drawImage(canvas, 0, 0);
@@ -352,7 +465,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
-    schub(dy / 2400);
+    schub(dy / RAD_WEG);
   }
   var tY = null;
   function tStart(e) {
@@ -364,7 +477,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     var y = e.touches[0].clientY;
-    schub((tY - y) / (window.innerHeight * 1.5));
+    schub((tY - y) / (window.innerHeight * 3.2));
     tY = y;
   }
   function taste(e) {
@@ -372,8 +485,8 @@
     var t = e.target;
     if (t && (t.closest(".topbar, .menu") || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) { return; }
     var k = e.key, d = 0;
-    if (k === "ArrowDown" || k === "PageDown" || k === " " || k === "Spacebar") { d = 0.08; }
-    else if (k === "ArrowUp" || k === "PageUp") { d = -0.08; }
+    if (k === "ArrowDown" || k === "PageDown" || k === " " || k === "Spacebar") { d = 0.035; }
+    else if (k === "ArrowUp" || k === "PageUp") { d = -0.035; }
     else if (k === "End") { d = 1; }
     else if (k === "Escape") { zerspringen(true); }
     else if (k === "ArrowLeft" || k === "ArrowRight" || k === "Home") { d = 0; }
@@ -400,14 +513,15 @@
     last = now;
     zeit += dt;
     if (bruch) { zeichneBruch(dt); return; }
-    if (autoFlug) { ziel = Math.min(1, ziel + dt * 0.42); }
+    if (autoFlug) { ziel = Math.min(1, ziel + dt * 0.08); }        // ein Klick: der ganze Flug in gut 12 Sekunden
     var vorher = p;
     p += (ziel - p) * (1 - Math.exp(-dt * 7));
     if (Math.abs(ziel - p) < 0.0004) { p = ziel; }
     el.classList.toggle("ygg--fliegt", p > 0.015);
     if (p >= 0.995 && ziel >= 1) { zerspringen(false); return; }
     // das Standbild atmet, darum zeichnen wir am Anfang immer; später nur, wenn sich etwas tut
-    if (schmutzig || p !== vorher || p < 0.05) { zeichneFlug(); schmutzig = false; }
+    if (modus === "video") { videoFolgen(); }
+    if (schmutzig || p !== vorher || p < 0.05) { zeichneFlug(false); schmutzig = false; }
   }
   groesse();
   window.requestAnimationFrame(bild);
@@ -416,6 +530,9 @@
     zu: function (x) { ziel = p = clamp(+x || 0, 0, 1); schmutzig = true; return p; },
     zerspringen: function () { zerspringen(false); },
     ueberspringen: function () { zerspringen(true); },
-    zustand: function () { return { p: p, ziel: ziel, aktiv: aktiv, bruch: bruch ? bruch.t : null, geladen: bilder.filter(Boolean).length }; }
+    zustand: function () {
+      return { stufe: stufe, modus: modus, p: p, ziel: ziel, aktiv: aktiv, bruch: bruch ? bruch.t : null, geladen: bilder.filter(Boolean).length,
+        video: video ? { da: videoDa, t: +video.currentTime.toFixed(3), dauer: dauer, sucht: sucht, bereit: video.readyState, spult: video.seeking } : null };
+    }
   };
 })();
