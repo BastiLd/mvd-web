@@ -9,18 +9,19 @@
 
      Spiegelwand  Links und rechts eine Wand aus zerbrochenem Spiegel: lauter
                   flache Scherben, jede etwas anders gekippt – darum zeigt jede
-                  ein anderes Licht (Violett, Indigo, Blau, Magenta, Türkis und
-                  das Glühen der Lichtsäule). Zwischen den Scherben feine Spalten
-                  mit heller Schliffkante. Nach oben und unten ohne Ende, kein
-                  Boden, keine Decke. Ein paar Scherben stehen aus der Wand,
-                  kleine Splitter schweben in der Luft.
+                  ein anderes, verschobenes Stück Spiegelbild (Gaswolken in den
+                  Farben der Stimmung, Lichtpunkte, das Glühen der Lichtsäule).
+                  Dazwischen feine helle Risse. Nach oben und unten ohne Ende,
+                  kein Boden, keine Decke. Kleine Splitter schweben in der Luft.
 
      Lichtsäule   Weit vorn in der Mitte eine senkrechte Säule aus Licht (weißer
                   Kern, gelb, orange, rot), Funken steigen auf, Glitzer fällt.
 
-     Welten       Auf Augenhöhe hängen große Spiegel – jeder ist eine Schublade
-                  (ein Universum) und zeigt seine Galaxie in seiner Farbe, mit
-                  leuchtendem Rand, beschriftet wie auf der Karte. Vorn MUDE,
+     Welten       Auf Augenhöhe sind große Stücke der Wand selbst Welten – bündig
+                  in der Wand, nichts schwebt davor. Jedes ist eine Schublade (ein
+                  Universum), zeigt seine Galaxie in seiner Farbe, hat eine feine
+                  helle Risskante, und von ihm laufen Sprünge in die Wand wie um
+                  einen Einschlag. Beschriftet wie auf der Karte. Vorn MUDE,
                   Creator, Community und die Hauptuniversen, dahinter je Gruppe
                   ein Abschnitt. Der Filter nimmt Spiegel heraus, die Lücken
                   schließen sich.
@@ -30,8 +31,9 @@
                   Doppelklick (oder „Hineinfliegen“): Hypersprung, Drehung zum
                   Spiegel, Anflug – dann zerbricht er wie der Spiegel der
                   Geschichte-Seite: Risse laufen vom Aufprall aus, die Scherben
-                  kippen, blitzen und fliegen an einem vorbei, dahinter liegt
-                  das Licht der Welt – und man landet bei ihrer Erde (Karte).
+                  kippen, blitzen und fliegen an einem vorbei, die Wand dahinter
+                  ist offen und zeigt das Licht der Welt – man fliegt hindurch
+                  und landet bei ihrer Erde (Karte).
                   Zurück setzen sich die Scherben wieder zusammen.
 
    Die Stimmung (Violett, Türkis oder Rosa wie in den Videos) wird je Besuch
@@ -45,11 +47,11 @@
   "use strict";
 
   var TAU = Math.PI * 2;
-  var HALL = 4.2;            // so weit von der Mitte hängen die Spiegel der Welten
-  var WAND = 4.95;           // dahinter die Spiegelwand
+  var HALL = 4.2;            // so breit ist der freie Raum in der Mitte (Funken, Splitter)
+  var WAND = 4.95;           // so weit von der Mitte stehen die Spiegelwände
+  var FLAECHE = WAND - 0.02; // die Welten-Spiegel sitzen bündig in der Wand (ein Hauch davor, sonst flimmert es)
   var AUGE = 0;              // Augenhöhe (die Wände gehen nach oben und unten weiter)
   var FOV = 62;              // Bildwinkel (hochkant breiter, sonst sieht man die Wände nicht)
-  var KIPP = Math.atan2(1, 0.45);   // die Welten-Spiegel drehen sich etwas zum Eingang hin
   var ECKEN = 7;             // Ecken eines Welten-Spiegels
   var SAEULE_WEIT = 75;      // so weit vorn steht die Lichtsäule
 
@@ -117,10 +119,64 @@
     "  c += mix(uMitte, vec3(0.9, 0.85, 1.0), 0.3) * fleck * 1.2;",
     "  float vorn = max(0.0, -r.z);",
     "  float quer = abs(r.x) / max(0.08, vorn);",
-    "  float saeule = exp(-quer * quer * 12.0) * smoothstep(0.05, 0.5, vorn);",
-    "  c += mix(uSaeule * vec3(1.0, 0.5, 0.42), vec3(1.0, 0.93, 0.78), exp(-quer * quer * 80.0)) * saeule * 2.3;",
-    "  c += uSaeule * pow(vorn, 5.0) * 0.42;",
+    "  float saeule = exp(-quer * quer * 7.0) * smoothstep(0.05, 0.5, vorn);",
+    "  c += mix(uSaeule * vec3(1.0, 0.5, 0.42), vec3(1.0, 0.93, 0.78), exp(-quer * quer * 60.0)) * saeule * 1.7;",
+    "  c += uSaeule * pow(vorn, 5.0) * 0.24;",
     "  c += uOben * pow(max(0.0, r.y), 6.0) * 0.7;",
+    "  return c;",
+    "}",
+    "float h31(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }",
+    "float vnoise3(vec3 p) {",
+    "  vec3 i = floor(p);",
+    "  vec3 f = fract(p);",
+    "  f = f * f * (3.0 - 2.0 * f);",
+    "  float a = h31(i), b = h31(i + vec3(1.0, 0.0, 0.0)), c = h31(i + vec3(0.0, 1.0, 0.0)), d = h31(i + vec3(1.0, 1.0, 0.0));",
+    "  float e = h31(i + vec3(0.0, 0.0, 1.0)), g = h31(i + vec3(1.0, 0.0, 1.0)), k = h31(i + vec3(0.0, 1.0, 1.0)), l = h31(i + vec3(1.0, 1.0, 1.0));",
+    "  return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), mix(mix(e, g, f.x), mix(k, l, f.x), f.y), f.z);",
+    "}",
+    // Was ein Spiegelstück zeigt: die Umgebung und darin bunte Gaswolken (andere Welten) und
+    // Lichtpunkte. Weil jede Scherbe anders gekippt ist, zeigt jede ein verschobenes Stück davon –
+    // genau das macht einen zerbrochenen Spiegel aus (statt flacher Farbflächen wie ein Kirchenfenster).
+    // Die Lichtsäule, wie man sie von p aus in Richtung r sähe (sie steht bei x = 0, weit vorn) –
+    // so leuchtet sie in der Wand nur dort, wo das Spiegelbild wirklich auf sie trifft
+    "vec3 saeuleIm(vec3 p, vec3 r) {",
+    "  if (r.z > -0.02) { return vec3(0.0); }",
+    "  float t = (uKam.z - " + SAEULE_WEIT.toFixed(1) + " - p.z) / r.z;",
+    "  float hx = p.x + r.x * t;",
+    "  float hy = p.y + r.y * t - uKam.y;",
+    "  float hoehe = 1.0 - smoothstep(30.0, 70.0, abs(hy));",
+    "  return (vec3(1.0, 0.93, 0.78) * exp(-hx * hx * 4.0) * 1.5 + uSaeule * exp(-hx * hx * 0.06) * 0.75) * hoehe;",
+    "}",
+    "vec3 himmelImSpiegel(vec3 r) {",
+    "  vec3 c = mix(uUnten, uMitte * 0.7, smoothstep(-0.7, 0.0, r.y));",
+    "  c = mix(c, uOben * 0.8, smoothstep(0.0, 0.85, r.y));",
+    "  float fleck = pow(max(0.0, sin(r.x * 7.0 + 1.3) * sin(r.y * 6.0 - 0.7) * sin(r.z * 5.0 + 2.1)), 3.0);",
+    "  c += mix(uMitte, vec3(0.9, 0.85, 1.0), 0.3) * fleck * 1.2;",
+    "  c += uOben * pow(max(0.0, r.y), 6.0) * 0.7;",
+    "  return c;",
+    "}",
+    "vec3 spiegelbildAn(vec3 p, vec3 r) {",
+    "  vec3 c = himmelImSpiegel(r) + saeuleIm(p, r);",
+    "  float n1 = vnoise3(r * 2.3 + 1.7);",
+    "  float n2 = vnoise3(r * 5.7 + 9.1);",
+    "  float wolke = smoothstep(0.45, 0.92, n1 * 0.62 + n2 * 0.38);",
+    "  c += tonVon(fract(n1 * 2.3 + n2 * 0.7)) * wolke * 1.25;",
+    "  vec3 g = r * 26.0;",
+    "  float hs = h31(floor(g));",
+    "  float stern = step(0.955, hs) * (1.0 - smoothstep(0.0, 0.3, length(fract(g) - 0.5)));",
+    "  c += vec3(1.0, 0.95, 0.9) * stern * 1.5;",
+    "  return c;",
+    "}",
+    "vec3 spiegelbild(vec3 r) {",
+    "  vec3 c = umgebung(r);",
+    "  float n1 = vnoise3(r * 2.3 + 1.7);",
+    "  float n2 = vnoise3(r * 5.7 + 9.1);",
+    "  float wolke = smoothstep(0.45, 0.92, n1 * 0.62 + n2 * 0.38);",
+    "  c += tonVon(fract(n1 * 2.3 + n2 * 0.7)) * wolke * 1.25;",
+    "  vec3 g = r * 26.0;",
+    "  float hs = h31(floor(g));",
+    "  float stern = step(0.955, hs) * (1.0 - smoothstep(0.0, 0.3, length(fract(g) - 0.5)));",
+    "  c += vec3(1.0, 0.95, 0.9) * stern * 1.5;",
     "  return c;",
     "}",
     // Das Bild einer Welt: ihre Galaxie in ihrer Farbe, Gas dahinter, Sterne
@@ -188,7 +244,8 @@
     renderer.setClearColor(new THREE.Color(dunst.x * 0.7, dunst.y * 0.7, dunst.z * 0.7), 1);
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 420);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var grob = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var dpr = Math.min(window.devicePixelRatio || 1, grob ? 1.5 : 2);   // die Wand ist ein teurer Shader
 
     /* ------------------------------------------------------------ Spiegelwand (links und rechts)
        Zwei große Flächen, die mit der Kamera mitwandern. Das Muster aus Scherben steht fest in der
@@ -205,9 +262,17 @@
       GLSL,
       "uniform float uSeite;",
       "uniform float uSaat;",
+      "uniform vec4 uLoch;",          // Loch für einen zerbrechenden Welten-Spiegel: y, z, halbe Breite, halbe Höhe
+      "uniform float uLochAn;",
+      "uniform vec4 uScheiben[8];",   // die nächsten Welten-Spiegel dieser Wand: y, z, Größe, Saat
       "varying vec3 vW;",
       "void main() {",
-      "  vec2 q = vec2(vW.z, vW.y) / 0.95 + uSaat;",
+      // hinter einem zerbrechenden Welten-Spiegel ist die Wand offen – dort liegt seine Welt
+      "  if (uLochAn > 0.5) {",
+      "    vec2 lp = vec2((vW.z - uLoch.y) / uLoch.z, (vW.y - uLoch.x) / uLoch.w);",
+      "    if (dot(lp, lp) < 1.0) { discard; }",
+      "  }",
+      "  vec2 q = vec2(vW.z, vW.y) / 0.62 + uSaat;",
       "  vec2 n = floor(q);",
       "  vec2 f = fract(q);",
       "  vec2 mg = vec2(0.0);",
@@ -231,43 +296,70 @@
       "    }",
       "  }",
       "  vec3 h = h32(n + mg);",
-      // jede Scherbe ist in zwei spitze Hälften gebrochen (eigene Neigung) – so entstehen die
-      // dreieckigen Facetten wie in der Schlucht aus dem Video
+      // jede Scherbe ist in zwei spitze Hälften gebrochen (eigene Neigung)
       "  vec2 mitte = n + mg + 0.12 + 0.76 * h22(n + mg);",
       "  float wa = h.x * 6.2831;",
       "  vec2 ri = vec2(cos(wa), sin(wa));",
       "  float teil = dot(n + f - mitte, ri) - (h.y - 0.5) * 0.3;",
       "  float halb = step(0.0, teil);",
       "  vec3 hh = fract(h * (1.0 + halb * 7.31) + halb * 0.37);",
-      // jede Fläche etwas anders gekippt – deshalb fängt jede ein anderes Licht
-      "  vec3 nn = normalize(vec3(-uSeite, 0.0, 0.0) + vec3(0.0, (hh.y - 0.5) * 1.3, (hh.x - 0.5) * 1.5));",
+      "  float fern = clamp(fwidth(q.x) * 4.0, 0.0, 1.0);",
+      "  vec3 nn = normalize(vec3(-uSeite, 0.0, 0.0) + vec3(0.0, (hh.y - 0.5) * 0.22, (hh.x - 0.5) * 0.26) * (1.0 - fern));",
       "  vec3 V = normalize(vW - uKam);",
       "  vec3 R = reflect(V, nn);",
       "  float ndv = max(0.0, dot(-V, nn));",
       "  float fres = pow(1.0 - ndv, 2.5);",
-      "  vec3 col = tonVon(hh.z) * (0.1 + 0.32 * ndv) + umgebung(R) * (0.2 + 0.9 * hh.x * hh.x) * (0.35 + 0.65 * fres);",
-      // Glanz: Flächen, die genau zur Lichtsäule oder nach oben zeigen, blitzen hell auf
-      "  float glanzS = pow(max(0.0, dot(R, normalize(vec3(0.0, 0.15, -1.0)))), 40.0);",
-      "  float glanzO = pow(max(0.0, dot(R, normalize(vec3(0.0, 1.0, -0.3)))), 18.0);",
-      "  col += mix(uSaeule, vec3(1.0, 0.95, 0.85), 0.35) * glanzS * 1.1 + mix(uOben, vec3(1.0), 0.5) * glanzO * 0.8;",
-      // Funkeln: ab und zu blitzt eine Scherbe auf
-      "  float funk = pow(max(0.0, sin(uZeit * (0.35 + h.y) + h.x * 50.0)), 30.0) * step(0.55, h.y);",
-      "  col += vec3(0.95, 0.9, 1.0) * funk;",
-      // Kanten: schmaler dunkler Spalt, daneben eine helle Schliffkante; in der Ferne weich (kein Flimmern)
-      "  float w = fwidth(kante) + 0.002;",
-      "  float weit = clamp(fwidth(q.x) * 7.0, 0.0, 1.0);",
-      "  float spalt = smoothstep(0.003, 0.003 + w * 1.6, kante);",
-      "  float bruchlinie = smoothstep(0.0, fwidth(teil) * 1.5 + 0.004, abs(teil));",   // der Bruch quer durch die Scherbe
-      "  float schliff = (1.0 - smoothstep(0.006 + w, 0.03 + w * 2.0, kante)) * spalt;",
-      "  col = mix(col * (0.45 + 0.55 * spalt) * (0.62 + 0.38 * bruchlinie), col * 0.85, weit)",
-      "      + vec3(0.92, 0.9, 1.0) * schliff * (0.35 + 0.8 * fres) * (1.0 - weit);",
+      // jede Scherbe zeigt ihr eigenes, verschobenes Stück Spiegelbild
+      "  vec3 col = tonVon(hh.z) * (0.035 + 0.09 * ndv) * (1.0 - fern * 0.6) + spiegelbildAn(vW, R) * (0.45 + 0.55 * fres) * (0.8 + 0.2 * mix(hh.x, 0.5, fern));",
+      "  float funk = pow(max(0.0, sin(uZeit * (0.35 + h.y) + h.x * 50.0)), 30.0) * step(0.6, h.y);",
+      "  col += vec3(0.95, 0.9, 1.0) * funk * 0.8;",
+      // Risse: feine helle Linien (das Licht fängt sich im gebrochenen Glas), daneben ein Hauch
+      // Schatten – keine dunklen Bleistege wie bei einem Kirchenfenster. In der Ferne weich.
+      "  float w = fwidth(kante) + 0.0015;",
+      "  float weit = clamp(fwidth(q.x) * 10.0, 0.0, 1.0);",
+      "  float riss = 1.0 - smoothstep(0.0, w * 1.4, kante);",
+      "  float wt = fwidth(teil) + 0.0015;",
+      "  float riss2 = (1.0 - smoothstep(0.0, wt * 1.3, abs(teil))) * 0.6;",
+      "  float schatten = smoothstep(w, w * 5.0, kante);",
+      "  col *= mix(0.72 + 0.28 * schatten, 1.0, weit);",
+      "  col += vec3(0.85, 0.9, 1.0) * max(riss, riss2) * (0.4 + 0.6 * fres) * (1.0 - weit);",
+      // Sprünge, die von den Welten-Spiegeln aus in die Wand laufen (wie um einen Einschlag):
+      // Speichen nach außen und ein Ring aus kurzen Querrissen
+      "  float sprung = 0.0;",
+      "  for (int i = 0; i < 8; i++) {",
+      "    vec4 s = uScheiben[i];",
+      "    if (s.z > 0.0) {",
+      "      vec2 d = vec2(vW.z - s.y, vW.y - s.x);",
+      "      float r = length(d * vec2(1.25, 1.0)) / s.z;",
+      "      if (r > 0.85 && r < 3.4) {",
+      "        float a0 = atan(d.y, d.x);",
+      "        float zahl = 9.0 + floor(fract(s.w * 7.3) * 6.0);",
+      "        float k0 = a0 / 6.2831853 * zahl + s.w * 13.0;",
+      "        float nr = floor(k0 + 0.5);",
+      "        float sek = mod(nr, zahl);",
+      // ein kleiner Knick je Stück: der Riss läuft gerade, springt aber an zwei, drei Stellen etwas zur Seite
+      "        float knick = (fract(sin(sek * 37.1 + floor(r * 2.2) * 5.3 + s.w * 11.0) * 43758.5453) - 0.5) * 0.05;",
+      "        float k = (a0 + knick) / 6.2831853 * zahl + s.w * 13.0;",
+      "        float laenge = 1.5 + fract(sin(sek * 12.9898 + s.w * 78.233) * 43758.5453) * 1.9;",
+      "        float halbB = 0.016 * zahl / (6.2831853 * max(0.2, length(d)));",
+      "        float linie = (1.0 - smoothstep(halbB, halbB * 2.6, abs(k - nr))) * (1.0 - smoothstep(laenge - 0.6, laenge, r));",
+      // der Ring: kurze gerade Querrisse zwischen zwei Speichen (je Stück ein eigener Abstand)
+      "        float sektor = mod(floor(k0), zahl);",
+      "        float u = fract(k0) - 0.5;",
+      "        float ringR = (1.16 + fract(sin(sektor * 7.7 + s.w * 3.1) * 43758.5453) * 0.3) / cos(u * 6.2831853 / zahl);",
+      "        float ring = (1.0 - smoothstep(0.01, 0.026, abs(r - ringR) * s.z)) * step(0.35, fract(sin(sektor * 3.3 + s.w) * 43758.5453));",
+      "        sprung = max(sprung, max(linie, ring * 0.8));",
+      "      }",
+      "    }",
+      "  }",
+      "  col += vec3(0.92, 0.95, 1.0) * sprung * (0.55 + 0.5 * fres) * (1.0 - weit * 0.7);",
       // das Licht der Säule fällt auf die Wand, nach oben und unten wird es dunkler
       "  float zurSaeule = length(vec2(vW.x, vW.z - (uKam.z - " + SAEULE_WEIT.toFixed(1) + ")));",
       "  col += uSaeule * exp(-zurSaeule * 0.05) * 0.35;",
       "  col *= 1.0 - smoothstep(5.0, 34.0, abs(vW.y - uKam.y)) * 0.55;",
-      "  float d = length(vW - uKam);",
-      "  vec3 ferne = mix(uDunst, uSaeule * 0.32, smoothstep(45.0, 90.0, -(vW.z - uKam.z)) * 0.6);",
-      "  col = mix(col, ferne, smoothstep(12.0, 95.0, d) * 0.9);",
+      "  float dist = length(vW - uKam);",
+      "  vec3 ferne = mix(uDunst, uSaeule * 0.32, smoothstep(45.0, 90.0, -(vW.z - uKam.z)) * 0.3);",
+      "  col = mix(col, ferne, smoothstep(9.0, 75.0, dist) * 0.92);",
       "  gl_FragColor = vec4(col, 1.0);",
       "}"
     ].join("\n");
@@ -275,8 +367,13 @@
       var g = new THREE.PlaneGeometry(190, 130, 1, 1);
       g.rotateY(seite < 0 ? Math.PI / 2 : -Math.PI / 2);
       g.translate(seite * WAND, 0, -62);
+      var scheiben = [];
+      for (var k = 0; k < 8; k++) { scheiben.push(new THREE.Vector4(0, 0, 0, 0)); }
       var m = new THREE.ShaderMaterial({
-        uniforms: Object.assign({}, U, { uSeite: { value: seite }, uSaat: { value: LOOK.saat + (seite > 0 ? 37 : 0) } }),
+        uniforms: Object.assign({}, U, {
+          uSeite: { value: seite }, uSaat: { value: LOOK.saat + (seite > 0 ? 37 : 0) },
+          uLoch: { value: new THREE.Vector4(0, 0, 1, 1) }, uLochAn: { value: 0 }, uScheiben: { value: scheiben }
+        }),
         vertexShader: WAND_VS, fragmentShader: WAND_FS, side: THREE.DoubleSide,
         extensions: { derivatives: true }
       });
@@ -287,9 +384,9 @@
     }
     var waende = [wandFlaeche(-1), wandFlaeche(1)];
 
-    /* ------------------------------------------------------------ Scherben aus der Wand und in der Luft
-       Flache Spiegelstücke, die etwas aus der Wand ragen (oben und unten, nicht auf Augenhöhe),
-       und kleine Splitter, die in der Schlucht schweben. Sie wandern mit der Kamera mit. */
+    /* ------------------------------------------------------------ Splitter in der Luft
+       Kleine Spiegelsplitter, die in der Schlucht schweben und Licht fangen. Sie wandern mit
+       der Kamera mit. (Aus der Wand ragt nichts mehr – die Wand ist eine glatte Spiegelwand.) */
     var SCHERBE_VS = [
       "attribute vec4 aTon;",
       "varying vec3 vW;",
@@ -314,7 +411,7 @@
       "  if (dot(N, V) > 0.0) { N = -N; }",
       "  vec3 R = reflect(V, N);",
       "  float fres = pow(1.0 - max(0.0, dot(-V, N)), 2.5);",
-      "  vec3 col = tonVon(vTon.x) * 0.35 + umgebung(R) * (0.45 + 0.55 * fres);",
+      "  vec3 col = tonVon(vTon.x) * 0.3 + spiegelbild(R) * (0.55 + 0.45 * fres);",
       "  col += vec3(1.0) * pow(max(0.0, sin(uZeit * (0.5 + vTon.y) + vTon.z * 40.0)), 40.0) * 0.8;",
       "  float d = length(vW - uKam);",
       "  col = mix(col, uDunst, smoothstep(12.0, 90.0, d) * 0.9);",
@@ -334,41 +431,16 @@
       scene.add(mesh);
       return { mesh: mesh, daten: daten };
     }
-    // ein schmales, spitzes Spiegelstück (zwei Dreiecke)
-    var klinge = new THREE.BufferGeometry();
-    klinge.setAttribute("position", new THREE.Float32BufferAttribute([-0.35, -0.9, 0, 0.4, -0.75, 0, 0.05, 1.1, 0, -0.35, -0.9, 0, 0.05, 1.1, 0, -0.42, 0.35, 0], 3));
     var splitterForm = new THREE.BufferGeometry();
     splitterForm.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.4, 0, 0.55, -0.3, 0, 0, 0.7, 0], 3));
-    var FELD = 170;           // so lang ist das Stück der Schlucht um die Kamera, in dem sie stehen
-    var ragend = scherbenFeld(ruhig ? 260 : 520, klinge, function (d) {
-      d.seite = rnd() < 0.5 ? -1 : 1;
-      var oben = rnd() < 0.5 ? 1 : -1;
-      d.y = oben * (3.4 + Math.pow(rnd(), 1.4) * 26);
-      d.z = -rnd() * FELD;
-      d.x = d.seite * (WAND - 0.05 - rnd() * 0.5);
-      d.rx = (rnd() - 0.5) * 0.7; d.ry = -d.seite * (0.35 + rnd() * 0.9); d.rz = (rnd() - 0.5) * 0.9;
-      d.s = 0.5 + Math.pow(rnd(), 2) * 2.6;
-      return d;
-    });
-    var schwebend = scherbenFeld(ruhig ? 90 : 220, splitterForm, function (d) {
+    var schwebend = scherbenFeld(ruhig ? 60 : 140, splitterForm, function (d) {
       d.x = (rnd() - 0.5) * (HALL * 1.9); d.y = AUGE + (rnd() - 0.5) * 9; d.z = -rnd() * 80;
       d.rx = rnd() * TAU; d.ry = rnd() * TAU; d.vx = (rnd() - 0.5) * 0.6; d.vy = (rnd() - 0.5) * 0.5;
-      d.s = 0.04 + Math.pow(rnd(), 3) * 0.22; d.w = rnd() * TAU;
+      d.s = 0.03 + Math.pow(rnd(), 3) * 0.15; d.w = rnd() * TAU;
       return d;
     });
     var dummy = new THREE.Object3D();
     function felderSetzen(dt) {
-      ragend.daten.forEach(function (d, k) {
-        var zz = d.z + Math.round((kam.z - d.z) / FELD) * FELD;          // bleibt fest in der Welt, kommt immer wieder
-        if (zz > kam.z + 20) { zz -= FELD; }
-        if (zz < kam.z - FELD + 20) { zz += FELD; }
-        dummy.position.set(d.x, d.y, zz);
-        dummy.rotation.set(d.rx, d.ry, d.rz);
-        dummy.scale.setScalar(d.s);
-        dummy.updateMatrix();
-        ragend.mesh.setMatrixAt(k, dummy.matrix);
-      });
-      ragend.mesh.instanceMatrix.needsUpdate = true;
       schwebend.daten.forEach(function (d, k) {
         if (!ruhig) {
           d.rx += dt * d.vx; d.ry += dt * d.vy;
@@ -510,15 +582,15 @@
       "  if (dot(N, V) > 0.0) { N = -N; }",
       "  vec3 R = reflect(V, N);",
       "  float fres = pow(1.0 - max(0.0, dot(-V, N)), 3.0);",
-      "  c = c * (0.85 + 0.35 * vDaten.y) + umgebung(R) * (0.14 + 0.6 * fres);",
-      "  c += mix(uSaeule, vec3(1.0), 0.5) * pow(max(0.0, dot(R, normalize(vec3(0.0, 0.15, -1.0)))), 30.0) * 0.8;",
+      "  c = c * (0.82 + 0.4 * vDaten.y) + spiegelbildAn(vW, R) * (0.1 + 0.5 * fres);",
       // ein Lichtstreif wandert langsam über das Glas
       "  float glanz = 1.0 - smoothstep(0.0, 0.1, abs(fract(dot(vP, vec2(0.5, 0.35)) - uZeit * 0.09 + vDaten.x) - 0.5));",
-      "  c += vec3(0.75, 0.82, 1.0) * glanz * 0.2;",
-      // leuchtender Rand in der Farbe der Gruppe
-      "  float rand = 1.0 - smoothstep(0.0, 0.06, vRand);",
-      "  c = mix(c, vFarbe * 1.4 + vec3(0.2), rand * (0.6 + 0.5 * vDaten.y));",
-      "  c += vec3(1.0) * (1.0 - smoothstep(0.0, 0.03, vRand)) * (0.55 + 0.6 * vDaten.y);",
+      "  c += vec3(0.75, 0.82, 1.0) * glanz * 0.18;",
+      // der Rand: eine feine helle Risskante wie in der Wand, innen ein Hauch der Farbe der Gruppe
+      "  float kante = 1.0 - smoothstep(0.0, 0.016 + fwidth(vRand) * 1.5, vRand);",
+      "  float innen = 1.0 - smoothstep(0.0, 0.16, vRand);",
+      "  c += vFarbe * innen * (0.25 + 0.45 * vDaten.y);",
+      "  c += vec3(0.92, 0.95, 1.0) * kante * (0.8 + 0.6 * vDaten.y);",
       "  float d = length(vW - uKam);",
       "  c = mix(c, uDunst, smoothstep(18.0, 95.0, d) * 0.85);",
       "  gl_FragColor = vec4(c, 1.0);",
@@ -541,7 +613,8 @@
       g.setAttribute("aE2", new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4));
       return g;
     })();
-    var welten = new THREE.InstancedMesh(weltGeo, new THREE.ShaderMaterial({ uniforms: U, vertexShader: WELT_VS, fragmentShader: WELT_FS, side: THREE.DoubleSide }), N);
+    var welten = new THREE.InstancedMesh(weltGeo, new THREE.ShaderMaterial({ uniforms: U, vertexShader: WELT_VS, fragmentShader: WELT_FS, side: THREE.DoubleSide,
+      extensions: { derivatives: true } }), N);
     welten.frustumCulled = false;
     scene.add(welten);
 
@@ -581,9 +654,10 @@
     E.forEach(function (e) { byD.set(e.D, e); });
     var reihe = E.slice().sort(function (a, b) { return ORDNUNG.indexOf(a.sec) - ORDNUNG.indexOf(b.sec) || a.prio - b.prio || a.i - b.i; });
 
-    // Lage und Ausrichtung eines Welten-Spiegels (Mitte, Normale zur Schlucht hin, Größe)
-    function groesseVon(e) { return e.s * 0.75; }
-    function drehungVon(e) { return -e.seite * KIPP; }
+    // Lage und Ausrichtung eines Welten-Spiegels: bündig in der Wand, Blick zur Schlucht hin
+    function groesseVon(e) { return e.s * 0.8; }
+    function drehungVon(e) { return -e.seite * Math.PI / 2; }
+    function gierVon(e) { return e.seite * Math.PI / 2; }           // so schaut die Kamera genau auf ihn
     function normaleVon(e) { var r = drehungVon(e); return [Math.sin(r), 0, Math.cos(r)]; }
     function eckenVon(e) {           // die Ecken im Spiegel selbst (wie im Shader)
       var out = [];
@@ -609,7 +683,7 @@
         liste.forEach(function (e, k) {
           e.seite = links ? -1 : 1;
           links = !links;
-          e.tx = e.seite * HALL;
+          e.tx = e.seite * FLAECHE;
           e.tz = z;
           z -= k % 2 ? Math.max(2.9, e.s * 1.55) : 1.1;
         });
@@ -882,9 +956,9 @@
       });
       // das Licht der Welt hinter dem Spiegel
       weltLicht.visible = true;
-      // es liegt zwischen Spiegel und Wand, gleichlaufend zur Wand – die Kamera fliegt bis kurz davor
+      // es liegt hinter der Wand (dort ist sie offen), gleichlaufend zu ihr – die Kamera fliegt durch das Loch bis kurz davor
       var gr = groesseVon(e) * (2.6 + sstep(0.35, 1, t) * 6);
-      weltLicht.position.set(e.seite * (HALL + 0.5), e.y, e.tz);
+      weltLicht.position.set(e.seite * (WAND + 0.8), e.y, e.tz);
       weltLicht.rotation.set(0, -e.seite * Math.PI / 2, 0);
       weltLicht.scale.set(gr, gr, 1);
       weltLicht.material.uniforms.uLicht.value = sstep(0.12, 0.55, t) * 1.05 + sstep(0.82, 1, t) * 0.7;
@@ -920,10 +994,10 @@
         e.x = lerp(e.x, e.tx, ruhig ? 1 : 1 - Math.exp(-dt * 4));
         e.z = lerp(e.z, e.tz, ruhig ? 1 : 1 - Math.exp(-dt * 4));
         e.hover = lerp(e.hover, hoverE === e ? 1 : 0, 1 - Math.exp(-dt * 10));
-        var sc = groesseVon(e) * e.sicht * (1 + e.hover * 0.07);
-        var wipp = ruhig ? 0 : Math.sin(zeit * 0.8 + e.i) * 0.05;
-        dummy.position.set(e.x, e.y + wipp, e.z);
-        dummy.rotation.set(0, drehungVon(e) + (ruhig ? 0 : Math.sin(zeit * 0.3 + e.i) * 0.04), 0);
+        // fest in der Wand – kein Schweben, kein Wackeln
+        var sc = groesseVon(e) * e.sicht;
+        dummy.position.set(e.x, e.y, e.z);
+        dummy.rotation.set(0, drehungVon(e), 0);
         dummy.scale.setScalar(Math.max(0.0001, sc));
         dummy.updateMatrix();
         welten.setMatrixAt(k, dummy.matrix);
@@ -931,6 +1005,28 @@
       });
       welten.instanceMatrix.needsUpdate = true;
       weltGeo.attributes.aDaten.needsUpdate = true;
+    }
+
+    // Für die Wände: je Seite die acht nächsten Welten-Spiegel (von ihnen laufen Sprünge in die
+    // Wand) und das Loch, wenn gerade einer zerbricht
+    function wandDaten() {
+      [-1, 1].forEach(function (seite, wi) {
+        var u = waende[wi].material.uniforms;
+        var liste = E.filter(function (e) {
+          return e.seite === seite && !e.kaputt && (e.sicht > 0.3 || (bruch && bruch.e === e));
+        });
+        liste.sort(function (a, b) { return Math.abs(a.z - kam.z + 8) - Math.abs(b.z - kam.z + 8); });
+        for (var k = 0; k < 8; k++) {
+          var e = liste[k];
+          if (e) { u.uScheiben.value[k].set(e.y, e.z, groesseVon(e) * (bruch && bruch.e === e ? 1 : e.sicht), e.saat); }
+          else { u.uScheiben.value[k].set(0, 0, 0, 0); }
+        }
+        if (bruch && bruch.e.seite === seite) {
+          var G = groesseVon(bruch.e);
+          u.uLoch.value.set(bruch.e.y, bruch.e.tz, G * 0.8 * 0.74, G * 0.74);
+          u.uLochAn.value = 1;
+        } else { u.uLochAn.value = 0; }
+      });
     }
 
     function streifenZeichnen(staerke, tempo) {
@@ -981,7 +1077,7 @@
     // Wo die Kamera vor einem Welten-Spiegel steht: auf seiner Normalen, so weit weg, dass er gut drei Viertel des Bildes füllt
     function vorDem(e, faktor) {
       var n = normaleVon(e), weit = groesseVon(e) / Math.tan(FOV * Math.PI / 360) / 0.78 * (faktor || 1);
-      return { x: e.tx + n[0] * weit, y: e.y, z: e.tz + n[2] * weit, gier: e.seite * KIPP, nick: 0, fov: FOV };
+      return { x: e.tx + n[0] * weit, y: e.y, z: e.tz + n[2] * weit, gier: gierVon(e), nick: 0, fov: FOV };
     }
 
     // Hypersprung zu einer Schublade – und durch ihren Spiegel hindurch
@@ -1009,7 +1105,7 @@
         { dauer: 0.7, bis: { x: ziel.x, y: ziel.y, z: ziel.z } },
         { dauer: 0.45, bis: { x: nah.x, z: nah.z } },
         // der Bruch: Risse, Scherben lösen sich und fliegen vorbei, die Kamera fliegt durch das Loch
-        { dauer: 1.7, rein: true, bis: { x: e.seite * (HALL + 0.12), z: e.tz, gier: e.seite * Math.PI / 2, fov: FOV + 14 }, jede: function (t) {
+        { dauer: 1.7, rein: true, bis: { x: e.seite * (WAND + 0.45), z: e.tz, gier: gierVon(e), fov: FOV + 14 }, jede: function (t) {
           if (!bruch) { bruchStart(e, 1); }
           bruch.t = t;
         } }
@@ -1174,6 +1270,7 @@
       teilchenZeichnen(funken, dt);
       teilchenZeichnen(glitzer, dt);
       bruchZeichnen();
+      wandDaten();
       streifenZeichnen(sprungStaerke, sprungTempo);
       renderer.render(scene, camera);
       schilderRechnen();
