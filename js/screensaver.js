@@ -333,64 +333,103 @@
       "  gl_FragColor = vec4(col, 1.);",
       "}"
     ],
-    // Der Spiegel zerspringt: Risse laufen vom Einschlag aus, die Scherben kippen, drehen sich und fallen nach hinten weg
+    // Der Spiegel zerspringt wie echtes Glas: vom Einschlag laufen Radialrisse nach außen, dazwischen
+    // versetzte Ringrisse (Spinnennetz), die Scherben sind innen winzig und außen groß. Erst spiegeln die
+    // Scherben das alte Bild leicht versetzt, dann kippen sie, blitzen im Licht und fallen nach hinten weg.
     spiegel: [
-      "const float ZELLEN = 3.3;",
+      "const float N = 13., QF = 1.55, R0 = .07;",
+      "float bnd(float s){ return s + (h12(vec2(mod(s, N) + .5, uSaat)) - .5) * .55; }",          // Grenze von Sektor s
+      "float ringJ(float sm){ return h12(vec2(sm * 1.7 + .3, uSaat + 3.)) * .75; }",               // Ringe je Sektor versetzt
+      "float winkel(float b){ return (b / N - .5) * 6.28318; }",
+      "vec2 ecke(float b, float rr, float wm){ float a = winkel(b); return uOrt + vec2(cos(a), sin(a)) * rr / max(cos(a - wm), .3); }",
+      // Lage eines Punkts im Rissnetz: x = Sektor, y = Ring, z = Hälfte, w = Abstand zum nächsten Riss
+      "vec4 netz(vec2 q){",
+      "  vec2 p = q - uOrt;",
+      "  float r = length(p), w = atan(p.y, p.x);",
+      "  float ws = (w / 6.28318 + .5) * N + (vn(q * 3.2 + uSaat) - .5) * .2 * smoothstep(0., .25, r);",
+      "  float s = floor(ws);",
+      "  if (ws < bnd(s)) { s -= 1.; } else if (ws >= bnd(s + 1.)) { s += 1.; }",
+      "  float b0 = bnd(s), b1 = bnd(s + 1.), sm = mod(s, N);",
+      "  float wm = winkel((b0 + b1) * .5);",
+      "  float rr = max(r * cos(w - wm), 1e-4);",                                                // Ringrisse sind gerade Sehnen
+      "  float rho = log(rr / R0) / log(QF) + ringJ(sm);",
+      "  float k = max(floor(rho), -1.);",
+      "  float u = clamp((ws - b0) / (b1 - b0), 0., 1.), v = clamp(rho - k, 0., 1.);",
+      "  float teil = step(.35, h12(vec2(sm, k) + uSaat * .37));",
+      "  float linie = mix(u, 1. - u, step(.5, h12(vec2(k, sm) * 1.3 + uSaat)));",
+      "  float lq = log(QF) * rr;",
+      "  float d = min(ws - b0, b1 - ws) * 6.28318 / N * r;",
+      "  d = min(d, (k < -.5 ? 1. - v : min(v, 1. - v)) * lq);",
+      "  if (teil > .5) { d = min(d, abs(v - linie) * lq * .7); }",
+      "  return vec4(s, k, teil * step(linie, v), d);",
+      "}",
       "void main(){",
       "  vec2 p = pq(vUv);",
-      "  float gw = (h12(vec2(uSaat, 1.3)) - .5) * 1.2, cg = cos(gw), sg = sin(gw);",
-      "  vec2 g = vec2(cg * p.x + sg * p.y, -sg * p.x + cg * p.y) * ZELLEN;",
-      "  g += (vec2(vn(g * .31 + uSaat), vn(g * .31 + uSaat + 31.7)) - .5) * 1.5;",      // verzieht das Gitter: ungleiche Scherben
-      "  vec2 grund = floor(g), treffer = g;",
-      "  float best = 0., deck = 0., glanz = 0., kante = 0.;",
+      "  float rp = length(p - uOrt);",
+      "  vec4 basis = netz(p);",
+      "  float front = smoothstep(0., .3, uT) * 3.2;",                                             // so weit sind die Risse gelaufen
+      "  float best = -1., dE = 1., lum = 1., glanz = 0., deck = 0., krach = 0., rQ = rp;",
+      "  vec2 qa = p;",
       "  for (int j = -1; j <= 1; j++) {",
       "    for (int i = -1; i <= 1; i++) {",
-      "      vec2 zelle = grund + vec2(float(i), float(j));",
-      "      float diag = step(.5, h12(zelle + uSaat * 1.7));",
-      "      for (int k = 0; k < 2; k++) {",
-      "        float fk = float(k);",
-      "        vec2 c = zelle + mix(vec2(.33 + .34 * fk), vec2(.67 - .34 * fk, .33 + .34 * fk), diag);",
+      "      float s = basis.x + float(i), k = basis.y + float(j);",
+      "      if (k < -1.) { continue; }",
+      "      float sm = mod(s, N), J = ringJ(sm);",
+      "      float b0 = bnd(s), b1 = bnd(s + 1.), wm = winkel((b0 + b1) * .5);",
+      "      float rIn = k < -.5 ? 0. : R0 * pow(QF, k - J), rOut = R0 * pow(QF, k + 1. - J);",
+      "      vec2 e00 = ecke(b0, rIn, wm), e10 = ecke(b1, rIn, wm), e01 = ecke(b0, rOut, wm), e11 = ecke(b1, rOut, wm);",
+      "      float teil = step(.35, h12(vec2(sm, k) + uSaat * .37));",
+      "      float dir = step(.5, h12(vec2(k, sm) * 1.3 + uSaat));",
+      "      for (int hh = 0; hh < 2; hh++) {",
+      "        float halb = float(hh);",
+      "        if (halb > teil) { continue; }",                                                    // ungeteilte Zellen: nur eine Scherbe
+      "        vec2 c = teil < .5 ? (e00 + e10 + e01 + e11) * .25",
+      "               : (dir < .5 ? (halb < .5 ? e00 + e10 + e11 : e00 + e01 + e11) : (halb < .5 ? e00 + e10 + e01 : e10 + e11 + e01)) / 3.;",
       "        vec3 h = vec3(h12(c * 7.31 + uSaat), h12(c * 3.17 + uSaat + 5.), h12(c * 5.71 + uSaat + 9.));",
-      "        vec2 cb = vec2(cg * c.x - sg * c.y, sg * c.x + cg * c.y) / ZELLEN;",
-      "        float t0 = .05 + length(cb - uOrt) * .16 + h.x * .07;",
-      "        float lt = clamp((uT - t0) / (1. - t0), 0., 1.);",
-      "        vec2 fort = normalize(cb - uOrt + (h.yz - .5) * .3 + vec2(1e-4));",
-      "        vec2 off = vec2(cg * fort.x + sg * fort.y, -sg * fort.x + cg * fort.y) * lt * (.35 + .5 * h.y)",
-      "                 + vec2(-sg, -cg) * lt * lt * .55;",
-      "        float a = (h.z - .5) * 4.4 * lt;",
-      "        float gr = 1. - .88 * smoothstep(0., 1., lt);",
-      "        float ph = lt * (2.5 + 5. * h.x), kipp = cos(ph);",
-      "        vec2 q = g - c - off;",
-      "        float ca = cos(a), sa = sin(a);",
-      "        q = vec2(ca * q.x + sa * q.y, -sa * q.x + ca * q.y);",
-      "        q.x /= max(abs(kipp), .12);",
-      "        q /= gr;",
-      "        vec2 f = c + q - zelle;",
-      "        float halb = mix(f.x + f.y - 1., f.y - f.x, diag);",
-      "        float drin = step(0., f.x) * step(f.x, 1.) * step(0., f.y) * step(f.y, 1.) * step(0., halb * (fk * 2. - 1.));",
-      "        if (drin > .5 && gr > best) {",
-      "          best = gr;",
-      "          treffer = c + q;",
-      "          deck = 1. - smoothstep(.8, 1., lt);",
-      "          glanz = pow(max(0., sin(ph * 2. + h.z * 6.)), 12.) * step(.01, lt);",
-      "          kante = 1. - smoothstep(0., .035 / gr, min(min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)), abs(halb) * .7071));",
+      "        float rc = length(c - uOrt);",
+      "        float gr = length(e11 - e00) * .5 + .015;",                                          // Größe der Scherbe
+      "        float t0 = .24 + min(rc, 2.5) * .1 + h.x * .1;",                                     // innen fallen sie zuerst
+      "        float lt = clamp((uT - t0) / .4, 0., 1.), le = lt * lt;",
+      "        float sc = 1. - .72 * le;",                                                          // fällt nach hinten weg
+      "        vec2 off = (normalize(c - uOrt + vec2(1e-4)) * (.2 + .35 * h.y) * lt + vec2(0., -1.1) * le) * gr;",
+      "        float ro = (h.z - .5) * 1.8 * le, cr = cos(ro), sr = sin(ro);",
+      "        float ph = le * (1.4 + 2.6 * h.x), kipp = max(abs(cos(ph)), .12);",
+      "        vec2 d = p - c - off;",                                                              // Bildpunkt zurück auf die Scherbe rechnen
+      "        d = vec2(cr * d.x + sr * d.y, -sr * d.x + cr * d.y);",
+      "        vec2 ax = vec2(cos(h.y * 6.28), sin(h.y * 6.28));",
+      "        d += ax * dot(d, ax) * (1. / kipp - 1.);",
+      "        vec2 q = c + d / sc;",
+      "        vec4 n = netz(q);",
+      "        if (abs(mod(n.x, N) - sm) < .5 && abs(n.y - k) < .5 && abs(n.z - halb) < .5 && sc > best) {",
+      "          best = sc;",
+      "          float da = smoothstep(0., .1, front - rc);",
+      "          qa = q + (h.yz - .5) * .014 * da;",                                                 // jede Scherbe spiegelt etwas versetzt
+      "          dE = n.w * sc * kipp;",
+      "          rQ = length(q - uOrt);",
+      "          lum = 1. + (h.x - .5) * .28 * da - .45 * le;",
+      "          float verlauf = clamp(.5 + dot(q - c, ax) / (gr * 1.6), 0., 1.);",
+      "          glanz = pow(max(0., sin(ph * 1.6 + h.z * 6.)), 10.) * step(.001, lt) * (.25 + .75 * verlauf * verlauf);",   // Lichtschein läuft über die Scherbe
+      "          deck = 1. - smoothstep(.65, 1., lt);",
+      "          krach = step(k, -.5);",
       "        }",
       "      }",
       "    }",
       "  }",
-      "  vec2 dg = (treffer - g) / ZELLEN;",
-      "  vec2 p0 = p + vec2(cg * dg.x - sg * dg.y, sg * dg.x + cg * dg.y);",
-      "  vec3 a = texture2D(uA, clamp(uvq(p0), 0., 1.)).rgb;",
-      "  vec3 b = texture2D(uB, vUv).rgb;",
-      "  float riss = kante * smoothstep(0., .05, uT - length(p - uOrt) * .13);",
-      "  vec3 sch = a * (1. + glanz * 1.6) + mix(uFarbe, vec3(1.), .5) * (riss * .6 + glanz * .25);",
+      "  vec3 a = texture2D(uA, clamp(uvq(qa), 0., 1.)).rgb * lum;",
+      "  vec3 b = texture2D(uB, vUv).rgb * (.55 + .45 * smoothstep(.25, .9, uT));",
+      "  float da = smoothstep(0., .04, front - rQ);",                                               // ist der Riss schon hier?
+      "  float riss = (1. - smoothstep(.0008, .0032, dE)) * da;",
+      "  float rand = (1. - smoothstep(0., .012, dE)) * smoothstep(0., .1, front - rQ);",
+      "  vec3 glas = mix(uFarbe, vec3(1.), .6);",
+      "  vec3 sch = a + glas * (rand * .2 + glanz * .5) + vec3(.95, .97, 1.) * riss * (.55 + 1.1 * exp(-abs(front - rQ) * 6.) * (1. - uT));",
+      "  sch += krach * da * .35 * vn(qa * 90. + uSaat);",                                          // am Einschlag: zermahlenes Glas
       "  vec3 col = mix(b, sch, deck);",
-      "  col += vec3(.9, .95, 1.) * exp(-uT * 14.) * exp(-length(p - uOrt) * 2.2) * 1.2;",
+      "  col += vec3(.9, .95, 1.) * exp(-uT * 14.) * exp(-rp * 2.2) * 1.2;",
       "  gl_FragColor = vec4(col, 1.);",
       "}"
     ]
   };
-  var DAUER = { blende: 1.8, nebel: 2.8, sprung: 1.6, wurmloch: 3.6, spiegel: 2.6 };
+  var DAUER = { blende: 1.8, nebel: 2.8, sprung: 1.6, wurmloch: 3.6, spiegel: 3.2 };
   var mischProg = {};
   Object.keys(MISCH).forEach(function (n) { mischProg[n] = programm(MISCH_KOPF + "\n" + MISCH[n].join("\n")); });
 

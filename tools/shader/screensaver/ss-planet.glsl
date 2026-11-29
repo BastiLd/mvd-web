@@ -104,6 +104,23 @@ void main(){
     float land = (1. - wasser) * (1. - istGas);
     wasser *= 1. - istGas;
 
+    // Relief: Berge und Täler werfen Licht und Schatten (vorher wirkte der Boden flach).
+    // Steigung aus vier billigen Rauschwerten, zurückgedreht in die Welt (der Planet dreht sich).
+    // Zwei Größen übereinander (Gebirgszüge und Hügel), damit kein Raster sichtbar wird.
+    float re = .004;
+    vec3 rq = ns * 9. + uSaat;
+    float h0 = 0.;
+    vec3 hd = vec3(0.);
+    for (int a = 0; a < 4; a++) {
+      vec3 dq = a == 1 ? vec3(re, 0., 0.) : (a == 2 ? vec3(0., re, 0.) : (a == 3 ? vec3(0., 0., re) : vec3(0.)));
+      float hh = vnoise(rq + dq * 9.) * .65 + vnoise(rq * 2.7 + dq * 24.3 + 7.) * .35;
+      if (a == 0) { h0 = hh; } else if (a == 1) { hd.x = hh; } else if (a == 2) { hd.y = hh; } else { hd.z = hh; }
+    }
+    vec3 grad = (hd - h0) / re;
+    grad = dreheY(grad, -uTime * uDrehung);
+    vec3 nb = normalize(n - (grad - n * dot(grad, n)) * .0045);
+    diff = mix(diff, smoothstep(-.08, .55, dot(nb, L)), land * smoothstep(-.1, .25, nl));
+
     // Wolken in zwei Schichten und der Schatten der unteren auf dem Boden.
     // (eine Schleife statt drei Aufrufen: so steht das Rauschen nur einmal im Shader)
     vec3 zurSonneFlach = normalize(L - n * nl + vec3(1e-4));
@@ -127,7 +144,8 @@ void main(){
 
     vec3 c = surf * diff * (1. - schatten * .55 * (1. - tief)) * (1. - ringSchatten);
     vec3 hv = normalize(L - v);
-    c += wasser * (1. - tief) * pow(max(dot(n, hv), 0.), 90.) * 1.6 * diff;          // Sonnenglanz auf dem Meer
+    c += wasser * (1. - tief) * pow(max(dot(n, hv), 0.), 55.) * .7 * diff;           // Sonnenglanz auf dem Meer (weich, kein Spiegel)
+    c *= mix(1., .82 + .36 * h0, land);                                                // Täler etwas dunkler, Höhen heller
     c = mix(c, vec3(.95, .96, 1.) * diff * (1. - ringSchatten * .7), tief * .92);     // untere Wolken
     c = mix(c, vec3(1.) * diff, hoch);                                                // hohe Schleier
     c = mix(c, logo.rgb * (.2 + diff) * vec3(.96, .97, 1.), logo.a * .9 * (1. - tief * .75));   // das Zeichen (liegt unter den Wolken)
@@ -140,7 +158,8 @@ void main(){
     c += logo.rgb * logo.a * nacht * .5;
 
     float rim = pow(1. - max(dot(n, -v), 0.), 2.6);
-    c += uLuft * rim * (.05 + diff) * .9;                                              // Lufthülle am Rand
+    c *= .72 + .28 * max(dot(n, -v), 0.);                                              // Randverdunklung: die Kugel wirkt rund
+    c += uLuft * rim * diff * .5;                                                      // Lufthülle am Rand – nur auf der Tagseite, kein Glasschimmer
     c = mix(c, c * mix(vec3(1.), uLuft, .35) + vec3(.5, .22, .08) * rim * .5, smoothstep(.0, .5, diff) * (1. - diff));   // Dämmerung
     col = c;
   }
