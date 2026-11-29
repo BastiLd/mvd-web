@@ -2559,9 +2559,20 @@
       y0 = Math.min(y0, D.ty - D.G); y1 = Math.max(y1, D.ty + D.G * 1.8);   // unten stehen die Namen
     });
     if (x0 > x1) { return { x: 0, y: 0, z: 0.05 }; }
+    // In der Bezirke-Ansicht sollen auch die Kreise der Bezirke ganz ins Bild
+    if (ansicht === "bezirke") {
+      districts.forEach(function (d) {
+        if (!d.list.some(function (D) { return passes(D.obj); })) { return; }
+        x0 = Math.min(x0, d.x - d.r); x1 = Math.max(x1, d.x + d.r);
+        y0 = Math.min(y0, d.y - d.r); y1 = Math.max(y1, d.y + d.r);
+      });
+    }
     // Platz: links steht ggf. die Karte einer Schublade, oben Suche und Schalter
-    var links = (selD || openD) && W > 900 ? 360 : 0, oben = 190, unten = 90;
-    var z = Math.min((W - links - 40) / (x1 - x0), (H - oben - unten) / (y1 - y0));
+    // (am Handy liegen oben Kasten, Suche und Filter, unten Hilfe und Knöpfe – darunter soll nichts verschwinden)
+    var phone = W <= 640;
+    var links = (selD || openD) && W > 900 ? 360 : 0, oben = phone ? 268 : 190, unten = phone ? 180 : 90;
+    // (die Namen haben eine feste Mindestgröße in Pixeln: links und rechts je 45 px Luft dafür)
+    var z = Math.min((W - links - (phone ? 16 : 40) - 90) / (x1 - x0), (H - oben - unten) / (y1 - y0));
     z = clamp(z, MIN_Z, 0.2);
     return { x: (x0 + x1) / 2 - links / 2 / z, y: (y0 + y1) / 2 - (oben - unten) / 2 / z, z: z };
   }
