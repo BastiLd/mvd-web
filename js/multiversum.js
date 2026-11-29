@@ -318,6 +318,9 @@
   // Orte von früher – auch wenn die echten Marvel-Erden inzwischen näher an
   // MUDE gerückt sind.
   var anchorPts = anchors.map(function (a) { return [a.x, a.y]; });
+  // Die Geschichte steht auf der Geschichte-Seite – im Multiversum gibt es sie nicht mehr
+  // (die Lage der Einträge oben zählt nur noch für die Zufallswelten von früher).
+  storyNodes = [];
 
   function blocked(x, y) {
     for (var i = 0; i < anchorPts.length; i++) {
@@ -549,6 +552,40 @@
     return list;
   }
 
+  // Wie sieht die Erde eines Universums aus? Normal wie unsere Erde – außer die Daten
+  // nennen einen Grund. Der Grund steht dann im Text („warum sieht sie so aus?“).
+  var ERD_LOOK = [
+    [/lava|asche|feuer|höllen|glut/, "lava", "brennt oder glüht"],
+    [/eis|frost|winter/, "ice", "ist vereist"],
+    [/wüste|ödland|verwüstet|postapokal|zombie|atomkrieg|dystop|ruine|tote|müll/, "desert", "ist verwüstet"],
+    [/kristall|maschine|techno|cyber|roboter|künstlich|symbiont/, "crystal", "ist technisch oder künstlich verändert"],
+    [/überflutet|ozean/, "ocean", "ist fast ganz von Wasser bedeckt"]
+  ];
+  function earthLook(o, u, mk, rr) {
+    o.kind = "terra"; o.hue = 205 + rr() * 22; o.ring = false; o.tilt = (rr() - 0.5) * 0.5; o.inhabited = true;
+    o.erdeWarum = "";
+    var felder = [["MUDE-Sternenkarte", mk ? mk.welt : ""], ["Typ", u.typ], ["Status", u.status], ["Name", u.name]];
+    for (var i = 0; i < ERD_LOOK.length && !o.erdeWarum; i++) {
+      for (var f = 0; f < felder.length; f++) {
+        var t = String(felder[f][1] || ""), m = ERD_LOOK[i][0].exec(t.toLowerCase());
+        if (m) {
+          o.kind = ERD_LOOK[i][1];
+          o.hue = o.kind === "lava" ? rr() * 20 : (o.kind === "desert" ? 24 + rr() * 20 : (o.kind === "ice" ? 192 + rr() * 16 : (o.kind === "ocean" ? 200 + rr() * 20 : 270)));
+          o.inhabited = o.kind === "ocean";
+          o.erdeWarum = "Die Erde " + ERD_LOOK[i][2] + " – " + felder[f][0] + ": „" + t.slice(0, 90) + (t.length > 90 ? " …" : "") + "“";
+          break;
+        }
+      }
+    }
+    if (u.zustand === "zerstoert") {
+      if (o.kind === "terra") { o.kind = "desert"; o.hue = 22 + rr() * 16; }
+      o.inhabited = false;
+      o.erdeWarum = (o.erdeWarum ? o.erdeWarum + ". " : "") + "Laut " + (u.status ? "Lexikon" : "Marvel Database") + " ist dieses Universum zerstört" +
+        (u.status ? " („" + u.status.slice(0, 80) + "“)" : "") + " – deshalb hat die Erde Risse.";
+    }
+    if (mk && /ring/i.test(mk.welt || "")) { o.ring = true; o.erdeWarum = (o.erdeWarum ? o.erdeWarum + ". " : "") + "Ringe laut MUDE-Sternenkarte („" + mk.welt + "“)"; }
+  }
+
   function buildReal() {
     if (!DATA) { return; }
     var eggs = {};
@@ -561,34 +598,40 @@
       var mk = u.mk && u.mk[0];
       var o = eggs[u.nr];
       if (o) {
-        // gab es schon als Easter Egg: Aussehen, Zeichen und Notiz bleiben
+        // gab es schon als Easter Egg: Zeichen und Notiz bleiben, das Aussehen kommt jetzt aus den Daten
         o.note = o.text || "";
         o.alias = o.name;
         if (u.nr === "616") { o.note = "Die Hauptrealität. Hier spielen die Comics, die alles ins Rollen gebracht haben. Wer sie findet, hat genau hingeschaut."; }
       } else {
         o = { id: u.id, type: "world", seed: seed >>> 0, x: 0, y: 0 };
-        realLook(o, (mk ? mk.welt : "") + " " + (u.typ || "") + " " + (u.status || "") + " " + u.name, rr);
-        var nm = mk && /^\d+$/.test(mk.monde) ? Math.min(4, parseInt(mk.monde, 10)) : Math.floor(rr() * 2.3);
-        o.moons = moonList(nm, rr);
         fixed.push(o);
       }
+      earthLook(o, u, mk, rr);
+      o.moons = [];          // Monde sind in der Schublade eigene Himmelskörper
+      o.mondZahl = mk && /^\d+$/.test(mk.monde) ? Math.min(3, parseInt(mk.monde, 10)) : 1;
       o.real = u;
       o.kat = u.kat;
-      o.name = u.nr ? "Earth-" + u.nr : u.titel;
-      o.sub = u.name;
+      o.name = u.erde;
+      o.sub = u.untertitel;
       o.rich = (u.helden || u.ereignisse) ? 1 : 0;
-      o.r = u.kat === "haupt" ? (u.nr === "616" || u.nr === "199999" ? 200 : 170) : (o.rich ? 142 : (u.nr ? 112 : 100));
-      if (u.zustand === "zerstoert" && !eggs[u.nr]) { o.kind = rr() < 0.5 ? "lava" : "desert"; o.hue = o.kind === "lava" ? rr() * 20 : 20 + rr() * 16; o.inhabited = false; }
+      o.r = 120;
       o.khue = KAT[u.kat].hue;
       o.kids = [];
       if (u.nr) { u.nrs.forEach(function (n) { if (!uniByNr[n]) { uniByNr[n] = o; } }); }
       realObjs.push(o);
     });
+    // die MUDE-eigenen Erden (3131, 404, 0815): auch sie sehen aus wie Erden
+    fixed.forEach(function (o) {
+      if (o.type === "world" && (o.own || o.special === "0815")) {
+        o.kind = "terra"; o.hue = 212; o.ring = false; o.moons = []; o.mondZahl = 1;
+        o.erdeWarum = "";
+      }
+    });
 
     // ---- Planeten, Reiche, Dimensionen, Orte ----
     function child(d, type, r, minZ) {
       var seed = Art.hash(d.id.length, d.name.charCodeAt(0), d.name.charCodeAt(d.name.length - 1), d.name.length, 77);
-      var o = { id: d.id, type: type, real: d, kat: d.kat, name: d.name, r: r, x: 0, y: 0, seed: seed, minZ: minZ, khue: KAT[d.kat].hue };
+      var o = { id: d.id, type: type, real: d, kat: d.kat, name: d.de || d.name, r: r, x: 0, y: 0, seed: seed, minZ: minZ, khue: KAT[d.kat].hue };
       o.parent = uniByNr[d.heim] || null;
       if (o.parent) { o.parent.kids.push(o); }
       (d.auchin || []).forEach(function (n) { if (uniByNr[n]) { uniByNr[n].kids.push(o); } });
@@ -597,13 +640,13 @@
       return o;
     }
     DATA.planeten.forEach(function (p) {
-      var o = child(p, "world", p.ereignisse ? 44 : 36, 0.09);
+      var o = child(p, "world", 40, 0.09);
       var rr = Art.rng(o.seed);
       realLook(o, p.typ + " " + p.name + " " + (p.status || ""), rr);
-      if (/mond/i.test(p.typ)) { o.kind = "ice"; o.hue = 210; o.ring = false; }
+      if (/mond/i.test(p.typ + " " + p.name)) { o.kind = "ice"; o.hue = 220; o.ring = false; }
       if (/gold/i.test(p.typ)) { o.hue = 46; }
       if (/symbiont/i.test(p.typ)) { o.hue = 280; }
-      o.moons = moonList(/phobos/i.test(p.monde) ? 2 : (rr() < 0.3 ? 1 : 0), rr);
+      o.moons = [];
     });
     DATA.reiche.forEach(function (d) {
       var o = d.art === "ort" ? child(d, "place", 15, 0.5) : child(d, "realm", 30, 0.09);
@@ -614,7 +657,7 @@
     // ---- Kosmische Wesen ----
     DATA.wesen.forEach(function (d, i) {
       var seed = Art.hash(d.id.length, d.name.charCodeAt(0), d.name.length, i, 5);
-      var o = { id: d.id, type: "being", real: d, kat: "wesen", name: d.name, r: 62, x: 0, y: 0, seed: seed, khue: KAT.wesen.hue,
+      var o = { id: d.id, type: "being", real: d, kat: "wesen", name: d.de || d.name, r: 62, x: 0, y: 0, seed: seed, khue: KAT.wesen.hue,
         hue: [48, 205, 265, 0, 150, 190, 285, 215, 330, 120][i % 10], near: d.bei ? uniByNr[d.bei] : null };
       fixed.push(o);
       realObjs.push(o);
@@ -624,28 +667,36 @@
   }
 
   /* ============================================================= SCHUBLADEN
-     Multiversum 2.0: Jede Erde ist eine Galaxie mit festem Platz – eine
-     „Schublade“. Von draußen sieht man alle Galaxien beschriftet, nach
-     Bezirken geordnet (eine Kategorie = ein Bezirk), die Hauptuniversen im
-     Ring um MUDE. Zoomt man in eine hinein, geht sie auf: Dann ist nur noch
-     sie zu sehen, mit immer demselben Aufbau – Sonne in der Mitte, die Erde
-     mit ihrem deutschen Namen, Monde, Planeten, Reiche, Orte und außen im
-     Ring die fünf Sonderorte. Die anderen bleiben zu, bis man hinauszoomt.
+     Multiversum 2.0: Jede Erde ist eine Galaxie – eine „Schublade“. Von
+     draußen sieht man sie alle beschriftet: frei verteilt (Standard; jede hat
+     ihren eigenen Platz, rückt aber zusammen, wenn der Filter andere
+     ausblendet) oder – zuschaltbar – nach Bezirken geordnet. Ein Klick zeigt
+     links die Infos, ein Doppelklick fliegt hinein. Drinnen liegt immer
+     dasselbe Sonnensystem: Sonne in der Mitte, Merkur bis Neptun auf ihren
+     Bahnen (sie bewegen sich, innen schneller als außen), die Erde des
+     Universums mit ihrem Mond, die Orte auf der Erde, weiter draußen die
+     Marvel-Planeten, Reiche und Wesen und am Rand die fünf Sonderorte.
 
-     Neben MUDE liegen zwei Schubladen, die mitwachsen: Creator (aus
-     js/creators.js) und Community (aus js/community-welten.js). Die
-     Geschichte liegt als Lichtfaden in der MUDE-Schublade.               */
+     MUDE: Die MUDE-Welt ist die Erde des Sonnensystems; um sie kreisen
+     MittelKap7 und Basti. Creator: Montrigor, MittelKap7 und Basti, wächst
+     mit js/creators.js. Community: wächst mit js/community-welten.js.     */
   var drawers = [];            // alle Schubladen
   var drawerOf = {};           // Kennung des Objekts -> Schublade
-  var bodyHome = {};           // Kennung eines Himmelskörpers -> seine Schublade (für die festen MUDE-Dinge)
-  var districts = [];          // die Bezirke (je Kategorie)
+  var bodyHome = {};           // Kennung eines Himmelskörpers -> seine Schublade
+  var districts = [];          // die Bezirke (nur in der Ansicht „Bezirke“ zu sehen)
   var RB = 0;                  // so weit reicht das geordnete Multiversum – dahinter beginnt der Zufallsraum
   var SQ = 0.88;               // die Bahnen sind leicht schräg (von schräg oben gesehen)
   var DM = null, DC = null, DK = null;   // die Schubladen MUDE, Creator, Community
   var focus = null;            // die Schublade, in deren Bereich die Kamera gerade steht
   var openness = 0;            // wie weit sie aufgezogen ist (0 = zu … 1 = ganz offen)
   var openD = null;            // die offene Schublade (ab halb aufgezogen)
+  var selD = null;             // angeklickte Schublade (Infos links, noch nicht hineingeflogen)
   var forcedReal = null;       // diese Erde zeigen, obwohl der Filter sie versteckt (nach einer Suche)
+  var BESUCH = Math.random() * TAU;      // die Planeten stehen bei jedem Besuch woanders
+  var ANSICHT_KEY = "mude-mv-ansicht";
+  var ansicht = "frei";        // „frei“ oder „bezirke“
+  try { if (localStorage.getItem(ANSICHT_KEY) === "bezirke") { ansicht = "bezirke"; } } catch (e) { /* egal */ }
+
   var SONDER = [
     { key: "dunkel", name: "Dunkle Dimension", lex: "Dark Dimension", hue: 286 },
     { key: "tva", name: "TVA", lex: "TVA-Hauptquartier", hue: 32 },
@@ -655,46 +706,71 @@
   ];
   var SONDER_BY_LEX = {};
   SONDER.forEach(function (s) { SONDER_BY_LEX[s.lex] = s; });
-  // Bezirke: Kategorie, Name, bevorzugte Richtung (Grad, 0 = rechts, im Uhrzeigersinn)
+
+  // Bezirke = die Gruppen des Filters (die Hauptuniversen liegen im Ring um MUDE)
   var DISTRICT_DEF = [
-    ["comic", "Comic-Realitäten", 200], ["serie", "Serien & Animation", 140], ["film", "Filme (außerhalb MCU)", 90],
-    ["mcu", "MCU & What If…?", 38], ["spider", "Spider-Verse", 322], ["spiel", "Videospiele", 262],
-    ["medien", "Weitere Medien", 292], ["eigen", "MUDE-Welten", 350]
+    ["comics", "Comics", 200, 266], ["serien", "Serien", 140, 174], ["filme", "Filme (außerhalb des MCU)", 95, 26],
+    ["mcuzweige", "MCU-Zweige & Varianten", 55, 216], ["whatif", "What If…?", 22, 190], ["spider", "Spider-Verse", 322, 352],
+    ["spiele", "Videospiele", 262, 104], ["medien", "Weitere Medien", 292, 318], ["eigen", "MUDE-Welten", 345, 2]
   ];
+  var BEZIRK_VON = { "comic-alt": "comics", "comic-corps": "comics", "whatif-serie": "whatif", "whatif-comic": "whatif",
+    "mcu-zweige": "mcuzweige", spider: "spider", "anim-modern": "serien", "anim-retro": "serien", "anim-kids": "serien",
+    realserien: "serien", filme: "filme", spiele: "spiele", medien: "medien" };
+  var BEZIRK_DEF = {};
+  DISTRICT_DEF.forEach(function (d) { BEZIRK_DEF[d[0]] = d; });
   // Die Universen, die es nur bei MUDE gibt (Easter Eggs der alten Karte): kurze Untertitel
   var EIGEN_SUB = { "3131": "Montrigor & Wanda", "404": "Alles andersherum", "0815": "Die Standard-Erde" };
 
+  // Unser Sonnensystem – in jeder Schublade (Bahnradius in Teilen der Schublade, Größe in Einheiten)
+  var SONNENSYSTEM = [
+    { key: "merkur", name: "Merkur", r: 0.10, s: 0.62, kind: "desert", hue: 28, info: "Der kleinste Planet und der, der der Sonne am nächsten ist." },
+    { key: "venus", name: "Venus", r: 0.14, s: 0.95, kind: "desert", hue: 42, info: "Heiß und von einer dichten Wolkenhülle umgeben." },
+    { key: "erde", name: "Erde", r: 0.19, s: 1.5 },
+    { key: "mars", name: "Mars", r: 0.245, s: 0.78, kind: "desert", hue: 10, info: "Der rote Planet.", lex: "Arakko / Mars" },
+    { key: "jupiter", name: "Jupiter", r: 0.33, s: 2.2, kind: "gas", hue: 30, info: "Der größte Planet, ein Gasriese." },
+    { key: "saturn", name: "Saturn", r: 0.41, s: 1.9, kind: "gas", hue: 44, ring: true, info: "Der Gasriese mit den großen Ringen." },
+    { key: "uranus", name: "Uranus", r: 0.48, s: 1.35, kind: "ice", hue: 182, info: "Ein Eisriese, der auf der Seite liegt.", lex: "Uranus (Eternals-Kolonie)" },
+    { key: "neptun", name: "Neptun", r: 0.54, s: 1.3, kind: "ocean", hue: 222, info: "Der äußerste Planet, ein blauer Eisriese." }
+  ];
+  var SOLAR_LEX = {};
+  SONNENSYSTEM.forEach(function (s) { if (s.lex) { SOLAR_LEX[s.lex] = s.key; } });
+  var MOND_LEX = "Mond (Blue Area)", GEGENERDE_LEX = "Counter-Earth";
+
   var mudeUni = { id: "universum-31081939", type: "schublade", kat: "mude", name: "Erde-31081939", sub: "Marvel Universe DE",
     seed: 31081939, x: 0, y: 0, r: 200, special: "31081939" };
-  fixed.forEach(function (o) { if (o.type === "edge") { o.raum = true; } });   // der „Rand“ liegt draußen im Zufallsraum
+  fixed.forEach(function (o) {
+    if (o.type === "edge") { o.raum = true; }          // der „Rand“ liegt draußen im Zufallsraum
+    if (o.type === "future" || o.id === "fragezeichen") { o.weg = true; }   // gehörten zur Geschichte – die steht jetzt nur auf der Geschichte-Seite
+  });
   var creatorUni = { id: "schublade-creator", type: "schublade", kat: "mude", name: "Creator", sub: "", seed: 70711, x: 0, y: 0, r: 120 };
   var communityUni = { id: "schublade-community", type: "schublade", kat: "mude", name: "Community", sub: "", seed: 70712, x: 0, y: 0, r: 90 };
 
-  // Creator: wer in js/creators.js steht, bekommt eine Welt in der Creator-Schublade.
-  // Bekannte Creator behalten Text und Satelliten der alten Karte.
+  // Creator: wer in js/creators.js steht, bekommt eine Welt. Bekannte Creator behalten Text und Satelliten.
   var CREATOR_LIST = (window.MUDE_CREATORS && window.MUDE_CREATORS.liste) || null;
   var montrigor = CREATORS.filter(function (c) { return c.id === "c-montrigor"; })[0] || null;
-  var creatorWorlds = [];
+  var teamCreator = [];        // MittelKap7, Basti (und wer in creators.js steht) – auch in der MUDE-Schublade
   (CREATOR_LIST || CREATORS.filter(function (c) { return c !== montrigor; })).forEach(function (c, i) {
     var known = CREATORS.filter(function (k) { return k.name === c.name; })[0];
-    if (known) { creatorWorlds.push(known); return; }
+    if (known) { teamCreator.push(known); return; }
     var id = "c-" + String(c.name).toLowerCase().replace(/[^a-z0-9]+/g, "-");
     var o = { id: id, type: "creator", kat: "mude", name: c.name, role: c.rolle || "Creator", hue: Art.hash(c.name.length, i, 9) % 360,
       letter: c.name.charAt(0).toUpperCase(), img: c.avatar || "", url: c.kanal || "", handle: c.alias ? "@" + c.alias : c.name,
       bio: "", r: 64, x: 0, y: 0, seed: Art.hash(c.name.length, i, 3), children: [] };
     if (o.img) { o.image = new Image(); o.image.src = o.img; }
-    creatorWorlds.push(o);
+    teamCreator.push(o);
   });
+  // Die Creator-Schublade zeigt alle Creator – auch Montrigor
+  var creatorWorlds = teamCreator.concat(montrigor ? [montrigor] : []);
   var COMMUNITY_LIST = (window.MUDE_COMMUNITY && window.MUDE_COMMUNITY.liste) || [];
 
-  function uniG(u) { return u.kat === "haupt" ? 1500 + 420 * (u.groesse || 0) : 520 + 680 * Math.pow(u.groesse || 0, 0.8); }
+  function uniG(u) { return u.kat === "haupt" ? 1500 + 420 * (u.groesse || 0) : 560 + 640 * Math.pow(u.groesse || 0, 0.8); }
 
   function addDrawer(obj, kind, G, hue, line1, line2, district) {
     var D = { id: obj.id, kind: kind, obj: obj, G: G, hue: hue, line1: line1, line2: line2, district: district,
-      x: 0, y: 0, bodies: null, byId: {}, rings: [] };
+      x: 0, y: 0, tx: 0, ty: 0, bx: 0, by: 0, bodies: null, byId: {}, rings: [] };
     var rr = Art.rng(Art.hash(obj.seed || 1, G | 0, 5));
     var own = kind !== "uni" || district === "haupt";
-    // Die vielen kleinen Galaxien eines Bezirks teilen sich sechs Bildvorlagen (gedreht und
+    // Die vielen kleinen Galaxien teilen sich sechs Bildvorlagen je Farbe (gedreht und
     // verschieden groß sehen sie trotzdem alle anders aus) – das spart Speicher und Rechenzeit.
     var variant = own ? -1 : (obj.seed >>> 0) % 6;
     var vr = own ? rr : Art.rng(Art.hash(variant, hue | 0, 31));
@@ -708,11 +784,6 @@
     drawers.push(D);
     drawerOf[obj.id] = D;
     return D;
-  }
-
-  function place(D, x, y) {
-    D.x = Math.round(x); D.y = Math.round(y);
-    D.obj.x = D.x; D.obj.y = D.y;
   }
 
   // Sonnenblumen-Muster: n Plätze, keiner näher als „gap“ am anderen
@@ -734,52 +805,74 @@
     return pts;
   }
 
-  function layoutDrawers() {
-    // 1. MUDE in der Mitte
-    DM = addDrawer(mudeUni, "mude", clamp(2200 + storyNodes.length * 16, 2400, 3600), 215, "Erde-31081939", "Marvel Universe DE", "mitte");
-    place(DM, 0, 0);
+  var RING = [["616", -90], ["199999", -45], ["838", 0], ["828", 45], ["6160", 90], ["1610", 135]];
+  var RING_A = 6800;
 
-    // 2. Im Ring um MUDE: die sechs Hauptuniversen, dazu Creator und Community
-    var rA = 6800;
-    var RING = [["616", -90], ["199999", -45], ["838", 0], ["828", 45], ["6160", 90], ["1610", 135]];
+  function layoutDrawers() {
+    // 1. die Schubladen anlegen
+    DM = addDrawer(mudeUni, "mude", 2400, 215, "Erde-31081939", "Marvel Universe DE", "mitte");
     RING.forEach(function (s) {
       var o = uniByNr[s[0]];
       if (!o || !o.kids) { return; }
       var D = addDrawer(o, "uni", uniG(o.real), KAT.haupt.hue, o.real.erde, o.real.untertitel, "haupt");
-      place(D, Math.cos(s[1] * Math.PI / 180) * rA, Math.sin(s[1] * Math.PI / 180) * rA);
+      D.winkel = s[1];
     });
     var nC = creatorWorlds.length, nK = COMMUNITY_LIST.length;
     DC = addDrawer(creatorUni, "creator", clamp(1000 + 260 * nC, 1100, 2400), 140, "Creator",
       nC ? nC + " Creator · wächst mit jedem neuen" : "noch leer · Platz für dich", "mitte");
+    DC.winkel = 180;
     creatorUni.sub = DC.line2;
-    place(DC, Math.cos(Math.PI) * rA, 0);
     DK = addDrawer(communityUni, "community", clamp(760 + 260 * nK, 760, 2200), 300, "Community",
       nK ? nK + (nK === 1 ? " Welt" : " Welten") + " · wächst mit" : "noch klein · wächst mit", "mitte");
+    DK.winkel = 225;
     communityUni.sub = DK.line2;
-    place(DK, Math.cos(225 * Math.PI / 180) * rA, Math.sin(225 * Math.PI / 180) * rA);
-
-    // 3. Die Bezirke: je Kategorie ein Feld mit festen Plätzen (Sonnenblumen-Muster),
-    //    die großen Welten in der Mitte des Bezirks
     var members = {};
     realObjs.forEach(function (o) {
       if (o.type !== "world" || !o.kids || o.drawer) { return; }
-      (members[o.kat] = members[o.kat] || []).push(o);
+      var b = BEZIRK_VON[o.real.unter] || "comics";
+      (members[b] = members[b] || []).push(o);
     });
     members.eigen = fixed.filter(function (o) { return o.type === "world" && (o.own || o.special === "0815"); });
+    DISTRICT_DEF.forEach(function (d) {
+      var list = members[d[0]] || [];
+      list.sort(function (a, b) { return ((b.real ? b.real.groesse : 0) - (a.real ? a.real.groesse : 0)) || (a.seed - b.seed); });
+      list.forEach(function (o) {
+        if (d[0] === "eigen") { addDrawer(o, "eigen", 660, 2, o.name, EIGEN_SUB[o.special] || "nur bei MUDE", "eigen"); }
+        else { addDrawer(o, "uni", uniG(o.real), d[3], o.real.erde, o.real.untertitel, d[0]); }
+      });
+    });
+    drawers.forEach(function (D) {
+      if (D.kind === "uni") { D.obj.name = D.obj.real.erde; D.obj.sub = D.obj.real.untertitel; }
+      D.obj.r = D.G * 0.06;
+    });
+
+    // 2. die Bezirke-Ansicht: je Gruppe ein Feld mit festen Plätzen (einmal berechnet)
+    bezirkeRechnen();
+    // 3. die freie Ansicht mit ALLEN Schubladen – daraus kommt die feste „Entfernung zu MUDE“
+    freiRechnen(drawers);
+    drawers.forEach(function (D) { D.distLy = Math.round(Math.hypot(D.fx, D.fy) / 10); });
+    // 4. vorläufige Lage (die richtige setzt ordnen(), sobald der Filter geladen ist)
+    drawers.forEach(function (D) { D.x = D.tx = D.fx; D.y = D.ty = D.fy; D.obj.x = D.x; D.obj.y = D.y; });
+    ensureBodies(DM); ensureBodies(DC); ensureBodies(DK);
+  }
+
+  function bezirkeRechnen() {
+    var rA = RING_A;
+    drawers.forEach(function (D) {
+      if (D === DM) { D.bx = 0; D.by = 0; }
+      else if (D.winkel !== undefined) { D.bx = Math.cos(D.winkel * Math.PI / 180) * rA; D.by = Math.sin(D.winkel * Math.PI / 180) * rA; }
+    });
     var inner = rA + 1900 + 2600;
     var discs = [{ x: 0, y: 0, r: inner }];
-    var defs = DISTRICT_DEF.filter(function (d) { return members[d[0]] && members[d[0]].length; }).map(function (d) {
-      var list = members[d[0]];
-      var eigen = d[0] === "eigen";
-      list.sort(function (a, b) { return ((b.real ? b.real.groesse : 0) - (a.real ? a.real.groesse : 0)) || (a.seed - b.seed); });
-      var Gs = list.map(function (o) { return eigen ? 640 : uniG(o.real); });
-      var Gmax = Math.max.apply(null, Gs);
+    var defs = DISTRICT_DEF.map(function (d) {
+      var list = drawers.filter(function (D) { return D.district === d[0]; });
+      if (!list.length) { return null; }
+      var Gmax = Math.max.apply(null, list.map(function (D) { return D.G; }));
       var pts = vogel(list.length, 2 * Gmax + 1100);
       var rho = 0;
       pts.forEach(function (p) { rho = Math.max(rho, Math.hypot(p[0], p[1])); });
-      return { id: d[0], name: d[1], pref: d[2], list: list, Gs: Gs, pts: pts, rho: rho + Gmax + 1400,
-        hue: eigen ? 2 : KAT[d[0]].hue };
-    });
+      return { id: d[0], name: d[1], pref: d[2], hue: d[3], list: list, pts: pts, rho: rho + Gmax + 1400 };
+    }).filter(Boolean);
     // die kleinen MUDE-Welten zuerst (nah an MUDE), dann die großen Bezirke zuerst
     defs.slice().sort(function (a, b) { return (b.id === "eigen") - (a.id === "eigen") || b.rho - a.rho; }).forEach(function (d) {
       var best = null;
@@ -793,28 +886,85 @@
       }
       d.x = Math.round(best[0]); d.y = Math.round(best[1]); d.r = d.rho;
       discs.push({ x: d.x, y: d.y, r: d.rho });
-      d.list.forEach(function (o, i) {
-        var D = d.id === "eigen"
-          ? addDrawer(o, "eigen", d.Gs[i], 2, o.name, EIGEN_SUB[o.special] || "nur bei MUDE", "eigen")
-          : addDrawer(o, "uni", d.Gs[i], KAT[o.kat].hue, o.real.erde, o.real.untertitel, d.id);
-        place(D, d.x + d.pts[i][0], d.y + d.pts[i][1]);
-      });
+      d.list.forEach(function (D, i) { D.bx = d.x + d.pts[i][0]; D.by = d.y + d.pts[i][1]; });
       districts.push(d);
     });
-    drawers.forEach(function (D) { RB = Math.max(RB, Math.hypot(D.x, D.y) + D.G); });
-    RB += 3000;
-
-    // Universen: Namen auf Deutsch, Kreis für die Trefferfläche
-    drawers.forEach(function (D) {
-      if (D.kind === "uni") { D.obj.name = D.obj.real.erde; D.obj.sub = D.obj.real.untertitel; }
-      D.obj.r = D.G * 0.06;
-    });
-    // Die MUDE-Schubladen werden gleich gebaut (die Geschichte braucht ihre Plätze sofort)
-    ensureBodies(DM); ensureBodies(DC); ensureBodies(DK);
   }
 
-  // Ab welchem Zoom eine Schublade aufgeht (sie füllt dann gut 80 % der kürzeren Bildschirmseite)
-  // (Auf breiten Bildschirmen steht links die Karte der Schublade – gerechnet wird mit dem Platz daneben.)
+  // Freie Verteilung: organisch, jede Schublade in der Richtung ihrer Gruppe, mit
+  // ungleichen Abständen – aber immer gleich für dieselbe Auswahl. Nur die sichtbaren
+  // werden verteilt, deshalb rücken sie bei einem engen Filter zusammen.
+  function freiRechnen(list) {
+    var placed = [];
+    var center = list.indexOf(DM) >= 0 ? DM : null;
+    if (center) { center.fx = 0; center.fy = 0; placed.push({ x: 0, y: 0, G: DM.G, gap: 900 }); }
+    var ord = list.filter(function (D) { return D !== DM; });
+    var rang = function (D) { return D.district === "haupt" ? 0 : (D.district === "mitte" ? 1 : (D.district === "eigen" ? 2 : 3)); };
+    ord.sort(function (a, b) {
+      return rang(a) - rang(b) || DISTRICT_DEF.findIndex(function (d) { return d[0] === a.district; }) - DISTRICT_DEF.findIndex(function (d) { return d[0] === b.district; }) ||
+        drawers.indexOf(a) - drawers.indexOf(b);
+    });
+    ord.forEach(function (D) {
+      var rr = Art.rng(Art.hash(D.obj.seed || 7, 1234));
+      var gap = 650 + rr() * 1300;
+      var pref = D.winkel !== undefined ? D.winkel : (BEZIRK_DEF[D.district] ? BEZIRK_DEF[D.district][2] : rr() * 360);
+      var spread = D.winkel !== undefined ? 0.35 : 1.25;
+      var r0 = (center ? DM.G : 0) + D.G + gap;
+      var best = null;
+      for (var round = 0; round < 80 && !best; round++) {
+        var bestR = Infinity;
+        for (var k = 0; k < 24; k++) {
+          var ang = pref * Math.PI / 180 + (rr() - 0.5) * spread * 2;
+          var r = r0 + rr() * (D.G + 900);
+          var x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+          var ok = placed.every(function (p) { return Math.hypot(p.x - x, p.y - y) >= p.G + D.G + (p.gap + gap) / 2; });
+          if (ok && r < bestR) { bestR = r; best = [x, y]; }
+        }
+        r0 += 0.5 * D.G + 350;
+      }
+      if (!best) { best = [Math.cos(pref) * r0, Math.sin(pref) * r0]; }
+      D.fx = Math.round(best[0]); D.fy = Math.round(best[1]);
+      placed.push({ x: D.fx, y: D.fy, G: D.G, gap: gap });
+    });
+  }
+
+  // Sichtbar für die Verteilung (die Textsuche im Filter verschiebt nichts)
+  function zaehltFuerLage(D) {
+    var o = D.obj;
+    if (o.kat === "mude") { return filter.mude; }
+    if (o.real) { return o.real === forcedReal || erdePasses(o.real); }
+    return filter.mude;
+  }
+
+  // Ziele setzen (die Galaxien gleiten dann hin – oder springen bei „sofort“)
+  function ordnen(sofort) {
+    if (ansicht === "bezirke") {
+      drawers.forEach(function (D) { D.tx = D.bx; D.ty = D.by; });
+    } else {
+      var vis = drawers.filter(zaehltFuerLage);
+      freiRechnen(vis);
+      vis.forEach(function (D) { D.tx = D.fx; D.ty = D.fy; });
+    }
+    RB = 0;
+    drawers.forEach(function (D) {
+      if (sofort) { D.x = D.tx; D.y = D.ty; D.obj.x = D.x; D.obj.y = D.y; }
+      if (zaehltFuerLage(D)) { RB = Math.max(RB, Math.hypot(D.tx, D.ty) + D.G); }
+    });
+    RB = Math.max(RB, 9000) + 3000;
+  }
+
+  // Jedes Bild: die Galaxien gleiten zu ihren Zielen
+  function gleiten(dt) {
+    var k = reduced ? 1 : 1 - Math.exp(-dt * 3);
+    drawers.forEach(function (D) {
+      if (D.x === D.tx && D.y === D.ty) { return; }
+      D.x += (D.tx - D.x) * k; D.y += (D.ty - D.y) * k;
+      if (Math.abs(D.tx - D.x) < 0.5 && Math.abs(D.ty - D.y) < 0.5) { D.x = D.tx; D.y = D.ty; }
+      D.obj.x = D.x; D.obj.y = D.y;
+    });
+  }
+
+  // Ab welchem Zoom eine Schublade aufgeht (sie füllt dann gut 80 % des freien Platzes)
   // (Auf breiten Bildschirmen steht links die Karte der Schublade, am Handy unten – gerechnet
   //  wird mit dem freien Platz daneben bzw. darüber.)
   function freeBox() {
@@ -822,35 +972,109 @@
     var left = w > 900 ? 360 : 0, top = phone ? 250 : 110, bottom = phone ? h - 84 - 175 : h - 100;
     return { cx: (left + w) / 2, cy: (top + bottom) / 2, w: w - left, h: Math.max(200, bottom - top) };
   }
-  function zOpen(D) { var f = freeBox(); return 0.44 * Math.max(240, Math.min(f.w, f.h)) / D.G; }
+  function zOpen(D) { var f = freeBox(); return 0.42 * Math.max(240, Math.min(f.w, f.h)) / (D.G * 1.08); }
   // Kamera für eine offene Schublade: so, dass sie mitten im freien Platz liegt
   function drawerCam(D, z) { var f = freeBox(); return [D.x - (f.cx - W / 2) / z, D.y - (f.cy - H / 2) / z]; }
 
-  function onRing(D, r, a) { return [D.x + Math.cos(a) * r, D.y + Math.sin(a) * r * SQ]; }
-
   // Ein Himmelskörper in einer Schublade, der auf ein Objekt der Daten zeigt
   // (dieselben Reiche können in zwei Schubladen liegen – je eine eigene Lage)
-  function proxy(src, D, xy, extra) {
+  function proxy(src, D, extra) {
     var p = Object.create(src);
-    p.x = Math.round(xy[0]); p.y = Math.round(xy[1]); p.inD = D; p._fv = 0; p.vis = undefined; p._f = 0;
+    p.inD = D; p._fv = 0; p.vis = undefined; p._f = 0; p.x = D.x; p.y = D.y;
     if (extra) { Object.keys(extra).forEach(function (k) { p[k] = extra[k]; }); }
     return p;
+  }
+
+  // Umlaufbahn: um die Sonne (Mitte der Schublade) oder um einen anderen Körper.
+  // Wie im echten Sonnensystem: je weiter draußen, desto langsamer (3. keplersches Gesetz).
+  function umlauf(o, D, r, a0, um, periode) {
+    var T = periode || 46 * Math.pow(r / (0.19 * D.G), 1.5);
+    o.orb = { r: r, a0: a0, w: reduced ? 0 : TAU / T, um: um || null };
+    return o;
+  }
+  function fest(o, D, r, a) { o.fest = { dx: Math.cos(a) * r, dy: Math.sin(a) * r * SQ }; return o; }
+
+  // Wo steht jetzt alles? (jedes Bild für die offene Schublade, sonst bei Bedarf)
+  function placeBodies(D) {
+    if (!D.bodies) { return; }
+    D.bodies.forEach(function (o) {
+      if (o.orb) {
+        var c = o.orb.um || D, a = o.orb.a0 + time * o.orb.w;
+        o.x = c.x + Math.cos(a) * o.orb.r; o.y = c.y + Math.sin(a) * o.orb.r * SQ;
+      } else if (o.pin) {
+        var e = o.pin.auf;
+        o.x = e.x + o.pin.u * e.r; o.y = e.y + o.pin.v * e.r;
+      } else if (o.fest) {
+        o.x = D.x + o.fest.dx; o.y = D.y + o.fest.dy;
+      } else {
+        o.x = D.x; o.y = D.y;
+      }
+    });
   }
 
   function starOf(D) {
     var m = D.obj.real && D.obj.real.mk && D.obj.real.mk[0];
     var txt = m && m.sonne ? m.sonne : "";
-    var name = txt ? txt.replace(/^\d+\s*/, "").replace(/^\(|\)$/g, "").trim() : "";
-    if (D.kind === "mude") { name = "MUDE-Zentralstern"; }
-    else if (D.kind === "creator") { name = "Creator-Stern"; }
-    else if (D.kind === "community") { name = "Community-Stern"; }
-    if (!name) { name = "Sonne"; }
-    var w = (txt + " " + name).toLowerCase();
+    var art = txt ? txt.replace(/^\d+\s*/, "").replace(/^\(|\)$/g, "").trim() : "";
+    if (D.kind === "mude") { art = "MUDE-Zentralstern"; }
+    else if (D.kind === "creator") { art = "Creator-Stern"; }
+    else if (D.kind === "community") { art = "Community-Stern"; }
+    var w = (txt + " " + art).toLowerCase();
     var hue = /rot/.test(w) ? 10 : (/blau/.test(w) ? 212 : (/weiß|weiss/.test(w) ? 56 : (/orange/.test(w) ? 28 : 44)));
     if (D.kind === "creator") { hue = 140; }
     if (D.kind === "community") { hue = 300; }
-    return { id: D.id + ":stern", type: "stern", name: name, sonneText: txt, x: D.x, y: D.y, r: D.G * 0.07, hue: hue,
-      seed: Art.hash(D.obj.seed || 5, 17), children: [], inD: D };
+    return { id: D.id + ":stern", type: "stern", name: "Sonne", art: art, sonneText: txt, r: D.G * 0.05, hue: hue,
+      seed: Art.hash(D.obj.seed || 5, 17), children: [], inD: D, ik: "sonne" };
+  }
+
+  // Unser Sonnensystem für eine Schublade: Planeten (aus den Daten, wo es sie gibt), Erde, Mond
+  function sonnensystem(D, add, rr, erde) {
+    var G = D.G, u = G * 0.012, kids = D.obj.kids || [], benutzt = {};
+    var er = null;
+    SONNENSYSTEM.forEach(function (s) {
+      var a0 = rr() * TAU + BESUCH;
+      var o;
+      if (s.key === "erde") {
+        o = erde;
+        o.r = u * s.s * (D.kind === "mude" ? 1.5 : 1);
+        er = umlauf(o, D, s.r * G, a0);
+        add(o);
+        return;
+      }
+      var lex = s.lex ? kids.filter(function (k) { return k.real && k.real.name === s.lex; })[0] : null;
+      if (lex) {
+        benutzt[lex.id] = true;
+        o = proxy(lex, D, { r: u * s.s, home: D.obj, sol: s, ik: "sonnensystem", ring: s.ring || false, tilt: -0.35 });
+      } else {
+        o = { id: D.id + ":" + s.key, type: "world", kat: "std", name: s.name, sol: s, inD: D, ik: "sonnensystem",
+          kind: s.kind, hue: s.hue, ring: !!s.ring, tilt: -0.35, inhabited: false, moons: [], r: u * s.s, seed: Art.hash(s.key.length, s.r * 100, 3) };
+      }
+      add(umlauf(o, D, s.r * G, a0));
+    });
+    // Monde der Erde (der Mond aus den Daten, wo es ihn gibt – z. B. mit der Blauen Zone)
+    var mondLex = kids.filter(function (k) { return k.real && k.real.name === MOND_LEX; })[0];
+    var n = D.kind === "mude" ? 0 : (erde.mondZahl === 0 ? 0 : Math.max(1, erde.mondZahl || 1));
+    for (var i = 0; i < n; i++) {
+      var mo;
+      if (i === 0 && mondLex) {
+        benutzt[mondLex.id] = true;
+        mo = proxy(mondLex, D, { r: u * 0.5, home: D.obj, mond: true, ik: "monde" });
+      } else {
+        mo = { id: D.id + ":mond" + i, type: "world", kat: "std", name: i ? "Mond " + (i + 1) : "Mond", mond: true, inD: D, ik: "monde",
+          kind: "ice", hue: 220, ring: false, tilt: 0, inhabited: false, moons: [], r: u * (i ? 0.32 : 0.45), seed: 4242 + i };
+        if (i && D.obj.real) { mo.fanwert = true; }
+      }
+      add(umlauf(mo, D, erde.r * (2.3 + i * 0.8), rr() * TAU, erde, 9 + i * 5));
+    }
+    // die Gegenerde: auf der Bahn der Erde, genau gegenüber
+    var ge = kids.filter(function (k) { return k.real && k.real.name === GEGENERDE_LEX; })[0];
+    if (ge && er) {
+      benutzt[ge.id] = true;
+      var g = proxy(ge, D, { r: u * 1.2, home: D.obj, ik: "planeten" });
+      g.orb = { r: er.orb.r, a0: er.orb.a0 + Math.PI, w: er.orb.w, um: null };
+      add(g);
+    }
+    return benutzt;
   }
 
   // Der feste Aufbau einer Schublade
@@ -858,92 +1082,93 @@
     if (D.bodies) { return D.bodies; }
     var G = D.G, b = [], rings = [];
     var rr = Art.rng(Art.hash(D.obj.seed || 1, 404));
-    function add(o) { b.push(o); D.byId[o.id] = o; bodyHome[o.id] = D; return o; }
-    D.star = add(starOf(D));
-    var rE = G * 0.27, aE = Math.PI;
-    var earthXY = onRing(D, rE, aE);
+    function add(o) { o.inD = D; b.push(o); D.byId[o.id] = o; bodyHome[o.id] = D; return o; }
+    D.star = add(fest(starOf(D), D, 0, 0));
     var kids = D.obj.kids || [];
+    var benutzt = {};
 
     if (D.kind === "uni" || D.kind === "eigen") {
-      rings.push(rE);
-      D.earth = add(proxy(D.obj, D, earthXY, { r: G * 0.055, erde: true }));
-      // Orte auf der Erde: kleine Markierungen rund um die Erde (unten bleibt Platz für ihren Namen)
+      D.earth = proxy(D.obj, D, { erde: true, ik: "erde", noLabel: true });
+      benutzt = sonnensystem(D, add, rr, D.earth);
+      SONNENSYSTEM.forEach(function (s) { rings.push(s.r * G); });
+      // Orte auf der Erde: kleine Markierungen AUF der Erde (sichtbar, wenn man nah dran ist)
       var places = kids.filter(function (k) { return k.type === "place"; });
       places.forEach(function (k, i) {
-        var a = Math.PI / 2 + 0.75 + (i + 0.5) / places.length * (TAU - 1.5);
-        var rp = D.earth.r * (2.3 + (i % 2) * 0.75);
-        add(proxy(k, D, [earthXY[0] + Math.cos(a) * rp, earthXY[1] + Math.sin(a) * rp * SQ], { r: Math.max(8, G * 0.011), home: D.obj }));
+        var t = Math.sqrt((i + 0.5) / places.length) * 0.72, a = i * 2.399963;
+        add(proxy(k, D, { r: Math.max(2, D.earth.r * 0.11), home: D.obj, ik: "orte", pin: { auf: D.earth, u: Math.cos(a) * t, v: Math.sin(a) * t } }));
       });
-      // Planeten und Monde: auf bis zu fünf Bahnen
-      var planets = kids.filter(function (k) { return k.kat === "planet"; });
-      var nP = Math.min(5, Math.max(1, Math.ceil(planets.length / 6)));
-      var offs = [];
-      for (var j = 0; j < nP; j++) { rings.push(G * (nP > 1 ? lerp(0.4, 0.6, j / (nP - 1)) : 0.48)); offs.push(rr() * TAU); }
-      var perP = []; planets.forEach(function (k, i) { (perP[i % nP] = perP[i % nP] || []).push(k); });
+      // weitere Marvel-Planeten: weiter draußen, auf bis zu drei Bahnen
+      var planets = kids.filter(function (k) { return k.kat === "planet" && !benutzt[k.id]; });
+      var nP = Math.min(3, Math.max(1, Math.ceil(planets.length / 8)));
+      var perP = [];
+      planets.forEach(function (k, i) { (perP[i % nP] = perP[i % nP] || []).push(k); });
       perP.forEach(function (list, j) {
-        var rO = G * (nP > 1 ? lerp(0.4, 0.6, j / (nP - 1)) : 0.48);
+        var rO = G * (nP > 1 ? lerp(0.62, 0.74, j / (nP - 1)) : 0.66), off = rr() * TAU + BESUCH;
+        rings.push(rO);
         list.forEach(function (k, m) {
-          add(proxy(k, D, onRing(D, rO, offs[j] + m / list.length * TAU), { r: Math.max(12, G * 0.024), home: D.obj }));
+          add(umlauf(proxy(k, D, { r: Math.max(12, G * 0.02), home: D.obj, ik: "planeten" }), D, rO, off + m / list.length * TAU));
         });
       });
-      // Reiche und Dimensionen (ohne die Sonderorte): auf ein bis zwei Bahnen weiter draußen
+      // Reiche und Dimensionen (ohne die Sonderorte): ein ruhiger Ring
       var realms = kids.filter(function (k) { return k.type === "realm" && !SONDER_BY_LEX[k.real.name]; });
-      var nR = realms.length > 14 ? 2 : 1;
-      for (var jr = 0; jr < nR && realms.length; jr++) { rings.push(G * (nR > 1 ? 0.68 + jr * 0.09 : 0.72)); }
       var offR = rr() * TAU;
       realms.forEach(function (k, i) {
-        var jr2 = i % nR, cnt = Math.ceil(realms.length / nR);
-        var rO = G * (nR > 1 ? 0.68 + jr2 * 0.09 : 0.72);
-        add(proxy(k, D, onRing(D, rO, offR + jr2 * 0.4 + Math.floor(i / nR) / cnt * TAU), { r: Math.max(12, G * 0.018), home: D.obj }));
+        var rO = G * (realms.length > 16 ? (i % 2 ? 0.845 : 0.8) : 0.82);
+        add(fest(proxy(k, D, { r: Math.max(12, G * 0.016), home: D.obj, ik: "reiche" }), D, rO, offR + i / realms.length * TAU));
       });
       // Kosmische Wesen dieser Welt (Wesen ohne Heimat stehen bei 616)
       var beings = realObjs.filter(function (o) { return o.type === "being" && (o.near === D.obj || (!o.near && D.obj.real && D.obj.real.nr === "616")); });
       beings.forEach(function (k, i) {
-        var a = (-90 + 36) * Math.PI / 180 + i / Math.max(1, beings.length) * TAU;
-        add(proxy(k, D, onRing(D, G * 0.835, a), { r: Math.max(12, G * 0.022), home: D.obj }));
+        add(fest(proxy(k, D, { r: Math.max(12, G * 0.02), home: D.obj, ik: "wesen" }), D, G * 0.89, (-90 + 36) * Math.PI / 180 + i / Math.max(1, beings.length) * TAU));
+      });
+      // Die fünf Sonderorte – in jedem Universum an denselben Stellen
+      var belegt = (D.obj.real && D.obj.real.sonder) || [];
+      var quelle = (D.obj.real && D.obj.real.sonderQ) || {};
+      SONDER.forEach(function (s, k) {
+        var a = (-90 + k * 72) * Math.PI / 180;
+        var realm = realObjs.filter(function (o) { return o.type === "realm" && o.real.name === s.lex; })[0];
+        if (belegt.indexOf(s.key) >= 0 && realm) {
+          add(fest(proxy(realm, D, { r: Math.max(14, G * 0.028), home: D.obj, sonder: s, name: s.name, quelle: quelle[s.key] || "", ik: "sonder-" + s.key }), D, G * 0.95, a));
+        } else {
+          add(fest({ id: D.id + ":" + s.key, type: "sonder", kat: "std", sonder: s, leer: true, name: s.name, ik: "sonder-" + s.key,
+            r: Math.max(12, G * 0.024), hue: s.hue, seed: Art.hash(k, 61) }, D, G * 0.95, a));
+        }
+      });
+      // Tore zu verwandten Erden – ganz außen
+      var tore = [];
+      verwandte(D).forEach(function (g) { g.list.forEach(function (D2) { tore.push({ g: g, D2: D2 }); }); });
+      tore = tore.slice(0, 48);
+      tore.forEach(function (t, i) {
+        add(fest({ id: D.id + ":tor:" + t.D2.id, type: "tor", kat: "std", ziel: t.D2.obj, gruppe: t.g.key, ik: "verwandt-" + t.g.key,
+          name: t.D2.line1, sub: t.D2.line2, hue: t.D2.hue, r: Math.max(12, G * 0.02), seed: Art.hash(i, 909) }, D, G * 1.07, -Math.PI / 2 + (i + 0.5) / tore.length * TAU));
       });
     }
 
     if (D.kind === "mude") {
-      // MUDE: Zentralstern, die MUDE-Erde, Montrigor (der Funke), Delta-38 – und der Lichtfaden der Geschichte
-      rings.push(rE);
-      core.x = Math.round(earthXY[0]); core.y = Math.round(earthXY[1]); core.r = G * 0.065; core.inD = D;
-      D.earth = add(core);
-      if (montrigor) {
-        var mp = onRing(D, G * 0.2, 0);
-        montrigor.x = Math.round(mp[0]); montrigor.y = Math.round(mp[1]); montrigor.r = G * 0.03; montrigor.inD = D;
-        add(montrigor);
-      }
-      if (DATA && DATA.mude && DATA.mude.delta38) {
-        var dp = onRing(D, G * 0.19, -Math.PI / 2);
-        var delta = { id: "delta-38-e", type: "world", kat: "mude", name: "Delta-38 e", x: Math.round(dp[0]), y: Math.round(dp[1]),
-          r: G * 0.022, kind: "crystal", hue: 168, ring: true, tilt: -0.35, inhabited: false, moons: moonList(1, rr), seed: 3838,
-          delta: DATA.mude.delta38, inD: D };
-        mudeDelta = delta;
-        add(delta);
-      }
-      // Lichtfaden: von der MUDE-Erde aus spiralförmig nach außen
-      var thread = storyNodes.concat([future]);
-      var extra = fixed.filter(function (o) { return o.id === "fragezeichen"; })[0];
-      if (extra) { thread.push(extra); }
-      var turns = clamp(thread.length / 16, 1.1, 3.2);
-      var nodeR = 52 * G / 2600;
-      thread.forEach(function (o, k) {
-        var t = thread.length > 1 ? k / (thread.length - 1) : 0;
-        var p = onRing(D, G * lerp(0.36, 0.8, t), Math.PI + t * turns * TAU);
-        o.x = Math.round(p[0]); o.y = Math.round(p[1]); o.inD = D;
-        o.r = o.type === "story" ? nodeR : (o === future ? nodeR * 1.3 : nodeR * 0.7);
-        add(o);
+      // MUDE: unser Sonnensystem – die MUDE-Welt ist die Erde, um sie kreisen MittelKap7 und Basti
+      core.r = 1; core.erde = true; core.ik = "erde";
+      benutzt = sonnensystem(D, add, rr, core);
+      SONNENSYSTEM.forEach(function (s) { rings.push(s.r * G); });
+      teamCreator.forEach(function (c, i) {
+        var m = proxy(c, D, { r: core.r * 0.42, ik: "monde", mondVon: core });
+        add(umlauf(m, D, core.r * (2.3 + i * 0.85), rr() * TAU + i * 2.2, core, 18 + i * 9));
       });
-      // Denkmäler am Rand, zwischen den Sonderorten
+      if (DATA && DATA.mude && DATA.mude.delta38) {
+        var delta = { id: "delta-38-e", type: "world", kat: "mude", name: "Delta-38 e", kind: "crystal", hue: 168, ring: true, tilt: -0.35,
+          inhabited: false, moons: [], seed: 3838, delta: DATA.mude.delta38, r: G * 0.02, ik: "planeten" };
+        mudeDelta = delta;
+        rings.push(G * 0.66);
+        add(umlauf(delta, D, G * 0.66, rr() * TAU));
+      }
+      // Denkmäler am Rand
       ["tag0", "timely"].forEach(function (id, i) {
         var m = fixed.filter(function (o) { return o.id === id; })[0];
         if (!m) { return; }
-        var p = onRing(D, G * 0.88, (-90 + 36 + i * 144) * Math.PI / 180);
-        m.x = Math.round(p[0]); m.y = Math.round(p[1]); m.r = G * 0.024; m.inD = D;
-        add(m);
+        m.r = G * 0.022; m.ik = "mude";
+        add(fest(m, D, G * 0.84, (-90 + 36 + i * 144) * Math.PI / 180));
       });
       ship.inD = D;
+      ship.ik = "mude";
       add(ship);
     }
 
@@ -956,38 +1181,70 @@
         if (e.farbe !== undefined) { o.hue = e.farbe; }
         return o;
       });
-      worlds.forEach(function (o, i) {
-        var p = onRing(D, G * (0.34 + (i % 2) * 0.24), -Math.PI / 2 + i * 2.399963);
-        o.x = Math.round(p[0]); o.y = Math.round(p[1]); o.r = G * (D.kind === "creator" ? 0.085 : 0.075); o.inD = D;
-        add(o);
-      });
-      rings.push(G * 0.34);
-      if (worlds.length > 1) { rings.push(G * 0.58); }
-      // ein freier Platz für den Nächsten
       var n = worlds.length;
-      var pf = onRing(D, G * (0.34 + (n % 2) * 0.24), -Math.PI / 2 + n * 2.399963);
-      add({ id: D.id + ":platz", type: "join", kat: "mude", inD: D, x: Math.round(pf[0]), y: Math.round(pf[1]), r: G * 0.06, seed: 77 + n,
+      worlds.forEach(function (o, i) {
+        var rO = G * (0.3 + (i % 3) * 0.17);
+        o.r = G * (D.kind === "creator" ? 0.075 : 0.07); o.ik = "mude";
+        if (rings.indexOf(rO) < 0) { rings.push(rO); }
+        add(umlauf(o, D, rO, -Math.PI / 2 + i * 2.399963 + BESUCH, null, 60 + i * 25));
+      });
+      var rF = G * (0.3 + (n % 3) * 0.17);
+      if (rings.indexOf(rF) < 0) { rings.push(rF); }
+      add(umlauf({ id: D.id + ":platz", type: "join", kat: "mude", ik: "mude", r: G * 0.055, seed: 77 + n,
         name: D.kind === "creator" ? "Platz für dich" : "Bald: Community-Welten",
-        platz: D.kind === "creator" ? "" : "Hier entstehen bald die ersten Community-Welten. Jede neue Welt macht diese Schublade ein Stück größer." });
+        platz: D.kind === "creator" ? "" : "Hier entstehen bald die ersten Community-Welten. Jede neue Welt macht diese Schublade ein Stück größer." },
+        D, rF, -Math.PI / 2 + n * 2.399963 + BESUCH, null, 60 + n * 25));
     }
 
-    // Die fünf Sonderorte – in jedem Universum an denselben Stellen
-    if (D.kind === "uni" || D.kind === "eigen" || D.kind === "mude") {
-      var belegt = (D.obj.real && D.obj.real.sonder) || [];
-      SONDER.forEach(function (s, k) {
-        var p = onRing(D, G * 0.93, (-90 + k * 72) * Math.PI / 180);
-        var realm = belegt.indexOf(s.key) >= 0 ? realObjs.filter(function (o) { return o.type === "realm" && o.real.name === s.lex; })[0] : null;
-        if (realm) {
-          add(proxy(realm, D, p, { r: Math.max(14, G * 0.03), home: D.obj, sonder: s, name: s.name }));
-        } else {
-          add({ id: D.id + ":" + s.key, type: "sonder", kat: "std", inD: D, sonder: s, leer: true, name: s.name,
-            x: Math.round(p[0]), y: Math.round(p[1]), r: Math.max(12, G * 0.026), hue: s.hue, seed: Art.hash(k, 61) });
-        }
-      });
-    }
     D.rings = rings;
     D.bodies = b;
+    besondersRechnen(D);
+    placeBodies(D);
     return b;
+  }
+
+  // Was ist in dieser Schublade besonders? (für „Besonderes zeigen“ und die Liste links)
+  function besondersRechnen(D) {
+    D.besonders = [];
+    var key = D.obj.real ? D.obj.real.nr : "";
+    D.bodies.forEach(function (o) {
+      var warum = "";
+      if (o.erde && o.erdeWarum) { warum = o.erdeWarum; }
+      else if (o.real && o.real.zustand === "zerstoert" && !o.erde) { warum = "zerstört (laut Lexikon)" + (o.real.status ? ": " + o.real.status : ""); }
+      else if (o.sonder && !o.leer) { warum = "Sonderort belegt" + (o.quelle ? " – " + o.quelle : ""); }
+      else if (o.real && !o.kids && o.real.heim === key && !(o.real.auchin || []).length && o.type !== "being") { warum = "gibt es nur in diesem Universum"; }
+      else if (o.type === "being" && o.near === D.obj) { warum = "kosmisches Wesen dieses Universums"; }
+      else if (o.kaputt) { warum = o.kaputt; }
+      if (warum) { o.besonders = warum; D.besonders.push({ o: o, warum: warum }); }
+    });
+  }
+
+  // Verwandte Erden: Welche Schubladen gehören zu dieser? (Tore am Rand, Liste links)
+  function verwandte(D) {
+    if (D._verwandt) { return D._verwandt; }
+    var u = D.obj.real, out = [];
+    if (!u) { D._verwandt = out; return out; }
+    function gruppe(key, name, pred) {
+      var list = drawers.filter(function (x) { return x !== D && x.obj.real && pred(x.obj.real); }).slice(0, 30);
+      if (list.length) { out.push({ key: key, name: name, list: list }); }
+    }
+    var un = u.unter;
+    if (un === "mcu-haupt") {
+      gruppe("whatif", "What-If…?-Welten (Serie)", function (x) { return x.unter === "whatif-serie"; });
+      gruppe("zweige", "MCU-Zweige & Varianten", function (x) { return x.unter === "mcu-zweige"; });
+      gruppe("haupt", "Weitere MCU-Hauptwelten", function (x) { return x.unter === "mcu-haupt"; });
+    } else if (un === "comic-haupt") {
+      gruppe("whatif", "What-If?-Comics", function (x) { return x.unter === "whatif-comic"; });
+      gruppe("corps", "Captain-Britain-Corps & Exiles", function (x) { return x.unter === "comic-corps"; });
+      gruppe("haupt", "Weitere Comic-Hauptwelten", function (x) { return x.unter === "comic-haupt"; });
+    } else {
+      var ursprung = { "whatif-serie": "199999", "mcu-zweige": "199999", "whatif-comic": "616", "comic-corps": "616", "comic-alt": "616" }[un];
+      if (ursprung) { gruppe("ursprung", "Ursprung", function (x) { return x.nr === ursprung; }); }
+      var sub = FEIN_SUBS_NAME[un] || "derselben Gruppe";
+      gruppe("gruppe", "Aus der Gruppe „" + sub + "“", function (x) { return x.unter === un; });
+    }
+    D._verwandt = out;
+    return out;
   }
 
   // Wohin gehört ein Ding aus den Daten (Planet, Reich, Wesen)? In die Schublade seiner Welt.
@@ -995,17 +1252,18 @@
     if (o.inD) { return o.inD; }
     if (drawerOf[o.id]) { return drawerOf[o.id]; }
     if (bodyHome[o.id]) { return bodyHome[o.id]; }
-    var home = o.parent || o.near || (o.type === "being" ? uniByNr["616"] : null) || (o.parent && o.parent.parent);
+    var home = o.parent || o.near || (o.type === "being" ? uniByNr["616"] : null);
     return home && home.drawer ? home.drawer : null;
   }
 
   // Das Ding, wie es in einer Schublade liegt (bei Reichen, die in zwei Welten vorkommen, die offene zuerst)
   function bodyFor(o) {
-    if (o.inD) { return o; }
-    if (openD && openD.bodies && openD.byId[o.id]) { return openD.byId[o.id]; }
+    if (o.inD) { placeBodies(o.inD); return o; }
+    if (openD && openD.bodies && openD.byId[o.id]) { placeBodies(openD); return openD.byId[o.id]; }
     var D = homeDrawer(o);
     if (!D) { return o; }
     ensureBodies(D);
+    placeBodies(D);
     return D.byId[o.id] || o;
   }
 
@@ -1055,11 +1313,35 @@
     { id: "filme", name: "Filme außerhalb des MCU", hue: 26, subs: [["filme", "Sony, Fox & Co."]] },
     { id: "spiele", name: "Videospiele", hue: 104, subs: [["spiele", "Videospiele"]] },
     { id: "medien", name: "Weitere Medien", hue: 318, subs: [["medien", "Romane, Musical, Parks …"]] },
-    { id: "sonder", name: "Sonderorte & Dimensionen", hue: 286, innen: true, subs: [["sonder-tva", "TVA"], ["sonder-dunkel", "Dunkle Dimension"], ["sonder-quanten", "Quantenebene"], ["sonder-anderswelt", "Anderswelt"], ["sonder-nexus", "Omniversal Nexus"], ["reiche", "weitere Reiche & Dimensionen"]] },
-    { id: "inhalt", name: "Planeten, Orte & Wesen", hue: 196, innen: true, subs: [["planeten", "Planeten & Monde"], ["orte", "Orte auf der Erde"], ["wesen", "Kosmische Wesen"]] }
   ];
-  var FEIN_SUBS = [];
-  FEIN.forEach(function (g) { g.subs.forEach(function (sb) { FEIN_SUBS.push(sb[0]); }); });
+  var FEIN_SUBS = [], FEIN_SUBS_NAME = {};
+  FEIN.forEach(function (g) { g.subs.forEach(function (sb) { FEIN_SUBS.push(sb[0]); FEIN_SUBS_NAME[sb[0]] = sb[1]; }); });
+
+  /* Filter INNERHALB einer Schublade: gelten nur dort (je Schublade gemerkt).
+     Himmelskörper, Sonderorte & Dimensionen, Tore zu verwandten Erden,
+     „Besonderes zeigen“ (hervorheben) und „Nur Besonderes“.               */
+  var INNEN = [
+    { id: "koerper", name: "Himmelskörper", subs: [["sonnensystem", "Planeten des Sonnensystems"], ["monde", "Monde"], ["planeten", "Marvel-Planeten"], ["orte", "Orte auf der Erde"], ["wesen", "Kosmische Wesen"]] },
+    { id: "sonderorte", name: "Sonderorte & Dimensionen", subs: [["sonder-dunkel", "Dunkle Dimension"], ["sonder-tva", "TVA"], ["sonder-quanten", "Quantenebene"], ["sonder-anderswelt", "Anderswelt"], ["sonder-nexus", "Omniversal Nexus"], ["reiche", "weitere Reiche & Dimensionen"]] }
+  ];
+  var INNEN_KEY = "mude-mv-innen";
+  var innenAlle = {};
+  try { innenAlle = JSON.parse(localStorage.getItem(INNEN_KEY)) || {}; } catch (e) { innenAlle = {}; }
+  function innenFilter(D) {
+    var k = D.id;
+    if (!innenAlle[k]) { innenAlle[k] = {}; }
+    return innenAlle[k];
+  }
+  function innenSpeichern() { try { localStorage.setItem(INNEN_KEY, JSON.stringify(innenAlle)); } catch (e) { /* egal */ } }
+  // Ist dieser Himmelskörper nach dem Filter seiner Schublade zu sehen?
+  function innenOk(o) {
+    var D = o.inD;
+    if (!D) { return true; }
+    var f = innenFilter(D), ik = o.ik || (o.type === "satellite" ? "mude" : "");
+    if (ik && f[ik] === false) { return false; }
+    if (f.nur && !o.besonders && ik !== "sonne" && ik !== "erde" && ik !== "mude") { return false; }
+    return true;
+  }
   var feinOffen = {};     // welche Gruppen im Filterfeld aufgeklappt sind
   var filter = { kat: {}, status: {}, grad: {}, unter: {}, q: "", sort: "nah", haupt: true, alle: false, mude: true, unlogisch: true };
   var filterVersion = 1;
@@ -1101,6 +1383,7 @@
 
   // Wozu gehört dieses Ding? mude · zufall · erde (echtes Universum) · koerper (Planet, Reich, Wesen)
   function groupOf(o) {
+    if (o.inD && o.ik && !(o.drawer && o.drawer.obj === o) && !o.erde) { return "innen"; }   // alles in einer Schublade
     if (o.inD && !o.real && o.kat !== "mude") { return "teil"; }     // Sonne, leere Sonderorte: wie ihre Schublade
     if (o.kat === "mude") { return "mude"; }
     if (o.kat === "zufall" || o.type === "galaxy" || o.raum) { return "zufall"; }
@@ -1133,15 +1416,14 @@
   function passes(o) {
     if (o._fv === filterVersion) { return o._pass; }
     var g = groupOf(o), ok;
-    if (g === "teil") {
-      ok = passes(o.inD.obj) && !(o.sonder && filter.unter["sonder-" + o.sonder.key] === false);
-    }
+    if (g === "innen") { ok = innenOk(o); }
+    else if (g === "teil") { ok = passes(o.inD.obj); }
     else if (g === "mude") { ok = filter.mude; }
     else if (g === "zufall") { ok = !filter.unlogisch || o.gesucht; }
     else if (g === "erde") { ok = erdePasses(o.real); }
     else {
       // Planeten, Reiche, Wesen: ihr Chip muss an sein, und ihre Welt muss zu sehen sein
-      ok = filter.unter[innenGruppe(o)] !== false;
+      ok = true;
       var home = o.home || o.parent || o.near || null;
       if (ok && home && home.real) { ok = erdePasses(home.real); }
       else if (ok && !home) { ok = filter.haupt || filter.alle; }
@@ -1348,9 +1630,12 @@
     var d = Math.hypot(tx - cam.x, ty - cam.y);
     if (reduced || d > 900000) { warpTo(tx, ty, zz); if (done) { done(); } return; }
     closePanel();
+    if (whole) { selD = D; }
     // neben das Fenster rücken, das gleich aufgeht (auf dem Handy: darüber)
     var ox = quiet ? 0 : (W > 700 ? 190 / zz : 0), oy = quiet ? 0 : (W > 700 ? 0 : 110 / zz);
     flyTo(tx + ox, ty + oy, zz, clamp(0.85 + Math.log(1 + d / 1400) * 0.62, 1.1, 3.6), done, o);
+    // Planeten bewegen sich: der Flug fliegt ihnen hinterher
+    if (!whole && (o.orb || o.pin)) { fly.track = o; fly.ox = ox; fly.oy = oy; }
     var zLow = Math.min(cam.z, zz);
     if (d * zLow > Math.max(W, H) * 1.1) { fly.arc = clamp(Math.max(W, H) / (d * 1.45), MIN_Z * 3, zLow); }
   }
@@ -1786,7 +2071,13 @@
       .filter(function (s) { return s.length > 30 && s.length < 260; });
   }
 
-  function distanceLy(o) { return Math.hypot(o.x, o.y) / 10; }
+  // Die Entfernung zu MUDE ist fest (aus der Verteilung mit ALLEN Schubladen) –
+  // sie ändert sich nicht, wenn der Filter die Galaxien zusammenrücken lässt.
+  function distanceLy(o) {
+    var D = o.inD || (o.drawer && o.drawer.obj === o ? o.drawer : null);
+    if (D && D.distLy !== undefined) { return D.distLy; }
+    return Math.hypot(o.x, o.y) / 10;
+  }
 
   function title(t) { return '<h2 class="mv-panel__title" id="mv-panel-title" tabindex="-1">' + esc(t) + "</h2>"; }
   function kicker(t) { return '<p class="mv-panel__kicker">' + esc(t) + "</p>"; }
@@ -1849,7 +2140,7 @@
   function realPanelHtml(o) {
     var d = o.real, h = "", t = "";
     if (o.type === "being") {
-      h += kicker("Kosmisches Wesen · Leuchterscheinung") + title(d.name) + distLine(o);
+      h += kicker("Kosmisches Wesen · Leuchterscheinung") + title(o.name) + (d.de ? '<p class="mv-panel__sub">Originalname: ' + esc(d.name) + "</p>" : "") + distLine(o);
       h += statRows([["Rolle", d.typ], ["Erstauftritt", d.erst], ["Schöpfer", d.schoepfer], ["Im MCU / in Filmen", d.medien],
         ["Erscheint bei", o.near ? o.near.name + " – " + o.near.sub : "im Ring um MUDE"]]);
       h += '<p class="mv-panel__note">Wesen und Wächter des Multiversums zeigen sich hier nur als Licht – nie als Figur.</p>';
@@ -1858,7 +2149,9 @@
     }
     if (o.kat === "planet" || o.kat === "reich") {
       var art = o.type === "place" ? "Ort auf der Erde" : (o.type === "realm" ? (o.art === "yggdrasil" ? "Reich von Yggdrasil" : "Dimension") : "Planet");
-      h += kicker(art + (o.parent ? " · gehört zu " + o.parent.name : "")) + title(d.name);
+      if (o.mond) { art = "Mond der Erde"; }
+      h += kicker(art + (o.inD ? " · in " + o.inD.line1 : (o.parent ? " · gehört zu " + o.parent.name : ""))) + title(o.name) +
+        (d.de ? '<p class="mv-panel__sub">Originalname: ' + esc(d.name) + "</p>" : "");
       h += '<p class="mv-badges">' + (d.bereich ? badge("kat", d.bereich) : "") +
         (o.kat === "planet" && d.zustand !== "unbekannt" ? badge(d.zustand, ZUSTAND_NAME[d.zustand]) : "") + "</p>";
       h += distLine(o);
@@ -1955,12 +2248,41 @@
     return h;
   }
 
+  // Alles auf Deutsch: „Earth-616“ heißt hier „Erde-616“
+  function deutsch(h) { return h.replace(/Earth-(?=[0-9A-Z])/g, "Erde-"); }
+
+  // Fenster für unsere Planeten, den Mond und Tore
+  function standardHtml(o) {
+    var D = o.inD, h = "";
+    if (o.type === "tor") {
+      var Z = o.ziel.drawer;
+      h += kicker("Tor zu einer verwandten Erde") + title(Z.line1) + '<p class="mv-panel__sub">' + esc(Z.line2) + "</p>" + distLine(o.ziel);
+      h += para("Dieses Tor führt aus " + D.line1 + " hinüber nach " + Z.line1 + ".");
+      h += '<p class="mv-panel__actions">' + goBtn(o.ziel, "Hinüberspringen", "red") + "</p>";
+      return h;
+    }
+    if (o.mond) {
+      h += kicker("Mond der Erde · " + D.line1) + title(o.name);
+      h += para(o.fanwert ? "Ein weiterer Mond laut MittelKaps MUDE-Sternenkarte (MUDE-Fanwert). In keinem Marvel-Werk steht das so."
+        : "Der Mond der Erde in diesem Universum. Besonderes ist hier nicht bekannt.");
+      return h;
+    }
+    h += kicker("Planet unseres Sonnensystems · " + D.line1) + title(o.name) + para(o.sol.info + " In diesem Universum ist nichts Besonderes über ihn bekannt.");
+    return h;
+  }
+
   function panelHtml(o) {
-    if (o.type === "stern" || o.type === "sonder" || o.type === "schublade") { return drawerPartHtml(o); }
+    if (o.type === "stern" || o.type === "sonder" || o.type === "schublade") { return deutsch(drawerPartHtml(o)); }
+    if (o.type === "tor" || (o.inD && !o.real && (o.sol || o.mond))) { return deutsch(standardHtml(o)); }
     if (o.real) {
       var hr = realPanelHtml(o);
-      if (o.sonder) { hr = hr.replace('<p class="mv-panel__kicker">', '<p class="mv-panel__kicker">Sonderort ' + esc(o.sonder.name) + " · "); }
-      return hr;
+      if (o.sonder) {
+        hr = hr.replace('<p class="mv-panel__kicker">', '<p class="mv-panel__kicker">Sonderort ' + esc(o.sonder.name) + " · ");
+        if (o.quelle) { hr += '<p class="mv-panel__note">Belegt in ' + esc(o.inD.line1) + ": " + esc(o.quelle) + "</p>"; }
+      }
+      if (o.sol) { hr = hr.replace('<p class="mv-panel__kicker">', '<p class="mv-panel__kicker">' + esc(o.sol.name) + " in diesem Universum · "); }
+      if (o.erde && o.erdeWarum) { hr = hr.replace("</h2>", "</h2>" + '<p class="mv-panel__note">Warum sieht die Erde so aus? ' + esc(o.erdeWarum) + "</p>"); }
+      return deutsch(hr);
     }
     var h = panelHtmlOld(o);
     // Die Entfernung steht bei allem (außer beim Ursprung selbst)
@@ -1973,16 +2295,14 @@
     var h = "";
     switch (o.type) {
       case "core":
-        h += kicker("Der Ursprung · Universum " + core.special) + title("Marvel Universe DE");
+        h += kicker("Die MUDE-Erde · Universum " + core.special) + title("Marvel Universe DE");
         h += '<div class="mv-panel__text"><p>Ein Spiegel, viele Welten. MUDE verbindet deutsche Marvel-Creator – ' +
              'jede und jeder behält den eigenen Kanal, zusammen wird alles größer.</p>' +
-             '<p>Nach rechts läuft der Lichtfaden mit der ganzen Geschichte. Links warten die Creator. ' +
-             'Zoom ganz weit hinaus, und du siehst ganze Galaxien – zoom ganz nah heran, und du findest Dinge, die man sonst übersieht.</p></div>';
+             '<p>Um die MUDE-Erde kreisen MittelKap7 und Basti. Die Geschichte von MUDE steht auf der Geschichte-Seite.</p></div>';
         h += '<dl class="mv-panel__stats"><dt>Universum</dt><dd>' + core.special + '</dd>' +
              (DATA ? "<dt>Mittelpunkt</dt><dd>Von hier aus wird jede Entfernung im Multiversum gemessen.</dd>" : "") + "</dl>";
         if (DATA && DATA.mude && DATA.mude.mude) { h += mkBlocks([DATA.mude.mude]) + fanBlock(DATA.mude.mude); }
-        h += '<p class="mv-panel__actions"><button class="btn btn--red" type="button" data-go="story0">Geschichte entlangfliegen</button>' +
-             '<a class="btn btn--ghost" href="geschichte-v3.html#zeitleiste">Als Text lesen</a>' +
+        h += '<p class="mv-panel__actions"><a class="btn btn--red" href="geschichte-v3.html#zeitleiste">Zur Geschichte</a>' +
              '<a class="btn btn--discord" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">Zum MUDE-Discord</a></p>';
         break;
 
@@ -2154,8 +2474,10 @@
     return h;
   }
 
+  var follow = null;      // die Kamera läuft mit diesem (bewegten) Himmelskörper mit
   function openPanel(o) {
     if (!panel || !panelBody) { return; }
+    follow = (o.orb || o.pin) && o.inD ? { o: o, dx: cam.x - o.x, dy: cam.y - o.y } : null;
     if (!panel.hidden && openObj === o) { return; }
     openObj = o;
     if (panel.hidden) { lastFocus = document.activeElement; }
@@ -2180,6 +2502,7 @@
   }
 
   function closePanel() {
+    follow = null;
     if (!panel || panel.hidden) { return; }
     panel.hidden = true;
     openObj = null;
@@ -2230,12 +2553,15 @@
     var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     drawers.forEach(function (D) {
       if (!passes(D.obj)) { return; }
-      x0 = Math.min(x0, D.x - D.G * 1.5); x1 = Math.max(x1, D.x + D.G * 1.5);   // links und rechts: Platz für die Namen
-      y0 = Math.min(y0, D.y - D.G); y1 = Math.max(y1, D.y + D.G * 1.8);   // unten stehen die Namen
+      x0 = Math.min(x0, D.tx - D.G * 1.5); x1 = Math.max(x1, D.tx + D.G * 1.5);   // links und rechts: Platz für die Namen
+      y0 = Math.min(y0, D.ty - D.G); y1 = Math.max(y1, D.ty + D.G * 1.8);   // unten stehen die Namen
     });
     if (x0 > x1) { return { x: 0, y: 0, z: 0.05 }; }
-    var z = Math.min((W - 40) / (x1 - x0), (H - 260) / (y1 - y0));
-    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 40 / Math.max(z, MIN_Z), z: clamp(z, MIN_Z, 0.2) };
+    // Platz: links steht ggf. die Karte einer Schublade, oben Suche und Schalter
+    var links = (selD || openD) && W > 900 ? 360 : 0, oben = 190, unten = 90;
+    var z = Math.min((W - links - 40) / (x1 - x0), (H - oben - unten) / (y1 - y0));
+    z = clamp(z, MIN_Z, 0.2);
+    return { x: (x0 + x1) / 2 - links / 2 / z, y: (y0 + y1) / 2 - (oben - unten) / 2 / z, z: z };
   }
 
   function homeZoom() { return fitVisible().z; }
@@ -2794,7 +3120,18 @@
         ctx.lineWidth = Math.max(1, R * 0.028);
         ctx.beginPath(); ctx.arc(x, y, R * 1.17, 0, TAU); ctx.stroke();
       }
-      if (o.real && o.real.zustand === "zerstoert" && R > 10) {
+      var kaputt = o.kaputt || (o.real && o.real.zustand === "zerstoert");
+      if (kaputt && R > 3 && !uni) {
+        // Trümmer: Bruchstücke, die um den zerstörten Körper treiben
+        var dr = Art.rng((o.seed || 7) ^ 0x7a11);
+        ctx.fillStyle = "rgba(203,213,225,0.75)";
+        for (var dk = 0; dk < 9; dk++) {
+          var da = dr() * TAU + time * (0.12 + dr() * 0.2), dd = R * (1.35 + dr() * 0.7);
+          polyPath([[0, -1], [0.9, 0.6], [-0.8, 0.7]], x + Math.cos(da) * dd, y + Math.sin(da) * dd * 0.6, Math.max(1, R * (0.06 + dr() * 0.08)), da * 2);
+          ctx.fill();
+        }
+      }
+      if (kaputt && R > 6) {
         // zerstörte Welt: dunkler, mit glühenden Rissen
         var cr = Art.rng(o.seed ^ 0x51ed);
         ctx.save();
@@ -3314,6 +3651,23 @@
       label(o.name, x, y, 18, "#fff");
     },
 
+    // Tor zu einer verwandten Erde: ein Ring in ihrer Farbe, innen ein Wirbel
+    tor: function (o, x, y, R, isHover) {
+      glow(x, y, R * 2.4, hueRgb(o.hue, 90, 60), isHover ? 0.5 : 0.28);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(time * 0.9);
+      for (var k = 0; k < 3; k++) {
+        ctx.strokeStyle = hsl(o.hue + k * 25, 95, 72, 0.75 - k * 0.18);
+        ctx.lineWidth = Math.max(1, R * (0.16 - k * 0.04));
+        ctx.beginPath(); ctx.arc(0, 0, R * (1 - k * 0.24), k * 1.3, k * 1.3 + TAU * 0.8); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.lineWidth = isHover ? 2.4 : Math.max(1, R * 0.08);
+      ctx.strokeStyle = isHover ? "#fff" : hsl(o.hue, 90, 80, 0.9);
+      ctx.beginPath(); ctx.arc(x, y, R * 1.12, 0, TAU); ctx.stroke();
+    },
+
     // Die Sonne in der Mitte einer Schublade
     stern: function (o, x, y, R, isHover) { DRAW.sun(o, x, y, R, isHover); },
 
@@ -3650,6 +4004,8 @@
     if (p[0] < -reach || p[0] > W + reach || p[1] < -reach || p[1] > H + reach) { return; }
     var vis = visOf(o, dt);
     if (vis <= 0.01) { return; }
+    // Orte auf der Erde erst, wenn die Erde groß genug im Bild ist
+    if (o.pin && o.pin.auf.r * z < 26) { return; }
     if (vis > 0.4 && a > 0.5) { visibleObjs.push(o); }
     var isHover = hover === o || openObj === o;
     var isNew = !found.has(o.id);
@@ -3661,6 +4017,14 @@
     if (open > 0.02) {
       ctx.globalAlpha = a * vis * open;
       DRAW[gl0 && o.type === "watcher" ? "being" : o.type](o, p[0], p[1], R, isHover, isNew);
+    }
+    // „Besonderes zeigen“: was in dieser Schublade besonders ist, bekommt einen goldenen Kranz
+    if (o.inD && o.besonders && innenFilter(o.inD).zeigen) {
+      var pz = reduced ? 0.6 : 0.5 + 0.5 * Math.sin(time * 3 + (o.seed || 1) % 7);
+      ctx.globalAlpha = a * vis;
+      ctx.strokeStyle = "rgba(253,224,71," + (0.45 + pz * 0.5).toFixed(2) + ")";
+      ctx.lineWidth = Math.max(1.5, R * 0.08);
+      ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(R * 1.45, 9) + pz * 3, 0, TAU); ctx.stroke();
     }
     if (isNew && o.type !== "nebula" && o.type !== "edge" && o.type !== "stern" && R > 6) {
       ctx.globalAlpha = a * vis;
@@ -3779,7 +4143,7 @@
       var p = toScreen(d.x, d.y), R = d.r * z;
       if (p[0] + R < 0 || p[0] - R > W || p[1] + R < 0 || p[1] - R > H) { return; }
       var any = false;
-      for (var i = 0; i < d.list.length && !any; i++) { if (passes(d.list[i])) { any = true; } }
+      for (var i = 0; i < d.list.length && !any; i++) { if (passes(d.list[i].obj)) { any = true; } }
       if (!any) { return; }        // leere Bezirke (alles ausgefiltert) bleiben unsichtbar
       var da = a;
       ctx.globalAlpha = da;
@@ -3806,7 +4170,7 @@
   /* ---- Die Übersicht: jede Schublade als Galaxie, beschriftet ---- */
   function drawOverview(dt) {
     var z = cam.z, shut = 1 - openness;
-    if (shut > 0.02) { drawDistricts(shut); }
+    if (shut > 0.02 && ansicht === "bezirke") { drawDistricts(shut); }
     var lab = [];
     ctx.globalCompositeOperation = "lighter";
     drawers.forEach(function (D) {
@@ -3832,6 +4196,13 @@
     });
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
+    // angeklickt (Infos links): pulsierender Ring
+    if (selD && selD !== openD && selD._p && shut > 0.3) {
+      var sp = selD._p, sr = Math.max(12, selD._Rs * 1.02), pu = reduced ? 0 : Math.sin(time * 3) * 3;
+      ctx.strokeStyle = "rgba(248,113,113,0.95)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], sr + pu, 0, TAU); ctx.stroke();
+    }
     // Hover-Ring
     if (hover && hover.drawer && hover.drawer.obj === hover && hover.drawer._p && hover.drawer !== openD) {
       var hp = hover.drawer._p, hr = Math.max(10, hover.drawer._Rs * 0.95);
@@ -3856,6 +4227,7 @@
   /* ---- Die offene Schublade ---- */
   function drawDrawer(D, a, dt) {
     ensureBodies(D);
+    placeBodies(D);
     var z = cam.z, p = toScreen(D.x, D.y);
     var Rg = D.G * z;
     // die Hülle: hier endet dieses Universum
@@ -3875,16 +4247,24 @@
       ctx.strokeStyle = "rgba(186,230,253,0.16)";
       ctx.beginPath(); ctx.ellipse(p[0], p[1], r * z, r * z * SQ, 0, 0, TAU); ctx.stroke();
     });
-    if (D.kind === "uni" || D.kind === "eigen" || D.kind === "mude") {
+    // Bahnen der Monde um ihre Planeten
+    D.bodies.forEach(function (o) {
+      if (!o.orb || !o.orb.um || !passes(o)) { return; }
+      var c = toScreen(o.orb.um.x, o.orb.um.y);
+      ctx.strokeStyle = "rgba(186,230,253,0.12)";
+      ctx.beginPath(); ctx.ellipse(c[0], c[1], o.orb.r * z, o.orb.r * z * SQ, 0, 0, TAU); ctx.stroke();
+    });
+    if (D.kind === "uni" || D.kind === "eigen") {
       ctx.save();
       ctx.setLineDash([4, 9]);
       ctx.strokeStyle = "rgba(253,230,138,0.22)";
-      ctx.beginPath(); ctx.ellipse(p[0], p[1], D.G * 0.93 * z, D.G * 0.93 * z * SQ, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], D.G * 0.95 * z, D.G * 0.95 * z * SQ, 0, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "rgba(196,181,253,0.18)";
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], D.G * 1.07 * z, D.G * 1.07 * z * SQ, 0, 0, TAU); ctx.stroke();
       ctx.restore();
     }
     ctx.globalAlpha = 1;
     if (D.kind === "mude") {
-      drawStrand(a * (filter.mude ? 1 : 0.15));
       var sa2 = time * 0.12;
       ship.x = core.x + Math.cos(sa2) * core.r * 3.1;
       ship.y = core.y + Math.sin(sa2) * core.r * 2.2;
@@ -3908,16 +4288,17 @@
       var l1 = o.name || typeLabel(o), l2 = "", c1 = "#fff";
       var fs1 = clamp(e.R * 0.42, 11, 20), fs2 = clamp(fs1 * 0.75, 10, 15);
       if (o.erde || o === core) {
-        l1 = D.line1; l2 = D.line2; c1 = o === core ? "#fca5a5" : hsl(D.hue, 95, 84, 1);
-        fs1 = clamp(e.R * 0.5, 14, 30); fs2 = clamp(fs1 * 0.7, 11, 19);
-      } else if (o.type === "stern") { l2 = "Sonne"; c1 = "#fde68a"; }
-      else if (o.sonder) { l2 = o.leer ? "in diesem Universum nicht belegt" : "Sonderort · belegt"; c1 = o.leer ? "#9fb0d6" : "#fde68a"; }
-      else if (o.type === "story") { l1 = o.data.title.length > 46 ? o.data.title.slice(0, 44) + " …" : o.data.title; l2 = o.data.dateLabel; c1 = "#fde68a"; }
-      else if (o.type === "creator") { l2 = o.role; c1 = hsl(o.hue, 90, 82, 1); }
-      else if (o.type === "world" && o.sub) { l2 = o.sub; }
+        l1 = "Erde"; c1 = o === core ? "#fca5a5" : "#bae6fd";
+        fs1 = clamp(e.R * 0.5, 13, 26);
+      } else if (o.type === "stern") { l1 = "Sonne"; c1 = "#fde68a"; fs1 = clamp(e.R * 0.4, 13, 24); }
+      else if (o.sonder) { l2 = o.leer ? "nicht belegt" : "belegt"; c1 = o.leer ? "#9fb0d6" : "#fde68a"; }
+      else if (o.type === "tor") { l2 = "Tor"; c1 = hsl(o.hue, 90, 82, 1); }
+      else if (o.type === "creator") { l2 = e.R > 26 ? o.role : ""; c1 = hsl(o.hue, 90, 82, 1); }
+      else if (o.type === "world" && o.community && o.sub) { l2 = o.sub; }
       else if (o.type === "join") { c1 = "#fff"; }
+      if (o.besonders && innenFilter(D).zeigen) { c1 = "#fde047"; }
       var off = o.type === "core" ? e.R * 1.3 : (o.type === "story" ? e.R * 1.25 : (o.type === "stern" ? e.R * 1.55 : e.R * 1.35));
-      twoLines(l1, e.R > 14 || e.hover || o.erde || o === core || o.sonder ? l2 : "", e.x, e.y + off + fs1 * 0.8, fs1, fs2, c1, "#e6ebf8", e.a, e.hover);
+      twoLines(l1, e.R > 12 || e.hover ? l2 : "", e.x, e.y + off + fs1 * 0.8, fs1, fs2, c1, "#e6ebf8", e.a, e.hover);
     });
   }
 
@@ -4062,7 +4443,7 @@
       add(o, sd ? sd.name : o.name, what + (home ? " · in " + home.line1 : ""), searchKey(o) + (sd ? " sonderort " + norm(o.name) : ""));
     });
     fixed.forEach(function (o) {
-      if (o.type === "monument" || o.type === "edge" || o.type === "future" || o.type === "ship") {
+      if (!o.weg && (o.type === "monument" || o.type === "edge" || o.type === "ship")) {
         add(o, o.name, o.type === "edge" ? "ganz weit draußen im Zufallsraum" : "in der MUDE-Schublade", (o.label || "") + " " + (o.text || ""));
       }
     });
@@ -4205,27 +4586,30 @@
   function toggleSwitch(id) {
     if (id === "haupt" && filter.alle) { toast("Die Hauptuniversen gehören zu „Alle Erden“ – erst dort ausschalten."); return; }
     filter[id] = !filter[id];
-    applyFilter();
+    applyFilter(true);
   }
 
   function buildSwitchBar() {
     var bar = $("mv-schalter");
     if (!bar) { return; }
-    bar.innerHTML = SWITCHES.map(switchHtml).join("");
+    bar.innerHTML = SWITCHES.map(switchHtml).join("") + ansichtHtml();
     bar.hidden = false;
     bar.addEventListener("click", function (e) {
       var sw = e.target.closest("[data-sw]");
-      if (sw) { toggleSwitch(sw.getAttribute("data-sw")); }
+      if (sw) { toggleSwitch(sw.getAttribute("data-sw")); return; }
+      if (e.target.closest("[data-ansicht]")) { ansichtWechseln(); return; }
+      var inn = e.target.closest("[data-innen]");
+      if (inn) { innenKlick(inn); }
     });
   }
 
   function buildFilterUi() {
     if (!filterBox) { return; }
-    var h = '<div class="mv-filter__head"><h2 class="mv-filter__title">Welten filtern</h2>' +
+    var h = '<div class="mv-filter__head"><h2 class="mv-filter__title" id="mv-filter-titel">Welten filtern</h2>' +
       '<button class="mv-filter__close" type="button" data-act="close" aria-label="Filter schließen">×</button></div>' +
       '<p class="mv-filter__sum" id="mv-filter-sum" aria-live="polite"></p>' +
-      '<div class="mv-filter__switches" role="group" aria-label="Was ist zu sehen?">' + SWITCHES.map(switchHtml).join("") + "</div>" +
-      '<div class="mv-filter__scroll">';
+      '<div class="mv-filter__switches" role="group" aria-label="Was ist zu sehen?">' + SWITCHES.map(switchHtml).join("") + ansichtHtml() + "</div>" +
+      '<div class="mv-filter__scroll"><div class="mv-filter__innen" id="mv-filter-innen"></div>';
     h += '<div class="mv-fein" id="mv-fein"></div>';
     h += '<details class="mv-filter__more"' + (allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) ? "" : " open") + '>' +
       '<summary>Mehr Filter <small>Status, Offiziell-Grad</small></summary>';
@@ -4251,6 +4635,11 @@
       if (sw) { toggleSwitch(sw.getAttribute("data-sw")); return; }
       var fg = e.target.closest("[data-fein]");
       if (fg) { feinKlick(fg.getAttribute("data-fein"), fg.getAttribute("data-was")); return; }
+      if (e.target.closest("[data-ansicht]")) { ansichtWechseln(); return; }
+      var inn = e.target.closest("[data-innen], [data-innen-sub]");
+      if (inn) { innenKlick(inn); return; }
+      var ge = e.target.closest("[data-go-erde]");
+      if (ge && objById[ge.getAttribute("data-go-erde")]) { if (W < 700) { toggleFilter(false); } travelTo(objById[ge.getAttribute("data-go-erde")]); return; }
       if (chip) {
         var g = chip.getAttribute("data-g"), id = chip.getAttribute("data-id");
         filter[g][id] = !filter[g][id];
@@ -4284,7 +4673,6 @@
     if (!box) { return; }
     var h = '<p class="mv-fein__head">Gruppen <small>ganz an/aus – oder aufklappen und einzeln wählen</small></p>';
     FEIN.forEach(function (g, i) {
-      if (i === 8) { h += '<p class="mv-fein__head">In den Schubladen</p>'; }
       var multi = g.subs.length > 1, offen = !!feinOffen[g.id];
       h += '<div class="mv-fein__g" style="--h:' + g.hue + '">' +
         '<button class="mv-chip mv-fein__chip" type="button" data-fein="' + g.id + '" data-was="gruppe" aria-pressed="' + feinZustand(g) + '">' + esc(g.name) + "</button>" +
@@ -4321,13 +4709,7 @@
       alleNoetig(g);
       toast("Nur " + g.name);
     }
-    applyFilter();
-    // „nur …“: die Karte zeigt gleich, wo diese Welten liegen
-    if (was === "nur" && !(GL && GL.gang && GL.aktiv)) {
-      var f = fitVisible();
-      closePanel();
-      flyTo(f.x, f.y, f.z, 1.5);
-    }
+    applyFilter(true);
   }
 
   // „Alles auf Standard“: Hauptuniversen und MUDE an, Unlogisches aus, alle Chips an
@@ -4335,7 +4717,7 @@
     filterAll();
     var q = $("mv-filter-q");
     if (q) { q.value = ""; }
-    applyFilter();
+    applyFilter(true);
   }
 
   function fitTo(list) {
@@ -4396,19 +4778,31 @@
       });
     }
     renderFein();
-    // die Schalter – im Filterfeld und in der Leiste unter der Suche
+    refreshSwitches();
+    renderFilterList();
+  }
+
+  // die Schalter – im Filterfeld und in der Leiste unter der Suche
+  function refreshSwitches() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-sw]"), function (b) {
       var id = b.getAttribute("data-sw"), on = id === "haupt" ? filter.haupt || filter.alle : filter[id];
       b.setAttribute("aria-checked", on ? "true" : "false");
       b.classList.toggle("is-locked", id === "haupt" && filter.alle);
     });
-    renderFilterList();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ansicht]"), function (b) {
+      b.setAttribute("aria-checked", ansicht === "bezirke" ? "true" : "false");
+    });
   }
 
-  function applyFilter() {
+  function applyFilter(neuZeigen) {
     filterVersion++;
     forcedReal = null;
     if (GL && GL.gang && GL.aktiv) { GL.filter(); }
+    ordnen(false);
+    // nach einem Schalter: gleich zeigen, wo die Welten jetzt liegen
+    if (neuZeigen && !openD && !(GL && GL.gang && GL.aktiv)) {
+      window.setTimeout(function () { var f = fitVisible(true); closePanel(); flyTo(f.x, f.y, f.z, 1.3); }, 60);
+    }
     filterMore = false;
     saveFilter();
     refreshFilterUi();
@@ -4446,6 +4840,8 @@
   var drawerEl = $("mv-drawer");
 
   function drawerChanged(vorher) {
+    if (openD) { selD = openD; }
+    window.setTimeout(renderInnen, 0);
     // Spiegel-Gang: Schublade zu (hinausgezoomt oder „← Übersicht“) → zurück in den Gang
     if (GL && GL.gang && GL.aktiv && !openD && GL.modus() === "schublade") { GL.zurueck(vorher || null); }
     writeHash();
@@ -4483,9 +4879,8 @@
       row("Entfernung zu MUDE", "0 Lj", "Ursprung");
       row("Schöpfer", mm ? mm.wer : "MUDE-Team");
       row("Erscheinungsjahr", "2026", "Nummer nach dem 31.08.1939");
-      row("Helden", creatorWorlds.map(function (c) { return c.name; }).join(", "), "die Creator");
-      row("Ereignisse", storyNodes.length + " Einträge der Geschichte, vom " + (storyNodes[0] ? storyNodes[0].data.dateLabel : "") +
-        " bis zum " + (storyNodes.length ? storyNodes[storyNodes.length - 1].data.dateLabel : ""), "", true);
+      row("Helden", teamCreator.map(function (c) { return c.name; }).join(", "), "kreisen um die MUDE-Erde");
+      row("Ereignisse", "Die ganze Geschichte von MUDE steht auf der Geschichte-Seite.", "", true);
     } else if (D.kind === "creator") {
       row("Bewohner", creatorWorlds.length + " Creator");
       row("Entfernung zu MUDE", distText(D.obj), "MUDE-Wert");
@@ -4506,51 +4901,176 @@
     }).join("") + "</tbody></table>";
   }
 
-  function drawerCardHtml(D) {
-    var b = ensureBodies(D), h = "";
-    var kind = D.kind === "uni" ? KAT[D.obj.kat].name : (D.kind === "eigen" ? "nur bei MUDE" : "MUDE-Projekt");
-    h += '<p class="mv-drawer__kicker">Schublade · ' + esc(kind) + "</p>";
+  function drawerCardHtml(D, vorschau) {
+    var b = ensureBodies(D), h = "", u = D.obj.real;
+    placeBodies(D);
+    var art = D.kind === "uni" ? (FEIN_SUBS_NAME[u.unter] || KAT[D.obj.kat].name) : (D.kind === "eigen" ? "nur bei MUDE" : "MUDE-Projekt");
+    h += '<p class="mv-drawer__kicker">' + (vorschau ? "Ausgewählt · " : "Universum · ") + esc(art) + "</p>";
     h += '<h2 class="mv-drawer__title" id="mv-drawer-title">' + esc(D.line1) + "</h2>";
     h += '<p class="mv-drawer__sub">' + esc(D.line2) + "</p>";
-    var u = D.obj.real;
     if (u && (u.unlogisch || u.kids)) {
       h += '<p class="mv-badges">' + (u.unlogisch ? badge("unlogisch", "unlogisch", u.unlogisch) : "") +
         (u.kids ? badge("unlogisch", "Kids & Junior", "Kinderwelt – „Unlogisches ausblenden“ blendet sie aus") : "") + "</p>";
     }
-    h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
-      '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
-      (D.kind === "creator" || D.kind === "community" ? "Über diese Schublade" : "Alles über diese Welt") + "</button></p>";
-    // am Handy steckt auch die Tabelle im Aufklapp-Bereich – so bleibt die Schublade selbst zu sehen
+    if (vorschau) {
+      h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="rein">Hineinfliegen</button>' +
+        '<button class="mv-drawer__btn" type="button" data-d="abwahl" aria-label="Auswahl aufheben">×</button></p>' +
+        '<p class="mv-drawer__tipp">Tipp: Doppelklick auf eine Galaxie fliegt direkt hinein.</p>';
+    } else {
+      h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
+        '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
+        (D.kind === "creator" || D.kind === "community" ? "Über diese Schublade" : "Alles über diese Welt") + "</button></p>";
+    }
+    // am Handy steckt das meiste im Aufklapp-Bereich – so bleibt die Schublade selbst zu sehen
     var phone = W <= 640;
     if (!phone) { h += drawerTable(D); }
-    h += '<details class="mv-drawer__more"' + (phone ? "" : " open") + '><summary>' + (phone ? "Daten und Inhalt" : "Was liegt in dieser Schublade?") +
+    h += '<details class="mv-drawer__more"' + (phone ? "" : " open") + '><summary>' + (phone ? "Daten und Inhalt" : "Planeten und Besonderheiten") +
       '</summary><div class="mv-drawer__scroll">' + (phone ? drawerTable(D) : "");
-
-    var pick = function (f) { return b.filter(f); };
-    h += bodyChips("Sonne", pick(function (o) { return o.type === "stern"; }), D);
-    if (D.earth) {
-      var moons = D.earth.moons ? D.earth.moons.length : 0;
-      h += bodyChips("Erde" + (D.kind === "mude" ? "" : (moons ? " · " + moons + (moons === 1 ? " Mond" : " Monde") : " · ohne Mond")), [D.earth], D);
+    // die Erde: normal – oder warum nicht
+    if (D.earth && D.kind !== "mude") {
+      h += '<h3 class="mv-drawer__h">Die Erde</h3><p class="mv-drawer__text">' +
+        esc(D.earth.erdeWarum ? D.earth.erdeWarum : "Sieht aus wie unsere Erde – die Daten nennen nichts, was anders wäre.") + "</p>";
     }
-    h += bodyChips("Orte auf der Erde", pick(function (o) { return o.type === "place"; }), D);
-    h += bodyChips("Planeten und Monde", pick(function (o) { return o.real && o.kat === "planet"; }), D);
-    h += bodyChips("Reiche und Dimensionen", pick(function (o) { return o.type === "realm" && !o.sonder; }), D);
-    h += bodyChips("Kosmische Wesen", pick(function (o) { return o.type === "being"; }), D);
-    h += bodyChips("Creator", pick(function (o) { return o.type === "creator"; }), D);
-    h += bodyChips("Welten", pick(function (o) { return o.community || o === mudeDelta; }), D);
-    h += bodyChips("Geschichte", pick(function (o) { return o.type === "story"; }), D);
-    h += bodyChips("Besondere Orte", pick(function (o) { return o.type === "monument" || o === future || o.type === "join"; }), D);
-    h += bodyChips("Sonderorte", pick(function (o) { return !!o.sonder; }), D);
+    // Besonderheiten
+    if (D.besonders.length) {
+      h += '<h3 class="mv-drawer__h">Besonderheiten <small>' + D.besonders.length + '</small></h3><ul class="mv-zeilen">' +
+        D.besonders.slice(0, 40).map(function (e) {
+          return '<li><button type="button" data-body="' + esc(e.o.id) + '"><strong>' + esc(e.o.erde ? "Erde" : e.o.name) + "</strong><span>" + esc(e.warum) + "</span></button></li>";
+        }).join("") + (D.besonders.length > 40 ? "<li><span>… und " + (D.besonders.length - 40) + " weitere</span></li>" : "") + "</ul>";
+    }
+    // Sonderorte
+    if (D.kind === "uni" || D.kind === "eigen") {
+      h += '<h3 class="mv-drawer__h">Sonderorte</h3><ul class="mv-zeilen mv-zeilen--sonder">' + b.filter(function (o) { return !!o.sonder; }).map(function (o) {
+        return '<li class="' + (o.leer ? "is-leer" : "is-da") + '"><button type="button" data-body="' + esc(o.id) + '"><strong>' + esc(o.name) + "</strong><span>" +
+          esc(o.leer ? "in diesem Universum nicht belegt" : "belegt" + (o.quelle ? " · " + o.quelle : "")) + "</span></button></li>";
+      }).join("") + "</ul>";
+    }
+    // Himmelskörper
+    function zeilen(kopf, list) {
+      if (!list.length) { return ""; }
+      return '<h3 class="mv-drawer__h">' + esc(kopf) + " <small>" + list.length + '</small></h3><ul class="mv-zeilen">' + list.map(function (o) {
+        var info = o.type === "creator" ? o.role : (o.mond ? (o.fanwert ? "MUDE-Fanwert" : "Mond der Erde") : (o.sol && !o.real ? o.sol.info :
+          (o.real ? [o.real.typ, o.real.zustand === "zerstoert" ? "zerstört" : "", o.real.universum].filter(Boolean).join(" · ") : (o.sub || ""))));
+        return '<li><button type="button" data-body="' + esc(o.id) + '"><strong>' + esc(o.erde ? "Erde" : o.name) + "</strong><span>" + esc(info || "") + "</span></button></li>";
+      }).join("") + "</ul>";
+    }
+    var pick = function (f) { return b.filter(f); };
+    h += zeilen("Sonnensystem", pick(function (o) { return o.ik === "sonnensystem" || o.erde || o.ik === "monde"; }));
+    h += zeilen("Marvel-Planeten", pick(function (o) { return o.ik === "planeten"; }));
+    h += zeilen("Orte auf der Erde", pick(function (o) { return o.ik === "orte"; }));
+    h += zeilen("Reiche und Dimensionen", pick(function (o) { return o.ik === "reiche"; }));
+    h += zeilen("Kosmische Wesen", pick(function (o) { return o.ik === "wesen"; }));
+    h += zeilen(D.kind === "community" ? "Welten" : "Creator", pick(function (o) { return o.type === "creator" || o.community; }));
+    h += zeilen("Besondere Orte", pick(function (o) { return o.type === "monument" || o.type === "join"; }));
+    // Verwandte Erden
+    var vw = verwandte(D);
+    if (vw.length) {
+      h += '<h3 class="mv-drawer__h">Verwandte Erden</h3>' + vw.map(function (g) {
+        return '<p class="mv-drawer__vgr">' + esc(g.name) + ' <small>' + g.list.length + '</small></p><p class="mv-kids">' + g.list.map(function (D2) {
+          return '<button class="mv-kid" type="button" data-go="obj:' + esc(D2.obj.id) + '" title="' + esc(D2.line2) + '">' + esc(D2.line1) + "</button>";
+        }).join("") + "</p>";
+      }).join("");
+    }
     h += "</div></details>";
-    return h;
+    return deutsch(h);
   }
 
   function renderDrawerCard() {
     if (!drawerEl) { return; }
-    if (!openD) { drawerEl.hidden = true; drawerEl.innerHTML = ""; document.body.classList.remove("mv-schublade-offen"); return; }
-    drawerEl.innerHTML = drawerCardHtml(openD);
+    var D = openD || selD;
+    if (!D) { drawerEl.hidden = true; drawerEl.innerHTML = ""; document.body.classList.remove("mv-schublade-offen"); return; }
+    drawerEl.innerHTML = drawerCardHtml(D, !openD);
     drawerEl.hidden = false;
-    document.body.classList.add("mv-schublade-offen");
+    document.body.classList.toggle("mv-schublade-offen", !!openD);
+  }
+
+  // Einfacher Klick auf eine Galaxie (oder einen Splitter): links die Infos, noch kein Flug
+  function waehle(D) {
+    closePanel();
+    selD = D;
+    renderDrawerCard();
+    discover(D.obj);
+  }
+
+  /* ---- Filter INNERHALB einer Schublade (im Filterfeld und in der Leiste unter der Suche) ---- */
+  function innenSwitch(id, name, an, tip) {
+    return '<button class="mv-switch" type="button" role="switch" data-innen="' + id + '" aria-checked="' + (an ? "true" : "false") + '" title="' + esc(tip) + '">' +
+      '<span class="mv-switch__track" aria-hidden="true"><span class="mv-switch__knob"></span></span><span class="mv-switch__text">' + esc(name) + "</span></button>";
+  }
+  function renderInnen() {
+    var box = $("mv-filter-innen"), bar = $("mv-schalter"), titel = $("mv-filter-titel");
+    if (filterBox) { filterBox.classList.toggle("is-innen", !!openD); }
+    if (titel) { titel.textContent = openD ? "In dieser Schublade" : "Welten filtern"; }
+    if (bar) {
+      bar.innerHTML = openD ? innenSwitch("zeigen", "Besonderes zeigen", innenFilter(openD).zeigen, "Hebt hervor, was es nur hier gibt, was zerstört ist und welche Sonderorte belegt sind") +
+        innenSwitch("nur", "Nur Besonderes", innenFilter(openD).nur, "Blendet alles andere in dieser Schublade aus")
+        : SWITCHES.map(switchHtml).join("") + ansichtHtml();
+      if (!openD) { refreshSwitches(); }
+    }
+    if (!box) { return; }
+    if (!openD) { box.innerHTML = ""; return; }
+    var D = openD, f = innenFilter(D), h = "";
+    ensureBodies(D);
+    h += '<p class="mv-fein__head">Gilt nur in <strong>' + esc(D.line1) + "</strong></p>";
+    h += '<div class="mv-filter__switches">' + innenSwitch("zeigen", "Besonderes zeigen", f.zeigen, "") + innenSwitch("nur", "Nur Besonderes", f.nur, "") + "</div>";
+    if (D.besonders.length) { h += '<p class="mv-fein__head">' + D.besonders.length + " Dinge sind hier besonders</p>"; }
+    INNEN.forEach(function (g) {
+      if (g.id === "sonderorte" && !(D.kind === "uni" || D.kind === "eigen")) { return; }
+      h += '<p class="mv-fein__head">' + esc(g.name) + '</p><div class="mv-chips">' + g.subs.map(function (sb) {
+        var n = D.bodies.filter(function (o) { return o.ik === sb[0]; }).length;
+        var extra = sb[0].indexOf("sonder-") === 0 ? (D.bodies.some(function (o) { return o.ik === sb[0] && !o.leer; }) ? " ✓" : " · nicht belegt") : (n ? " (" + n + ")" : "");
+        if (!n && sb[0].indexOf("sonder-") !== 0) { return ""; }
+        return '<button class="mv-chip" type="button" data-innen-sub="' + sb[0] + '" aria-pressed="' + (f[sb[0]] !== false ? "true" : "false") + '">' + esc(sb[1] + extra) + "</button>";
+      }).join("") + "</div>";
+    });
+    var vw = verwandte(D);
+    if (vw.length) {
+      h += '<p class="mv-fein__head">Verwandte Erden <small>Tore am Rand – ein-/ausblenden oder direkt hinspringen</small></p>';
+      vw.forEach(function (g) {
+        var k = "verwandt-" + g.key;
+        h += '<div class="mv-fein__g"><button class="mv-chip mv-fein__chip" type="button" data-innen-sub="' + k + '" aria-pressed="' + (f[k] !== false ? "true" : "false") + '">' +
+          esc(g.name) + " (" + g.list.length + ")</button></div>";
+        h += '<div class="mv-chips mv-fein__subs">' + g.list.map(function (D2) {
+          return '<button class="mv-quick" type="button" data-go-erde="' + esc(D2.obj.id) + '" title="' + esc(D2.line2) + '">→ ' + esc(D2.line1) + "</button>";
+        }).join("") + "</div>";
+      });
+    }
+    h += '<p class="mv-filter__quick"><button class="mv-quick" type="button" data-innen="reset">In dieser Schublade alles zeigen</button></p>';
+    box.innerHTML = h;
+  }
+  function innenKlick(el) {
+    var D = openD;
+    if (!D) { return; }
+    var f = innenFilter(D);
+    if (el.hasAttribute("data-innen")) {
+      var w = el.getAttribute("data-innen");
+      if (w === "reset") { innenAlle[D.id] = {}; }
+      else { f[w] = !f[w]; }
+    } else {
+      var k = el.getAttribute("data-innen-sub");
+      f[k] = f[k] === false;
+    }
+    innenSpeichern();
+    filterVersion++;
+    renderInnen();
+    renderDrawerCard();
+  }
+
+  // Ansicht: frei verteilt (Standard) oder in Bezirken
+  function ansichtHtml() {
+    return '<button class="mv-switch" type="button" role="switch" data-ansicht="1" aria-checked="' + (ansicht === "bezirke" ? "true" : "false") +
+      '" title="Die Welten in Kreisen nach Gruppen ordnen (Comics, What If…?, Serien …)"><span class="mv-switch__track" aria-hidden="true"><span class="mv-switch__knob"></span></span>' +
+      '<span class="mv-switch__text">Bezirke anzeigen</span></button>';
+  }
+  function ansichtWechseln() {
+    ansicht = ansicht === "bezirke" ? "frei" : "bezirke";
+    try { localStorage.setItem(ANSICHT_KEY, ansicht); } catch (e) { /* egal */ }
+    ordnen(false);
+    renderInnen();
+    var sw = filterBox && filterBox.querySelector("[data-ansicht]");
+    if (sw) { sw.setAttribute("aria-checked", ansicht === "bezirke" ? "true" : "false"); }
+    if (!openD && !(GL && GL.gang && GL.aktiv)) { var fv = fitVisible(true); closePanel(); flyTo(fv.x, fv.y, fv.z, 1.4); }
+    toast(ansicht === "bezirke" ? "Bezirke: die Welten nach Gruppen geordnet" : "Frei verteilt");
   }
 
   // Spiegel-Gang: direkt in eine Schublade (nach dem Zerbrechen des Splitters)
@@ -4594,10 +5114,17 @@
     drawerEl.addEventListener("click", function (e) {
       var lang = e.target.closest(".mv-tab__lang");
       if (lang) { lang.classList.toggle("is-offen"); return; }
+      var go = e.target.closest("[data-go]");
+      if (go && go.getAttribute("data-go").indexOf("obj:") === 0 && objById[go.getAttribute("data-go").slice(4)]) {
+        travelTo(objById[go.getAttribute("data-go").slice(4)]);
+        return;
+      }
       var btn = e.target.closest("[data-d], [data-body]");
-      if (!btn || !openD) { return; }
-      var D = openD;
-      if (btn.getAttribute("data-d") === "zu") { closeDrawer(); }
+      var D = openD || selD;
+      if (!btn || !D) { return; }
+      if (btn.getAttribute("data-d") === "rein") { travelTo(D.obj); }
+      else if (btn.getAttribute("data-d") === "abwahl") { selD = null; renderDrawerCard(); }
+      else if (btn.getAttribute("data-d") === "zu") { closeDrawer(); }
       else if (btn.getAttribute("data-d") === "info") {
         openPanel(D.kind === "mude" ? core : (D.kind === "eigen" ? D.earth : D.obj));
       } else if (btn.hasAttribute("data-body") && D.byId[btn.getAttribute("data-body")]) {
@@ -4646,7 +5173,7 @@
   }
 
   function activate(o) {
-    if (!o) { closePanel(); return; }
+    if (!o) { closePanel(); if (selD && !openD) { selD = null; renderDrawerCard(); } return; }
     if (o.type === "comet") {
       comets.splice(comets.indexOf(o), 1);
       flags.comets = (flags.comets || 0) + 1;
@@ -4654,8 +5181,9 @@
       toast("Komet gefangen! (" + flags.comets + ")");
       return;
     }
-    // eine Galaxie der Übersicht: hineinfliegen, die Schublade geht auf
-    if (o.drawer && o.drawer.obj === o) { travelTo(o); return; }
+    // eine Galaxie der Übersicht (oder ein Splitter im Gang): links die Infos, Doppelklick fliegt hinein
+    if (o.drawer && o.drawer.obj === o) { waehle(o.drawer); return; }
+    if (o.type === "tor") { openPanel(o); return; }
     // Spiegelwand: Eine geschlossene Facette wird angeflogen – dabei zerspringt sie und gibt die Welt frei
     if (GL && GL.aktiv && GL.zu && o.type !== "galaxy" && GL.zu(o)) { travelTo(o); return; }
     openPanel(o);
@@ -4668,6 +5196,7 @@
 
   canvas.addEventListener("pointerdown", function (e) {
     var xy = localXY(e);
+    follow = null;
     pointers.set(e.pointerId, { x: xy[0], y: xy[1] });
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* manche Browser lehnen das ab – dann eben ohne */ }
     fly = null;
@@ -4746,16 +5275,24 @@
     var now = performance.now();
     var quick = now - drag.t < 450;
     if (gangAn()) {
-      if (drag.moved < 8 && quick && e.type === "pointerup") { activate(pickAt(drag.sx, drag.sy)); }
+      if (drag.moved < 8 && quick && e.type === "pointerup") {
+        var gh = pickAt(drag.sx, drag.sy);
+        if (now - lastTap.t < 340 && gh && gh === lastTap.o) { lastTap.t = 0; travelTo(gh); }
+        else { lastTap = { t: now, x: drag.sx, y: drag.sy, o: gh }; activate(gh); }
+      }
       drag = null;
       return;
     }
     if (drag.moved < 8 && quick && e.type === "pointerup") {
-      if (now - lastTap.t < 320 && Math.hypot(drag.sx - lastTap.x, drag.sy - lastTap.y) < 30) {
-        // Doppeltipp/-klick: an dieser Stelle hineinzoomen
+      if (now - lastTap.t < 340 && Math.hypot(drag.sx - lastTap.x, drag.sy - lastTap.y) < 30) {
+        // Doppeltipp/-klick: auf eine Galaxie → hineinfliegen, sonst an dieser Stelle hineinzoomen
         lastTap.t = 0;
-        var tw = toWorld(drag.sx, drag.sy);
-        flyTo(tw[0], tw[1], cam.z * 2.4, 0.6);
+        var dz = pickAt(drag.sx, drag.sy);
+        if (dz && dz.drawer && dz.drawer.obj === dz) { travelTo(dz); }
+        else {
+          var tw = toWorld(drag.sx, drag.sy);
+          flyTo(tw[0], tw[1], cam.z * 2.4, 0.6);
+        }
       } else {
         lastTap = { t: now, x: drag.sx, y: drag.sy };
         activate(pickAt(drag.sx, drag.sy));
@@ -4777,6 +5314,7 @@
     fly = null;
     var xy = localXY(e);
     var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    follow = null;
     if (gangAn()) { GL.fahren(clamp(dy, -300, 300) * 0.06); return; }
     zoomAt(xy[0], xy[1], Math.exp(-clamp(dy, -300, 300) * 0.0018));
   }, { passive: false });
@@ -4833,7 +5371,8 @@
     else if (e.key === "0") { goHome(); }
     else if (e.key === "Enter" && t === canvas) {
       var o = pickAt(W / 2, H / 2) || nearestTo(W / 2, H / 2, 180);
-      if (o) { activate(o); }
+      if (o && o.drawer && o.drawer.obj === o) { travelTo(o); }
+      else if (o) { activate(o); }
     }
   });
 
@@ -4944,6 +5483,15 @@
       cam.y += vel.y * dt;
     }
 
+    gleiten(dt);
+    if (fly && fly.track && fly.track.inD) {
+      placeBodies(fly.track.inD);
+      fly.tx = fly.track.x + fly.ox; fly.ty = fly.track.y + fly.oy;
+    }
+    if (!fly && follow && !drag && !pinch && follow.o.inD) {
+      placeBodies(follow.o.inD);
+      cam.x = follow.o.x + follow.dx; cam.y = follow.o.y + follow.dy;
+    }
     if (fly) {
       fly.t += raw / fly.dur; // echte Zeit: ein Flug dauert immer gleich lang, auch wenn es ruckelt
       var k = easeInOut(clamp(fly.t, 0, 1));
@@ -5040,7 +5588,9 @@
 
   // Die Spiegelwand beginnt immer frontal vor der ganzen Wand (nur der Ort wird gemerkt),
   // die Karte dort, wo man sie zuletzt verlassen hat.
-  var CAM_KEY = GL && GL.aktiv ? "mvd-mv-cam-spiegel-3" : "mvd-mv-cam-2";
+  ordnen(true);
+  renderInnen();
+  var CAM_KEY = GL && GL.aktiv ? "mvd-mv-cam-spiegel-3" : "mvd-mv-cam-3";
   var restored = false;
   try {
     var saved = JSON.parse(sessionStorage.getItem(CAM_KEY));

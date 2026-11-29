@@ -183,7 +183,7 @@
     scene.add(splitter);
 
     // Abschnitte: Eingang (MUDE und Hauptuniversen), MUDE-Welten, dann die Bezirke
-    var ORDNUNG = ["eingang", "eigen", "comic", "serie", "film", "mcu", "spider", "spiel", "medien"];
+    var ORDNUNG = ["eingang", "eigen", "comics", "whatif", "mcuzweige", "spider", "serien", "filme", "spiele", "medien"];
     var NAMEN = { eingang: "MUDE und Hauptuniversen", eigen: "MUDE-Welten" };
     (api.districts || []).forEach(function (d) { NAMEN[d.id] = d.name; });
     var FARBE = { eingang: 44, eigen: 2 };

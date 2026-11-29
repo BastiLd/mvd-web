@@ -261,6 +261,39 @@ def untergruppe(e):
     return {"film": "filme", "spider": "spider", "spiel": "spiele", "medien": "medien"}[kat]
 
 
+# Deutsche Namen für Planeten, Reiche, Orte und Wesen (Eigennamen bleiben, wie sie sind).
+# Der Originalname steht weiter in „name“, der deutsche in „de“.
+DEUTSCH = {
+    "Counter-Earth": "Gegenerde", "Halfworld": "Halbwelt", "Battleworld (1984)": "Kampfwelt (1984)",
+    "Battleworld (2015)": "Kampfwelt (2015)", "Arakko / Mars": "Arakko (Mars)", "Mond (Blue Area)": "Mond (Blaue Zone)",
+    "The Garden": "Der Garten", "Wraithworld": "Wraith-Welt", "Tokyo 2099": "Tokio 2099", "Brood-Welten": "Brut-Welten",
+    "Negative Zone": "Negativ-Zone", "Dark Dimension": "Dunkle Dimension", "Limbo (Otherplace)": "Limbo (Anderer Ort)",
+    "Mirror Dimension (Spiegeldimension)": "Spiegeldimension", "Quantenreich / Microverse": "Quantenebene / Mikroversum",
+    "Microverse (Micronauts)": "Mikroversum (Micronauts)", "Darkforce-Dimension": "Dunkelkraft-Dimension",
+    "Otherworld (Avalon)": "Anderswelt (Avalon)", "Mojoverse": "Mojoversum", "Cancerverse": "Krebsversum",
+    "Battlerealm": "Kampfreich", "Seelenwelt (Soulworld)": "Seelenwelt", "Omnipotence City und Schattenreich": "Allmachtsstadt und Schattenreich",
+    "Hex (Westview)": "Hexenbann (Westview)", "The Void": "Die Leere", "Citadel at the End of Time": "Zitadelle am Ende der Zeit",
+    "Gap Junction": "Lücken-Kreuzung", "Weirdworld": "Seltsamwelt", "Nexus of All Realities": "Nexus aller Realitäten",
+    "Die „Void“ des Sentry": "Die Leere des Sentry", "Savage Land": "Wildes Land", "Celestial Island": "Insel der Celestials",
+    "New Asgard": "Neu-Asgard",
+    "One-Above-All": "Der Eine über allen", "Living Tribunal": "Lebendes Tribunal", "Eternity": "Ewigkeit",
+    "Death (Mistress Death)": "Der Tod (Herrin Tod)", "Celestials": "Die Himmlischen (Celestials)",
+    "Watcher (Uatu)": "Der Beobachter (Uatu)", "Silver Surfer": "Silberner Surfer", "Beyonder": "Der Jenseitige (Beyonder)",
+    "Molecule Man": "Molekülmann", "Doctor Doom": "Doktor Doom", "Kang / He Who Remains": "Kang / Er, der bleibt",
+    "Time Variance Authority (TVA)": "Zeitvarianz-Behörde (TVA)", "Captain Britain Corps": "Captain-Britain-Korps",
+    "Council of Reeds": "Rat der Reeds", "Exiles": "Die Verbannten (Exiles)",
+}
+
+# Sonderorte, die nicht als Reich im Lexikon-Teil B3 stehen, aber in den Texten
+# des Lexikons belegt sind (Schlüssel: Erde-Bezeichnung -> {Sonderort: Quelle}).
+SONDER_TEXT = {
+    "Erde-10005": {"tva": "Lexikon: „nach Logans Tod wollte die TVA die Welt löschen“ (Deadpool & Wolverine, 2024; auch Wikipedia)"},
+    "Endgame-Zweige": {"tva": "Lexikon: Abzweigungen, „teils von der TVA zurückgesetzt“"},
+    "Loki mit dem Tesserakt": {"tva": "MittelKaps Text: Loki „von der Time Variance Authority (TVA) verhaftet“"},
+    "Erde-89521": {"quanten": "Lexikon: „Quanten-Virus aus der Quantenebene“"},
+}
+
+
 # Die fünf Sonderorte, die jede Schublade an denselben Stellen zeigt
 # (Schlüssel, Anzeigename, Name im Lexikon Teil B3).
 SONDERORTE = [
@@ -812,6 +845,13 @@ def main():
             continue
         for k in [r["heim"]] + r.get("auchin", []):
             uni[k].setdefault("sonder", []).append(sonder_name[r["name"]])
+            uni[k].setdefault("sonderQ", {})[sonder_name[r["name"]]] = "Lexikon, Teil B3 (Reiche und Dimensionen)"
+    for ding in planeten + reiche + wesen:
+        if ding["name"] in DEUTSCH:
+            ding["de"] = DEUTSCH[ding["name"]]
+    for name in DEUTSCH:
+        if not any(d["name"] == name for d in planeten + reiche + wesen):
+            sys.exit(f"DEUTSCH: {name} gibt es nicht")
     for name in sonder_name:
         if not any(r["name"] == name for r in reiche):
             sys.exit(f"Sonderort fehlt im Lexikon: {name}")
@@ -834,6 +874,15 @@ def main():
         j = jahr(e)
         if j:
             e["jahr"] = j
+    for erde, orte in SONDER_TEXT.items():
+        treffer = [e for e in uni.values() if e["erde"] == erde]
+        if len(treffer) != 1:
+            sys.exit(f"SONDER_TEXT: {erde} nicht eindeutig gefunden")
+        e = treffer[0]
+        for k, q in orte.items():
+            if k not in e.get("sonder", []):
+                e.setdefault("sonder", []).append(k)
+            e.setdefault("sonderQ", {})[k] = q
     for key, e in uni.items():
         e["unter"] = untergruppe(e)
         if e["nr"] in KIDS or e["unter"] == "anim-kids":

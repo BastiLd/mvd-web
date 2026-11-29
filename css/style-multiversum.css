@@ -1416,3 +1416,54 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 @media (pointer: coarse), (max-height: 520px) {
   .mv-fein__auf, .mv-fein__nur, .mv-fein__subs .mv-chip { min-height: 44px; min-width: 44px; }
 }
+
+/* ==========================================================================
+   Multiversum 2.0, Runde 2: Karte mit Besonderheiten, Filter innerhalb
+   einer Schublade
+   ========================================================================== */
+.mv-drawer__tipp { margin: -4px 0 10px; font-size: 0.76rem; color: #9fb0d6; }
+.mv-drawer__text { margin: 0 0 6px; font-size: 0.8rem; line-height: 1.4; color: #dde4f6; }
+.mv-drawer__vgr { margin: 8px 0 4px; font-size: 0.76rem; font-weight: 600; color: #c7d2fe; }
+.mv-drawer__vgr small { color: var(--mv-ice); }
+
+.mv-zeilen { margin: 0 0 6px; padding: 0; list-style: none; }
+.mv-zeilen li + li { margin-top: 2px; }
+.mv-zeilen button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-left: 2px solid rgba(125, 211, 252, 0.35);
+  border-radius: 0 8px 8px 0;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.mv-zeilen strong { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.mv-zeilen span { font-size: 0.74rem; color: #9fb0d6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-zeilen button:hover, .mv-zeilen button:focus-visible { background: rgba(37, 99, 235, 0.35); outline: none; }
+.mv-zeilen--sonder .is-da button { border-left-color: var(--mv-gold); }
+.mv-zeilen--sonder .is-da strong { color: #fde68a; }
+.mv-zeilen--sonder .is-leer strong { color: #8b97b8; font-style: italic; }
+
+/* Innerhalb einer Schublade zeigt das Filterfeld nur ihre eigenen Filter */
+.mv-filter__innen:empty { display: none; }
+.mv-filter.is-innen .mv-filter__sum,
+.mv-filter.is-innen > .mv-filter__switches,
+.mv-filter.is-innen .mv-fein,
+.mv-filter.is-innen .mv-filter__more,
+.mv-filter.is-innen .mv-filter__find,
+.mv-filter.is-innen .mv-filter__list,
+.mv-filter.is-innen .mv-filter__fact { display: none; }
+.mv-filter__innen .mv-filter__switches { margin: 0 0 8px; }
+.mv-filter__innen .mv-chips { margin-bottom: 6px; }
+
+@media (pointer: coarse), (max-height: 520px) {
+  .mv-zeilen button { min-height: 44px; }
+}
