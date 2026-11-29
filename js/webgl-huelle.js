@@ -320,7 +320,10 @@
     try {
       // WebGL 2, wo es geht (die Shader bleiben dieselben): nur dort werden die verkleinerten Stufen des
       // Himmelsfotos über die Würfelkanten hinweg geglättet; mit WebGL 1 kann dort eine feine Naht stehen.
-      var wie = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" };
+      // behalten: true = das letzte Bild bleibt stehen (preserveDrawingBuffer) – nur nötig, wenn die
+      // Seite es mit drawImage abgreift (die Multiversum-Karte für ihren Spiegelbruch)
+      var wie = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance",
+        preserveDrawingBuffer: !!opt.behalten };
       gl = canvas.getContext("webgl2", wie) || canvas.getContext("webgl", wie);
     } catch (e) { gl = null; }
     if (!gl) { aus("webgl"); return null; }

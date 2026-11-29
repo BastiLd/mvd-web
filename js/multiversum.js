@@ -976,6 +976,49 @@
   // Kamera für eine offene Schublade: so, dass sie mitten im freien Platz liegt
   function drawerCam(D, z) { var f = freeBox(); return [D.x - (f.cx - W / 2) / z, D.y - (f.cy - H / 2) / z]; }
 
+  // Die Erde einer Schublade (bei MUDE die MUDE-Welt) – Creator und Community haben keine
+  function erdeVon(D) {
+    if (!D || !(D.kind === "uni" || D.kind === "eigen" || D.kind === "mude")) { return null; }
+    ensureBodies(D);
+    return D.kind === "mude" ? core : (D.earth || null);
+  }
+  // Wer eine Erde anklickt, kommt bei DIESER Erde an: so nah, dass sie gut ein Achtel des
+  // freien Platzes füllt – Mond, Sonne und die Nachbarplaneten liegen daneben.
+  function zErde(D) {
+    var e = erdeVon(D), f = freeBox();
+    if (!e) { return zOpen(D) * 1.02; }
+    return clamp(0.125 * Math.min(f.w, f.h) / Math.max(1, e.r), zOpen(D) * 2, MAX_Z * 0.6);
+  }
+  // Wohin die Kamera beim Öffnen einer Schublade geht: [x, y, zoom] – die Erde mitten im
+  // freien Platz (ohne Erde: die ganze Schublade)
+  function zielKamera(D) {
+    var z = zErde(D), e = erdeVon(D), f = freeBox();
+    if (!e) { var c = drawerCam(D, z); return [c[0], c[1], z]; }
+    placeBodies(D);
+    return [e.x - (f.cx - W / 2) / z, e.y - (f.cy - H / 2) / z, z];
+  }
+  function zeigeSchublade(D) {
+    var k = zielKamera(D);
+    fly = null;
+    vel.x = vel.y = 0;
+    cam.x = k[0]; cam.y = k[1]; cam.z = k[2];
+    erdeLetzt = null;
+  }
+  // Nah bei der Erde läuft die Kamera mit ihr mit (sie zieht ja ihre Bahn um die Sonne);
+  // weiter draußen steht die Sonne still und die Erde kreist durchs Bild.
+  var erdeLetzt = null;
+  function erdeMitlaufen() {
+    var D = openD, e = D && !fly && !follow ? erdeVon(D) : null;
+    if (!e) { erdeLetzt = null; return; }
+    placeBodies(D);
+    if (erdeLetzt && erdeLetzt.D === D) {
+      var w = sstep(zOpen(D) * 2.5, zOpen(D) * 6, cam.z);
+      cam.x += (e.x - erdeLetzt.x) * w;
+      cam.y += (e.y - erdeLetzt.y) * w;
+    }
+    erdeLetzt = { D: D, x: e.x, y: e.y };
+  }
+
   // Ein Himmelskörper in einer Schublade, der auf ein Objekt der Daten zeigt
   // (dieselben Reiche können in zwei Schubladen liegen – je eine eigene Lage)
   function proxy(src, D, extra) {
@@ -987,8 +1030,10 @@
 
   // Umlaufbahn: um die Sonne (Mitte der Schublade) oder um einen anderen Körper.
   // Wie im echten Sonnensystem: je weiter draußen, desto langsamer (3. keplersches Gesetz).
+  // Ein Erdenjahr dauert hier 110 Sekunden – ruhig genug, dass die Kamera bei der Erde
+  // bleiben kann, ohne dass Sonne und Planeten vorbeirasen.
   function umlauf(o, D, r, a0, um, periode) {
-    var T = periode || 46 * Math.pow(r / (0.19 * D.G), 1.5);
+    var T = periode || 110 * Math.pow(r / (0.19 * D.G), 1.5);
     o.orb = { r: r, a0: a0, w: reduced ? 0 : TAU / T, um: um || null };
     return o;
   }
@@ -1064,7 +1109,7 @@
           kind: "ice", hue: 220, ring: false, tilt: 0, inhabited: false, moons: [], r: u * (i ? 0.32 : 0.45), seed: 4242 + i };
         if (i && D.obj.real) { mo.fanwert = true; }
       }
-      add(umlauf(mo, D, erde.r * (2.3 + i * 0.8), rr() * TAU, erde, 9 + i * 5));
+      add(umlauf(mo, D, erde.r * (2.3 + i * 0.8), rr() * TAU, erde, 20 + i * 8));
     }
     // die Gegenerde: auf der Bahn der Erde, genau gegenüber
     var ge = kids.filter(function (k) { return k.real && k.real.name === GEGENERDE_LEX; })[0];
@@ -1109,17 +1154,18 @@
           add(umlauf(proxy(k, D, { r: Math.max(12, G * 0.02), home: D.obj, ik: "planeten" }), D, rO, off + m / list.length * TAU));
         });
       });
-      // Reiche und Dimensionen (ohne die Sonderorte): ein ruhiger Ring
+      // Reiche und Dimensionen (ohne die Sonderorte) und kosmische Wesen stehen NUR in der
+      // Liste links („Planeten und Besonderheiten“) – im All lagen sie früher als Ringe aus
+      // Kreisen um das Sonnensystem und sahen aus wie fremde Welten (Wunsch der Inhaber:
+      // wer auf eine Erde klickt, soll bei DIESER Erde ankommen).
       var realms = kids.filter(function (k) { return k.type === "realm" && !SONDER_BY_LEX[k.real.name]; });
-      var offR = rr() * TAU;
       realms.forEach(function (k, i) {
-        var rO = G * (realms.length > 16 ? (i % 2 ? 0.845 : 0.8) : 0.82);
-        add(fest(proxy(k, D, { r: Math.max(12, G * 0.016), home: D.obj, ik: "reiche" }), D, rO, offR + i / realms.length * TAU));
+        add(fest(proxy(k, D, { r: Math.max(12, G * 0.016), home: D.obj, ik: "reiche", nurListe: true }), D, G * 0.82, i / Math.max(1, realms.length) * TAU));
       });
       // Kosmische Wesen dieser Welt (Wesen ohne Heimat stehen bei 616)
       var beings = realObjs.filter(function (o) { return o.type === "being" && (o.near === D.obj || (!o.near && D.obj.real && D.obj.real.nr === "616")); });
       beings.forEach(function (k, i) {
-        add(fest(proxy(k, D, { r: Math.max(12, G * 0.02), home: D.obj, ik: "wesen" }), D, G * 0.89, (-90 + 36) * Math.PI / 180 + i / Math.max(1, beings.length) * TAU));
+        add(fest(proxy(k, D, { r: Math.max(12, G * 0.02), home: D.obj, ik: "wesen", nurListe: true }), D, G * 0.89, i / Math.max(1, beings.length) * TAU));
       });
       // Die fünf Sonderorte – in jedem Universum an denselben Stellen
       var belegt = (D.obj.real && D.obj.real.sonder) || [];
@@ -1130,18 +1176,13 @@
         if (belegt.indexOf(s.key) >= 0 && realm) {
           add(fest(proxy(realm, D, { r: Math.max(14, G * 0.028), home: D.obj, sonder: s, name: s.name, quelle: quelle[s.key] || "", ik: "sonder-" + s.key }), D, G * 0.95, a));
         } else {
+          // nicht belegt: nur in der Liste („in diesem Universum nicht belegt“), nicht im All
           add(fest({ id: D.id + ":" + s.key, type: "sonder", kat: "std", sonder: s, leer: true, name: s.name, ik: "sonder-" + s.key,
-            r: Math.max(12, G * 0.024), hue: s.hue, seed: Art.hash(k, 61) }, D, G * 0.95, a));
+            r: Math.max(12, G * 0.024), hue: s.hue, seed: Art.hash(k, 61), nurListe: true }, D, G * 0.95, a));
         }
       });
-      // Tore zu verwandten Erden – ganz außen
-      var tore = [];
-      verwandte(D).forEach(function (g) { g.list.forEach(function (D2) { tore.push({ g: g, D2: D2 }); }); });
-      tore = tore.slice(0, 48);
-      tore.forEach(function (t, i) {
-        add(fest({ id: D.id + ":tor:" + t.D2.id, type: "tor", kat: "std", ziel: t.D2.obj, gruppe: t.g.key, ik: "verwandt-" + t.g.key,
-          name: t.D2.line1, sub: t.D2.line2, hue: t.D2.hue, r: Math.max(12, G * 0.02), seed: Art.hash(i, 909) }, D, G * 1.07, -Math.PI / 2 + (i + 0.5) / tore.length * TAU));
-      });
+      // Verwandte Erden stehen nur noch in der Liste links (zum Hinspringen) – früher lagen
+      // sie als Tore rund um die Schublade und wirkten wie fremde Welten.
     }
 
     if (D.kind === "mude") {
@@ -1151,7 +1192,7 @@
       SONNENSYSTEM.forEach(function (s) { rings.push(s.r * G); });
       teamCreator.forEach(function (c, i) {
         var m = proxy(c, D, { r: core.r * 0.42, ik: "monde", mondVon: core });
-        add(umlauf(m, D, core.r * (2.3 + i * 0.85), rr() * TAU + i * 2.2, core, 18 + i * 9));
+        add(umlauf(m, D, core.r * (2.3 + i * 0.85), rr() * TAU + i * 2.2, core, 26 + i * 10));
       });
       if (DATA && DATA.mude && DATA.mude.delta38) {
         var delta = { id: "delta-38-e", type: "world", kat: "mude", name: "Delta-38 e", kind: "crystal", hue: 168, ring: true, tilt: -0.35,
@@ -1318,11 +1359,12 @@
   FEIN.forEach(function (g) { g.subs.forEach(function (sb) { FEIN_SUBS.push(sb[0]); FEIN_SUBS_NAME[sb[0]] = sb[1]; }); });
 
   /* Filter INNERHALB einer Schublade: gelten nur dort (je Schublade gemerkt).
-     Himmelskörper, Sonderorte & Dimensionen, Tore zu verwandten Erden,
-     „Besonderes zeigen“ (hervorheben) und „Nur Besonderes“.               */
+     Himmelskörper, belegte Sonderorte, „Besonderes zeigen“ (hervorheben) und
+     „Nur Besonderes“. Reiche, kosmische Wesen und verwandte Erden stehen nur in
+     der Liste links – im All liegen sie nicht mehr (sie sahen dort aus wie fremde Welten). */
   var INNEN = [
-    { id: "koerper", name: "Himmelskörper", subs: [["sonnensystem", "Planeten des Sonnensystems"], ["monde", "Monde"], ["planeten", "Marvel-Planeten"], ["orte", "Orte auf der Erde"], ["wesen", "Kosmische Wesen"]] },
-    { id: "sonderorte", name: "Sonderorte & Dimensionen", subs: [["sonder-dunkel", "Dunkle Dimension"], ["sonder-tva", "TVA"], ["sonder-quanten", "Quantenebene"], ["sonder-anderswelt", "Anderswelt"], ["sonder-nexus", "Omniversal Nexus"], ["reiche", "weitere Reiche & Dimensionen"]] }
+    { id: "koerper", name: "Himmelskörper", subs: [["sonnensystem", "Planeten des Sonnensystems"], ["monde", "Monde"], ["planeten", "Marvel-Planeten"], ["orte", "Orte auf der Erde"]] },
+    { id: "sonderorte", name: "Sonderorte", subs: [["sonder-dunkel", "Dunkle Dimension"], ["sonder-tva", "TVA"], ["sonder-quanten", "Quantenebene"], ["sonder-anderswelt", "Anderswelt"], ["sonder-nexus", "Omniversal Nexus"]] }
   ];
   var INNEN_KEY = "mude-mv-innen";
   var innenAlle = {};
@@ -1624,9 +1666,11 @@
       });
       return;
     }
+    // Nur in der Liste (Reiche, Wesen, nicht belegte Sonderorte): gleich das Fenster, kein Flug
+    if (o.nurListe) { openPanel(o); return; }
+    if (whole) { anflug(D, o); return; }
     var zz, tx = o.x, ty = o.y;
-    if (whole) { zz = zOpen(D) * 1.02; var dc = drawerCam(D, zz); tx = dc[0]; ty = dc[1]; quiet = true; }
-    else if (D) { zz = clamp(Math.max(z || 0, 64 / Math.max(6, o.r)), zOpen(D) * 1.25, 3.2); }
+    if (D) { zz = clamp(Math.max(z || 0, 64 / Math.max(6, o.r)), zOpen(D) * 1.25, 3.2); }
     else { zz = Math.max(z || 0, viewZoom(o)); }
     var done = quiet ? null : function () { openPanel(o); };
     var d = Math.hypot(tx - cam.x, ty - cam.y);
@@ -1639,6 +1683,33 @@
     // Planeten bewegen sich: der Flug fliegt ihnen hinterher
     if (!whole && (o.orb || o.pin)) { fly.track = o; fly.ox = ox; fly.oy = oy; }
     var zLow = Math.min(cam.z, zz);
+    if (d * zLow > Math.max(W, H) * 1.1) { fly.arc = clamp(Math.max(W, H) / (d * 1.45), MIN_Z * 3, zLow); }
+  }
+
+  // In eine Schublade hinein (wie im Video der Inhaber): auf die Galaxie zu, bis sie das
+  // Bild füllt – dann zerspringt das Bild wie ein Spiegel, und dahinter liegt die Erde
+  // dieser Welt. Ist die Schublade schon offen, geht es nur zurück zur Erde.
+  function anflug(D, o) {
+    closePanel();
+    selD = D;
+    var k = zielKamera(D);
+    if (openD === D) {
+      flyTo(k[0], k[1], k[2], 1.1, function () { erdeLetzt = null; }, o);
+      fly.track = erdeVon(D);
+      if (fly.track) { fly.ox = k[0] - fly.track.x; fly.oy = k[1] - fly.track.y; }
+      return;
+    }
+    var d = Math.hypot(D.x - cam.x, D.y - cam.y);
+    if (reduced || d > 900000) { warpTo(k[0], k[1], k[2]); erdeLetzt = null; return; }
+    renderDrawerCard();
+    var zNah = zOpen(D) * 0.5, dc = drawerCam(D, zNah);
+    flyTo(dc[0], dc[1], zNah, clamp(0.75 + Math.log(1 + d / 1400) * 0.55, 0.9, 3.2), function () {
+      var p = toScreen(D.x, D.y);
+      spiegelBruch(p[0], p[1], D);
+      zeigeSchublade(D);
+      updateFocus();
+    }, o);
+    var zLow = Math.min(cam.z, zNah);
     if (d * zLow > Math.max(W, H) * 1.1) { fly.arc = clamp(Math.max(W, H) / (d * 1.45), MIN_Z * 3, zLow); }
   }
 
@@ -1672,6 +1743,247 @@
     vel.x = vel.y = 0;
     fly = null;
   }
+
+  /* ===================================================== SPIEGELBRUCH (Karte)
+     Wie im Video der Inhaber: Man fliegt auf eine Galaxie zu, dann zerspringt das Bild
+     wie ein Spiegel. Risse laufen vom Aufprall aus, die Scherben kippen, blitzen auf und
+     fliegen auf einen zu und an einem vorbei – dahinter liegt schon die neue Welt.
+     Das Bruchmuster ist das des Spiegels auf der Geschichte-Seite (js/geschichte-intro.js):
+     Voronoi-Zellen um den Aufprall, innen winzige Splitter, außen lange Scherben.        */
+  var bruch = null;
+  function zellenSchnitt(poly, nx, ny, c) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var da = nx * a[0] + ny * a[1] - c, db = nx * b[0] + ny * b[1] - c;
+      if (da <= 0) { out.push(a); }
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+        var t = da / (da - db);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+    return out;
+  }
+  function bruchZellen(seeds, w, h) {
+    var rect = [[0, 0], [w, 0], [w, h], [0, h]], out = [];
+    seeds.forEach(function (s, i) {
+      var order = [];
+      seeds.forEach(function (o, j) { if (j !== i) { var dx = o[0] - s[0], dy = o[1] - s[1]; order.push([dx * dx + dy * dy, j]); } });
+      order.sort(function (a, b) { return a[0] - b[0]; });
+      var poly = rect;
+      for (var k = 0; k < order.length && poly.length >= 3; k++) {
+        var far = 0;
+        for (var v = 0; v < poly.length; v++) { var ex = poly[v][0] - s[0], ey = poly[v][1] - s[1]; far = Math.max(far, ex * ex + ey * ey); }
+        if (order[k][0] > 4 * far) { break; }       // weiter weg schneidet nichts mehr
+        var o = seeds[order[k][1]], nx = o[0] - s[0], ny = o[1] - s[1];
+        poly = zellenSchnitt(poly, nx, ny, (nx * (o[0] + s[0]) + ny * (o[1] + s[1])) / 2);
+      }
+      if (poly.length < 3) { return; }
+      var cx = 0, cy = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      poly.forEach(function (p) { cx += p[0]; cy += p[1]; x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+      out.push({ poly: poly, cx: cx / poly.length, cy: cy / poly.length, box: [x0, y0, x1, y1] });
+    });
+    return out;
+  }
+  function bruchMuster(w, h, ix, iy, ziel) {
+    var seeds = [], m = Math.min(w, h), R = Math.hypot(w, h), rnd = Math.random;
+    function add(x, y) { if (x > 1 && x < w - 1 && y > 1 && y < h - 1) { seeds.push([x, y]); } }
+    // ein Nest winziger Splitter direkt am Aufprall
+    for (var i = 0; i < Math.round(ziel * 0.14); i++) {
+      var a = rnd() * TAU, r = m * (0.008 + Math.pow(rnd(), 0.8) * 0.07);
+      add(ix + Math.cos(a) * r, iy + Math.sin(a) * r);
+    }
+    // Speichen, die nach außen laufen, und Ringe dazwischen – je weiter draußen, desto größer die Scherben
+    var sp = [], nSp = 9 + Math.floor(rnd() * 5);
+    for (var k = 0; k < nSp; k++) { sp.push(k / nSp * TAU + (rnd() - 0.5) * 0.45); }
+    var rr = m * 0.11, guard = 0;
+    while (rr < R && guard++ < 12) {
+      for (var j = 0; j < sp.length; j++) {
+        if (rnd() < 0.2) { continue; }
+        var a0 = sp[j], a1 = j + 1 < sp.length ? sp[j + 1] : sp[0] + TAU;
+        var am = a0 + (a1 - a0) * (0.35 + rnd() * 0.3), r2 = rr * (0.85 + rnd() * 0.3);
+        add(ix + Math.cos(am) * r2, iy + Math.sin(am) * r2);
+      }
+      rr *= 1.42 + rnd() * 0.35;
+    }
+    while (seeds.length < ziel * 0.75) { add(rnd() * w, rnd() * h); }
+    return bruchZellen(seeds, w, h);
+  }
+  function spiegelBruch(ix, iy, D) {
+    if (reduced || !W || !H) { return; }
+    // Das Bild auf den Scherben: alles, wie es gerade aussieht – der Weltraum (sein letztes
+    // Bild bleibt dafür stehen, Option „behalten“) und darüber die Karte. Die Scherben decken
+    // die neue Welt zu, bis sie wegfliegen: Erst durch das Loch sieht man sie.
+    var bild = document.createElement("canvas");
+    bild.width = Math.round(W); bild.height = Math.round(H);
+    var c = bild.getContext("2d");
+    var g = c.createRadialGradient(ix, iy, 0, ix, iy, Math.hypot(W, H) * 0.7);
+    g.addColorStop(0, "#2a1a5e"); g.addColorStop(1, "#070820");
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+    try { if (himmelAn && himmelEl) { c.drawImage(himmelEl, 0, 0, W, H); } } catch (e) { /* dann eben der Verlauf */ }
+    c.drawImage(canvas, 0, 0, W, H);
+    var zellen = bruchMuster(W, H, ix, iy, W < 700 ? 30 : 52);
+    var maxD = 1, rnd = Math.random;
+    zellen.forEach(function (z) { z.d = Math.hypot(z.cx - ix, z.cy - iy); maxD = Math.max(maxD, z.d); });
+    zellen.forEach(function (z) {
+      var dn = z.d / maxD, l = z.d || 1;
+      z.verz = 0.16 + dn * 0.2 + rnd() * 0.05;                 // innen zuerst: dort öffnet sich das Loch
+      z.ux = (z.cx - ix) / l + (rnd() - 0.5) * 0.5; z.uy = (z.cy - iy) / l + (rnd() - 0.5) * 0.5;
+      z.weit = Math.max(W, H) * (0.35 + rnd() * 0.5);
+      z.fall = H * (0.05 + rnd() * 0.12);
+      z.gross = 0.9 + rnd() * 2.2 - dn * 0.6;                  // sie fliegen auf einen zu
+      z.dreh = (rnd() - 0.5) * 3.2;
+      z.kipp = (1 + rnd() * 2.5) * (rnd() < 0.5 ? -1 : 1);
+      z.phase = rnd() * TAU;
+    });
+    // die Risse: alle Kanten zwischen den Zellen
+    var kanten = [], gesehen = {};
+    zellen.forEach(function (z) {
+      for (var i = 0; i < z.poly.length; i++) {
+        var a = z.poly[i], b = z.poly[(i + 1) % z.poly.length];
+        if ((a[0] < 2 && b[0] < 2) || (a[1] < 2 && b[1] < 2) || (a[0] > W - 2 && b[0] > W - 2) || (a[1] > H - 2 && b[1] > H - 2)) { continue; }
+        var key = [Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1])];
+        var k1 = key.join(","), k2 = [key[2], key[3], key[0], key[1]].join(",");
+        if (gesehen[k1] || gesehen[k2]) { continue; }
+        gesehen[k1] = true;
+        kanten.push({ a: a, b: b, d: Math.max(Math.hypot(a[0] - ix, a[1] - iy), Math.hypot(b[0] - ix, b[1] - iy)) });
+      }
+    });
+    bruch = { bild: bild, zellen: zellen, kanten: kanten, t: 0, dauer: 1.35, ix: ix, iy: iy, maxD: maxD,
+      farbe: D ? hsl(D.hue, 90, 80, 1) : "#c4b5fd" };
+    var K = window.MudeKlang;
+    if (K && K.bereit && K.bereit()) { K.klirr(1.1); }
+  }
+  function bruchPfad(poly) {
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (var i = 1; i < poly.length; i++) { ctx.lineTo(poly[i][0], poly[i][1]); }
+    ctx.closePath();
+  }
+  function bruchZeichnen(dt) {
+    var b = bruch;
+    if (!b) { return; }
+    b.t += dt / b.dauer;
+    if (b.t >= 1) { bruch = null; return; }
+    var t = b.t;
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    b.zellen.forEach(function (z) {
+      var p = clamp((t - z.verz) / (1 - z.verz), 0, 1), e = p * p;
+      var alpha = 1 - sstep(0.62, 1, p);
+      if (alpha <= 0.01) { return; }
+      var sc = 1 + e * z.gross, kipp = Math.cos(z.kipp * e * 1.6);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(z.cx + z.ux * e * z.weit, z.cy + z.uy * e * z.weit + e * e * z.fall);
+      ctx.rotate(z.dreh * e);
+      ctx.scale(sc * (0.22 + 0.78 * Math.abs(kipp)), sc);
+      ctx.translate(-z.cx, -z.cy);
+      bruchPfad(z.poly);
+      ctx.save();
+      ctx.clip();
+      ctx.drawImage(b.bild, 0, 0, W, H);
+      // jede Scherbe fängt beim Kippen kurz das Licht
+      var glanz = (p > 0 ? 0.07 : 0) + Math.pow(Math.max(0, Math.sin(z.kipp * e * 2 + z.phase)), 8) * 0.6 * Math.min(1, p * 5);
+      if (glanz > 0.01) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(196,214,255," + glanz.toFixed(3) + ")";
+        ctx.fillRect(z.box[0], z.box[1], z.box[2] - z.box[0], z.box[3] - z.box[1]);
+      }
+      ctx.restore();
+      if (p > 0) {
+        ctx.lineWidth = 2 / Math.max(0.5, sc);
+        ctx.strokeStyle = "rgba(226,236,255," + (0.7 * alpha).toFixed(3) + ")";
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+    // die Risse laufen in den ersten Augenblicken vom Aufprall nach außen
+    var rRiss = b.maxD * 1.08 * sstep(0, 0.2, t), aRiss = 1 - sstep(0.26, 0.46, t);
+    if (aRiss > 0.01) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      [[7, "rgba(150,190,255,0.22)"], [2.6, b.farbe], [1.1, "rgba(255,255,255,0.95)"]].forEach(function (st) {
+        ctx.lineWidth = st[0];
+        ctx.strokeStyle = st[1];
+        ctx.globalAlpha = aRiss * (st[0] === 2.6 ? 0.45 : 1);
+        ctx.beginPath();
+        b.kanten.forEach(function (k) { if (k.d < rRiss) { ctx.moveTo(k.a[0], k.a[1]); ctx.lineTo(k.b[0], k.b[1]); } });
+        ctx.stroke();
+      });
+    }
+    // Lichtblitz am Aufprall
+    var bl = Math.sin(Math.PI * clamp(t / 0.3, 0, 1));
+    if (bl > 0.01) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = bl * 0.9;
+      var rg = Math.min(W, H) * (0.08 + t * 0.6);
+      var gl2 = ctx.createRadialGradient(b.ix, b.iy, 0, b.ix, b.iy, rg);
+      gl2.addColorStop(0, "rgba(255,255,255,0.95)");
+      gl2.addColorStop(0.3, "rgba(200,190,255,0.45)");
+      gl2.addColorStop(1, "rgba(120,90,255,0)");
+      ctx.fillStyle = gl2;
+      ctx.fillRect(b.ix - rg, b.iy - rg, rg * 2, rg * 2);
+    }
+    ctx.restore();
+  }
+
+  /* ================================================================ HIMMEL
+     Hinter der Karte liegt ein echter Weltraum (js/mv-kosmos.shader.js, gebaut mit dem
+     Skill weltraum-shader aus tools/shader/multiversum/mv-kosmos.glsl): bunte Nebel in
+     Blau, Violett, Magenta und Rosa wie im Bild, das die Inhaber geschickt haben. Beim
+     Verschieben dreht er sich ein wenig mit (er liegt sehr weit weg), beim Zoomen rückt
+     er etwas näher, und jede Schublade hat ihren eigenen Himmel (andere Wolken, die Farben
+     etwas zu ihrer Farbe hin gedreht). Ohne WebGL bleibt der dunkle Hintergrund mit Sternen. */
+  var himmelEl = $("mv-himmel"), himmelAn = false;
+  function farbeDrehen(c, grad) {
+    // dieselbe Drehung wie CSS hue-rotate (um die Grauachse, Helligkeit bleibt)
+    var a = grad * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    var m = [0.213 + co * 0.787 - si * 0.213, 0.715 - co * 0.715 - si * 0.715, 0.072 - co * 0.072 + si * 0.928,
+      0.213 - co * 0.213 + si * 0.143, 0.715 + co * 0.285 + si * 0.14, 0.072 - co * 0.072 - si * 0.283,
+      0.213 - co * 0.213 - si * 0.787, 0.715 - co * 0.715 + si * 0.715, 0.072 + co * 0.928 + si * 0.072];
+    return [clamp(m[0] * c[0] + m[1] * c[1] + m[2] * c[2], 0, 1), clamp(m[3] * c[0] + m[4] * c[1] + m[5] * c[2], 0, 1),
+      clamp(m[6] * c[0] + m[7] * c[1] + m[8] * c[2], 0, 1)];
+  }
+  (function () {
+    var WS = window.WeltraumShader;
+    if (!himmelEl || !WS || !WS.webgl || !WS.quellen || !WS.quellen["mv-kosmos"]) { return; }
+    var GRUND = (WS.vorgaben["mv-kosmos"] || {}).uniforms || {};
+    var FARBEN = ["uNebA", "uNebB", "uNebC", "uNebD"];
+    // Wolken-Lagen, bei denen in Blickrichtung viel Nebel steht (in der Vorschau des Skills
+    // ausgesucht – bei manchen anderen bliebe der Himmel fast leer)
+    var GUTE_SAAT = [6, 43, 36, 10, 25, 31, 28, 5, 8, 21, 51, 26, 14, 34, 15, 27, 4, 35, 48, 30];
+    var ist = { saat: GRUND.uSaat || 7, ton: 0, blende: 1 };
+    WS.webgl(himmelEl, {
+      name: "mv-kosmos",
+      maxKante: 1100,
+      behalten: true,
+      bild: function (h, z) {
+        var D = openD;
+        var zielSaat = D ? GUTE_SAAT[Art.hash(D.obj.seed || 1, 77) % GUTE_SAAT.length] : (GRUND.uSaat || 7);
+        var zielTon = D ? clamp((((D.hue - 228) % 360) + 540) % 360 - 180, -180, 180) * 0.35 : 0;
+        // andere Wolken: kurz abblenden, umschalten, wieder aufblenden (beim Spiegelbruch sofort – die Scherben verdecken es)
+        if (zielSaat !== ist.saat) {
+          ist.blende = Math.max(0, ist.blende - z.dt * 4);
+          if (ist.blende <= 0 || bruch) { ist.saat = zielSaat; }
+        } else { ist.blende = Math.min(1, ist.blende + z.dt * 2.2); }
+        ist.ton += (zielTon - ist.ton) * Math.min(1, z.dt * 2.5);
+        h.setze("uSaat", ist.saat);
+        FARBEN.forEach(function (n) { if (GRUND[n]) { h.setze(n, farbeDrehen(GRUND[n], ist.ton)); } });
+        h.setze("uExposure", (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
+        var az = 0.4 + clamp(cam.x * 0.000025, -4, 4), ho = 0.12 - clamp(cam.y * 0.00002, -0.55, 0.55);
+        var br = 1.35 * (1 + 0.1 * clamp(Math.log(cam.z / 0.05), -2, 4.5));
+        h.kamera(WS.kamera(1, ho, az, 0), br);
+      },
+      wennBereit: function () { himmelAn = true; document.body.classList.add("mv-himmel-an"); },
+      wennAus: function () {
+        himmelAn = false;
+        document.body.classList.remove("mv-himmel-an");
+        himmelEl.style.display = "none";
+      }
+    });
+  })();
 
   /* ========================================================== ENTDECKUNGEN */
   var STORE = "mvd-multiversum-v1";
@@ -3125,10 +3437,11 @@
         if (isHover || (o.kat === "haupt" && R > 2.2)) { label(o.name, x, y + 16, 12, hsl(o.khue, 95, 82, 1)); }
         return;
       }
-      if (uni) { glow(x, y, R * 2.7, hueRgb(o.khue, 90, 62), 0.4); }
+      if (uni && o.erde) { glow(x, y, R * 1.9, "96,165,250", 0.3); }          // die Erde: blaue Lufthülle
+      else if (uni) { glow(x, y, R * 2.7, hueRgb(o.khue, 90, 62), 0.4); }
       else { glow(x, y, R * 2, hueRgb(o.hue, 85, 60), o.special || o.real ? 0.45 : 0.22); }
       drawPlanetBody(o, x, y, R);
-      if (uni && R > 7) {
+      if (uni && R > 7 && !o.erde) {
         ctx.strokeStyle = hsl(o.khue, 95, 74, 0.6);
         ctx.lineWidth = Math.max(1, R * 0.028);
         ctx.beginPath(); ctx.arc(x, y, R * 1.17, 0, TAU); ctx.stroke();
@@ -4243,17 +4556,14 @@
     placeBodies(D);
     var z = cam.z, p = toScreen(D.x, D.y);
     var Rg = D.G * z;
-    // die Hülle: hier endet dieses Universum
+    // die Hülle: hier endet dieses Universum – nur ein weicher Schimmer, keine harte Grenze
     ctx.globalAlpha = a;
-    var hg = ctx.createRadialGradient(p[0], p[1], Rg * 0.7, p[0], p[1], Rg * 1.04);
+    var hg = ctx.createRadialGradient(p[0], p[1], Rg * 0.8, p[0], p[1], Rg * 1.06);
     hg.addColorStop(0, hsl(D.hue, 70, 45, 0));
-    hg.addColorStop(0.92, hsl(D.hue, 80, 55, 0.1));
+    hg.addColorStop(0.9, hsl(D.hue, 80, 60, 0.07));
     hg.addColorStop(1, hsl(D.hue, 80, 55, 0));
     ctx.fillStyle = hg;
-    ctx.beginPath(); ctx.arc(p[0], p[1], Rg * 1.04, 0, TAU); ctx.fill();
-    ctx.strokeStyle = hsl(D.hue, 90, 75, 0.35);
-    ctx.lineWidth = Math.max(1, 2.2 * Math.min(1, z * 4));
-    ctx.beginPath(); ctx.arc(p[0], p[1], Rg, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p[0], p[1], Rg * 1.06, 0, TAU); ctx.fill();
     // Bahnen
     ctx.lineWidth = Math.max(0.8, z * 1.6);
     D.rings.forEach(function (r) {
@@ -4267,13 +4577,12 @@
       ctx.strokeStyle = "rgba(186,230,253,0.12)";
       ctx.beginPath(); ctx.ellipse(c[0], c[1], o.orb.r * z, o.orb.r * z * SQ, 0, 0, TAU); ctx.stroke();
     });
-    if (D.kind === "uni" || D.kind === "eigen") {
+    // die Bahn der belegten Sonderorte (nur, wenn es hier welche gibt)
+    if ((D.kind === "uni" || D.kind === "eigen") && D.bodies.some(function (o) { return o.sonder && !o.leer && passes(o); })) {
       ctx.save();
       ctx.setLineDash([4, 9]);
-      ctx.strokeStyle = "rgba(253,230,138,0.22)";
+      ctx.strokeStyle = "rgba(253,230,138,0.16)";
       ctx.beginPath(); ctx.ellipse(p[0], p[1], D.G * 0.95 * z, D.G * 0.95 * z * SQ, 0, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = "rgba(196,181,253,0.18)";
-      ctx.beginPath(); ctx.ellipse(p[0], p[1], D.G * 1.07 * z, D.G * 1.07 * z * SQ, 0, 0, TAU); ctx.stroke();
       ctx.restore();
     }
     ctx.globalAlpha = 1;
@@ -4283,7 +4592,7 @@
       ship.y = core.y + Math.sin(sa2) * core.r * 2.2;
       ship.dir = sa2 + Math.PI / 2;
     }
-    D.bodies.forEach(function (o) { drawObj(o, a, dt); });
+    D.bodies.forEach(function (o) { if (!o.nurListe) { drawObj(o, a, dt); } });
   }
 
   // Schilder der Himmelskörper in der offenen Schublade
@@ -4302,6 +4611,7 @@
       var fs1 = clamp(e.R * 0.42, 11, 20), fs2 = clamp(fs1 * 0.75, 10, 15);
       if (o.erde || o === core) {
         l1 = "Erde"; c1 = o === core ? "#fca5a5" : "#bae6fd";
+        l2 = o === core ? "MUDE-Welt · Erde-31081939" : (D ? D.line1 + " · " + D.line2 : "");
         fs1 = clamp(e.R * 0.5, 13, 26);
       } else if (o.type === "stern") { l1 = "Sonne"; c1 = "#fde68a"; fs1 = clamp(e.R * 0.4, 13, 24); }
       else if (o.sonder) { l2 = o.leer ? "nicht belegt" : "belegt"; c1 = o.leer ? "#9fb0d6" : "#fde68a"; }
@@ -4353,8 +4663,8 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    if (gl) {
-      ctx.clearRect(0, 0, W, H);
+    if (gl || himmelAn) {
+      ctx.clearRect(0, 0, W, H);       // darunter liegt der Weltraum (WebGL)
     } else {
       ctx.fillStyle = "#03040b";
       ctx.fillRect(0, 0, W, H);
@@ -4409,6 +4719,7 @@
 
     if (!openD) { drawOriginArrow(); }
     drawHoverTag();
+    bruchZeichnen(dt);
   }
 
   /* ================================================================= SUCHE
@@ -5029,20 +5340,20 @@
     if (D.besonders.length) { h += '<p class="mv-fein__head">' + D.besonders.length + " Dinge sind hier besonders</p>"; }
     INNEN.forEach(function (g) {
       if (g.id === "sonderorte" && !(D.kind === "uni" || D.kind === "eigen")) { return; }
-      h += '<p class="mv-fein__head">' + esc(g.name) + '</p><div class="mv-chips">' + g.subs.map(function (sb) {
-        var n = D.bodies.filter(function (o) { return o.ik === sb[0]; }).length;
-        var extra = sb[0].indexOf("sonder-") === 0 ? (D.bodies.some(function (o) { return o.ik === sb[0] && !o.leer; }) ? " ✓" : " · nicht belegt") : (n ? " (" + n + ")" : "");
-        if (!n && sb[0].indexOf("sonder-") !== 0) { return ""; }
-        return '<button class="mv-chip" type="button" data-innen-sub="' + sb[0] + '" aria-pressed="' + (f[sb[0]] !== false ? "true" : "false") + '">' + esc(sb[1] + extra) + "</button>";
-      }).join("") + "</div>";
+      var chips = g.subs.map(function (sb) {
+        // nur, was hier wirklich im All liegt (nicht belegte Sonderorte stehen nur in der Liste links)
+        var n = D.bodies.filter(function (o) { return o.ik === sb[0] && !o.nurListe; }).length;
+        if (!n) { return ""; }
+        return '<button class="mv-chip" type="button" data-innen-sub="' + sb[0] + '" aria-pressed="' + (f[sb[0]] !== false ? "true" : "false") + '">' +
+          esc(sb[1] + (sb[0].indexOf("sonder-") === 0 ? " ✓" : " (" + n + ")")) + "</button>";
+      }).join("");
+      if (chips) { h += '<p class="mv-fein__head">' + esc(g.name) + '</p><div class="mv-chips">' + chips + "</div>"; }
     });
     var vw = verwandte(D);
     if (vw.length) {
-      h += '<p class="mv-fein__head">Verwandte Erden <small>Tore am Rand – ein-/ausblenden oder direkt hinspringen</small></p>';
+      h += '<p class="mv-fein__head">Verwandte Erden <small>direkt hinspringen</small></p>';
       vw.forEach(function (g) {
-        var k = "verwandt-" + g.key;
-        h += '<div class="mv-fein__g"><button class="mv-chip mv-fein__chip" type="button" data-innen-sub="' + k + '" aria-pressed="' + (f[k] !== false ? "true" : "false") + '">' +
-          esc(g.name) + " (" + g.list.length + ")</button></div>";
+        h += '<p class="mv-fein__head"><small>' + esc(g.name) + " (" + g.list.length + ")</small></p>";
         h += '<div class="mv-chips mv-fein__subs">' + g.list.map(function (D2) {
           return '<button class="mv-quick" type="button" data-go-erde="' + esc(D2.obj.id) + '" title="' + esc(D2.line2) + '">→ ' + esc(D2.line1) + "</button>";
         }).join("") + "</div>";
@@ -5088,11 +5399,7 @@
 
   // Spiegel-Gang: direkt in eine Schublade (nach dem Zerbrechen des Splitters)
   function enterDrawer(D) {
-    fly = null;
-    vel.x = vel.y = 0;
-    cam.z = zOpen(D) * 1.02;
-    var c = drawerCam(D, cam.z);
-    cam.x = c[0]; cam.y = c[1];
+    zeigeSchublade(D);
     updateFocus();
     if (flashEl && !reduced) {
       flashEl.style.transition = "none";
@@ -5467,8 +5774,10 @@
 
   var last = performance.now();
   var echtesBild = false;   // true = vom Browser angestoßen (nicht beim Vorspulen zum Prüfen)
+  var angehalten = false;   // zum Prüfen: MUDE_MV.halt(true) friert das Bild ein, MUDE_MV.vor(sek) spult weiter
   function frame(now) {
     window.requestAnimationFrame(frame);
+    if (angehalten) { last = now; return; }
     echtesBild = true;
     tick(now);
     echtesBild = false;
@@ -5523,7 +5832,7 @@
     if (warpFx > 0) { warpFx = Math.max(0, warpFx - dt * 1.6); }
     if (corePulse > 0) { corePulse = Math.max(0, corePulse - dt * 0.5); }
 
-    if (!gangAn()) { updateFocus(); }
+    if (!gangAn()) { erdeMitlaufen(); updateFocus(); }
     draw(dt);
     updateHud();
     if (GL && GL.aktiv && GL.zeichne) {
@@ -5557,7 +5866,12 @@
     zoom: function (px, py, f) { zoomAt(px, py, f); },
     alle: function () { return countable; },
     filter: function (s) { filterAll(); filterFromString(s); applyFilter(); },
-    sichtbar: function () { return visibleObjs; }
+    sichtbar: function () { return visibleObjs; },
+    halt: function (an) { angehalten = !!an; return angehalten; },
+    // zum Prüfen: offene Schublade, laufender Spiegelbruch (0…1), Zoom, Flug, Himmel
+    zustand: function () {
+      return { offen: openD ? openD.id : null, bruch: bruch ? +bruch.t.toFixed(3) : null, zoom: +cam.z.toFixed(3), flug: !!fly, himmel: himmelAn };
+    }
   };
   window.MUDE_MV = API;
   // Bis der neue Spiegel-Gang fertig ist (Block 6), zeigt die Spiegelwand-Seite die neue Karte.
@@ -5626,7 +5940,7 @@
     var DH = drawerByKey(decodeURIComponent(hashErde[1]));
     if (DH) {
       showAnyway(DH, DH.obj);
-      cam.z = zOpen(DH) * 1.02; var dh = drawerCam(DH, cam.z); cam.x = dh[0]; cam.y = dh[1];
+      zeigeSchublade(DH);
       if (GL && GL.gang && GL.aktiv) { GL.setzeSchublade(DH); updateFocus(); }
     }
   } else if (hash && hash.indexOf("=") < 0) {
