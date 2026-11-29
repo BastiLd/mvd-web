@@ -93,3 +93,9 @@
 @media (max-width: 640px) {
   .mv-ohne-gl .mv-ersatz { bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
 }
+
+/* ---- Spiegel-Gang (Multiversum 2.0): Ist ein Splitter zerbrochen, liegt die
+   Schublade davor – der Gang blendet aus und rechnet in der Zeit nicht mit. ---- */
+.mv__gl { transition: opacity 0.45s ease; }
+.mv-gang-zu .mv__gl { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .mv__gl { transition: none; } }

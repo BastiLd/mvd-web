@@ -79,17 +79,18 @@
   </nav>
   <!-- V3:KOPF:END -->
 
-  <!-- Die Spiegelwand. Zwei Zeichenflächen liegen übereinander:
-       unten zeichnet js/multiversum-spiegel.js mit WebGL die Wand, die Splitter
-       und die Schlucht; darüber malt js/multiversum.js die Beschriftungen und
-       alles, was hinter einer zerbrochenen Facette zum Vorschein kommt.
+  <!-- Der Spiegel-Gang. Zwei Zeichenflächen liegen übereinander:
+       unten zeichnet js/multiversum-spiegel.js mit WebGL den Gang mit den
+       Splittern (jeder Splitter ist ein Universum); darüber malt
+       js/multiversum.js die Beschriftungen – und, sobald ein Splitter
+       zerbrochen ist, die Schublade dahinter.
        Inhalt, Suche, Filter und Entdeckungen sind dieselben wie auf der Karte
        (multiversum.html). Ohne WebGL zeigt diese Seite ruhig die Karte. -->
   <main class="mv" id="mv">
     <h1 class="sr-only">Das MUDE-Multiversum – die Spiegelwand</h1>
     <canvas class="mv__gl" id="mv-gl" aria-hidden="true"></canvas>
     <canvas class="mv__canvas" id="mv-canvas" tabindex="0"
-            aria-label="Spiegelwand des MUDE-Multiversums. Mit den Pfeiltasten bewegen, Plus und Minus zoomen, Enter öffnet, was in der Mitte liegt. Beim tiefen Hineinzoomen zerbricht die Wand."></canvas>
+            aria-label="Spiegel-Gang des MUDE-Multiversums. Pfeil links und rechts schaut sich um, Pfeil hoch und runter geht vor und zurück. Jeder Splitter ist ein Universum."></canvas>
 
     <noscript>
       <p class="mv-noscript">
@@ -148,8 +149,8 @@
     </div>
 
     <p class="mv-help" id="mv-help">
-      <span class="mv-help__desk">Ziehen zum Erkunden · Mausrad zoomt – tief hinein, und die Wand zerbricht · Klick auf eine Facette · oben suchen und filtern</span>
-      <span class="mv-help__touch">Wischen zum Erkunden · zwei Finger zoomen – tief hinein, und die Wand zerbricht · Facette antippen</span>
+      <span class="mv-help__desk">Ziehen: umschauen · Mausrad: vor und zurück · Klick auf einen Splitter: Sprung hinein · oben suchen und filtern</span>
+      <span class="mv-help__touch">Wischen zur Seite: umschauen · hoch und runter: gehen · Splitter antippen: Sprung hinein</span>
     </p>
 
     <!-- Nur ohne WebGL sichtbar (dann zeigt die Seite die Karte) -->
@@ -177,8 +178,6 @@
   <script defer src="js/multiversum-daten.js"></script>
   <script defer src="https://unpkg.com/three@0.160.0/build/three.min.js"
           onerror="document.documentElement.classList.add('no-three')"></script>
-  <script defer src="js/kristall.shader.js"></script>
-  <script defer src="js/three-huelle.js"></script>
   <script defer src="js/mude-klang.js"></script>
   <script defer src="js/multiversum-spiegel.js"></script>
   <script defer src="js/multiversum.js"></script>

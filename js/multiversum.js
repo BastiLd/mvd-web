@@ -1280,7 +1280,7 @@
   // Wie nah muss man heran, damit dieses Ding gut zu sehen ist?
   function viewZoom(o) {
     var z = clamp(105 / Math.max(8, o.r), 0.75, 3.4);
-    if (GL && GL.aktiv) { z = Math.max(z, GL.zoomFuer(o)); }
+    if (GL && GL.aktiv && GL.zoomFuer) { z = Math.max(z, GL.zoomFuer(o)); }
     return clamp(z, MIN_Z, MAX_Z);
   }
 
@@ -1295,6 +1295,17 @@
     if (!whole) { o = bodyFor(o); }
     var D = whole ? o.drawer : o.inD || null;
     showAnyway(D, o);
+    // Spiegel-Gang: Hypersprung zum Splitter, er zerbricht – dahinter die Schublade
+    if (GL && GL.gang && GL.aktiv && D && (GL.modus() !== "schublade" || D !== openD)) {
+      closePanel();
+      var ziel = o;
+      if (GL.modus() === "schublade") { openD = null; renderDrawerCard(); }
+      GL.springe(D, function () {
+        enterDrawer(D);
+        if (!whole) { window.setTimeout(function () { travelTo(ziel, z, quiet); }, 250); }
+      });
+      return;
+    }
     var zz, tx = o.x, ty = o.y;
     if (whole) { zz = zOpen(D) * 1.02; var dc = drawerCam(D, zz); tx = dc[0]; ty = dc[1]; quiet = true; }
     else if (D) { zz = clamp(Math.max(z || 0, 64 / Math.max(6, o.r)), zOpen(D) * 1.25, 3.2); }
@@ -2197,6 +2208,10 @@
 
   function goHome() {
     closePanel();
+    if (GL && GL.gang && GL.aktiv) {
+      if (openD) { closeDrawer(); } else { GL.zumAnfang(); }
+      return;
+    }
     var f = fitVisible();
     if (Math.hypot(cam.x - f.x, cam.y - f.y) > Math.max(400000, RB * 3)) { warpTo(f.x, f.y, f.z); return; }
     flyTo(f.x, f.y, f.z, 1.4);
@@ -2237,6 +2252,7 @@
     var list = drawers.filter(function (D) { return D !== openD && passes(D.obj); });
     if (!list.length) { toast("Kein Ziel – der Filter blendet alles aus."); return; }
     var D = list[Math.floor(Math.random() * list.length)];
+    if (GL && GL.gang && GL.aktiv) { toast("Zufallssprung · " + D.line1); travelTo(D.obj); return; }
     var dj = drawerCam(D, zOpen(D) * 1.02);
     warpTo(dj[0], dj[1], zOpen(D) * 1.02);
     toast("Zufallssprung · " + D.line1 + " · " + fmt(Math.hypot(D.x, D.y) / 10) + " Lj von MUDE");
@@ -2251,6 +2267,7 @@
       else if (id === "mv-next") { step(1); }
       else if (id === "mv-home") { goHome(); }
       else if (id === "mv-jump") { randomJump(); }
+      else if (gangAn()) { GL.fahren(id === "mv-zoom-in" ? 14 : -14); }
       else if (id === "mv-zoom-in") { zoomAt(W / 2, H / 2, 1.6); }
       else { zoomAt(W / 2, H / 2, 1 / 1.6); }
     });
@@ -3870,9 +3887,40 @@
     });
   }
 
+  // Spiegel-Gang: Die WebGL-Schicht zeichnet den Gang, hier kommen nur die Schilder dazu
+  function gangAn() { return !!(GL && GL.gang && GL.aktiv && GL.modus() !== "schublade"); }
+  function drawGang() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+    labelBoxes.length = 0;
+    visibleObjs.length = 0;
+    visibleGals.length = 0;
+    var S = GL.schilder();
+    S.splitter.forEach(function (e) {
+      var D = e.D, isH = hover === D.obj;
+      if (e.px < 9 && !isH) { return; }
+      var fs1 = clamp(e.px * 0.2, 11, 26), fs2 = clamp(fs1 * 0.7, 10, 17);
+      var c1 = D.kind === "mude" ? "#fca5a5" : hsl(D.hue, 95, 84, 1);
+      var l2 = e.px > 46 || isH ? D.line2 : "";
+      // am Bildrand nicht abschneiden
+      var halb = Math.max(textW(D.line1, fs1), l2 ? textW(l2, fs2, "Barlow, sans-serif", 600) : 0) / 2 + fs1;
+      twoLines(D.line1, l2, clamp(e.x, halb + 6, W - halb - 6), e.y + fs1 * 0.9, fs1, fs2, c1, "#fff", e.a, isH);
+    });
+    S.tore.forEach(function (t) {
+      var fs = clamp(t.px * 0.3, 12, 30);
+      if (t.a < 0.05) { return; }
+      ctx.globalAlpha = t.a;
+      label(t.name, t.x, t.y, fs, hsl(t.hue, 90, 80, 1), null, null, true);
+      ctx.globalAlpha = 1;
+    });
+    drawHoverTag();
+  }
+
   function draw(dt) {
     frameNo++;
-    var gl = GL && GL.aktiv ? GL : null;
+    if (gangAn()) { drawGang(); return; }
+    var gl = GL && GL.aktiv && GL.sehen ? GL : null;
     gl0 = gl;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
@@ -4267,6 +4315,8 @@
 
   function applyFilter() {
     filterVersion++;
+    forcedReal = null;
+    if (GL && GL.gang && GL.aktiv) { GL.filter(); }
     filterMore = false;
     saveFilter();
     refreshFilterUi();
@@ -4303,7 +4353,9 @@
      ihrem Namen, dem Weg zurück zur Übersicht und allem, was darin liegt. */
   var drawerEl = $("mv-drawer");
 
-  function drawerChanged() {
+  function drawerChanged(vorher) {
+    // Spiegel-Gang: Schublade zu (hinausgezoomt oder „← Übersicht“) → zurück in den Gang
+    if (GL && GL.gang && GL.aktiv && !openD && GL.modus() === "schublade") { GL.zurueck(vorher || null); }
     writeHash();
     if (openD) { discover(openD.obj); }
     if (openObj && openObj.inD && openObj.inD !== openD) { closePanel(); }
@@ -4370,7 +4422,7 @@
     h += '<p class="mv-drawer__sub">' + esc(D.line2) + "</p>";
     var u = D.obj.real;
     if (u && u.unlogisch) { h += '<p class="mv-badges">' + badge("unlogisch", "unlogisch", u.unlogisch) + "</p>"; }
-    h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">← Übersicht</button>' +
+    h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
       '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
       (D.kind === "creator" || D.kind === "community" ? "Über diese Schublade" : "Alles über diese Welt") + "</button></p>";
     // am Handy steckt auch die Tabelle im Aufklapp-Bereich – so bleibt die Schublade selbst zu sehen
@@ -4406,9 +4458,34 @@
     document.body.classList.add("mv-schublade-offen");
   }
 
+  // Spiegel-Gang: direkt in eine Schublade (nach dem Zerbrechen des Splitters)
+  function enterDrawer(D) {
+    fly = null;
+    vel.x = vel.y = 0;
+    cam.z = zOpen(D) * 1.02;
+    var c = drawerCam(D, cam.z);
+    cam.x = c[0]; cam.y = c[1];
+    updateFocus();
+    if (flashEl && !reduced) {
+      flashEl.style.transition = "none";
+      flashEl.style.opacity = "0.85";
+      void flashEl.offsetWidth;
+      flashEl.style.transition = "opacity 0.8s ease";
+      flashEl.style.opacity = "0";
+    }
+  }
+
   // Schublade schließen: hinauszoomen, bis die Nachbarn wieder zu sehen sind
+  // (im Spiegel-Gang: zurück in den Gang)
   function closeDrawer() {
     if (!openD) { return; }
+    if (GL && GL.gang && GL.aktiv) {
+      var Dz = openD;
+      closePanel();
+      openD = null; focus = null; openness = 0;
+      drawerChanged(Dz);
+      return;
+    }
     var D = openD;
     closePanel();
     flyTo(D.x, D.y + D.G * 0.4, Math.max(MIN_Z, zOpen(D) * 0.22), 1.1);
@@ -4442,6 +4519,7 @@
   var lastTap = { t: 0, x: 0, y: 0 };
 
   function pickAt(px, py) {
+    if (gangAn()) { var Dg = GL.pick(px, py); return Dg ? Dg.obj : null; }
     var best = null, bestD = Infinity;
     for (var i = 0; i < visibleObjs.length; i++) {
       var o = visibleObjs[i];
@@ -4484,7 +4562,7 @@
     // eine Galaxie der Übersicht: hineinfliegen, die Schublade geht auf
     if (o.drawer && o.drawer.obj === o) { travelTo(o); return; }
     // Spiegelwand: Eine geschlossene Facette wird angeflogen – dabei zerspringt sie und gibt die Welt frei
-    if (GL && GL.aktiv && o.type !== "galaxy" && GL.zu(o)) { travelTo(o); return; }
+    if (GL && GL.aktiv && GL.zu && o.type !== "galaxy" && GL.zu(o)) { travelTo(o); return; }
     openPanel(o);
   }
 
@@ -4522,7 +4600,11 @@
       return;
     }
     pointers.set(e.pointerId, { x: xy[0], y: xy[1] });
-    if (pinch && pointers.size >= 2) {
+    if (pinch && pointers.size >= 2 && gangAn()) {
+      var gp = Array.from(pointers.values()), gd = Math.hypot(gp[0].x - gp[1].x, gp[0].y - gp[1].y);
+      GL.fahren((gd - pinch.d) * 0.12);
+      pinch.d = gd;
+    } else if (pinch && pointers.size >= 2) {
       var pts = Array.from(pointers.values());
       var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
@@ -4532,6 +4614,12 @@
       pinch.d = d;
       pinch.mx = mx;
       pinch.my = my;
+    } else if (drag && gangAn()) {
+      var gdx = xy[0] - drag.x, gdy = xy[1] - drag.y;
+      GL.ziehen(gdx, gdy, e.pointerType !== "mouse");
+      drag.moved += Math.abs(gdx) + Math.abs(gdy);
+      drag.x = xy[0]; drag.y = xy[1]; drag.lt = performance.now();
+      if (drag.moved > 6) { canvas.classList.add("is-dragging"); }
     } else if (drag) {
       var dx = xy[0] - drag.x, dy = xy[1] - drag.y;
       var now = performance.now(), dtm = Math.max(1, now - drag.lt) / 1000;
@@ -4562,6 +4650,11 @@
     if (!drag) { return; }
     var now = performance.now();
     var quick = now - drag.t < 450;
+    if (gangAn()) {
+      if (drag.moved < 8 && quick && e.type === "pointerup") { activate(pickAt(drag.sx, drag.sy)); }
+      drag = null;
+      return;
+    }
     if (drag.moved < 8 && quick && e.type === "pointerup") {
       if (now - lastTap.t < 320 && Math.hypot(drag.sx - lastTap.x, drag.sy - lastTap.y) < 30) {
         // Doppeltipp/-klick: an dieser Stelle hineinzoomen
@@ -4589,6 +4682,7 @@
     fly = null;
     var xy = localXY(e);
     var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (gangAn()) { GL.fahren(clamp(dy, -300, 300) * 0.06); return; }
     zoomAt(xy[0], xy[1], Math.exp(-clamp(dy, -300, 300) * 0.0018));
   }, { passive: false });
 
@@ -4637,6 +4731,8 @@
     if (inPanel) { return; } // im Fenster scrollen die Pfeiltasten den Text
     if (e.key.length === 1 || e.key.indexOf("Arrow") === 0) { secretKeys(e.key); }
     if (MOVE_KEYS[e.key]) { keys[e.key.toLowerCase()] = MOVE_KEYS[e.key]; fly = null; hideHelp(); e.preventDefault(); }
+    else if ((e.key === "+" || e.key === "=") && gangAn()) { GL.fahren(10); }
+    else if ((e.key === "-" || e.key === "_") && gangAn()) { GL.fahren(-10); }
     else if (e.key === "+" || e.key === "=") { zoomAt(W / 2, H / 2, 1.35); }
     else if (e.key === "-" || e.key === "_") { zoomAt(W / 2, H / 2, 1 / 1.35); }
     else if (e.key === "0") { goHome(); }
@@ -4664,7 +4760,9 @@
   function updateHud() {
     var z = cam.z;
     var txt;
-    if (fly && fly.ziel) {
+    if (gangAn()) {
+      txt = GL.modus() === "gang" ? "Spiegel-Gang · " + GL.abschnitt() : "Hypersprung …";
+    } else if (fly && fly.ziel) {
       // unterwegs: die Entfernung zum Ziel läuft live herunter
       var rest = Math.hypot(fly.tx - cam.x, fly.ty - cam.y) / 10;
       txt = rest < 1 ? "Angekommen: " + typeLabel(fly.ziel) : "noch " + fmt(rest) + " Lj bis " + typeLabel(fly.ziel);
@@ -4684,7 +4782,7 @@
     }
     if (posEl && txt !== lastPosText) { posEl.textContent = txt; lastPosText = txt; }
 
-    var lvl = openD ? (z < zOpen(openD) * 2.5 ? "Universum" : "Details") : (Math.hypot(cam.x, cam.y) < RB ? "Übersicht" :
+    var lvl = gangAn() ? "Gang" : openD ? (z < zOpen(openD) * 2.5 ? "Universum" : "Details") : (Math.hypot(cam.x, cam.y) < RB ? "Übersicht" :
       (z < 0.07 ? "Galaxien" : (z < 0.28 ? "Sterne" : (z < 2 ? "Welten" : "Details"))));
     var ly = 120 / z / 10;
     var sc = lvl + " · 120 px ≈ " + (ly >= 1000 ? fmt(ly / 1000) + " Tsd." : fmt(ly)) + " Lj";
@@ -4709,7 +4807,7 @@
     focus = best;
     openness = focus ? sstep(0.35, 0.8, cam.z / zOpen(focus)) : 0;
     var now = openness > 0.5 ? focus : null;
-    if (now !== openD) { openD = now; drawerChanged(); }
+    if (now !== openD) { var vorher = openD; openD = now; drawerChanged(vorher); }
     if (openD && !fly) {
       var lim = openD.G * 0.92, dx = cam.x - openD.x, dy = cam.y - openD.y, dd = Math.hypot(dx, dy);
       if (dd > lim) { cam.x = openD.x + dx / dd * lim; cam.y = openD.y + dy / dd * lim; vel.x *= 0.5; vel.y *= 0.5; }
@@ -4736,6 +4834,7 @@
 
     var kx = 0, ky = 0;
     Object.keys(keys).forEach(function (k) { kx += keys[k][0]; ky += keys[k][1]; });
+    if (gangAn()) { GL.steuern(kx, ky, dt); kx = ky = 0; vel.x = vel.y = 0; }
     if (kx || ky) {
       var speed = 900 / cam.z;
       vel.x = lerp(vel.x, kx * speed, 1 - Math.exp(-dt * 6));
@@ -4768,10 +4867,10 @@
     if (warpFx > 0) { warpFx = Math.max(0, warpFx - dt * 1.6); }
     if (corePulse > 0) { corePulse = Math.max(0, corePulse - dt * 0.5); }
 
-    updateFocus();
+    if (!gangAn()) { updateFocus(); }
     draw(dt);
     updateHud();
-    if (GL && GL.aktiv) {
+    if (GL && GL.aktiv && GL.zeichne) {
       GL.zeichne({ zeit: time, dt: raw, echt: echtesBild, x: cam.x, y: cam.y, z: cam.z, W: W, H: H, flug: !!fly,
         zx: zoomFocus[0], zy: zoomFocus[1], hover: hover, offen: openObj });
     }
@@ -4792,7 +4891,7 @@
   var API = {
     canvas: canvas, cam: cam, KAT: KAT, core: core, reduced: reduced,
     toast: toast, fmt: fmt, hueRgb: hueRgb, clamp: clamp, lerp: lerp, sstep: sstep,
-    passes: passes, rng: Art.rng, hash: Art.hash,
+    passes: passes, rng: Art.rng, hash: Art.hash, drawers: drawers, districts: districts,
     filterAktiv: function () { return !filterIsDefault(); },
     zoomGrenzen: [MIN_Z, MAX_Z],
     // zum Ausprobieren in der Konsole: MUDE_MV.flieg("erde-838")
@@ -4806,7 +4905,7 @@
   };
   window.MUDE_MV = API;
   // Bis der neue Spiegel-Gang fertig ist (Block 6), zeigt die Spiegelwand-Seite die neue Karte.
-  var SPIEGEL_GANG = false;
+  var SPIEGEL_GANG = true;
   if (SPIEGEL && SPIEGEL_GANG && typeof window.MUDE_SPIEGEL === "function") {
     try { GL = window.MUDE_SPIEGEL(API) || null; } catch (e) { GL = null; if (window.console) { console.warn("Spiegelwand:", e); } }
   }
@@ -4846,7 +4945,7 @@
 
   // Die Spiegelwand beginnt immer frontal vor der ganzen Wand (nur der Ort wird gemerkt),
   // die Karte dort, wo man sie zuletzt verlassen hat.
-  var CAM_KEY = GL && GL.aktiv ? "mvd-mv-cam-spiegel-2" : "mvd-mv-cam-2";
+  var CAM_KEY = GL && GL.aktiv ? "mvd-mv-cam-spiegel-3" : "mvd-mv-cam-2";
   var restored = false;
   try {
     var saved = JSON.parse(sessionStorage.getItem(CAM_KEY));
@@ -4870,6 +4969,7 @@
     if (DH) {
       showAnyway(DH, DH.obj);
       cam.z = zOpen(DH) * 1.02; var dh = drawerCam(DH, cam.z); cam.x = dh[0]; cam.y = dh[1];
+      if (GL && GL.gang && GL.aktiv) { GL.setzeSchublade(DH); updateFocus(); }
     }
   } else if (hash && hash.indexOf("=") < 0) {
     var target = storyNodes.filter(function (n) { return n.id === hash; })[0];
