@@ -791,26 +791,45 @@
      Welche Welten zu sehen sind. Die Auswahl gilt für beide Fassungen des
      Multiversums, wird im Browser gemerkt und steht in der Adresse
      (#filter=videospiele), damit man sie teilen kann.                        */
-  var FILTER_KEY = "mude-multiversum-filter";
+  /* Oben stehen vier Schalter (Multiversum 2.0):
+       Hauptuniversen          die sechs großen Marvel-Welten           Standard: an
+       Alle Erden anzeigen     alle echten Marvel-Erden (mit den Haupt) Standard: aus
+       MUDE-Projekt            alles, was MUDE selbst erfunden hat      Standard: an
+       Unlogisches ausblenden  Zufallswelten, Witz-/Meta-Welten und
+                               ungeprüfte Einträge verschwinden         Standard: an
+     MUDE-Welten sind nie „unlogisch“: Ist MUDE an, bleiben sie sichtbar.
+     Darunter (aufklappbar, „Mehr Filter“) die feinen Chips wie bisher.        */
+  var FILTER_KEY = "mude-multiversum-filter-2";
   var STATUS = [["aktiv", "aktiv"], ["zerstoert", "zerstört"], ["unbekannt", "unbekannt"]];
   var GRADE = [["OFF-Story", "Nummer steht direkt im Comic, Film oder Spiel"], ["OFF-HB", "Nummer aus einem offiziellen Handbuch"],
     ["OFF-Extern", "von Regie oder Studio genannt, nicht im Werk selbst"], ["DB", "Zuordnung der Fan-Wiki Marvel Database"],
     ["ohne", "Welt hat (noch) keine Nummer"]];
   var HASH_NAMES = { haupt: "hauptuniversen", comic: "comics", spider: "spider-verse", mcu: "mcu", film: "filme", serie: "serien",
     spiel: "videospiele", medien: "medien", planet: "planeten", reich: "reiche", wesen: "wesen", mude: "mude", zufall: "zufall" };
-  var filter = { kat: {}, status: {}, grad: {}, q: "", sort: "nah" };
+  // Die Chips unter „Mehr Filter“: Haupt, MUDE und Zufall regeln jetzt die Schalter
+  var CHIP_KATS = KATS.filter(function (k) { return k.id !== "haupt" && k.id !== "mude" && k.id !== "zufall"; });
+  var SWITCHES = [
+    ["haupt", "Hauptuniversen", "Die sechs großen Marvel-Welten: Comics, MCU, Ultimate …"],
+    ["alle", "Alle Erden anzeigen", "Alle echten Marvel-Erden aus Comics, Filmen, Serien und Spielen"],
+    ["mude", "MUDE-Projekt", "Alles, was MUDE selbst erfunden hat: Erde-31081939, Geschichte, Creator, Community"],
+    ["unlogisch", "Unlogisches ausblenden", "Zufallswelten, Witz-/Meta-Welten und ungeprüfte Einträge verstecken"]
+  ];
+  var SWITCH_DEFAULT = { haupt: true, alle: false, mude: true, unlogisch: true };
+  var filter = { kat: {}, status: {}, grad: {}, q: "", sort: "nah", haupt: true, alle: false, mude: true, unlogisch: true };
   var filterVersion = 1;
 
   function filterAll() {
     KATS.forEach(function (k) { filter.kat[k.id] = true; });
     STATUS.forEach(function (s) { filter.status[s[0]] = true; });
     GRADE.forEach(function (g) { filter.grad[g[0]] = true; });
+    SWITCHES.forEach(function (s) { filter[s[0]] = SWITCH_DEFAULT[s[0]]; });
     filter.q = "";
   }
   filterAll();
 
   function allOn(map, list) { return list.every(function (e) { return map[e.id || e[0]]; }); }
-  function filterIsDefault() { return allOn(filter.kat, KATS) && allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) && !filter.q; }
+  function switchesDefault() { return SWITCHES.every(function (s) { return filter[s[0]] === SWITCH_DEFAULT[s[0]]; }); }
+  function filterIsDefault() { return switchesDefault() && allOn(filter.kat, KATS) && allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) && !filter.q; }
 
   function normText(s) {
     return String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
@@ -832,18 +851,44 @@
     return o._key;
   }
 
+  // Wozu gehört dieses Ding? mude · zufall · erde (echtes Universum) · koerper (Planet, Reich, Wesen)
+  function groupOf(o) {
+    if (o.kat === "mude") { return "mude"; }
+    if (o.kat === "zufall" || o.type === "galaxy" || o.raum) { return "zufall"; }
+    if (o.real && o.kids) { return "erde"; }
+    if (o.real) { return "koerper"; }
+    return "mude";
+  }
+
+  // Ist diese echte Erde nach den Schaltern und Chips zu sehen?
+  function erdePasses(d) {
+    var ok = d.kat === "haupt" ? (filter.haupt || filter.alle) : filter.alle;
+    if (ok && filter.unlogisch && d.unlogisch) { ok = false; }
+    if (ok && d.kat !== "haupt" && filter.kat[d.kat] === false) {
+      // manche Welten gehören zu zwei Kategorien (Earth-928 ist Comic und Spider-Verse)
+      ok = !!(d.auch && d.auch.some(function (k) { return filter.kat[k]; }));
+    }
+    if (ok && d.zustand && !filter.status[d.zustand]) { ok = false; }
+    if (ok && d.grad && !filter.grad[d.grad]) { ok = false; }
+    return ok;
+  }
+
   // Passt dieses Ding zur Auswahl?
   function passes(o) {
     if (o._fv === filterVersion) { return o._pass; }
-    var ok = filter.kat[o.kat || "zufall"] !== false;
-    var d = o.real;
-    // manche Welten gehören zu zwei Kategorien (Earth-928 ist Comic und Spider-Verse)
-    if (!ok && d && d.auch) { ok = d.auch.some(function (k) { return filter.kat[k]; }); }
-    if (ok && d) {
-      if (d.zustand && !filter.status[d.zustand]) { ok = false; }
-      if (ok && d.grad && !filter.grad[d.grad]) { ok = false; }
+    var g = groupOf(o), ok;
+    if (g === "mude") { ok = filter.mude; }
+    else if (g === "zufall") { ok = !filter.unlogisch; }
+    else if (g === "erde") { ok = erdePasses(o.real); }
+    else {
+      // Planeten, Reiche, Wesen: ihr Chip muss an sein, und ihre Welt muss zu sehen sein
+      ok = filter.kat[o.kat] !== false;
+      var home = o.parent || o.near || null;
+      if (ok && home && home.real) { ok = erdePasses(home.real); }
+      else if (ok && !home) { ok = filter.haupt || filter.alle; }
     }
-    if (ok && filter.q) {
+    // Die Suche im Filter gilt für die Welten selbst – was in einer Welt liegt, bleibt dort sichtbar
+    if (ok && filter.q && g !== "koerper") {
       var key = searchKey(o), words = filter.q.split(" ");
       ok = words.every(function (w) { return key.indexOf(w) >= 0; });
     }
@@ -865,10 +910,15 @@
     } catch (e2) { /* egal */ }
   }
 
-  // filter=videospiele,filme&status=zerstoert&grad=off-story&q=spider
+  // erden=alle&mude=aus&unlogisch=aus&filter=videospiele,filme&status=zerstoert&grad=off-story&q=spider
   function filterToString() {
     var parts = [];
-    if (!allOn(filter.kat, KATS)) { parts.push("filter=" + KATS.filter(function (k) { return filter.kat[k.id]; }).map(function (k) { return HASH_NAMES[k.id]; }).join(",")); }
+    if (filter.haupt !== SWITCH_DEFAULT.haupt || filter.alle !== SWITCH_DEFAULT.alle) {
+      parts.push("erden=" + (filter.alle ? "alle" : (filter.haupt ? "haupt" : "keine")));
+    }
+    if (!filter.mude) { parts.push("mude=aus"); }
+    if (!filter.unlogisch) { parts.push("unlogisch=aus"); }
+    if (!allOn(filter.kat, CHIP_KATS)) { parts.push("filter=" + CHIP_KATS.filter(function (k) { return filter.kat[k.id]; }).map(function (k) { return HASH_NAMES[k.id]; }).join(",")); }
     if (!allOn(filter.status, STATUS)) { parts.push("status=" + STATUS.filter(function (s) { return filter.status[s[0]]; }).map(function (s) { return s[0]; }).join(",")); }
     if (!allOn(filter.grad, GRADE)) { parts.push("grad=" + GRADE.filter(function (g) { return filter.grad[g[0]]; }).map(function (g) { return g[0].toLowerCase(); }).join(",")); }
     if (filter.q) { parts.push("q=" + encodeURIComponent(filter.q)); }
@@ -880,9 +930,16 @@
     var found = false;
     str.split("&").forEach(function (pair) {
       var kv = pair.split("="), k = kv[0], vals = decodeURIComponent(kv[1] || "").toLowerCase().split(",");
-      if (k === "filter") {
+      if (k === "erden") {
         found = true;
-        KATS.forEach(function (c) { filter.kat[c.id] = vals.indexOf(HASH_NAMES[c.id]) >= 0 || vals.indexOf(c.id) >= 0; });
+        filter.alle = vals[0] === "alle";
+        filter.haupt = vals[0] !== "keine";
+      } else if (k === "mude" || k === "unlogisch") {
+        found = true;
+        filter[k] = vals[0] !== "aus";
+      } else if (k === "filter") {
+        found = true;
+        CHIP_KATS.forEach(function (c) { filter.kat[c.id] = vals.indexOf(HASH_NAMES[c.id]) >= 0 || vals.indexOf(c.id) >= 0; });
       } else if (k === "status") {
         found = true;
         STATUS.forEach(function (s) { filter.status[s[0]] = vals.indexOf(s[0]) >= 0 || vals.indexOf(s[1]) >= 0; });
@@ -3153,7 +3210,7 @@
     var realA = realObjs.length ? sstep(0.011, 0.024, z) : 0;   // die echten Universen bleiben viel länger zu sehen
     var dotMode = z < 0.28;                   // dazwischen nur als Lichtpunkte
 
-    if (galA > 0.01) { drawGalaxies(galA * (realA > 0 ? 1 - realA * 0.45 : 1)); } else { visibleGals.length = 0; }
+    if (galA > 0.01 && !filter.unlogisch) { drawGalaxies(galA * (realA > 0 ? 1 - realA * 0.45 : 1)); } else { visibleGals.length = 0; }
 
     visibleObjs.length = 0;
     if (objA > 0.01 || realA > 0.01) {
@@ -3167,14 +3224,14 @@
         }
       }
 
-      var fillOn = filter.kat.zufall !== false;
+      var fillOn = !filter.unlogisch;      // Zufallswelten sind „unlogisch“
       if (!dotMode && fillOn && deep > 0.02) {
         ctx.globalAlpha = objA * deep;
         secs.forEach(function (s) { if (s.neb) { drawNebulaBg(s.neb); } });
         secs.forEach(function (s) { if (s.belt) { drawBelt(s.belt); } });
         ctx.globalAlpha = 1;
       }
-      drawStrand(objA * (filter.kat.mude !== false ? 1 : 0.15));
+      drawStrand(objA * (filter.mude ? 1 : 0.15));
 
       if (dotMode) {
         ctx.globalCompositeOperation = "lighter";
@@ -3453,22 +3510,45 @@
       (tip ? ' title="' + esc(tip) + '"' : "") + (hue !== undefined ? ' style="--h:' + hue + '"' : "") + ">" + esc(text) + "</button>";
   }
 
+  // Ein Schalter (an/aus) – oben im Filterfeld und auf breiten Bildschirmen auch direkt unter der Suche
+  function switchHtml(s) {
+    return '<button class="mv-switch" type="button" role="switch" data-sw="' + s[0] + '" aria-checked="' + (filter[s[0]] ? "true" : "false") + '" title="' + esc(s[2]) + '">' +
+      '<span class="mv-switch__track" aria-hidden="true"><span class="mv-switch__knob"></span></span><span class="mv-switch__text">' + esc(s[1]) + "</span></button>";
+  }
+
+  function toggleSwitch(id) {
+    if (id === "haupt" && filter.alle) { toast("Die Hauptuniversen gehören zu „Alle Erden“ – erst dort ausschalten."); return; }
+    filter[id] = !filter[id];
+    applyFilter();
+  }
+
+  function buildSwitchBar() {
+    var bar = $("mv-schalter");
+    if (!bar) { return; }
+    bar.innerHTML = SWITCHES.map(switchHtml).join("");
+    bar.hidden = false;
+    bar.addEventListener("click", function (e) {
+      var sw = e.target.closest("[data-sw]");
+      if (sw) { toggleSwitch(sw.getAttribute("data-sw")); }
+    });
+  }
+
   function buildFilterUi() {
     if (!filterBox) { return; }
     var h = '<div class="mv-filter__head"><h2 class="mv-filter__title">Welten filtern</h2>' +
       '<button class="mv-filter__close" type="button" data-act="close" aria-label="Filter schließen">×</button></div>' +
       '<p class="mv-filter__sum" id="mv-filter-sum" aria-live="polite"></p>' +
-      '<p class="mv-filter__quick">' +
-        '<button class="mv-quick" type="button" data-act="alle">Alles zeigen</button>' +
-        '<button class="mv-quick mv-quick--spiel" type="button" data-act="spiel">Nur Videospiele</button>' +
-        '<button class="mv-quick" type="button" data-act="echt">Nur echte Marvel-Welten</button>' +
-      '</p><div class="mv-filter__scroll">';
-    h += '<fieldset class="mv-filter__set"><legend>Kategorien</legend><div class="mv-chips">' +
-      KATS.map(function (k) { return chipHtml("kat", k.id, k.name, filter.kat[k.id], "", k.hue); }).join("") + "</div></fieldset>";
+      '<div class="mv-filter__switches" role="group" aria-label="Was ist zu sehen?">' + SWITCHES.map(switchHtml).join("") + "</div>" +
+      '<div class="mv-filter__scroll">';
+    h += '<details class="mv-filter__more"' + (allOn(filter.kat, KATS) && allOn(filter.status, STATUS) && allOn(filter.grad, GRADE) ? "" : " open") + '>' +
+      '<summary>Mehr Filter <small>Kategorien, Status, Offiziell-Grad</small></summary>';
+    h += '<fieldset class="mv-filter__set"><legend>Kategorien <small>wenn „Alle Erden“ an ist</small></legend><div class="mv-chips">' +
+      CHIP_KATS.map(function (k) { return chipHtml("kat", k.id, k.name, filter.kat[k.id], "", k.hue); }).join("") + "</div></fieldset>";
     h += '<fieldset class="mv-filter__set"><legend>Status <small>der echten Welten</small></legend><div class="mv-chips">' +
       STATUS.map(function (s) { return chipHtml("status", s[0], s[1], filter.status[s[0]]); }).join("") + "</div></fieldset>";
     h += '<fieldset class="mv-filter__set"><legend>Wie offiziell ist die Nummer?</legend><div class="mv-chips">' +
       GRADE.map(function (g) { return chipHtml("grad", g[0], g[0] === "ohne" ? "ohne Nummer" : g[0], filter.grad[g[0]], g[1]); }).join("") + "</div></fieldset>";
+    h += '<p class="mv-filter__quick"><button class="mv-quick" type="button" data-act="standard">Alles auf Standard</button></p></details>';
     h += '<div class="mv-filter__find"><label class="sr-only" for="mv-filter-q">In den Welten suchen (Nummer oder Name)</label>' +
       '<input class="mv-filter__q" id="mv-filter-q" type="search" placeholder="Nummer oder Name" autocomplete="off" spellcheck="false" enterkeyhint="search">' +
       '<label class="sr-only" for="mv-filter-sort">Sortieren</label><select class="mv-filter__sort" id="mv-filter-sort">' +
@@ -3482,6 +3562,8 @@
 
     filterBox.addEventListener("click", function (e) {
       var chip = e.target.closest(".mv-chip"), act = e.target.closest("[data-act]"), item = e.target.closest("[data-obj]");
+      var sw = e.target.closest("[data-sw]");
+      if (sw) { toggleSwitch(sw.getAttribute("data-sw")); return; }
       if (chip) {
         var g = chip.getAttribute("data-g"), id = chip.getAttribute("data-id");
         filter[g][id] = !filter[g][id];
@@ -3505,19 +3587,12 @@
     $("mv-filter-sort").addEventListener("change", function () { filter.sort = this.value; filterMore = false; renderFilterList(); });
   }
 
-  // Schnellwahl
-  function quickFilter(what) {
+  // „Alles auf Standard“: Hauptuniversen und MUDE an, Unlogisches aus, alle Chips an
+  function quickFilter() {
     filterAll();
-    if (what === "spiel") { KATS.forEach(function (k) { filter.kat[k.id] = k.id === "spiel"; }); }
-    else if (what === "echt") { filter.kat.mude = false; filter.kat.zufall = false; }
     var q = $("mv-filter-q");
     if (q) { q.value = ""; }
     applyFilter();
-    if (what === "spiel") {
-      // Alles andere wird dunkel und splittert weg – und die Kamera zeigt, wo die Spiele-Welten liegen
-      fitTo(realObjs.filter(function (o) { return o.kids && passes(o); }));
-      toast("Nur Videospiele · " + countVisible() + " Welten leuchten");
-    }
   }
 
   function fitTo(list) {
@@ -3567,7 +3642,7 @@
 
   function refreshFilterUi() {
     var n = countVisible(), total = countable.length;
-    var sum = n + " von " + total + " Welten sichtbar" + (filter.kat.zufall ? " · dazu die Zufallswelten" : "");
+    var sum = n + " von " + total + " Welten sichtbar" + (!filter.unlogisch ? " · dazu die Zufallswelten" : "");
     var sumEl = $("mv-filter-sum");
     if (sumEl) { sumEl.textContent = sum; }
     if (filterN) { filterN.textContent = n + "/" + total; }
@@ -3577,6 +3652,12 @@
         c.setAttribute("aria-pressed", filter[c.getAttribute("data-g")][c.getAttribute("data-id")] ? "true" : "false");
       });
     }
+    // die Schalter – im Filterfeld und in der Leiste unter der Suche
+    Array.prototype.forEach.call(document.querySelectorAll("[data-sw]"), function (b) {
+      var id = b.getAttribute("data-sw"), on = id === "haupt" ? filter.haupt || filter.alle : filter[id];
+      b.setAttribute("aria-checked", on ? "true" : "false");
+      b.classList.toggle("is-locked", id === "haupt" && filter.alle);
+    });
     renderFilterList();
   }
 
@@ -3604,6 +3685,7 @@
   }
 
   if (filterBox && DATA) {
+    buildSwitchBar();
     buildFilterUi();
     refreshFilterUi();
     if (filterToggle) { filterToggle.addEventListener("click", function () { toggleFilter(); }); }
