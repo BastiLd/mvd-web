@@ -1172,8 +1172,10 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   left: clamp(10px, 2.5vw, 24px);
   width: min(330px, calc(100vw - 20px));
   max-height: calc(100% - var(--topbar-h) - 250px);
-  display: flex;
-  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 211, 252, 0.35) transparent;
   padding: 14px 16px 12px;
   border-radius: 18px;
   background: linear-gradient(165deg, rgba(20, 32, 78, 0.9), rgba(6, 9, 24, 0.94));
@@ -1236,19 +1238,50 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 @media (hover: hover) { .mv-drawer__btn:hover { background: rgba(37, 99, 235, 0.55); } }
 .mv-drawer__btn:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; }
 
-.mv-drawer__scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin: 0 -6px;
-  padding: 0 6px 4px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(125, 211, 252, 0.35) transparent;
+.mv-drawer__scroll { padding: 0 0 4px; }
+
+/* Die Tabelle der Schublade */
+.mv-tab {
+  width: 100%;
+  margin: 0 0 8px;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.35;
 }
 
+.mv-tab th,
+.mv-tab td {
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mv-tab th {
+  width: 7.6em;
+  padding-right: 10px;
+  font-weight: 600;
+  color: #9fb0d6;
+}
+
+.mv-tab td { color: #fff; font-variant-numeric: tabular-nums; }
+.mv-tab td em { font-style: normal; font-size: 0.72rem; color: var(--mv-gold); white-space: nowrap; }
+
+/* Lange Listen (Helden, Ereignisse): zwei Zeilen, Antippen zeigt alles */
+.mv-tab__lang {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mv-tab__lang.is-offen { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
+.mv-tab__lang:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; border-radius: 4px; }
+
 .mv-drawer__more { min-height: 0; }
-.mv-drawer__more[open] { display: flex; flex-direction: column; flex: 1; }
+.mv-drawer__more[open] { display: block; }
 
 .mv-drawer__more summary {
   min-height: 30px;
@@ -1283,6 +1316,8 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
     bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
     width: auto;
     max-height: 46vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 10px 12px;
     animation-name: mvPanelUp;
   }
@@ -1335,3 +1370,6 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   .mv-filter__sort, .mv-filter__q { height: 44px; }
   .mv-fl { min-height: 44px; }
 }
+
+/* Ist eine Schublade offen, braucht es den Bedienungs-Hinweis nicht mehr */
+.mv-schublade-offen .mv-help { display: none; }

@@ -4321,6 +4321,47 @@
       }).join("") + "</p>";
   }
 
+  // Die Tabelle einer Schublade: Bewohner, Entfernung, Schöpfer, Erscheinungsjahr, Helden, Ereignisse
+  function drawerTable(D) {
+    var u = D.obj.real, m = u && u.mk && u.mk[0], rows = [];
+    function row(k, v, note, lang) { if (v) { rows.push([k, v, note || "", !!lang]); } }
+    if (D.kind === "uni") {
+      row("Bewohner", m && m.bewohner, m && m.bewohner ? "MUDE-Fanwert" : "");
+      row("Entfernung zu MUDE", distText(D.obj), "MUDE-Wert");
+      row("Schöpfer", u.schoepfer || (m && m.wer), "", true);
+      row("Erscheinungsjahr", u.jahr ? String(u.jahr) : "");
+      row("Helden", u.helden, "", true);
+      row("Ereignisse", u.ereignisse, "", true);
+      if (!u.helden && !u.ereignisse && m && m.text) { row("Kurz", m.text, "MittelKap", true); }
+    } else if (D.kind === "mude") {
+      var mm = DATA && DATA.mude && DATA.mude.mude;
+      row("Bewohner", mm ? mm.bewohner : "Creator-Netzwerk", "MUDE-Fanwert");
+      row("Entfernung zu MUDE", "0 Lj", "Ursprung");
+      row("Schöpfer", mm ? mm.wer : "MUDE-Team");
+      row("Erscheinungsjahr", "2026", "Nummer nach dem 31.08.1939");
+      row("Helden", creatorWorlds.map(function (c) { return c.name; }).join(", "), "die Creator");
+      row("Ereignisse", storyNodes.length + " Einträge der Geschichte, vom " + (storyNodes[0] ? storyNodes[0].data.dateLabel : "") +
+        " bis zum " + (storyNodes.length ? storyNodes[storyNodes.length - 1].data.dateLabel : ""), "", true);
+    } else if (D.kind === "creator") {
+      row("Bewohner", creatorWorlds.length + " Creator");
+      row("Entfernung zu MUDE", distText(D.obj), "MUDE-Wert");
+      row("Helden", creatorWorlds.map(function (c) { return c.name + (c.role ? " (" + c.role + ")" : ""); }).join(", "), "", true);
+    } else if (D.kind === "community") {
+      row("Bewohner", COMMUNITY_LIST.length ? COMMUNITY_LIST.length + (COMMUNITY_LIST.length === 1 ? " Welt" : " Welten") : "noch niemand – bald die ersten Welten");
+      row("Entfernung zu MUDE", distText(D.obj), "MUDE-Wert");
+    } else {
+      row("Entfernung zu MUDE", distText(D.obj), "MUDE-Wert");
+      row("Schöpfer", "MUDE");
+      row("Kurz", D.obj.text || "", "", true);
+    }
+    if (!rows.length) { return ""; }
+    return '<table class="mv-tab"><tbody>' + rows.map(function (r) {
+      var v = esc(r[1]) + (r[2] ? " <em>" + esc(r[2]) + "</em>" : "");
+      return "<tr><th scope=\"row\">" + esc(r[0]) + "</th><td>" +
+        (r[3] ? '<span class="mv-tab__lang" role="button" tabindex="0" title="Antippen für alles">' + v + "</span>" : v) + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  }
+
   function drawerCardHtml(D) {
     var b = ensureBodies(D), h = "";
     var kind = D.kind === "uni" ? KAT[D.obj.kat].name : (D.kind === "eigen" ? "nur bei MUDE" : "MUDE-Projekt");
@@ -4332,8 +4373,12 @@
     h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">← Übersicht</button>' +
       '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
       (D.kind === "creator" || D.kind === "community" ? "Über diese Schublade" : "Alles über diese Welt") + "</button></p>";
-    h += '<details class="mv-drawer__more"' + (W > 640 ? " open" : "") + '><summary>Was liegt in dieser Schublade?</summary><div class="mv-drawer__scroll">';
-    h += '<!--TABELLE-->';
+    // am Handy steckt auch die Tabelle im Aufklapp-Bereich – so bleibt die Schublade selbst zu sehen
+    var phone = W <= 640;
+    if (!phone) { h += drawerTable(D); }
+    h += '<details class="mv-drawer__more"' + (phone ? "" : " open") + '><summary>' + (phone ? "Daten und Inhalt" : "Was liegt in dieser Schublade?") +
+      '</summary><div class="mv-drawer__scroll">' + (phone ? drawerTable(D) : "");
+
     var pick = function (f) { return b.filter(f); };
     h += bodyChips("Sonne", pick(function (o) { return o.type === "stern"; }), D);
     if (D.earth) {
@@ -4370,7 +4415,13 @@
   }
 
   if (drawerEl) {
+    drawerEl.addEventListener("keydown", function (e) {
+      var lang = e.target.closest && e.target.closest(".mv-tab__lang");
+      if (lang && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); lang.classList.toggle("is-offen"); }
+    });
     drawerEl.addEventListener("click", function (e) {
+      var lang = e.target.closest(".mv-tab__lang");
+      if (lang) { lang.classList.toggle("is-offen"); return; }
       var btn = e.target.closest("[data-d], [data-body]");
       if (!btn || !openD) { return; }
       var D = openD;
