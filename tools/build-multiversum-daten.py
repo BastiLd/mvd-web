@@ -24,7 +24,12 @@ Dateien daraus vorher frisch nach content/ geholt.
 
 Was herauskommt (js/multiversum-daten.js, window.MUDE_MULTIVERSUM):
 
-  universen   alle Realitäten, zusammengeführt über die Erde-Nummer
+  universen   alle Realitäten, zusammengeführt über die Erde-Nummer. Jede trägt
+              dazu: erde („Erde-616“) und untertitel (deutscher Kurzname) für die
+              Beschriftung, unlogisch (Grund, falls „Unlogisches ausblenden“ sie
+              versteckt), groesse (0…1, wie viel es dort gibt – so groß ist ihre
+              Galaxie), sonder (welche der fünf Sonderorte dort belegt sind) und
+              jahr (Erscheinungsjahr als Zahl)
   planeten    Planeten, Monde und Welten – jeder hängt an seinem Universum (heim)
   reiche      die zehn Reiche, Dimensionen und Orte auf der Erde – ebenso
   wesen       kosmische Wesen und Wächter
@@ -204,6 +209,101 @@ WESEN_BEI = {
     "Knull": "616", "Annihilus": "616", "Dormammu": "616", "Mephisto": "616",
     "Molecule Man": "15513", "Beyonder": "15513",
 }
+# ============================================================================
+# Multiversum 2.0: Beschriftung, „unlogisch“, Größe, Sonderorte, Tabelle
+# ============================================================================
+
+# Zweite Zeile unter „Erde-…“ auf der Karte: fest vorgegeben, wo der Name aus dem
+# Lexikon zu lang oder missverständlich wäre.
+UNTERTITEL = {
+    "616": "Marvel-Hauptuniversum",
+    "199999": "MCU · im Film auch 616",
+}
+
+# „Unlogisches ausblenden“ versteckt diese Welten (Vorschlag – der Inhaber bestätigt
+# die Liste noch). Zufallswelten der Karte zählen immer dazu, MUDE-Welten nie.
+WITZ_META = {
+    "8311": "Witz-/Meta-Welt (Tier-Parodie)",
+    "665": "Witz-/Meta-Welt (Parodie)",
+    "9602": "Witz-/Meta-Welt (DC-Marvel-Mischwelt)",
+    "7642": "Witz-/Meta-Welt (Crossover-Sammelwelt)",
+    "1218": "Witz-/Meta-Welt (unsere echte Welt)",
+}
+
+# Feinfilter (Gruppen und Untergruppen im Filterfeld). Jede Welt bekommt eine
+# Untergruppe „unter“; Kinderwelten zusätzlich „kids“ – die blendet „Unlogisches
+# ausblenden“ mit aus (Wunsch des Inhabers: Gag-, Kids- und abgedrehte Welten).
+KIDS = {"91119", "21642", "17154", "32102", "17741", "14042", "18878", "11429", "13122"}
+KIDS_NAME = r"^Iron Man und seine fantastischen Freunde"
+REALSERIE = {"17040", "17372", "400005", "51778", "TRN836", "730911"}
+REALSERIE_NAME = r"^(Spider-Noir|Mutant X)"
+RETRO_ZWEIG = {"13393", "31393", "33489"}     # Zweige in X-Men: TAS und Spider-Man: TAS
+
+
+def untergruppe(e):
+    n, nr, kat = e["name"], e["nr"], e["kat"]
+    if "What If" in n and kat in ("mcu", "comic"):
+        return "whatif-serie" if kat == "mcu" else "whatif-comic"
+    if kat == "haupt":
+        return "comic-haupt" if nr in ("616", "1610", "6160") else "mcu-haupt"
+    if kat == "comic":
+        return "comic-corps" if e["abschnitt"] == "A3" else "comic-alt"
+    if kat == "mcu":
+        return "mcu-zweige"
+    if kat == "serie":
+        if nr in KIDS or re.match(KIDS_NAME, n):
+            return "anim-kids"
+        if nr in REALSERIE or re.match(REALSERIE_NAME, n) or re.match(REALSERIE_NAME, e["titel"]):
+            return "realserien"
+        if nr in RETRO_ZWEIG or (e.get("jahr") and e["jahr"] < 2000):
+            return "anim-retro"
+        return "anim-modern"
+    return {"film": "filme", "spider": "spider", "spiel": "spiele", "medien": "medien"}[kat]
+
+
+# Deutsche Namen für Planeten, Reiche, Orte und Wesen (Eigennamen bleiben, wie sie sind).
+# Der Originalname steht weiter in „name“, der deutsche in „de“.
+DEUTSCH = {
+    "Counter-Earth": "Gegenerde", "Halfworld": "Halbwelt", "Battleworld (1984)": "Kampfwelt (1984)",
+    "Battleworld (2015)": "Kampfwelt (2015)", "Arakko / Mars": "Arakko (Mars)", "Mond (Blue Area)": "Mond (Blaue Zone)",
+    "The Garden": "Der Garten", "Wraithworld": "Wraith-Welt", "Tokyo 2099": "Tokio 2099", "Brood-Welten": "Brut-Welten",
+    "Negative Zone": "Negativ-Zone", "Dark Dimension": "Dunkle Dimension", "Limbo (Otherplace)": "Limbo (Anderer Ort)",
+    "Mirror Dimension (Spiegeldimension)": "Spiegeldimension", "Quantenreich / Microverse": "Quantenebene / Mikroversum",
+    "Microverse (Micronauts)": "Mikroversum (Micronauts)", "Darkforce-Dimension": "Dunkelkraft-Dimension",
+    "Otherworld (Avalon)": "Anderswelt (Avalon)", "Mojoverse": "Mojoversum", "Cancerverse": "Krebsversum",
+    "Battlerealm": "Kampfreich", "Seelenwelt (Soulworld)": "Seelenwelt", "Omnipotence City und Schattenreich": "Allmachtsstadt und Schattenreich",
+    "Hex (Westview)": "Hexenbann (Westview)", "The Void": "Die Leere", "Citadel at the End of Time": "Zitadelle am Ende der Zeit",
+    "Gap Junction": "Lücken-Kreuzung", "Weirdworld": "Seltsamwelt", "Nexus of All Realities": "Nexus aller Realitäten",
+    "Die „Void“ des Sentry": "Die Leere des Sentry", "Savage Land": "Wildes Land", "Celestial Island": "Insel der Celestials",
+    "New Asgard": "Neu-Asgard",
+    "One-Above-All": "Der Eine über allen", "Living Tribunal": "Lebendes Tribunal", "Eternity": "Ewigkeit",
+    "Death (Mistress Death)": "Der Tod (Herrin Tod)", "Celestials": "Die Himmlischen (Celestials)",
+    "Watcher (Uatu)": "Der Beobachter (Uatu)", "Silver Surfer": "Silberner Surfer", "Beyonder": "Der Jenseitige (Beyonder)",
+    "Molecule Man": "Molekülmann", "Doctor Doom": "Doktor Doom", "Kang / He Who Remains": "Kang / Er, der bleibt",
+    "Time Variance Authority (TVA)": "Zeitvarianz-Behörde (TVA)", "Captain Britain Corps": "Captain-Britain-Korps",
+    "Council of Reeds": "Rat der Reeds", "Exiles": "Die Verbannten (Exiles)",
+}
+
+# Sonderorte, die nicht als Reich im Lexikon-Teil B3 stehen, aber in den Texten
+# des Lexikons belegt sind (Schlüssel: Erde-Bezeichnung -> {Sonderort: Quelle}).
+SONDER_TEXT = {
+    "Erde-10005": {"tva": "Lexikon: „nach Logans Tod wollte die TVA die Welt löschen“ (Deadpool & Wolverine, 2024; auch Wikipedia)"},
+    "Endgame-Zweige": {"tva": "Lexikon: Abzweigungen, „teils von der TVA zurückgesetzt“"},
+    "Loki mit dem Tesserakt": {"tva": "MittelKaps Text: Loki „von der Time Variance Authority (TVA) verhaftet“"},
+    "Erde-89521": {"quanten": "Lexikon: „Quanten-Virus aus der Quantenebene“"},
+}
+
+
+# Die fünf Sonderorte, die jede Schublade an denselben Stellen zeigt
+# (Schlüssel, Anzeigename, Name im Lexikon Teil B3).
+SONDERORTE = [
+    ("dunkel", "Dunkle Dimension", "Dark Dimension"),
+    ("tva", "TVA", "TVA-Hauptquartier"),
+    ("quanten", "Quantenebene", "Quantenreich / Microverse"),
+    ("anderswelt", "Anderswelt", "Otherworld (Avalon)"),
+    ("nexus", "Omniversal Nexus", "Nexus of All Realities"),
+]
+
 # Dimensionen, die nicht an Earth-616 hängen
 DIM_HEIM = {"Battlerealm": "517", "Cancerverse": "10011", "Mirror Dimension (Spiegeldimension)": "199999"}
 # Dimensionen aus den Comics, die auch im MCU eine Rolle spielen (stehen dort mit in der Liste)
@@ -624,6 +724,34 @@ def heimat(text):
     return keys
 
 
+def untertitel(e):
+    """Kurzer deutscher Name für die zweite Zeile unter „Erde-…“ (höchstens ~44 Zeichen)."""
+    if e["nr"] in UNTERTITEL:
+        return UNTERTITEL[e["nr"]]
+    t = e["name"]
+    # englische Zweitnamen in Klammern weglassen: „Marvel-Hauptuniversum („Prime Marvel Universe“)“
+    t = re.sub(r"\s*\(\s*„[^)]*\)", "", t).strip()
+    if len(t) > 44 and " – " in t:
+        t = t.split(" – ")[0].strip()
+    if len(t) > 44:
+        t = t[:43].rsplit(" ", 1)[0].rstrip(",;:–-") + " …"
+    return t
+
+
+def jahr(e):
+    """Erscheinungsjahr als Zahl – aus Release-Datum, Erstauftritt oder MittelKaps Angabe."""
+    for text in [e["datum"], e["erst"]] + [m["start"] for m in e["mk"]]:
+        m = re.search(r"\b(19[3-9]\d|20[0-3]\d)\b", text or "")
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def anzahl(text):
+    """Wie viele Einträge stehen in einer Liste wie „Spider-Man, Iron Man, die X-Men“?"""
+    return len([t for t in re.split(r"[,;]", text or "") if t.strip()])
+
+
 def kurz(e):
     """Leere Felder weglassen – die Datei soll klein bleiben."""
     return {k: v for k, v in e.items() if v not in ("", [], None)}
@@ -706,6 +834,63 @@ def main():
         if w["bei"] and w["bei"] not in uni:
             sys.exit(f"{w['name']}: Universum {w['bei']} fehlt")
 
+    # ---- Multiversum 2.0: Beschriftung, „unlogisch“, Größe, Sonderorte, Jahr ----
+    kinder = {}
+    for ding in planeten + reiche:
+        for k in [ding["heim"]] + ding.get("auchin", []):
+            kinder.setdefault(k, []).append(ding)
+    sonder_name = {name: key for key, _, name in SONDERORTE}
+    for r in reiche:
+        if r["name"] not in sonder_name:
+            continue
+        for k in [r["heim"]] + r.get("auchin", []):
+            uni[k].setdefault("sonder", []).append(sonder_name[r["name"]])
+            uni[k].setdefault("sonderQ", {})[sonder_name[r["name"]]] = "Lexikon, Teil B3 (Reiche und Dimensionen)"
+    for ding in planeten + reiche + wesen:
+        if ding["name"] in DEUTSCH:
+            ding["de"] = DEUTSCH[ding["name"]]
+    for name in DEUTSCH:
+        if not any(d["name"] == name for d in planeten + reiche + wesen):
+            sys.exit(f"DEUTSCH: {name} gibt es nicht")
+    for name in sonder_name:
+        if not any(r["name"] == name for r in reiche):
+            sys.exit(f"Sonderort fehlt im Lexikon: {name}")
+    for key, e in uni.items():
+        if e["nr"]:
+            e["erde"], e["untertitel"] = "Erde-" + e["nr"], untertitel(e)
+        else:
+            # ohne Nummer: oben der (gekürzte) Titel, darunter, was es ist
+            t = e["titel"] if len(e["titel"]) <= 30 else e["titel"][:29].rsplit(" ", 1)[0].rstrip(",;:–-&") + " …"
+            e["erde"] = t
+            e["untertitel"] = untertitel(e) if e["name"] != e["titel"] else "ohne Nummer" + (" · " + e["medium"] if e["medium"] else "")
+        grund = WITZ_META.get(e["nr"], "")
+        if not grund and any(m.get("zweifel") for m in e["mk"]):
+            grund = "ungeprüft (Beschreibung widerspricht dem Lexikon)"
+        if grund:
+            e["unlogisch"] = grund
+        n_kinder = len(kinder.get(key, []))
+        punkte = 2 * n_kinder + anzahl(e["helden"]) + anzahl(e["ereignisse"]) + (2 if e["mk"] else 0) + (4 if e.get("liste") else 0)
+        e["groesse"] = round(min(1.0, (punkte / 40) ** 0.5), 2)
+        j = jahr(e)
+        if j:
+            e["jahr"] = j
+    for erde, orte in SONDER_TEXT.items():
+        treffer = [e for e in uni.values() if e["erde"] == erde]
+        if len(treffer) != 1:
+            sys.exit(f"SONDER_TEXT: {erde} nicht eindeutig gefunden")
+        e = treffer[0]
+        for k, q in orte.items():
+            if k not in e.get("sonder", []):
+                e.setdefault("sonder", []).append(k)
+            e.setdefault("sonderQ", {})[k] = q
+    for key, e in uni.items():
+        e["unter"] = untergruppe(e)
+        if e["nr"] in KIDS or e["unter"] == "anim-kids":
+            e["kids"] = 1
+    for nr in WITZ_META:
+        if nr not in uni:
+            sys.exit(f"WITZ_META: Earth-{nr} gibt es nicht")
+
     # ---- prüfen ----
     ids = {}
     for e in list(uni.values()) + planeten + reiche + wesen:
@@ -752,6 +937,15 @@ def main():
         print("je Kategorie:", je)
         print("Zustand:", {z: sum(1 for e in liste if e["zustand"] == z) for z in ("aktiv", "zerstoert", "unbekannt")})
         print("Offiziell-Grad:", {g: sum(1 for e in liste if e["grad"] == g) for g in sorted({e["grad"] for e in liste})})
+        print("Unlogisch:", ", ".join(e["erde"] + " (" + e["unlogisch"] + ")" for e in liste if e.get("unlogisch")))
+        print("Größe:", {s: sum(1 for e in liste if s <= e["groesse"] < s + 0.25) for s in (0, 0.25, 0.5, 0.75)},
+              "· voll:", sum(1 for e in liste if e["groesse"] >= 1))
+        print("Ohne Jahr:", sum(1 for e in liste if "jahr" not in e))
+        je_unter = {}
+        for e in liste:
+            je_unter[e["unter"]] = je_unter.get(e["unter"], 0) + 1
+        print("Untergruppen:", je_unter)
+        print("Kids:", ", ".join(e["erde"] for e in liste if e.get("kids")))
     print(f"{zahlen['universen']} Universen ({zahlen['mitNummer']} mit Nummer, {zahlen['nurMittelKap']} nur von MittelKap, "
           f"{zahlen['mitMittelKap']} mit MittelKaps Text), {len(planeten)} Planeten, {len(reiche)} Reiche/Dimensionen/Orte, "
           f"{len(wesen)} Wesen -> js/{ZIEL.name} ({ZIEL.stat().st_size // 1024} KB)")

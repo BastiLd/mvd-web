@@ -49,6 +49,7 @@
       <a href="geschichte2-v3.html">Geschichte 2</a>
       <a href="multiversum-spiegel.html">Multiversum</a>
       <a href="multiversum.html">Multiversum Karte</a>
+      <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
       <a href="mfu-app.html" aria-current="page">MFU-App</a>
       <a href="info-v3.html">Info</a>
       <span class="vswitch" role="group" aria-label="Andere Designs"><a href="v1.html" title="Diese Seite im Design V1">V1</a><a href="v2.html" title="Diese Seite im Design V2">V2</a></span>
@@ -70,6 +71,7 @@
       <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
       <li><a href="multiversum-spiegel.html">Multiversum</a></li>
       <li><a href="multiversum.html">Multiversum Karte</a></li>
+      <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
       <li><a href="mfu-app.html" aria-current="page">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="index.html#kontakt">Kontakt</a></li>
@@ -111,6 +113,8 @@
             <i class="mfu-handy__rueck"></i>
             <i class="mfu-handy__taste"></i>
             <i class="mfu-handy__taste mfu-handy__taste--b"></i>
+            <i class="mfu-handy__taste mfu-handy__taste--c"></i>
+            <i class="mfu-handy__taste mfu-handy__taste--d"></i>
             <div class="mfu-handy__front">
               <div class="mfu-bild">
                 <div class="mfu-bild__app">
@@ -122,6 +126,11 @@
                 </div>
                 <div class="mfu-bild__video" id="mfu-video"></div>
                 <div class="mfu-bild__glanz"></div>
+                <!-- Antippen startet den Trailer: der Knopf sitzt mitten im Display -->
+                <a class="mfu-play" id="mfu-play" href="https://www.youtube.com/watch?v=xhDgCQVOk54" target="_blank" rel="noopener"
+           data-video="xhDgCQVOk54" data-titel="MFU APP TRAILER – Marvel Fan Universe App Trailer" aria-label="Trailer abspielen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.2 5.6v12.8a1 1 0 0 0 1.5.86l10.3-6.4a1 1 0 0 0 0-1.72L9.7 4.74a1 1 0 0 0-1.5.86z"/></svg><span class="mfu-play__hinweis">Antippen</span>
+        </a>
               </div>
             </div>
           </div>
@@ -130,10 +139,12 @@
       <div class="mfu-schatten" aria-hidden="true"></div>
 
       <div class="mfu-steuer">
-        <a class="mfu-play" id="mfu-play" href="https://www.youtube.com/watch?v=xhDgCQVOk54" target="_blank" rel="noopener"
-           data-video="xhDgCQVOk54" data-titel="MFU APP TRAILER – Marvel Fan Universe App Trailer" aria-label="Trailer abspielen">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.52.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
-        </a>
+        <div class="mfu-groesse" role="group" aria-label="Größe des Handys">
+          <button type="button" data-zoom="-1" aria-label="Handy kleiner">−</button>
+          <label class="sr-only" for="mfu-zoom">Größe des Handys</label>
+          <input type="range" id="mfu-zoom" min="70" max="170" step="5" value="100">
+          <button type="button" data-zoom="1" aria-label="Handy größer">+</button>
+        </div>
         <p class="mfu-titel" id="mfu-titel" aria-live="polite">MFU APP TRAILER – Marvel Fan Universe App Trailer</p>
       </div>
 
@@ -141,6 +152,10 @@
       <div class="mfu-knoepfe" id="mfu-knoepfe" hidden>
         <button class="mfu-zu" id="mfu-zu" type="button" aria-label="Video schließen">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="mfu-drehen mfu-trailer" id="mfu-trailer" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.2 5.6v12.8a1 1 0 0 0 1.5.86l10.3-6.4a1 1 0 0 0 0-1.72L9.7 4.74a1 1 0 0 0-1.5.86z"/></svg>
+          Trailer
         </button>
         <button class="mfu-drehen" id="mfu-drehen" type="button" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3" width="9" height="15" rx="2"/><path d="M3 15a9 9 0 0 0 5 6M21 9a9 9 0 0 0-3.2-4.6"/><path d="M8 21H4.6M8 21v-3.4M17.8 4.4h3.4M17.8 4.4V7.8"/></svg>
@@ -217,6 +232,7 @@
           <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
           <li><a href="multiversum-spiegel.html">Multiversum</a></li>
           <li><a href="multiversum.html">Multiversum Karte</a></li>
+          <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
           <li><a href="screensaver.html">Screensaver</a></li>
           <li><a href="mfu-app.html">MFU-App</a></li>
           <li><a href="info-v3.html">Info</a></li>

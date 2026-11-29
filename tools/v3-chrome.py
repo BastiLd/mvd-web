@@ -32,6 +32,7 @@ NAV = [
     # "Multiversum" ist die Spiegelwand; die frühere Karte bleibt daneben erreichbar
     ("Multiversum", "multiversum-spiegel.html", "multiversum"),
     ("Multiversum Karte", "multiversum.html", "multiversum-karte"),
+    ("Multiversum-Tabelle", "multiversum-tabelle.html", "multiversum-tabelle"),
     ("MFU-App", "mfu-app.html", "app"),
     ("Info", "info-v3.html", "info"),
 ]
@@ -46,6 +47,7 @@ SEITEN = {
     "geschichte2-v3.html": ("geschichte2", "geschichte.html", "geschichte-v2.html"),
     "multiversum-spiegel.html": ("multiversum", "v1.html", "v2.html"),
     "multiversum.html": ("multiversum-karte", "v1.html", "v2.html"),
+    "multiversum-tabelle.html": ("multiversum-tabelle", "v1.html", "v2.html"),
     "mfu-app.html": ("app", "v1.html", "v2.html"),
     "screensaver.html": ("screensaver", "v1.html", "v2.html"),
 }
@@ -131,6 +133,7 @@ def fuss(page, cur, v1, v2, ind):
     links = [("Startseite", "index.html"), ("Für Creator", "creator-v3.html"), ("Community", "community-v3.html"),
              ("Geschichte", "geschichte-v3.html"), ("Geschichte 2", "geschichte2-v3.html"),
              ("Multiversum", "multiversum-spiegel.html"), ("Multiversum Karte", "multiversum.html"),
+             ("Multiversum-Tabelle", "multiversum-tabelle.html"),
              ("Screensaver", "screensaver.html"),
              ("MFU-App", "mfu-app.html"), ("Info", "info-v3.html"),
              ("Kontakt", href("#kontakt", page)), ("Design V1", v1), ("Design V2", v2)]

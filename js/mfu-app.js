@@ -28,6 +28,8 @@
   var drehen = document.getElementById("mfu-drehen");
   var knoepfe = document.getElementById("mfu-knoepfe");
   var titel = document.getElementById("mfu-titel");
+  var trailerKnopf = document.getElementById("mfu-trailer");
+  var zoomEl = document.getElementById("mfu-zoom");
   if (!stage || !handy || !kasten || !play) { return; }
 
   var karten = [].slice.call(document.querySelectorAll(".mfu-karte[data-video]"));
@@ -35,14 +37,46 @@
   var startTitel = titel ? titel.textContent : "";
   var aktiv = "";
 
-  // Wie groß darf das liegende Handy werden? So breit wie der Platz, so hoch wie das Fenster erlaubt.
+  // Wie groß darf das liegende Handy werden? Quer füllt es den ganzen Bildschirm.
   function querMass() {
     var lang = handy.offsetHeight, kurz = handy.offsetWidth;
     if (!lang || !kurz) { return; }
-    var breit = window.innerWidth - 12;
-    var hoch = window.innerHeight - (window.innerHeight < 520 ? 84 : 170);     // Handy quer: fast die ganze Höhe nutzen
-    var k = Math.min(breit / lang, hoch / kurz, 1.4);
+    var breit = window.innerWidth - 16;
+    var hoch = window.innerHeight - 16;
+    var k = Math.min(breit / lang, hoch / kurz, 4);
     document.body.style.setProperty("--quer", Math.max(0.4, k).toFixed(3));
+  }
+
+  // Größe des Handys (gemerkt)
+  var ZOOM_KEY = "mude-mfu-groesse";
+  function setzeZoom(v) {
+    v = Math.max(70, Math.min(170, Math.round(v / 5) * 5));
+    document.body.style.setProperty("--zoom", (v / 100).toFixed(2));
+    if (zoomEl) { zoomEl.value = v; }
+    try { localStorage.setItem(ZOOM_KEY, String(v)); } catch (e) { /* egal */ }
+    window.requestAnimationFrame(querMass);
+  }
+  if (zoomEl) {
+    var gemerkt = 100;
+    try { gemerkt = parseInt(localStorage.getItem(ZOOM_KEY), 10) || 100; } catch (e) { gemerkt = 100; }
+    setzeZoom(gemerkt);
+    zoomEl.addEventListener("input", function () { setzeZoom(+zoomEl.value); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-zoom]"), function (b) {
+      b.addEventListener("click", function () { setzeZoom(+zoomEl.value + 10 * +b.getAttribute("data-zoom")); });
+    });
+  }
+
+  // Vollbild (quer): wo der Browser es erlaubt, sonst füllt die Bühne das Fenster
+  function vollbild(an) {
+    try {
+      if (an && stage.requestFullscreen && !document.fullscreenElement) {
+        stage.requestFullscreen().then(function () {
+          if (screen.orientation && screen.orientation.lock) { screen.orientation.lock("landscape").catch(function () {}); }
+        }).catch(function () {});
+      } else if (!an && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+    } catch (e) { /* egal */ }
   }
 
   // Das Handy samt Titel darunter in die Bildmitte holen (nie unter die Kopfleiste)
@@ -85,6 +119,8 @@
     if (titel && name) { titel.textContent = name; }
     play.hidden = true;
     if (knoepfe) { knoepfe.hidden = false; }
+    // läuft ein anderes Video, kommt man mit „Trailer“ zurück zum Trailer
+    if (trailerKnopf) { trailerKnopf.hidden = id === play.getAttribute("data-video"); }
     markiere();
     querMass();
     mitte();
@@ -95,6 +131,8 @@
     aktiv = "";
     kasten.textContent = "";
     stage.classList.remove("is-spielt", "is-quer");
+    vollbild(false);
+    if (trailerKnopf) { trailerKnopf.hidden = true; }
     document.documentElement.classList.remove("mfu-laeuft");
     if (titel) { titel.textContent = startTitel; }
     play.hidden = false;
@@ -104,11 +142,22 @@
     play.focus({ preventScroll: true });
   }
 
-  play.addEventListener("click", function (e) {
-    e.preventDefault();
+  function spieleTrailer() {
     spiele(play.getAttribute("data-video"), play.getAttribute("data-titel"));
     if (zu) { zu.focus({ preventScroll: true }); }
+  }
+  play.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    spieleTrailer();
   });
+  // Antippen des Handys startet den Trailer (solange noch nichts läuft)
+  handy.addEventListener("click", function (e) {
+    if (aktiv || e.target.closest("iframe")) { return; }
+    e.preventDefault();
+    spieleTrailer();
+  });
+  if (trailerKnopf) { trailerKnopf.addEventListener("click", spieleTrailer); }
   karten.forEach(function (k) {
     k.addEventListener("click", function (e) {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { return; }      // in neuem Tab öffnen bleibt möglich
@@ -122,7 +171,9 @@
       querMass();
       var quer = stage.classList.toggle("is-quer");
       drehen.setAttribute("aria-pressed", quer ? "true" : "false");
-      mitte();
+      vollbild(quer);
+      if (!quer) { mitte(); }
+      window.setTimeout(querMass, 250);
     });
   }
   document.addEventListener("keydown", function (e) {

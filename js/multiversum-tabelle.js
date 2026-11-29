@@ -1,0 +1,235 @@
+/* ==========================================================================
+   Multiversum-Tabelle – alles aus js/multiversum-daten.js zum Durchgehen
+
+   Reiter: Erden · Planeten · Reiche & Dimensionen · Orte · Kosmische Wesen ·
+   Sonderorte. Suchen, nach Gruppe filtern, Unlogisches ein-/ausblenden,
+   Klick auf eine Spaltenüberschrift sortiert, Klick auf eine Zeile zeigt
+   alle Angaben. „Karte“ öffnet die Schublade auf der Multiversum-Karte.
+   Alles auf Deutsch („Earth-“ heißt hier „Erde-“).
+   ========================================================================== */
+(function () {
+  "use strict";
+  var D = window.MUDE_MULTIVERSUM;
+  var rahmen = document.getElementById("mt-rahmen");
+  if (!D || !rahmen) { return; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
+  function de(s) { return String(s || "").replace(/Earth-(?=[0-9A-Z])/g, "Erde-"); }
+  function norm(s) { return String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss"); }
+
+  var GRUPPE = {
+    "comic-haupt": ["Comics", "Hauptwelt"], "comic-alt": ["Comics", "Alternative Realität"], "comic-corps": ["Comics", "Captain-Britain-Corps & Exiles"],
+    "mcu-haupt": ["MCU", "Hauptwelt"], "mcu-zweige": ["MCU", "Zweig / Variante"], "whatif-serie": ["What If…?", "Serie"], "whatif-comic": ["What If…?", "Comic"],
+    spider: ["Spider-Verse", ""], "anim-modern": ["Serien", "Animationsserie"], "anim-retro": ["Serien", "Retro & Klassiker"], "anim-kids": ["Serien", "Kids & Junior"],
+    realserien: ["Serien", "Realserie"], filme: ["Filme", "außerhalb des MCU"], spiele: ["Videospiele", ""], medien: ["Weitere Medien", ""]
+  };
+  var GRAD = { "OFF-Story": "offiziell (im Werk)", "OFF-HB": "offiziell (Handbuch)", "OFF-Extern": "offiziell (extern)", DB: "Fan-Wiki", ohne: "ohne Nummer" };
+  var ZUSTAND = { aktiv: "aktiv", zerstoert: "zerstört", unbekannt: "unbekannt" };
+  var SONDER = [["dunkel", "Dunkle Dimension"], ["tva", "TVA"], ["quanten", "Quantenebene"], ["anderswelt", "Anderswelt"], ["nexus", "Omniversal Nexus"]];
+  var uniName = {};
+  D.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { uniName[n] = u.erde; }); });
+  function heimName(k) { return uniName[k] || ("Erde-" + k); }
+  function kartenLink(key) { return '<a class="mt-karte" href="multiversum.html#erde=' + encodeURIComponent(key) + '">Karte</a>'; }
+  function zahl(text) { var m = /\b(19[3-9]\d|20[0-3]\d)\b/.exec(text || ""); return m ? +m[1] : null; }
+  function erstFanwert(u) { return u.mk && u.mk[0] ? u.mk[0] : null; }
+
+  /* ---- Reiter: Spalten [Überschrift, Wert-Funktion, Sortier-Funktion?] und Details ---- */
+  var REITER = [
+    {
+      id: "erden", name: "Erden", liste: function () {
+        var l = D.universen.slice();
+        if (D.mude && D.mude.mude) {
+          var m = D.mude.mude;
+          l.unshift({ erde: "Erde-31081939", untertitel: "Marvel Universe DE", unter: "mude", nr: "31081939", medium: "MUDE-Projekt", jahr: 2026,
+            schoepfer: m.wer, mk: [m], zustand: "aktiv", grad: "", name: m.name, ereignisse: "Die Geschichte steht auf der Geschichte-Seite.", mude: true });
+        }
+        return l;
+      },
+      gruppe: function (u) { return u.mude ? "MUDE" : (GRUPPE[u.unter] || ["", ""])[0]; },
+      spalten: [
+        ["Erde", function (u) { return "<strong>" + esc(u.erde) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
+        ["Name", function (u) { return esc(u.untertitel); }, function (u) { return norm(u.untertitel); }],
+        ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
+        ["Jahr", function (u) { return u.jahr || ""; }, function (u) { return u.jahr || 9999; }],
+        ["Schöpfer", function (u) { return esc(u.schoepfer || (erstFanwert(u) || {}).wer || ""); }, function (u) { return norm(u.schoepfer); }],
+        ["Bewohner", function (u) { var m = erstFanwert(u); return m && m.bewohner ? esc(m.bewohner) + "<small>Fanwert</small>" : ""; }],
+        ["Status", function (u) { return '<span class="mt-z mt-z--' + esc(u.zustand) + '">' + esc(ZUSTAND[u.zustand] || "") + "</span>"; }, function (u) { return u.zustand; }],
+        ["Offiziell", function (u) { return esc(GRAD[u.grad] || ""); }, function (u) { return u.grad || ""; }],
+        ["Sonderorte", function (u) { return (u.sonder || []).map(function (k) { return SONDER.filter(function (s) { return s[0] === k; })[0][1]; }).join(", "); }, function (u) { return -(u.sonder || []).length; }],
+        ["Hinweis", function (u) { return (u.unlogisch ? '<span class="mt-tag">unlogisch</span>' : "") + (u.kids ? '<span class="mt-tag">Kids</span>' : ""); }],
+        ["", function (u) { return kartenLink(u.mude ? "31081939" : (u.nr || u.id)); }]
+      ],
+      details: function (u) {
+        var m = erstFanwert(u);
+        return [["Ganzer Name", u.name], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Datum", u.datum], ["Status (Text)", u.status],
+          ["Bekannte Helden", u.helden], ["Wichtige Ereignisse", u.ereignisse], ["Planeten / Orte", u.orte], ["Alte / andere Namen", u.alt],
+          ["Unlogisch, weil", u.unlogisch], ["Extra", u.extra], ["Welt (Fanwert)", m && m.welt], ["Sonne (Fanwert)", m && m.sonne], ["Monde (Fanwert)", m && m.monde],
+          ["MittelKap schreibt", m && m.text]];
+      },
+      suche: function (u) { return [u.erde, u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt].join(" "); },
+      unlogisch: function (u) { return u.unlogisch || u.kids; }
+    },
+    {
+      id: "planeten", name: "Planeten", liste: function () { return D.planeten; },
+      gruppe: function (p) { return p.bereich || ""; },
+      spalten: [
+        ["Name", function (p) { return "<strong>" + esc(p.de || p.name) + "</strong>" + (p.de ? "<small>" + esc(p.name) + "</small>" : ""); }, function (p) { return norm(p.de || p.name); }],
+        ["Universum", function (p) { return esc([p.heim].concat(p.auchin || []).map(heimName).join(", ")); }, function (p) { return p.heim; }],
+        ["Typ", function (p) { return esc(p.typ); }, function (p) { return norm(p.typ); }],
+        ["Sonne", function (p) { return esc(p.sonne); }],
+        ["Monde", function (p) { return esc(p.monde); }],
+        ["Bewohner", function (p) { return esc(p.bewohner); }],
+        ["Herrscher", function (p) { return esc(p.herrscher); }],
+        ["Status", function (p) { return '<span class="mt-z mt-z--' + esc(p.zustand) + '">' + esc(ZUSTAND[p.zustand] || "") + "</span>"; }, function (p) { return p.zustand; }],
+        ["Jahr", function (p) { return zahl(p.datum + " " + p.erst) || ""; }, function (p) { return zahl(p.datum + " " + p.erst) || 9999; }],
+        ["", function (p) { return kartenLink(p.heim); }]
+      ],
+      details: function (p) { return [["Bereich", p.bereich], ["Ort / Galaxie", p.ort], ["Schöpfer", p.schoepfer], ["Erstauftritt", p.erst], ["Datum", p.datum], ["Status (Text)", p.status], ["Wichtige Ereignisse", p.ereignisse], ["Film / TV / Spiele", p.medien], ["Extra", p.extra]]; },
+      suche: function (p) { return [p.name, p.de, p.typ, p.universum, p.bewohner, p.herrscher, p.ereignisse].join(" "); }
+    },
+    {
+      id: "reiche", name: "Reiche & Dimensionen", liste: function () { return D.reiche.filter(function (r) { return r.art !== "ort"; }); },
+      gruppe: function (r) { return r.art === "yggdrasil" ? "Die zehn Reiche" : "Dimensionen"; },
+      spalten: [
+        ["Name", function (r) { return "<strong>" + esc(r.de || r.name) + "</strong>" + (r.de ? "<small>" + esc(r.name) + "</small>" : ""); }, function (r) { return norm(r.de || r.name); }],
+        ["Art", function (r) { return r.art === "yggdrasil" ? "Reich von Yggdrasil" : esc(r.typ || "Dimension"); }, function (r) { return r.art; }],
+        ["Heimat", function (r) { return esc(heimName(r.heim)); }, function (r) { return r.heim; }],
+        ["Auch in", function (r) { return esc((r.auchin || []).map(heimName).join(", ")); }],
+        ["Herrscher / Bewohner", function (r) { return esc(r.herrscher || r.bewohner); }],
+        ["Erstauftritt", function (r) { return esc(r.erst); }],
+        ["", function (r) { return kartenLink(r.heim); }]
+      ],
+      details: function (r) { return [["Typ", r.typ], ["Wichtig", r.ereignisse], ["Im MCU / Filme / Spiele", r.medien], ["Extra", r.extra]]; },
+      suche: function (r) { return [r.name, r.de, r.typ, r.herrscher, r.bewohner, r.medien].join(" "); }
+    },
+    {
+      id: "orte", name: "Orte auf der Erde", liste: function () { return D.reiche.filter(function (r) { return r.art === "ort"; }); },
+      gruppe: function (r) { return heimName(r.heim); },
+      spalten: [
+        ["Ort", function (r) { return "<strong>" + esc(r.de || r.name) + "</strong>" + (r.de ? "<small>" + esc(r.name) + "</small>" : ""); }, function (r) { return norm(r.de || r.name); }],
+        ["Lage", function (r) { return esc(r.ort); }],
+        ["Universum", function (r) { return esc([r.heim].concat(r.auchin || []).map(heimName).join(", ")); }, function (r) { return r.heim; }],
+        ["Wer lebt / herrscht dort", function (r) { return esc(r.herrscher); }],
+        ["Erstauftritt", function (r) { return esc(r.erst); }],
+        ["", function (r) { return kartenLink(r.heim); }]
+      ],
+      details: function (r) { return [["Im MCU / in Filmen", r.medien]]; },
+      suche: function (r) { return [r.name, r.de, r.ort, r.herrscher].join(" "); }
+    },
+    {
+      id: "wesen", name: "Kosmische Wesen", liste: function () { return D.wesen; },
+      gruppe: function (w) { return w.bei ? heimName(w.bei) : "überall"; },
+      spalten: [
+        ["Wesen", function (w) { return "<strong>" + esc(w.de || w.name) + "</strong>" + (w.de ? "<small>" + esc(w.name) + "</small>" : ""); }, function (w) { return norm(w.de || w.name); }],
+        ["Rolle", function (w) { return esc(w.typ); }],
+        ["Erscheint bei", function (w) { return esc(w.bei ? heimName(w.bei) : "überall (auf der Karte bei Erde-616)"); }, function (w) { return w.bei || "zzz"; }],
+        ["Erstauftritt", function (w) { return esc(w.erst); }],
+        ["Schöpfer", function (w) { return esc(w.schoepfer); }],
+        ["", function (w) { return kartenLink(w.bei || "616"); }]
+      ],
+      details: function (w) { return [["Im MCU / in Filmen", w.medien]]; },
+      suche: function (w) { return [w.name, w.de, w.typ, w.schoepfer].join(" "); }
+    },
+    {
+      id: "sonder", name: "Sonderorte", liste: function () { return D.universen.filter(function (u) { return (u.sonder || []).length; }); },
+      gruppe: function () { return ""; },
+      spalten: [
+        ["Erde", function (u) { return "<strong>" + esc(u.erde) + "</strong><small>" + esc(u.untertitel) + "</small>"; }]
+      ].concat(SONDER.map(function (s) {
+        return [s[1], function (u) {
+          var da = (u.sonder || []).indexOf(s[0]) >= 0;
+          return da ? '<span class="mt-ja" title="' + esc((u.sonderQ || {})[s[0]] || "") + '">belegt</span>' : '<span class="mt-nein">–</span>';
+        }];
+      })).concat([["", function (u) { return kartenLink(u.nr || u.id); }]]),
+      details: function (u) { return SONDER.filter(function (s) { return (u.sonder || []).indexOf(s[0]) >= 0; }).map(function (s) { return [s[1] + " – Quelle", (u.sonderQ || {})[s[0]]]; }); },
+      suche: function (u) { return [u.erde, u.untertitel].join(" "); }
+    }
+  ];
+
+  var aktiv = REITER[0], sortIdx = 0, sortAuf = true, offen = {};
+
+  function baueReiter() {
+    $("mt-tabs").innerHTML = REITER.map(function (r) {
+      return '<button class="mt-tab" type="button" role="tab" data-r="' + r.id + '" aria-selected="' + (r === aktiv ? "true" : "false") + '">' + esc(r.name) +
+        " <small>" + r.liste().length + "</small></button>";
+    }).join("");
+    var gruppen = [];
+    aktiv.liste().forEach(function (x) { var g = aktiv.gruppe(x); if (g && gruppen.indexOf(g) < 0) { gruppen.push(g); } });
+    $("mt-gruppe").innerHTML = '<option value="">alle Gruppen</option>' + gruppen.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + "</option>"; }).join("");
+    $("mt-gruppe").hidden = gruppen.length < 2;
+    $("mt-unlogisch").parentNode.hidden = !aktiv.unlogisch;
+  }
+
+  function zeichne() {
+    var q = norm($("mt-suche").value).trim(), gr = $("mt-gruppe").value, mitUnl = $("mt-unlogisch").checked;
+    var list = aktiv.liste().filter(function (x) {
+      if (gr && aktiv.gruppe(x) !== gr) { return false; }
+      if (!mitUnl && aktiv.unlogisch && aktiv.unlogisch(x)) { return false; }
+      if (q) { var t = norm(de(aktiv.suche(x))); return q.split(/\s+/).every(function (w) { return t.indexOf(w) >= 0; }); }
+      return true;
+    });
+    var sp = aktiv.spalten[sortIdx];
+    if (sp && sp[2]) {
+      list.sort(function (a, b) { var x = sp[2](a), y = sp[2](b); return (x < y ? -1 : (x > y ? 1 : 0)) * (sortAuf ? 1 : -1); });
+    }
+    var h = '<table class="mt-tabelle"><thead><tr>' + aktiv.spalten.map(function (s, i) {
+      if (!s[2]) { return "<th>" + esc(s[0]) + "</th>"; }
+      var an = i === sortIdx;
+      return '<th aria-sort="' + (an ? (sortAuf ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + i + '">' + esc(s[0]) +
+        '<span aria-hidden="true">' + (an ? (sortAuf ? " ▲" : " ▼") : "") + "</span></button></th>";
+    }).join("") + "</tr></thead><tbody>";
+    list.forEach(function (x, i) {
+      var key = aktiv.id + ":" + (x.id || x.erde || i);
+      h += '<tr class="mt-zeile' + (offen[key] ? " is-offen" : "") + '" data-key="' + esc(key) + '" tabindex="0">' +
+        aktiv.spalten.map(function (s) { return "<td>" + de(s[1](x)) + "</td>"; }).join("") + "</tr>";
+      if (offen[key]) {
+        var det = aktiv.details(x).filter(function (r) { return r[1]; });
+        h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl>' + det.map(function (r) {
+          return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(de(r[1])) + "</dd>";
+        }).join("") + (det.length ? "" : "<dd>Keine weiteren Angaben.</dd>") + "</dl></td></tr>";
+      }
+    });
+    if (!list.length) { h += '<tr><td colspan="' + aktiv.spalten.length + '" class="mt-leer">Nichts gefunden.</td></tr>'; }
+    h += "</tbody></table>";
+    rahmen.innerHTML = h;
+    $("mt-zahl").textContent = list.length + " von " + aktiv.liste().length;
+  }
+
+  $("mt-tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-r]");
+    if (!b) { return; }
+    aktiv = REITER.filter(function (r) { return r.id === b.getAttribute("data-r"); })[0];
+    sortIdx = 0; sortAuf = true;
+    baueReiter();
+    zeichne();
+    try { history.replaceState(null, "", "#" + aktiv.id); } catch (err) { /* egal */ }
+  });
+  rahmen.addEventListener("click", function (e) {
+    var s = e.target.closest("[data-sort]");
+    if (s) {
+      var i = +s.getAttribute("data-sort");
+      if (i === sortIdx) { sortAuf = !sortAuf; } else { sortIdx = i; sortAuf = true; }
+      zeichne();
+      return;
+    }
+    if (e.target.closest("a")) { return; }
+    var z = e.target.closest(".mt-zeile");
+    if (z) { var k = z.getAttribute("data-key"); offen[k] = !offen[k]; zeichne(); }
+  });
+  rahmen.addEventListener("keydown", function (e) {
+    var z = e.target.closest && e.target.closest(".mt-zeile");
+    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var k = z.getAttribute("data-key"); offen[k] = !offen[k]; zeichne(); }
+  });
+  var t = 0;
+  $("mt-suche").addEventListener("input", function () { window.clearTimeout(t); t = window.setTimeout(zeichne, 120); });
+  $("mt-gruppe").addEventListener("change", zeichne);
+  $("mt-unlogisch").addEventListener("change", zeichne);
+
+  var start = window.location.hash.slice(1);
+  REITER.forEach(function (r) { if (r.id === start) { aktiv = r; } });
+  $("mt-stand").textContent = "Stand: " + D.stand + " · " + D.universen.length + " Erden, " + D.planeten.length + " Planeten, " + D.reiche.length +
+    " Reiche, Dimensionen und Orte, " + D.wesen.length + " kosmische Wesen";
+  baueReiter();
+  zeichne();
+})();

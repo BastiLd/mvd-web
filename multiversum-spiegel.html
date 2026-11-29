@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Multiversum – MUDE (Marvel Universe Deutsch)</title>
-<meta name="description" content="Die Spiegelwand des Multiversums: Hunderte Marvel-Welten als Kristallfacetten. Zoom hinein, die Wand zerbricht – dahinter liegt eine Schlucht aus Licht, Splittern und Welten.">
+<meta name="description" content="Die Spiegelwand des Multiversums: eine Schlucht aus zerbrochenem Spiegel, jede Marvel-Welt ein Spiegel darin. Flieg hinein – der Spiegel zerbricht, und du landest bei ihrer Erde.">
 <meta name="theme-color" content="#05030f">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MUDE">
 <meta property="og:title" content="Multiversum – MUDE">
-<meta property="og:description" content="Die Spiegelwand des Multiversums: Hunderte Marvel-Welten als Kristallfacetten – zoom hinein, und die Wand zerbricht.">
+<meta property="og:description" content="Die Spiegelwand des Multiversums: jede Marvel-Welt ein Spiegel – flieg hinein, und er zerbricht.">
 <meta property="og:url" content="https://bastild.github.io/mvd-web/multiversum-spiegel.html">
 <meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -49,6 +49,7 @@
       <a href="geschichte2-v3.html">Geschichte 2</a>
       <a href="multiversum-spiegel.html" aria-current="page">Multiversum</a>
       <a href="multiversum.html">Multiversum Karte</a>
+      <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
       <a href="mfu-app.html">MFU-App</a>
       <a href="info-v3.html">Info</a>
       <span class="vswitch" role="group" aria-label="Andere Designs"><a href="v1.html" title="Diese Seite im Design V1">V1</a><a href="v2.html" title="Diese Seite im Design V2">V2</a></span>
@@ -70,6 +71,7 @@
       <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
       <li><a href="multiversum-spiegel.html" aria-current="page">Multiversum</a></li>
       <li><a href="multiversum.html">Multiversum Karte</a></li>
+      <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
       <li><a href="mfu-app.html">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="index.html#kontakt">Kontakt</a></li>
@@ -79,17 +81,19 @@
   </nav>
   <!-- V3:KOPF:END -->
 
-  <!-- Die Spiegelwand. Zwei Zeichenflächen liegen übereinander:
-       unten zeichnet js/multiversum-spiegel.js mit WebGL die Wand, die Splitter
-       und die Schlucht; darüber malt js/multiversum.js die Beschriftungen und
-       alles, was hinter einer zerbrochenen Facette zum Vorschein kommt.
+  <!-- Der Spiegel-Gang. Zwei Zeichenflächen liegen übereinander:
+       unten zeichnet js/multiversum-spiegel.js mit WebGL den Gang mit den
+       Splittern (jeder Splitter ist ein Universum); darüber malt
+       js/multiversum.js die Beschriftungen – und, sobald ein Splitter
+       zerbrochen ist, die Schublade dahinter.
        Inhalt, Suche, Filter und Entdeckungen sind dieselben wie auf der Karte
        (multiversum.html). Ohne WebGL zeigt diese Seite ruhig die Karte. -->
   <main class="mv" id="mv">
     <h1 class="sr-only">Das MUDE-Multiversum – die Spiegelwand</h1>
+    <canvas class="mv__himmel" id="mv-himmel" aria-hidden="true"></canvas>
     <canvas class="mv__gl" id="mv-gl" aria-hidden="true"></canvas>
     <canvas class="mv__canvas" id="mv-canvas" tabindex="0"
-            aria-label="Spiegelwand des MUDE-Multiversums. Mit den Pfeiltasten bewegen, Plus und Minus zoomen, Enter öffnet, was in der Mitte liegt. Beim tiefen Hineinzoomen zerbricht die Wand."></canvas>
+            aria-label="Spiegel-Gang des MUDE-Multiversums. Pfeil links und rechts schaut sich um, Pfeil hoch und runter geht vor und zurück. Jeder Splitter ist ein Universum."></canvas>
 
     <noscript>
       <p class="mv-noscript">
@@ -107,7 +111,6 @@
       </div>
       <div class="mv-hud__box mv-hud__stats">
         <p><span class="mv-hud__num" id="mv-found">0</span> entdeckt</p>
-        <p><span class="mv-hud__num" id="mv-story">0</span>/<span id="mv-story-total">0</span> Einträge</p>
       </div>
     </div>
 
@@ -124,13 +127,15 @@
       <ul class="mv-search__list" id="mv-search-list" hidden></ul>
     </form>
 
+    <!-- Die vier Schalter (Hauptuniversen, Alle Erden, MUDE-Projekt, Unlogisches ausblenden) –
+         auf breiten Bildschirmen direkt unter der Suche, sonst oben im Filterfeld -->
+    <div class="mv-schalter" id="mv-schalter" role="group" aria-label="Was ist zu sehen?" hidden></div>
+
     <!-- Filter: Chips, Status, Offiziell-Grad, Suche und Liste – gefüllt von js/multiversum.js -->
     <aside class="mv-filter" id="mv-filter" hidden aria-label="Welten filtern"></aside>
 
     <div class="mv-hud mv-hud--bottom" role="group" aria-label="Reisen">
-      <button class="mv-btn" id="mv-prev" type="button"><span aria-hidden="true">◀</span> Früher</button>
       <button class="mv-btn mv-btn--home" id="mv-home" type="button">Ursprung</button>
-      <button class="mv-btn" id="mv-next" type="button">Später <span aria-hidden="true">▶</span></button>
       <button class="mv-btn mv-btn--jump" id="mv-jump" type="button"><span>Zufall<span class="mv-btn__long">ssprung</span></span></button>
     </div>
 
@@ -144,8 +149,8 @@
     </div>
 
     <p class="mv-help" id="mv-help">
-      <span class="mv-help__desk">Ziehen zum Erkunden · Mausrad zoomt – tief hinein, und die Wand zerbricht · Klick auf eine Facette · oben suchen und filtern</span>
-      <span class="mv-help__touch">Wischen zum Erkunden · zwei Finger zoomen – tief hinein, und die Wand zerbricht · Facette antippen</span>
+      <span class="mv-help__desk">Ziehen: umschauen · Mausrad: vor und zurück · Klick auf einen Splitter: Infos · Doppelklick: Sprung hinein · oben suchen und filtern</span>
+      <span class="mv-help__touch">Wischen zur Seite: umschauen · hoch und runter: gehen · Splitter antippen: Infos · doppelt tippen: Sprung hinein</span>
     </p>
 
     <!-- Nur ohne WebGL sichtbar (dann zeigt die Seite die Karte) -->
@@ -156,6 +161,9 @@
       <div class="mv-panel__body" id="mv-panel-body"></div>
     </aside>
 
+    <!-- Die offene Schublade: Name, zurück zur Übersicht, Tabelle und alles, was darin liegt -->
+    <aside class="mv-drawer" id="mv-drawer" hidden aria-labelledby="mv-drawer-title"></aside>
+
     <div class="mv-toast" id="mv-toast" role="status" aria-live="polite"></div>
     <div class="mv-flash" id="mv-flash" aria-hidden="true"></div>
     <p class="mv-legal">© 2026 MUDE · Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>
@@ -165,13 +173,15 @@
   <script defer src="js/main-v2.js"></script>
   <script defer src="js/comic-art.js"></script>
   <script defer src="js/story-data.js"></script>
+  <script defer src="js/creators.js"></script>
+  <script defer src="js/community-welten.js"></script>
   <script defer src="js/multiversum-daten.js"></script>
   <script defer src="https://unpkg.com/three@0.160.0/build/three.min.js"
           onerror="document.documentElement.classList.add('no-three')"></script>
-  <script defer src="js/kristall.shader.js"></script>
-  <script defer src="js/three-huelle.js"></script>
   <script defer src="js/mude-klang.js"></script>
   <script defer src="js/multiversum-spiegel.js"></script>
+  <script defer src="js/mv-kosmos.shader.js"></script>
+  <script defer src="js/webgl-huelle.js"></script>
   <script defer src="js/multiversum.js"></script>
   <script defer src="js/geburtstag.js"></script>
 </body>
