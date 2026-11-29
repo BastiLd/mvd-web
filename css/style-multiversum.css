@@ -111,6 +111,7 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 }
 
 .mv-hud__stats {
+  flex: none;
   text-align: right;
   font-size: 0.82rem;
   color: #b9c3de;
@@ -1158,6 +1159,146 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 .mv-filter__more summary small { font-family: Barlow, Arial, sans-serif; font-size: 0.78rem; letter-spacing: 0.02em; text-transform: none; color: #9fb0d6; }
 .mv-filter__more summary:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; border-radius: 6px; }
 .mv-filter__more[open] summary { margin-bottom: 6px; }
+
+/* ==========================================================================
+   Die offene Schublade: Karte links (am Handy unten)
+   ========================================================================== */
+.mv-badge--unlogisch { color: #fda4af; background: rgba(244, 63, 94, 0.12); }
+
+.mv-drawer {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 140px);
+  left: clamp(10px, 2.5vw, 24px);
+  width: min(330px, calc(100vw - 20px));
+  max-height: calc(100% - var(--topbar-h) - 250px);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 12px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(20, 32, 78, 0.9), rgba(6, 9, 24, 0.94));
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.24), 0 24px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: mvFilter 0.26s ease;
+}
+
+.mv-drawer[hidden] { display: none; }
+.mv-filter-open .mv-drawer { display: none; }
+
+.mv-drawer__kicker {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mv-gold);
+}
+
+.mv-drawer__title {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-size: 1.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: none;
+  color: #fff;
+}
+
+.mv-drawer__sub {
+  margin: 2px 0 8px;
+  font-family: var(--font-read);
+  font-size: 0.98rem;
+  line-height: 1.3;
+  color: #dde4f6;
+}
+
+.mv-drawer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.mv-drawer__btn {
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font: 600 0.8rem Barlow, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.mv-drawer__btn--info { background: rgba(226, 35, 26, 0.85); box-shadow: none; }
+@media (hover: hover) { .mv-drawer__btn:hover { background: rgba(37, 99, 235, 0.55); } }
+.mv-drawer__btn:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; }
+
+.mv-drawer__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -6px;
+  padding: 0 6px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 211, 252, 0.35) transparent;
+}
+
+.mv-drawer__more { min-height: 0; }
+.mv-drawer__more[open] { display: flex; flex-direction: column; flex: 1; }
+
+.mv-drawer__more summary {
+  min-height: 30px;
+  padding: 4px 0;
+  font: 600 0.8rem Barlow, Arial, sans-serif;
+  color: var(--mv-ice);
+  cursor: pointer;
+}
+
+.mv-drawer__more summary:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; border-radius: 6px; }
+
+.mv-drawer__h {
+  margin: 10px 0 5px;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9fb0d6;
+}
+
+.mv-drawer__h small { font-size: 1em; color: var(--mv-ice); }
+.mv-drawer .mv-kids { gap: 5px; }
+.mv-drawer .mv-kid { min-height: 30px; padding: 4px 10px; font-size: 0.78rem; }
+.mv-kid--sonder { background: rgba(251, 191, 36, 0.18); box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.7); color: #fde68a; }
+.mv-kid--leer { background: transparent; box-shadow: inset 0 0 0 1px rgba(159, 176, 214, 0.3); color: #8b97b8; font-style: italic; }
+
+@media (max-width: 640px) {
+  .mv-drawer {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+    width: auto;
+    max-height: 46vh;
+    padding: 10px 12px;
+    animation-name: mvPanelUp;
+  }
+  .mv-drawer__title { font-size: 1.3rem; }
+  .mv-drawer__actions { margin-bottom: 4px; }
+  .mv-drawer__sub { margin-bottom: 6px; font-size: 0.9rem; }
+  /* am Handy liegt das Detail-Fenster an derselben Stelle – dann tritt die Karte zurück */
+  .mv-panel:not([hidden]) ~ .mv-drawer { display: none; }
+}
+
+@media (pointer: coarse), (max-height: 520px) {
+  .mv-drawer__btn, .mv-drawer .mv-kid, .mv-drawer__more summary { min-height: 44px; }
+  .mv-drawer__more summary { display: flex; align-items: center; }
+}
+
+@media (prefers-reduced-motion: reduce) { .mv-drawer { animation: none; } }
 
 /* Die Schalterleiste unter der Suche gibt es nur auf breiten Bildschirmen –
    sonst stehen die Schalter oben im Filterfeld. */
