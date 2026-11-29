@@ -2585,7 +2585,23 @@
     return h;
   }
 
+  // Hat die Welt ein Bild (js/welten-bilder.js), steht es oben im Fenster
+  function bildDerWeltHtml(o) {
+    var W = window.MUDE_WELTBILDER;
+    if (!W || !W.fuer) { return ""; }
+    var b = null;
+    if (o.type === "core") { b = W.fuer("universum-31081939"); }
+    else if (o.real && (!o.sol || o.erde) && !o.sonder) { b = W.fuer(o.real.id); }
+    if (!b) { return ""; }
+    return '<figure class="mv-panel__bild"><img src="' + W.datei(b) + '" alt="' + esc(b.alt) + '" width="1024" height="1024" decoding="async">' +
+      "<figcaption>KI-Bild · so könnte es in dieser Welt aussehen</figcaption></figure>";
+  }
+
   function panelHtml(o) {
+    return bildDerWeltHtml(o) + panelHtmlText(o);
+  }
+
+  function panelHtmlText(o) {
     if (o.type === "stern" || o.type === "sonder" || o.type === "schublade") { return deutsch(drawerPartHtml(o)); }
     if (o.type === "tor" || (o.inD && !o.real && (o.sol || o.mond))) { return deutsch(standardHtml(o)); }
     if (o.real) {
@@ -5861,6 +5877,8 @@
     zoomGrenzen: [MIN_Z, MAX_Z],
     // zum Ausprobieren in der Konsole: MUDE_MV.flieg("erde-838")
     flieg: function (id) { var o = objById[id] || countById[id]; if (o) { travelTo(o); } return !!o; },
+    // zum Prüfen: das Info-Fenster einer Welt sofort öffnen (ohne Flug), z. B. MUDE_MV.info("erde-616")
+    info: function (id) { var o = id === "core" ? core : (objById[id] || countById[id]); if (o) { openPanel(o); } return !!o; },
     // zum Prüfen: die Zeit um so viele Sekunden vorspulen (rechnet die Bilder dazwischen wirklich)
     vor: function (sek) { var n = Math.round((sek || 1) * 60); for (var i = 0; i < n; i++) { tick(last + 1000 / 60); } return cam.z; },
     zoom: function (px, py, f) { zoomAt(px, py, f); },

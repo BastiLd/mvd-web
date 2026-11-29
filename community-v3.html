@@ -113,6 +113,16 @@
       </div>
     </section>
 
+    <!-- Anflug auf die MUDE-Welt: Beim Scrollen fliegt man vom Planeten bis über ihre Stadt.
+         Ein Clip (Higgsfield, Kling 3.0) aus einem Standbild unseres Planeten, zerlegt in
+         53 Einzelbilder – js/community-anflug.js zeigt sie passend zum Scrollen. -->
+    <section class="cm-anflug" aria-label="Anflug auf die MUDE-Welt (Bild)">
+      <div class="cm-anflug__buehne">
+        <canvas class="cm-anflug__bild" aria-hidden="true"></canvas>
+        <p class="cm-anflug__ki" aria-hidden="true">KI-Flug</p>
+      </div>
+    </section>
+
     <!-- Der Server ------------------------------------------------------------ -->
     <section class="cm-section">
       <div class="cm-wrap">
@@ -372,5 +382,6 @@
   <script defer src="js/mude-welt.shader.js"></script>
   <script defer src="js/webgl-huelle.js"></script>
   <script defer src="js/community-welt.js"></script>
+  <script defer src="js/community-anflug.js"></script>
 </body>
 </html>

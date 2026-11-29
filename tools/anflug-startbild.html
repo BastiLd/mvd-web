@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Startbild für den Community-Anflug (assets/anflug): unser Planet in 1920 × 1080.
+     Aufgenommen mit Trailer/werkzeug/standbild.mjs: tools/anflug-startbild.html?sonne=0.3&az=0.8&h=0.2 -->
+<html lang="de"><head><meta charset="utf-8"><title>Anflug-Start</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/webgl-huelle.js"></script>
+<script src="../js/mude-welt.shader.js"></script>
+<script>
+  var W = window.WeltraumShader, c = document.getElementById("c"), p = new URLSearchParams(location.search);
+  var D = +(p.get("d") || 3.4), R = +(p.get("r") || 0.56);
+  var kam = W.kamera(D, +(p.get("h") || 0.2), +(p.get("az") || 0.8), 0);
+  window.__h = W.webgl(c, {
+    name: "ss-planet", einblenden: false, massstab: 1, minMassstab: 1, maxKante: 1920, behalten: true,
+    uniforms: {
+      uStars: +(p.get("sterne") || 1), uFoto: 0, uSonne: +(p.get("sonne") || 0.3), uSonneH: 0.35, uSonneHell: 0.6,
+      uWolken: 0.68, uDrehung: 0.035, uStadt: 1.1, uSaat: 4, uExposure: 1.5, uRinge: 0, uGas: 0, uLogoAn: 0,
+      uMond: [0, 0, 0, 0], uMond2: [0, 0, 0, 0]
+    },
+    bild: function (h) { h.kamera(kam, R * Math.sqrt(D * D - 1)); }
+  });
+</script></body></html>

@@ -1055,6 +1055,10 @@
     SOURCES.push({ src: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", crop: [0, 45, 480, 270], cors: true });
   });
 
+  // Echte Comic-Panels (js/comic-art.js → bilder) für die Felder ohne Foto
+  var COMICS = (Art && Art.bilder) || [];
+  var comicPool = [];
+
   function drawCover(ctx, item, x, y, size) {
     var img = item.img;
     var c = item.crop || [0, 0, img.naturalWidth, img.naturalHeight];
@@ -1067,6 +1071,7 @@
   function buildAtlas() {
     var n = 4, S = Q.atlas, ts = S / n;
     var photos = shuffle(pool.slice()).slice(0, 8);
+    var comics = shuffle(comicPool.slice());     // echte Comic-Panels vor den gemalten
     var kinds = [];
     for (var i = 0; i < n * n; i++) { kinds.push(i < photos.length ? photos[i] : null); }
     shuffle(kinds);
@@ -1081,6 +1086,8 @@
       atlasCtx.clip();
       if (kinds[t]) {
         drawCover(atlasCtx, kinds[t], x, y, ts);
+      } else if (comics.length) {
+        drawCover(atlasCtx, comics.pop(), x, y, ts);
       } else {
         Art.paint(atlasCtx, x, y, ts, Art.rng((rnd() * 4294967296) >>> 0));
       }
@@ -1115,7 +1122,7 @@
   }
 
   function loadImages() {
-    var left = SOURCES.length;
+    var left = SOURCES.length + COMICS.length;
     var settled = false;
     function done() {
       if (settled) { return; }
@@ -1137,6 +1144,16 @@
       };
       img.onerror = function () { if (--left === 0) { done(); } };
       img.src = s.src;
+    });
+    COMICS.forEach(function (src) {
+      var img = new Image();
+      img.decoding = "async";
+      img.onload = function () {
+        comicPool.push({ img: img });
+        if (--left === 0) { done(); }
+      };
+      img.onerror = function () { if (--left === 0) { done(); } };
+      img.src = src;
     });
     window.setTimeout(done, 4000);
   }

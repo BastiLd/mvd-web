@@ -310,8 +310,14 @@
     var fillN = Math.round((jobs.length * (data.fuellung || 0)) / Math.max(0.05, 1 - (data.fuellung || 0)));
     if (!jobs.length) { fillN = 8; }
     var locals = ["assets/images/HAUPT.jpg", "assets/images/hero-video-poster.jpg", "assets/images/karte-zusammenarbeit.jpg"];
+    // Echte Comic-Panels (js/comic-art.js → bilder) vor den gemalten – jedes nur einmal, bunt gemischt
+    var comics = (Art && Art.bilder ? Art.bilder.slice() : []).sort(function () { return Math.random() - 0.5; });
     for (var f = 0; f < fillN; f++) {
-      if (Art && f % 3 !== 2) {
+      if (comics.length && f % 3 !== 2) {
+        jobs.push({ src: comics.pop(), creator: false, make: function (im) {
+          return makeCardCanvas(function (x, w, h) { coverDraw(x, im, w, h); });
+        } });
+      } else if (Art && f % 3 !== 2) {
         (function (seed) {
           cardImgs.push({ creator: false, canvas: makeCardCanvas(function (x, w, h) {
             try { Art.paint(x, 0, (h - w) / 2, w, Art.rng(seed)); } catch (e) { /* bleibt dunkel */ }

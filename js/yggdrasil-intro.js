@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Multiversum – der Eingang durch Yggdrasil, den Weltenbaum
+
+   Bevor man im Spiegel-Gang steht, sieht man den Weltenbaum: Sein Stamm ist ein
+   Zopf aus leuchtenden grünen Zeitfäden, die Krone ein Nebel voller Welten.
+   Scrollen (oder Wischen, Pfeil runter, Leertaste, ein Klick) fliegt auf ihn zu
+   und mitten in die Fäden hinein – dann zerspringt das Bild wie ein Spiegel, und
+   dahinter liegt der Gang. Zurückscrollen fliegt wieder hinaus, solange das Bild
+   noch ganz ist.
+
+   Bild und Flug sind mit Higgsfield gemacht (29.11.2026): das Standbild mit
+   GPT Image 2.6 in 4K (assets/yggdrasil/yggdrasil-4k.webp, fürs Handy die
+   1080er Fassung), der Flug mit Kling 3.0 (5 Sekunden), zerlegt in 61 Einzelbilder
+   (assets/yggdrasil/f000 … f060.webp). Sie laden der Reihe nach grob → fein, so
+   kann man sofort losscrollen; zwischen zwei Bildern wird überblendet.
+   Das Zerspringen rechnet die Seite selbst, wie der Spiegelbruch auf der Karte
+   (js/multiversum.js): Voronoi-Zellen um den Aufprall, innen kleine Splitter,
+   außen lange Scherben, die auf einen zufliegen.
+
+   Der Eingang fällt weg bei „Bewegung reduzieren“, mit #… in der Adresse
+   (Sprung zu einer Welt), beim Zurückblättern im Verlauf und mit ?ohne-intro.
+   ?intro erzwingt ihn. Zum Prüfen: MUDE_YGG.zu(0…1), MUDE_YGG.zerspringen().
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  if (!document.body || !document.body.classList.contains("page-mv-spiegel")) { return; }
+
+  var TAU = Math.PI * 2;
+  var N = 61;
+  var PFAD = "assets/yggdrasil/";
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+
+  var such = window.location.search || "";
+  var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var nav = (window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+  if (!/[?&]intro\b/.test(such) &&
+      (ruhig || /[?&]ohne-intro\b/.test(such) || window.location.hash.length > 1 || nav.type === "back_forward")) { return; }
+
+  var grob = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+  /* ------------------------------------------------------------------ Aufbau */
+  var el = document.createElement("div");
+  el.className = "ygg";
+  el.setAttribute("role", "region");
+  el.setAttribute("aria-label", "Eingang ins Multiversum: Yggdrasil, der Weltenbaum");
+  el.innerHTML =
+    '<canvas class="ygg__bild" aria-hidden="true"></canvas>' +
+    '<div class="ygg__text">' +
+      '<p class="ygg__kicker">Multiversum</p>' +
+      '<p class="ygg__titel">Yggdrasil</p>' +
+      '<p class="ygg__unter">Der Weltenbaum</p>' +
+    "</div>" +
+    '<p class="ygg__hinweis"><span>' + (grob ? "Wische nach oben" : "Scrolle") +
+      ", um in den Weltenbaum zu fliegen</span><span class=\"ygg__pfeil\" aria-hidden=\"true\"></span></p>" +
+    '<button class="ygg__weiter" type="button">Intro überspringen</button>' +
+    '<p class="ygg__ki">KI-Bild und KI-Flug</p>';
+  document.body.appendChild(el);
+  document.documentElement.classList.add("ygg-an");
+
+  var canvas = el.querySelector(".ygg__bild");
+  var ctx = canvas.getContext("2d");
+  var cw = 0, ch = 0;
+  function groesse() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth, h = window.innerHeight;
+    var s = Math.min(dpr, 2560 / Math.max(1, w));          // nicht breiter als 2560 Pixel rechnen
+    cw = canvas.width = Math.round(w * s);
+    ch = canvas.height = Math.round(h * s);
+    schmutzig = true;
+  }
+
+  /* ------------------------------------------------------------------ Bilder */
+  var gross = window.innerWidth * Math.min(2, window.devicePixelRatio || 1) > 1700;
+  var still = new Image();
+  still.decoding = "async";
+  var bilder = new Array(N);
+  var reihe = [];
+  [16, 8, 4, 2, 1].forEach(function (s) {
+    for (var i = 0; i < N; i += s) { if (reihe.indexOf(i) < 0) { reihe.push(i); } }
+  });
+  if (reihe.indexOf(N - 1) < 0) { reihe.splice(1, 0, N - 1); }
+  var naechster = 0, laufend = 0;
+  function ladeWeiter() {
+    while (laufend < 4 && naechster < reihe.length) {
+      (function (i) {
+        var im = new Image();
+        im.decoding = "async";
+        laufend++;
+        im.onload = function () { bilder[i] = im; laufend--; schmutzig = true; ladeWeiter(); };
+        im.onerror = function () { laufend--; ladeWeiter(); };
+        im.src = PFAD + "f" + ("00" + i).slice(-3) + ".webp";
+      })(reihe[naechster++]);
+    }
+  }
+  still.onload = function () { schmutzig = true; el.classList.add("ygg--da"); ladeWeiter(); };
+  still.onerror = function () { el.classList.add("ygg--da"); ladeWeiter(); };
+  still.src = PFAD + (gross ? "yggdrasil-4k.webp" : "yggdrasil-1080.webp");
+
+  function bildBei(i, richtung) {
+    for (var j = i; j >= 0 && j < N; j += richtung) { if (bilder[j]) { return j; } }
+    return -1;
+  }
+  // Bild bildschirmfüllend (wie object-fit: cover), mit Zoom um die Mitte
+  function cover(im, alpha, zoom) {
+    if (!im || alpha <= 0.002) { return; }
+    var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    var s = Math.max(cw / iw, ch / ih) * (zoom || 1);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(im, (cw - iw * s) / 2, (ch - ih * s) / 2, iw * s, ih * s);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ------------------------------------------------------------------ Flug */
+  var ziel = 0, p = 0, zeit = 0, autoFlug = false, aktiv = true, schmutzig = true;
+
+  function zeichneFlug() {
+    ctx.fillStyle = "#03100c";
+    ctx.fillRect(0, 0, cw, ch);
+    var f = p * (N - 1), i0 = Math.floor(f);
+    var j0 = bildBei(i0, -1), j1 = bildBei(Math.min(N - 1, i0 + 1), 1);
+    // am Anfang das scharfe Standbild, es geht weich in die Bilder des Flugs über
+    var stand = (j0 < 0 && j1 < 0) ? 1 : 1 - sstep(0.004, 0.045, p);
+    if (stand < 1) {
+      if (j0 >= 0) { cover(bilder[j0], 1); }
+      if (j1 >= 0 && j1 !== j0) { cover(bilder[j1], j0 < 0 ? 1 : clamp((f - j0) / Math.max(1, j1 - j0), 0, 1)); }
+    }
+    if (stand > 0 && still.naturalWidth) {
+      // solange man wartet, atmet das Bild ganz leicht
+      cover(still, stand, 1.012 + 0.012 * Math.sin(zeit * 0.45));
+    }
+  }
+
+  function schub(d) {
+    if (!aktiv || bruch) { return; }
+    ziel = clamp(ziel + d, 0, 1);
+    if (d < 0) { autoFlug = false; }
+  }
+
+  /* ------------------------------------------------------------------ Zerspringen
+     Bruchmuster wie auf der Karte und der Geschichte-Seite: ein Nest winziger Splitter
+     am Aufprall, Speichen nach außen, Ringe dazwischen, außen große Scherben. */
+  function zellenSchnitt(poly, nx, ny, c) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var da = nx * a[0] + ny * a[1] - c, db = nx * b[0] + ny * b[1] - c;
+      if (da <= 0) { out.push(a); }
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+        var t = da / (da - db);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+    return out;
+  }
+  function zellen(seeds, w, h) {
+    var rect = [[0, 0], [w, 0], [w, h], [0, h]], out = [];
+    seeds.forEach(function (s, i) {
+      var order = [];
+      seeds.forEach(function (o, j) { if (j !== i) { var dx = o[0] - s[0], dy = o[1] - s[1]; order.push([dx * dx + dy * dy, j]); } });
+      order.sort(function (a, b) { return a[0] - b[0]; });
+      var poly = rect;
+      for (var k = 0; k < order.length && poly.length >= 3; k++) {
+        var far = 0;
+        for (var v = 0; v < poly.length; v++) { var ex = poly[v][0] - s[0], ey = poly[v][1] - s[1]; far = Math.max(far, ex * ex + ey * ey); }
+        if (order[k][0] > 4 * far) { break; }
+        var o = seeds[order[k][1]], nx = o[0] - s[0], ny = o[1] - s[1];
+        poly = zellenSchnitt(poly, nx, ny, (nx * (o[0] + s[0]) + ny * (o[1] + s[1])) / 2);
+      }
+      if (poly.length < 3) { return; }
+      var cx = 0, cy = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      poly.forEach(function (q) { cx += q[0]; cy += q[1]; x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
+      out.push({ poly: poly, cx: cx / poly.length, cy: cy / poly.length, box: [x0, y0, x1, y1] });
+    });
+    return out;
+  }
+  function muster(w, h, ix, iy, anzahl) {
+    var seeds = [], m = Math.min(w, h), R = Math.hypot(w, h), rnd = Math.random;
+    function add(x, y) { if (x > 1 && x < w - 1 && y > 1 && y < h - 1) { seeds.push([x, y]); } }
+    for (var i = 0; i < Math.round(anzahl * 0.14); i++) {
+      var a = rnd() * TAU, r = m * (0.008 + Math.pow(rnd(), 0.8) * 0.07);
+      add(ix + Math.cos(a) * r, iy + Math.sin(a) * r);
+    }
+    var sp = [], nSp = 9 + Math.floor(rnd() * 5);
+    for (var k = 0; k < nSp; k++) { sp.push(k / nSp * TAU + (rnd() - 0.5) * 0.45); }
+    var rr = m * 0.11, guard = 0;
+    while (rr < R && guard++ < 12) {
+      for (var j = 0; j < sp.length; j++) {
+        if (rnd() < 0.2) { continue; }
+        var a0 = sp[j], a1 = j + 1 < sp.length ? sp[j + 1] : sp[0] + TAU;
+        var am = a0 + (a1 - a0) * (0.35 + rnd() * 0.3), r2 = rr * (0.85 + rnd() * 0.3);
+        add(ix + Math.cos(am) * r2, iy + Math.sin(am) * r2);
+      }
+      rr *= 1.42 + rnd() * 0.35;
+    }
+    while (seeds.length < anzahl * 0.75) { add(rnd() * w, rnd() * h); }
+    return zellen(seeds, w, h);
+  }
+
+  var bruch = null;
+  function zerspringen(schnell) {
+    if (bruch || !aktiv) { return; }
+    if (!cw) { groesse(); }
+    zeichneFlug();
+    var bild = document.createElement("canvas");
+    bild.width = cw; bild.height = ch;
+    bild.getContext("2d").drawImage(canvas, 0, 0);
+    var ix = cw * 0.5, iy = ch * 0.46, rnd = Math.random;
+    var z = muster(cw, ch, ix, iy, cw < 900 ? 34 : 58);
+    var maxD = 1;
+    z.forEach(function (c) { c.d = Math.hypot(c.cx - ix, c.cy - iy); maxD = Math.max(maxD, c.d); });
+    z.forEach(function (c) {
+      var dn = c.d / maxD, l = c.d || 1;
+      c.verz = 0.16 + dn * 0.2 + rnd() * 0.05;
+      c.ux = (c.cx - ix) / l + (rnd() - 0.5) * 0.5; c.uy = (c.cy - iy) / l + (rnd() - 0.5) * 0.5;
+      c.weit = Math.max(cw, ch) * (0.35 + rnd() * 0.5);
+      c.fall = ch * (0.05 + rnd() * 0.12);
+      c.gross = 0.9 + rnd() * 2.2 - dn * 0.6;
+      c.dreh = (rnd() - 0.5) * 3.2;
+      c.kipp = (1 + rnd() * 2.5) * (rnd() < 0.5 ? -1 : 1);
+      c.phase = rnd() * TAU;
+    });
+    var kanten = [], gesehen = {};
+    z.forEach(function (c) {
+      for (var i = 0; i < c.poly.length; i++) {
+        var a = c.poly[i], b = c.poly[(i + 1) % c.poly.length];
+        if ((a[0] < 2 && b[0] < 2) || (a[1] < 2 && b[1] < 2) || (a[0] > cw - 2 && b[0] > cw - 2) || (a[1] > ch - 2 && b[1] > ch - 2)) { continue; }
+        var k1 = [Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1])].join(",");
+        var k2 = [Math.round(b[0]), Math.round(b[1]), Math.round(a[0]), Math.round(a[1])].join(",");
+        if (gesehen[k1] || gesehen[k2]) { continue; }
+        gesehen[k1] = true;
+        kanten.push({ a: a, b: b, d: Math.max(Math.hypot(a[0] - ix, a[1] - iy), Math.hypot(b[0] - ix, b[1] - iy)) });
+      }
+    });
+    bruch = { bild: bild, zellen: z, kanten: kanten, t: 0, dauer: schnell ? 1.0 : 1.5, ix: ix, iy: iy, maxD: maxD };
+    el.classList.add("ygg--bricht");
+    weiterLaufen();
+    var K = window.MudeKlang;
+    if (K && K.bereit && K.bereit()) { try { K.klirr(1.15); } catch (e) { /* ohne Klang */ } }
+  }
+
+  function pfad(poly) {
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (var i = 1; i < poly.length; i++) { ctx.lineTo(poly[i][0], poly[i][1]); }
+    ctx.closePath();
+  }
+  function zeichneBruch(dt) {
+    var b = bruch;
+    b.t += dt / b.dauer;
+    var t = Math.min(1, b.t);
+    ctx.clearRect(0, 0, cw, ch);
+    b.zellen.forEach(function (z) {
+      var q = clamp((t - z.verz) / (1 - z.verz), 0, 1), e = q * q;
+      var alpha = 1 - sstep(0.62, 1, q);
+      if (alpha <= 0.01) { return; }
+      var sc = 1 + e * z.gross, kipp = Math.cos(z.kipp * e * 1.6);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(z.cx + z.ux * e * z.weit, z.cy + z.uy * e * z.weit + e * e * z.fall);
+      ctx.rotate(z.dreh * e);
+      ctx.scale(sc * (0.22 + 0.78 * Math.abs(kipp)), sc);
+      ctx.translate(-z.cx, -z.cy);
+      pfad(z.poly);
+      ctx.save();
+      ctx.clip();
+      ctx.drawImage(b.bild, 0, 0, cw, ch);
+      var glanz = (q > 0 ? 0.07 : 0) + Math.pow(Math.max(0, Math.sin(z.kipp * e * 2 + z.phase)), 8) * 0.6 * Math.min(1, q * 5);
+      if (glanz > 0.01) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(200,255,220," + glanz.toFixed(3) + ")";
+        ctx.fillRect(z.box[0], z.box[1], z.box[2] - z.box[0], z.box[3] - z.box[1]);
+      }
+      ctx.restore();
+      if (q > 0) {
+        ctx.lineWidth = 2 / Math.max(0.5, sc);
+        ctx.strokeStyle = "rgba(226,255,236," + (0.7 * alpha).toFixed(3) + ")";
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+    // die Risse laufen vom Aufprall nach außen
+    var rRiss = b.maxD * 1.08 * sstep(0, 0.2, t), aRiss = 1 - sstep(0.26, 0.46, t);
+    if (aRiss > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      [[7, "rgba(120,255,170,0.22)"], [2.6, "rgba(190,255,120,0.6)"], [1.1, "rgba(255,255,255,0.95)"]].forEach(function (st) {
+        ctx.lineWidth = st[0];
+        ctx.strokeStyle = st[1];
+        ctx.globalAlpha = aRiss;
+        ctx.beginPath();
+        b.kanten.forEach(function (k) { if (k.d < rRiss) { ctx.moveTo(k.a[0], k.a[1]); ctx.lineTo(k.b[0], k.b[1]); } });
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+    // Lichtblitz am Aufprall
+    var bl = Math.sin(Math.PI * clamp(t / 0.3, 0, 1));
+    if (bl > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = bl * 0.9;
+      var rg = Math.min(cw, ch) * (0.08 + t * 0.6);
+      var g = ctx.createRadialGradient(b.ix, b.iy, 0, b.ix, b.iy, rg);
+      g.addColorStop(0, "rgba(255,255,255,0.95)");
+      g.addColorStop(0.3, "rgba(190,255,160,0.45)");
+      g.addColorStop(1, "rgba(40,200,120,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.restore();
+    }
+    if (b.t >= 1) { ende(); }
+  }
+
+  /* ------------------------------------------------------------------ Gang anhalten
+     Solange der Baum zu sehen ist, braucht der Gang nicht zu rechnen. Er darf aber
+     erst ein paar Bilder zeichnen (damit seine Shader fertig sind), dann hält er an. */
+  var gangHalt = false;
+  window.setTimeout(function () {
+    var mv = window.MUDE_MV;
+    if (aktiv && !bruch && mv && mv.halt) { mv.halt(true); gangHalt = true; }
+  }, 1800);
+  function weiterLaufen() {
+    var mv = window.MUDE_MV;
+    if (gangHalt && mv && mv.halt) { mv.halt(false); }
+    gangHalt = false;
+  }
+
+  function ende() {
+    aktiv = false;
+    weiterLaufen();
+    window.removeEventListener("wheel", rad, true);
+    window.removeEventListener("touchstart", tStart, true);
+    window.removeEventListener("touchmove", tZug, true);
+    window.removeEventListener("keydown", taste, true);
+    window.removeEventListener("resize", groesse);
+    document.documentElement.classList.remove("ygg-an");
+    if (el.parentNode) { el.parentNode.removeChild(el); }
+    var mvc = document.getElementById("mv-canvas");
+    if (mvc && mvc.focus) { try { mvc.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
+    try { window.dispatchEvent(new CustomEvent("mude:ygg-ende")); } catch (e) { /* alter Browser */ }
+  }
+
+  /* ------------------------------------------------------------------ Eingaben
+     Alles, was sonst den Gang bewegen würde, fliegt jetzt in den Baum. */
+  function rad(e) {
+    if (!aktiv) { return; }
+    if (e.ctrlKey) { e.preventDefault(); return; }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
+    schub(dy / 2400);
+  }
+  var tY = null;
+  function tStart(e) {
+    if (!aktiv || e.target.closest(".ygg__weiter") || e.target.closest(".topbar, .menu")) { tY = null; return; }
+    tY = e.touches[0].clientY;
+  }
+  function tZug(e) {
+    if (!aktiv || tY === null) { return; }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var y = e.touches[0].clientY;
+    schub((tY - y) / (window.innerHeight * 1.5));
+    tY = y;
+  }
+  function taste(e) {
+    if (!aktiv || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var t = e.target;
+    if (t && (t.closest(".topbar, .menu") || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) { return; }
+    var k = e.key, d = 0;
+    if (k === "ArrowDown" || k === "PageDown" || k === " " || k === "Spacebar") { d = 0.08; }
+    else if (k === "ArrowUp" || k === "PageUp") { d = -0.08; }
+    else if (k === "End") { d = 1; }
+    else if (k === "Escape") { zerspringen(true); }
+    else if (k === "ArrowLeft" || k === "ArrowRight" || k === "Home") { d = 0; }
+    else { return; }
+    if (t && t.closest && t.closest(".ygg__weiter") && (k === " " || k === "Enter")) { return; }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (d) { schub(d); }
+  }
+  window.addEventListener("wheel", rad, { passive: false, capture: true });
+  window.addEventListener("touchstart", tStart, { passive: true, capture: true });
+  window.addEventListener("touchmove", tZug, { passive: false, capture: true });
+  window.addEventListener("keydown", taste, true);
+  window.addEventListener("resize", groesse);
+  el.querySelector(".ygg__weiter").addEventListener("click", function () { zerspringen(true); });
+  canvas.addEventListener("click", function () { if (!bruch) { autoFlug = true; } });
+
+  /* ------------------------------------------------------------------ Schleife */
+  var last = 0;
+  function bild(now) {
+    if (!aktiv) { return; }
+    window.requestAnimationFrame(bild);
+    var dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016;
+    last = now;
+    zeit += dt;
+    if (bruch) { zeichneBruch(dt); return; }
+    if (autoFlug) { ziel = Math.min(1, ziel + dt * 0.42); }
+    var vorher = p;
+    p += (ziel - p) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(ziel - p) < 0.0004) { p = ziel; }
+    el.classList.toggle("ygg--fliegt", p > 0.015);
+    if (p >= 0.995 && ziel >= 1) { zerspringen(false); return; }
+    // das Standbild atmet, darum zeichnen wir am Anfang immer; später nur, wenn sich etwas tut
+    if (schmutzig || p !== vorher || p < 0.05) { zeichneFlug(); schmutzig = false; }
+  }
+  groesse();
+  window.requestAnimationFrame(bild);
+
+  window.MUDE_YGG = {
+    zu: function (x) { ziel = p = clamp(+x || 0, 0, 1); schmutzig = true; return p; },
+    zerspringen: function () { zerspringen(false); },
+    ueberspringen: function () { zerspringen(true); },
+    zustand: function () { return { p: p, ziel: ziel, aktiv: aktiv, bruch: bruch ? bruch.t : null, geladen: bilder.filter(Boolean).length }; }
+  };
+})();

@@ -667,6 +667,12 @@
   }
 
   window.MVDComicArt = {
+    // Echte Comic-Panels (mit Higgsfield erzeugt, GPT Image 2.6, 29.11.2026; Prompts in
+    // MVD Projekt/Higgsfield-Bilder/prompts.json). Wo sie geladen sind, ersetzen sie die
+    // gemalten Panels: auf den Splittern der Geschichte-Seiten und den Glasstücken der Startseite.
+    // Die gemalten bleiben als Ersatz, falls ein Bild nicht lädt.
+    bilder: ["kabumm", "portal", "auge", "held", "zapp", "planet", "klirr", "welten", "reaktor", "kosmos", "wusch", "rumms"]
+      .map(function (n) { return "assets/comic/comic-" + n + ".webp"; }),
     rng: rng,
     hash: hash,
     paint: paint,

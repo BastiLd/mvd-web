@@ -200,6 +200,23 @@
     "}"
   ].join("\n");
 
+  // Das echte Bild einer Welt aus dem Atlas (js/welten-bilder.js): p wie in bildDerWelt
+  // (der Spiegel reicht in der Höhe von -1.12 bis 1.12, in der Breite bis 0.9), platz = Feld im Atlas.
+  // Das quadratische Bild füllt die Höhe; links und rechts fällt ein schmaler Rand weg.
+  var ATLAS_GLSL = [
+    "uniform sampler2D uAtlas;",
+    "uniform float uAtlasAn;",
+    "uniform float uAtlasSp;",
+    "vec3 atlasBild(vec2 p, float platz) {",
+    // runden: beim Weiterreichen an den Pixel-Shader wird aus 0.0 sonst gern -0.0000001 (= Spalte 6, Streifen)
+    "  platz = floor(platz + 0.5);",
+    "  vec2 uv = clamp(p / 2.3 + 0.5, 0.012, 0.988);",
+    "  vec2 zelle = vec2(mod(platz, uAtlasSp), floor(platz / uAtlasSp));",
+    "  vec2 a = vec2((zelle.x + uv.x) / uAtlasSp, 1.0 - (zelle.y + 1.0 - uv.y) / uAtlasSp);",
+    "  return texture2D(uAtlas, a).rgb;",
+    "}"
+  ].join("\n");
+
   window.MUDE_SPIEGEL = function (api) {
     var THREE = window.THREE;
     var canvas = document.getElementById("mv-gl");
@@ -236,7 +253,11 @@
       uF1: { value: farbe(ST.farben[1]) },
       uF2: { value: farbe(ST.farben[2]) },
       uF3: { value: farbe(ST.farben[3]) },
-      uF4: { value: farbe(ST.farben[4]) }
+      uF4: { value: farbe(ST.farben[4]) },
+      // Bilder der Welten (js/welten-bilder.js): ein Atlas mit allen Bildern, blendet ein, sobald geladen
+      uAtlas: { value: null },
+      uAtlasAn: { value: 0 },
+      uAtlasSp: { value: 6 }
     };
     var LOOK = { stimmung: ST.name, dreh: Math.round(DREH), saat: Math.floor(rnd() * 900) };
 
@@ -569,20 +590,27 @@
     ].join("\n");
     var WELT_FS = [
       GLSL,
+      ATLAS_GLSL,
       "varying vec2 vP;",
       "varying float vRand;",
       "varying vec3 vFarbe;",
-      "varying vec4 vDaten;",
+      "varying vec4 vDaten;",   // w = Platz des Bildes im Atlas + 1 (0 = kein Bild, dann die gemalte Galaxie)
       "varying vec3 vW;",
       "varying vec3 vN;",
       "void main() {",
-      "  vec3 c = bildDerWelt(vP, vFarbe, vDaten.x);",
+      "  vec3 c = bildDerWelt(vP, vFarbe, vDaten.x) * (0.82 + 0.4 * vDaten.y);",
+      // Hat die Welt ein Bild, zeigt ihr Spiegel es – zum Rand hin etwas dunkler, beim Darüberfahren heller
+      "  if (vDaten.w > 0.5 && uAtlasAn > 0.0) {",
+      "    vec3 b = atlasBild(vP, vDaten.w - 1.0);",
+      "    b *= mix(0.5, 1.0, smoothstep(0.0, 0.5, vRand)) * (0.9 + 0.28 * vDaten.y);",
+      "    c = mix(c, b, uAtlasAn);",
+      "  }",
       "  vec3 N = normalize(vN);",
       "  vec3 V = normalize(vW - uKam);",
       "  if (dot(N, V) > 0.0) { N = -N; }",
       "  vec3 R = reflect(V, N);",
       "  float fres = pow(1.0 - max(0.0, dot(-V, N)), 3.0);",
-      "  c = c * (0.82 + 0.4 * vDaten.y) + spiegelbildAn(vW, R) * (0.1 + 0.5 * fres);",
+      "  c = c + spiegelbildAn(vW, R) * (0.1 + 0.5 * fres);",
       // ein Lichtstreif wandert langsam über das Glas
       "  float glanz = 1.0 - smoothstep(0.0, 0.1, abs(fract(dot(vP, vec2(0.5, 0.35)) - uZeit * 0.09 + vDaten.x) - 0.5));",
       "  c += vec3(0.75, 0.82, 1.0) * glanz * 0.18;",
@@ -618,6 +646,25 @@
     welten.frustumCulled = false;
     scene.add(welten);
 
+    // Das Bild einer Welt (js/welten-bilder.js) – oder null, dann bleibt die gemalte Galaxie
+    function bildVon(D) {
+      var W = window.MUDE_WELTBILDER, o = D.obj || {};
+      return W && W.fuer ? W.fuer(o.real ? o.real.id : o.id) : null;
+    }
+    // Der Atlas mit allen Bildern: am Handy die kleine Fassung (256 statt 512 Pixel je Bild)
+    var atlasDa = false;
+    (function () {
+      var W = window.MUDE_WELTBILDER;
+      if (!W || !W.atlas) { return; }
+      U.uAtlasSp.value = W.atlas.spalten;
+      new THREE.TextureLoader().load(grob ? W.atlas.klein : W.atlas.gross, function (tex) {
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        U.uAtlas.value = tex;
+        atlasDa = true;
+        if (ruhig) { U.uAtlasAn.value = 1; }
+      });
+    })();
+
     // Abschnitte: Eingang (MUDE und Hauptuniversen), MUDE-Welten, dann die Gruppen
     var ORDNUNG = ["eingang", "eigen", "comics", "whatif", "mcuzweige", "spider", "serien", "filme", "spiele", "medien"];
     var NAMEN = { eingang: "MUDE und Hauptuniversen", eigen: "MUDE-Welten" };
@@ -633,7 +680,7 @@
       // die Form des Spiegels: sieben Ecken, jede etwas anders weit draußen (bleibt konvex)
       var radien = [];
       for (var k = 0; k < ECKEN; k++) { radien.push(0.88 + rnd() * 0.24); }
-      return { D: D, i: i, sec: sec, prio: prio, s: s, y: AUGE - 0.4 + rnd() * 1.0, saat: rnd(), dreh: rnd() * TAU / ECKEN, radien: radien,
+      return { D: D, i: i, sec: sec, prio: prio, s: s, y: AUGE - 0.4 + rnd() * 1.0, saat: rnd(), dreh: rnd() * TAU / ECKEN, radien: radien, bild: bildVon(D),
         x: 0, z: 0, tx: 0, tz: 0, seite: 1, sicht: 0, soll: 0, hover: 0, kaputt: 0, sx: -1, sy: -1, spx: 0, sd: 0 };
     });
     (function () {
@@ -642,7 +689,7 @@
         var c = new THREE.Color().setHSL(((e.D.hue % 360) + 360) % 360 / 360, 0.85, 0.58);
         e.farbe = c;
         fa[e.i * 3] = c.r; fa[e.i * 3 + 1] = c.g; fa[e.i * 3 + 2] = c.b;
-        da[e.i * 4] = e.saat; da[e.i * 4 + 1] = 0; da[e.i * 4 + 2] = e.dreh; da[e.i * 4 + 3] = 0;
+        da[e.i * 4] = e.saat; da[e.i * 4 + 1] = 0; da[e.i * 4 + 2] = e.dreh; da[e.i * 4 + 3] = e.bild ? e.bild.platz + 1 : 0;
         e1[e.i * 4] = e.radien[0]; e1[e.i * 4 + 1] = e.radien[1]; e1[e.i * 4 + 2] = e.radien[2]; e1[e.i * 4 + 3] = e.radien[3];
         e2[e.i * 4] = e.radien[4]; e2[e.i * 4 + 1] = e.radien[5]; e2[e.i * 4 + 2] = e.radien[6]; e2[e.i * 4 + 3] = 1;
       });
@@ -808,7 +855,8 @@
       return g;
     }
     var BRUCH_U = Object.assign({}, U, {
-      uFarbe: { value: new THREE.Vector3(1, 1, 1) }, uSaat: { value: 0 }, uRiss: { value: 0 }, uAlpha: { value: 1 }, uBlitz: { value: 0 }
+      uFarbe: { value: new THREE.Vector3(1, 1, 1) }, uSaat: { value: 0 }, uRiss: { value: 0 }, uAlpha: { value: 1 }, uBlitz: { value: 0 },
+      uBildPlatz: { value: 0 }   // Platz des Weltbilds im Atlas + 1 (0 = kein Bild)
     });
     var bruchMat = new THREE.ShaderMaterial({
       uniforms: BRUCH_U,
@@ -833,11 +881,13 @@
       ].join("\n"),
       fragmentShader: [
         GLSL,
+        ATLAS_GLSL,
         "uniform vec3 uFarbe;",
         "uniform float uSaat;",
         "uniform float uRiss;",
         "uniform float uAlpha;",
         "uniform float uBlitz;",
+        "uniform float uBildPlatz;",
         "varying vec2 vP;",
         "varying float vFace;",
         "varying float vEdge;",
@@ -852,7 +902,9 @@
         "  float fres = pow(1.0 - max(0.0, dot(-V, N)), 2.5);",
         "  vec3 c;",
         "  if (vFace < 0.5) {",
-        "    c = bildDerWelt(vP, uFarbe, uSaat) + umgebung(R) * (0.1 + 0.6 * fres);",
+        "    c = bildDerWelt(vP, uFarbe, uSaat);",
+        "    if (uBildPlatz > 0.5 && uAtlasAn > 0.0) { c = mix(c, atlasBild(vP, uBildPlatz - 1.0) * 1.05, uAtlasAn); }",
+        "    c += umgebung(R) * (0.1 + 0.6 * fres);",
         "  } else if (vFace < 1.5) {",
         "    c = mix(uF0, uF2, 0.5) * 0.35 + umgebung(R) * (0.45 + 0.55 * fres);",
         "  } else {",
@@ -929,6 +981,7 @@
       bruchGruppe.updateMatrixWorld(true);
       BRUCH_U.uFarbe.value.set(e.farbe.r, e.farbe.g, e.farbe.b);
       BRUCH_U.uSaat.value = e.saat;
+      BRUCH_U.uBildPlatz.value = e.bild ? e.bild.platz + 1 : 0;
       bruch = { e: e, t: dir > 0 ? 0 : 1, dir: dir, scherben: scherben, maxD: maxD };
       var K = window.MudeKlang;
       if (K && K.bereit && K.bereit()) { K.klirr(dir > 0 ? 1.15 : 0.4); }
@@ -986,6 +1039,8 @@
 
     function weltenSetzen(dt) {
       var da = weltGeo.attributes.aDaten.array;
+      // die Bilder der Welten blenden weich ein, sobald der Atlas da ist
+      if (atlasDa && U.uAtlasAn.value < 1) { U.uAtlasAn.value = Math.min(1, U.uAtlasAn.value + dt * 1.2); }
       reihe.forEach(function (e) {
         var k = e.i;
         var ziel = e.soll * (bruch && bruch.e === e ? 0 : 1) * (e.kaputt ? 0 : 1);
