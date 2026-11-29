@@ -1615,7 +1615,9 @@
     if (GL && GL.gang && GL.aktiv && D && (GL.modus() !== "schublade" || D !== openD)) {
       closePanel();
       var ziel = o;
-      if (GL.modus() === "schublade") { openD = null; renderDrawerCard(); }
+      selD = D;
+      if (GL.modus() === "schublade") { openD = null; }
+      renderDrawerCard();
       GL.springe(D, function () {
         enterDrawer(D);
         if (!whole) { window.setTimeout(function () { travelTo(ziel, z, quiet); }, 250); }
