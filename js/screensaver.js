@@ -1238,9 +1238,9 @@
   if (btnPause) { btnPause.addEventListener("click", function () { setPause(!paused); }); }
   canvas.addEventListener("dblclick", toggleFull);
 
-  // Ton: standardmäßig aus (js/mude-klang.js merkt die Wahl). Das Brummen läuft nur, solange das Bild läuft.
+  // Ton: standardmäßig aus (js/mude-klang.js merkt die Wahl). Der leise Weltraumklang läuft nur, solange das Bild läuft.
   function brummen() {
-    if (window.MudeKlang) { window.MudeKlang.brummen(!paused && !document.hidden && !fellBack); }
+    if (window.MudeKlang) { window.MudeKlang.schweben(!paused && !document.hidden && !fellBack); }
   }
   if (window.MudeKlang) {
     window.MudeKlang.knopf(btnKlang);

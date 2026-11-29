@@ -4,8 +4,10 @@
    Alles wird im Browser erzeugt (WebAudio), es gibt keine Tondateien:
 
      klirr(staerke)   Kristall zerspringt: dumpfer Bruch, helle Glas-Obertöne, Hall
-     sprung(staerke)  Hypersprung: anschwellendes Rauschen, das nach oben zieht
-     brummen(an)      schwebender Klangteppich im Hintergrund (Schlucht, Screensaver)
+     sprung(staerke)  Hypersprung: anschwellendes Rauschen, das nach oben zieht, am Ende ein Glockenton
+     schweben(an)     Weltraum im Hintergrund (Spiegel-Gang, Screensaver): ab und zu ein leiser
+                      Planetenton oder ein zartes Glasklingen – kein Dauerton, kein Bass
+                      (brummen(an) heißt noch genauso, für ältere Aufrufe)
 
    Der Ton ist STANDARDMÄSSIG AUS. Erst ein Klick auf den Lautsprecher-Knopf
    schaltet ihn ein; die Wahl wird im Browser gemerkt (localStorage
@@ -23,7 +25,7 @@
   var an = false;
   try { an = localStorage.getItem(KEY) === "1"; } catch (e) { an = false; }
 
-  var ctx = null, master = null, summer = null, rauschen = null, hall = null;
+  var ctx = null, master = null, summer = null, rauschen = null, hall = null;   // summer: der laufende Weltraumklang
   var wach = false;        // der Browser erlaubt Ton erst nach einer Eingabe
   var knoepfe = [];
 
@@ -50,7 +52,7 @@
         lp.type = "lowpass"; lp.frequency.value = 3800;
         hall.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(master);
       });
-      // Rauschen einmal erzeugen (2 Sekunden), es wird für Klirren und Brummen gebraucht
+      // Rauschen einmal erzeugen (2 Sekunden), es wird für Klirren und den Hypersprung gebraucht
       var n = Math.floor(ctx.sampleRate * 2);
       rauschen = ctx.createBuffer(1, n, ctx.sampleRate);
       var d = rauschen.getChannelData(0), last = 0;
@@ -140,97 +142,100 @@
     src.connect(bp); bp.connect(g); g.connect(master); g.connect(hall);
     src.start(t0); src.stop(t0 + d + 0.3);
     var o = ctx.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(70, t0);
-    o.frequency.exponentialRampToValueAtTime(420, t0 + d);
-    var lp = ctx.createBiquadFilter();
-    lp.type = "lowpass"; lp.frequency.value = 900;
+    o.type = "triangle";
+    o.frequency.setValueAtTime(220, t0);
+    o.frequency.exponentialRampToValueAtTime(880, t0 + d);
     var og = ctx.createGain();
     og.gain.setValueAtTime(0.0001, t0);
-    og.gain.exponentialRampToValueAtTime(0.06 * s, t0 + d * 0.7);
+    og.gain.exponentialRampToValueAtTime(0.035 * s, t0 + d * 0.7);
     og.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.1);
-    o.connect(lp); lp.connect(og); og.connect(master);
+    o.connect(og); og.connect(master); og.connect(hall);
     o.start(t0); o.stop(t0 + d + 0.2);
-    stimme(t0 + d, 48, 0.9, 0.35 * s, 0, "sine");              // der Stoß bei der Ankunft
+    // Ankunft: ein heller Glockenton statt eines tiefen Stoßes
+    [1, 2.32].forEach(function (v, k) { stimme(t0 + d, 1180 * v, 1.2 / (1 + k), 0.05 * s / (1 + k * 1.5), 0, "sine"); });
   }
 
-  // Weltraum: zwei tiefe, leicht verstimmte Töne (sie schweben langsam), ein
-  // noch tieferer darunter und ein Hauch dunkles Rauschen.
-  function brummen(soll) {
+  // Weltraum im Hintergrund (ersetzt das frühere tiefe Brummen – das war zu dröhnend):
+  // KEIN Dauerton und kein Bass, sondern ab und zu ein leiser, heller Klang –
+  //   Planetenton   ein langsam gleitender Pfeifton mit sanftem Beben, wie die
+  //                 „Klänge der Planeten“ aus Raumsonden-Aufnahmen (3–6 Sekunden)
+  //   Glasklang     ein bis drei zarte Glastöne, wie Splitter, die sich berühren
+  // Dazwischen ist Stille. Alles läuft durch einen Hochpass (nichts unter 280 Hz).
+  function planetenton(t, ziel) {
+    var f0 = 330 + Math.random() * 640, f1 = f0 * (0.72 + Math.random() * 0.7), d = 3 + Math.random() * 3;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.03 + Math.random() * 0.015, t + d * 0.42);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    var aus = g;
+    if (ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = Math.random() * 1.4 - 0.7; g.connect(p); aus = p; }
+    aus.connect(ziel);
+    var beben = ctx.createOscillator(), bg = ctx.createGain();
+    beben.frequency.value = 3.5 + Math.random() * 3;
+    bg.gain.value = f0 * 0.011;
+    beben.connect(bg);
+    // Grundton und eine leise Quinte darüber
+    [[1, 1], [1.5, 0.3]].forEach(function (s) {
+      var o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f0 * s[0], t);
+      o.frequency.exponentialRampToValueAtTime(f1 * s[0], t + d);
+      bg.connect(o.frequency);
+      var og = ctx.createGain();
+      og.gain.value = s[1];
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + d + 0.05);
+    });
+    beben.start(t); beben.stop(t + d + 0.05);
+  }
+  function glasklang(t, ziel) {
+    var n = 1 + Math.floor(Math.random() * 3), VERH = [1, 2.32, 4.25];
+    for (var i = 0; i < n; i++) {
+      var at = t + i * (0.09 + Math.random() * 0.16), f = 1300 + Math.random() * 2600, pan = Math.random() * 1.6 - 0.8;
+      VERH.forEach(function (v, k) {
+        if (f * v > 12000) { return; }
+        var o = ctx.createOscillator();
+        o.type = "sine";
+        o.frequency.value = f * v;
+        var g = ctx.createGain(), d = (1.1 + Math.random() * 1.4) / (1 + k * 0.7);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.022 / (1 + k * 1.5), at + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+        o.connect(g);
+        var aus = g;
+        if (ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); aus = p; }
+        aus.connect(ziel);
+        o.start(at); o.stop(at + d + 0.05);
+      });
+    }
+  }
+  function schweben(soll) {
     if (!soll || !an) {
       if (summer) {
         var alt = summer;
         summer = null;
-        try {
-          alt.gain.gain.cancelScheduledValues(ctx.currentTime);
-          alt.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.5);
-          window.setTimeout(function () { alt.quellen.forEach(function (q) { try { q.stop(); } catch (e) { /* schon aus */ } }); }, 2600);
-        } catch (e) { /* egal */ }
+        window.clearTimeout(alt.timer);
+        try { alt.bus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); } catch (e) { /* egal */ }
       }
       return;
     }
     if (summer || !start() || ctx.state !== "running") { return; }
-    var t0 = ctx.currentTime;
-    var gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.setTargetAtTime(0.085, t0, 1.6);
-    gain.connect(master);
-    var quellen = [];
-    [[41.2, 0.5], [43.6, 0.42], [27.5, 0.6], [82.9, 0.07]].forEach(function (p) {
-      var o = ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.value = p[0];
-      var g = ctx.createGain();
-      g.gain.value = p[1];
-      o.connect(g); g.connect(gain);
-      o.start();
-      quellen.push(o);
-    });
-    // darüber ein schwebender Akkord (A – E – A – Cis), weich gefiltert, das Filter atmet
-    var pad = ctx.createBiquadFilter();
-    pad.type = "lowpass"; pad.frequency.value = 520; pad.Q.value = 0.7;
-    var pg = ctx.createGain();
-    pg.gain.value = 0.11;
-    pad.connect(pg); pg.connect(gain);
-    if (hall) { pg.connect(hall); }
-    [110, 164.8, 220, 277.2].forEach(function (f, i) {
-      [-4, 4].forEach(function (cent) {
-        var o = ctx.createOscillator();
-        o.type = "sawtooth";
-        o.frequency.value = f;
-        o.detune.value = cent + i;
-        var g = ctx.createGain();
-        g.gain.value = 0.18 / (1 + i * 0.5);
-        o.connect(g); g.connect(pad);
-        o.start();
-        quellen.push(o);
-      });
-    });
-    var flfo = ctx.createOscillator(), flg = ctx.createGain();
-    flfo.frequency.value = 0.045; flg.gain.value = 260;
-    flfo.connect(flg); flg.connect(pad.frequency);
-    flfo.start();
-    quellen.push(flfo);
-    var src = ctx.createBufferSource();
-    src.buffer = rauschen;
-    src.loop = true;
-    var lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 150;
-    var ng = ctx.createGain();
-    ng.gain.value = 0.5;
-    src.connect(lp); lp.connect(ng); ng.connect(gain);
-    src.start();
-    quellen.push(src);
-    // langsames Atmen
-    var lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.07;
-    var lg = ctx.createGain();
-    lg.gain.value = 0.025;
-    lfo.connect(lg); lg.connect(gain.gain);
-    lfo.start();
-    quellen.push(lfo);
-    summer = { gain: gain, quellen: quellen };
+    var bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+    bus.gain.setTargetAtTime(1, ctx.currentTime, 0.8);
+    var hp = ctx.createBiquadFilter();
+    hp.type = "highpass"; hp.frequency.value = 280;
+    bus.connect(hp); hp.connect(master);
+    if (hall) { hp.connect(hall); }
+    var s = { bus: bus, timer: 0 };
+    summer = s;
+    function naechster() {
+      if (summer !== s) { return; }
+      var t = ctx.currentTime + 0.05;
+      if (Math.random() < 0.5) { planetenton(t, bus); } else { glasklang(t, bus); }
+      s.timer = window.setTimeout(naechster, 2200 + Math.random() * 4200);
+    }
+    s.timer = window.setTimeout(naechster, 600);
   }
 
   function zeig() {
@@ -245,7 +250,7 @@
   function setze(wert) {
     an = !!wert;
     try { localStorage.setItem(KEY, an ? "1" : "0"); } catch (e) { /* egal */ }
-    if (an) { if (start()) { weck(); } } else { brummen(false); }
+    if (an) { if (start()) { weck(); } } else { schweben(false); }
     zeig();
     api.wechsel.forEach(function (f) { f(an); });
   }
@@ -269,7 +274,8 @@
     setze: setze,
     klirr: klirr,
     sprung: sprung,
-    brummen: brummen,
+    schweben: schweben,
+    brummen: schweben,
     // Einen Knopf anschließen: Klick schaltet um, der Zustand steht in aria-pressed
     knopf: function (b) {
       if (!b) { return; }
