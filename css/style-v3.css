@@ -683,6 +683,7 @@ html:has(body.v3) { background: #04050c; }
 
 /* Kanal-Abschnitte (Twitch, Instagram, TikTok, Twitter) – noch ohne Texte */
 .channel-link { margin: 0; }
+.band__head .channel-link { margin-top: 1.3em; }
 .channel-link .btn { gap: 10px; text-transform: none; letter-spacing: 0.04em; border-radius: 999px; }
 
 /* Basti oben, die Übersicht in voller Breite darunter */
