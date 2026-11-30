@@ -3,11 +3,17 @@
 
    Alles wird im Browser erzeugt (WebAudio), es gibt keine Tondateien:
 
-     klirr(staerke)   Kristall zerspringt: dumpfer Bruch, helle Glas-Obertöne, Hall
-     sprung(staerke)  Hypersprung: anschwellendes Rauschen, das nach oben zieht, am Ende ein Glockenton
-     schweben(an)     Weltraum im Hintergrund (Spiegel-Gang, Screensaver): ab und zu ein leiser
-                      Planetenton oder ein zartes Glasklingen – kein Dauerton, kein Bass
+     klirr(staerke)   Kristall zerspringt: heller Splitter-Rauschstoß und Glas-Obertöne
+     sprung(staerke)  Hypersprung: helles Rauschen, das nach oben zieht, am Ende ein Glockenton
+     schweben(an)     Weltraum im Hintergrund (Spiegel-Gang, Screensaver): ab und zu ein
+                      zartes Glasklingen – kein Dauerton, kein Bass
                       (brummen(an) heißt noch genauso, für ältere Aufrufe)
+
+   KEIN BRUMMEN (30.11.2026): Wie in der allerersten Ton-Version gibt es keine
+   tiefen Anteile mehr. Entfernt wurden der dumpfe „Bruch“ beim Klirren, der
+   Rückkopplungs-Hall (er schnarrte als Flatter-Echo und klang metallisch nach),
+   der tiefe Ton beim Hypersprung und die pfeifenden Planetentöne im Hintergrund.
+   Zur Sicherheit läuft alles durch einen Hochpass: nichts unter 200 Hz.
 
    Der Ton ist STANDARDMÄSSIG AUS. Erst ein Klick auf den Lautsprecher-Knopf
    schaltet ihn ein; die Wahl wird im Browser gemerkt (localStorage
@@ -25,7 +31,7 @@
   var an = false;
   try { an = localStorage.getItem(KEY) === "1"; } catch (e) { an = false; }
 
-  var ctx = null, master = null, summer = null, rauschen = null, hall = null;   // summer: der laufende Weltraumklang
+  var ctx = null, master = null, summer = null, rauschen = null;   // summer: der laufende Weltraumklang
   var wach = false;        // der Browser erlaubt Ton erst nach einer Eingabe
   var knoepfe = [];
 
@@ -37,30 +43,22 @@
       ctx = new AC();
       master = ctx.createGain();
       master.gain.value = 0.9;
+      // Hochpass vor allem anderen: nichts unter 200 Hz, also kein Brummen und kein Bass
+      var hp1 = ctx.createBiquadFilter(), hp2 = ctx.createBiquadFilter();
+      hp1.type = "highpass"; hp2.type = "highpass";
+      hp1.frequency.value = 200; hp2.frequency.value = 200;
       // Ein weicher Begrenzer, damit nie etwas knallt
       var comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -18;
       comp.ratio.value = 6;
-      master.connect(comp);
+      master.connect(hp1); hp1.connect(hp2); hp2.connect(comp);
       comp.connect(ctx.destination);
-      // Hall: zwei Verzögerungen mit Rückkopplung, gedämpft – klingt wie eine große Kristallhalle
-      hall = ctx.createGain();
-      hall.gain.value = 0.55;
-      [[0.113, 0.5], [0.171, 0.45], [0.241, 0.38]].forEach(function (d) {
-        var dl = ctx.createDelay(1), fb = ctx.createGain(), lp = ctx.createBiquadFilter();
-        dl.delayTime.value = d[0]; fb.gain.value = d[1];
-        lp.type = "lowpass"; lp.frequency.value = 3800;
-        hall.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(master);
-      });
-      // Rauschen einmal erzeugen (2 Sekunden), es wird für Klirren und den Hypersprung gebraucht
+      // Rauschen einmal erzeugen (2 Sekunden), es wird für Klirren und den Hypersprung
+      // gebraucht. Weißes Rauschen – das frühere war stark ins Tiefe gedreht und brummte.
       var n = Math.floor(ctx.sampleRate * 2);
       rauschen = ctx.createBuffer(1, n, ctx.sampleRate);
-      var d = rauschen.getChannelData(0), last = 0;
-      for (var i = 0; i < n; i++) {
-        var w = Math.random() * 2 - 1;
-        last = (last + 0.02 * w) / 1.02;       // etwas dunkler als weißes Rauschen
-        d[i] = w * 0.6 + last * 6;
-      }
+      var d = rauschen.getChannelData(0);
+      for (var i = 0; i < n; i++) { d[i] = (Math.random() * 2 - 1) * 0.8; }
     } catch (e) { ctx = null; return false; }
     return true;
   }
@@ -71,9 +69,8 @@
     wach = true;
   }
 
-  // Kristall: ein dumpfer Bruch, ein heller Rauschstoß und darüber viele kleine
-  // Glas-Glocken (unharmonische Obertöne wie bei echtem Glas), links und rechts
-  // verteilt, mit Hall.
+  // Kristall: ein heller Rauschstoß und darüber viele kleine Glas-Glocken
+  // (unharmonische Obertöne wie bei echtem Glas), links und rechts verteilt.
   function stimme(t, f, dauer, laut, pan, typ) {
     var o = ctx.createOscillator();
     o.type = typ || "sine";
@@ -86,7 +83,7 @@
     o.connect(g);
     var ziel = g;
     if (ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); ziel = p; }
-    ziel.connect(master); ziel.connect(hall);
+    ziel.connect(master);
     o.start(t); o.stop(t + dauer + 0.05);
   }
   function rausch(t, dauer, laut, typ, f, q) {
@@ -98,7 +95,7 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(laut, t + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
-    src.connect(fl); fl.connect(g); g.connect(master); g.connect(hall);
+    src.connect(fl); fl.connect(g); g.connect(master);
     src.start(t, Math.random()); src.stop(t + dauer + 0.05);
     return fl;
   }
@@ -106,7 +103,6 @@
     if (!an || !start() || ctx.state !== "running") { return; }
     var s = Math.max(0.15, Math.min(1.4, staerke || 1));
     var t0 = ctx.currentTime + 0.01;
-    rausch(t0, 0.12, 0.35 * s, "lowpass", 380);              // der Bruch
     rausch(t0, 0.22 + 0.15 * s, 0.22 * s, "highpass", 4200);  // das Splittern
     var n = Math.round(8 + 10 * s);
     var VERH = [1, 2.32, 4.25, 6.63];                        // Glas klingt unharmonisch
@@ -122,8 +118,8 @@
     }
   }
 
-  // Hypersprung: Rauschen schwillt an und zieht nach oben, darunter ein Ton, der
-  // mitsteigt – am Ende ein weicher, tiefer Stoß.
+  // Hypersprung: helles Rauschen schwillt an und zieht nach oben, am Ende ein
+  // Glockenton. (Der tiefe Ton, der früher mitstieg, ist raus – er brummte.)
   function sprung(staerke) {
     if (!an || !start() || ctx.state !== "running") { return; }
     var s = Math.max(0.3, Math.min(1.4, staerke || 1));
@@ -132,62 +128,23 @@
     src.buffer = rauschen; src.loop = true;
     var bp = ctx.createBiquadFilter();
     bp.type = "bandpass"; bp.Q.value = 1.4;
-    bp.frequency.setValueAtTime(220, t0);
-    bp.frequency.exponentialRampToValueAtTime(3200, t0 + d * 0.8);
-    bp.frequency.exponentialRampToValueAtTime(900, t0 + d);
+    bp.frequency.setValueAtTime(900, t0);
+    bp.frequency.exponentialRampToValueAtTime(4200, t0 + d * 0.8);
+    bp.frequency.exponentialRampToValueAtTime(1800, t0 + d);
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.5 * s, t0 + d * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.3 * s, t0 + d * 0.6);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.25);
-    src.connect(bp); bp.connect(g); g.connect(master); g.connect(hall);
+    src.connect(bp); bp.connect(g); g.connect(master);
     src.start(t0); src.stop(t0 + d + 0.3);
-    var o = ctx.createOscillator();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(220, t0);
-    o.frequency.exponentialRampToValueAtTime(880, t0 + d);
-    var og = ctx.createGain();
-    og.gain.setValueAtTime(0.0001, t0);
-    og.gain.exponentialRampToValueAtTime(0.035 * s, t0 + d * 0.7);
-    og.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.1);
-    o.connect(og); og.connect(master); og.connect(hall);
-    o.start(t0); o.stop(t0 + d + 0.2);
     // Ankunft: ein heller Glockenton statt eines tiefen Stoßes
     [1, 2.32].forEach(function (v, k) { stimme(t0 + d, 1180 * v, 1.2 / (1 + k), 0.05 * s / (1 + k * 1.5), 0, "sine"); });
   }
 
-  // Weltraum im Hintergrund (ersetzt das frühere tiefe Brummen – das war zu dröhnend):
-  // KEIN Dauerton und kein Bass, sondern ab und zu ein leiser, heller Klang –
-  //   Planetenton   ein langsam gleitender Pfeifton mit sanftem Beben, wie die
-  //                 „Klänge der Planeten“ aus Raumsonden-Aufnahmen (3–6 Sekunden)
-  //   Glasklang     ein bis drei zarte Glastöne, wie Splitter, die sich berühren
-  // Dazwischen ist Stille. Alles läuft durch einen Hochpass (nichts unter 280 Hz).
-  function planetenton(t, ziel) {
-    var f0 = 330 + Math.random() * 640, f1 = f0 * (0.72 + Math.random() * 0.7), d = 3 + Math.random() * 3;
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.03 + Math.random() * 0.015, t + d * 0.42);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    var aus = g;
-    if (ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = Math.random() * 1.4 - 0.7; g.connect(p); aus = p; }
-    aus.connect(ziel);
-    var beben = ctx.createOscillator(), bg = ctx.createGain();
-    beben.frequency.value = 3.5 + Math.random() * 3;
-    bg.gain.value = f0 * 0.011;
-    beben.connect(bg);
-    // Grundton und eine leise Quinte darüber
-    [[1, 1], [1.5, 0.3]].forEach(function (s) {
-      var o = ctx.createOscillator();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f0 * s[0], t);
-      o.frequency.exponentialRampToValueAtTime(f1 * s[0], t + d);
-      bg.connect(o.frequency);
-      var og = ctx.createGain();
-      og.gain.value = s[1];
-      o.connect(og); og.connect(g);
-      o.start(t); o.stop(t + d + 0.05);
-    });
-    beben.start(t); beben.stop(t + d + 0.05);
-  }
+  // Weltraum im Hintergrund: KEIN Dauerton und kein Bass, nur ab und zu ein bis
+  // drei zarte Glastöne, wie Splitter, die sich berühren. Dazwischen ist Stille.
+  // (Die früheren Planetentöne – gleitende Pfeiftöne mit Beben – sind raus, sie
+  // klangen als Überton/Brummen.)
   function glasklang(t, ziel) {
     var n = 1 + Math.floor(Math.random() * 3), VERH = [1, 2.32, 4.25];
     for (var i = 0; i < n; i++) {
@@ -223,17 +180,14 @@
     var bus = ctx.createGain();
     bus.gain.setValueAtTime(0.0001, ctx.currentTime);
     bus.gain.setTargetAtTime(1, ctx.currentTime, 0.8);
-    var hp = ctx.createBiquadFilter();
-    hp.type = "highpass"; hp.frequency.value = 280;
-    bus.connect(hp); hp.connect(master);
-    if (hall) { hp.connect(hall); }
+    bus.connect(master);
     var s = { bus: bus, timer: 0 };
     summer = s;
     function naechster() {
       if (summer !== s) { return; }
       var t = ctx.currentTime + 0.05;
-      if (Math.random() < 0.5) { planetenton(t, bus); } else { glasklang(t, bus); }
-      s.timer = window.setTimeout(naechster, 2200 + Math.random() * 4200);
+      glasklang(t, bus);
+      s.timer = window.setTimeout(naechster, 2600 + Math.random() * 4600);
     }
     s.timer = window.setTimeout(naechster, 600);
   }

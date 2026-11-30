@@ -99,13 +99,17 @@
             <h1 class="sr-only">MUDE – Marvel Universe Deutsch</h1>
             <div class="sx-grow">
               <div class="sx-fall">
+                <!-- Oben steht das Standbild. Erst beim Scrollen läuft das Video
+                     (Zoom in den Nebel) mit dem Scrollen mit – js/start-v3.js und
+                     js/hero-video.js. Das Video hat keine Tonspur. -->
                 <div class="vhero__frame">
                   <video
                     class="vhero__video"
                     poster="assets/images/hero-video-poster.jpg"
                     preload="none"
-                    autoplay muted loop playsinline
-                    aria-label="MUDE – Marvel Universe Deutsch"></video>
+                    muted playsinline
+                    aria-hidden="true"></video>
+                  <img class="vhero__still" src="assets/images/hero-video-poster.jpg" width="1440" height="1440" alt="Marvel Universe – Logo im Weltall">
                 </div>
               </div>
             </div>

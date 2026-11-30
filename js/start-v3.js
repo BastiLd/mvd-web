@@ -46,7 +46,6 @@
   var rest = { S: 1, dx: 0, dy: 0 };
   var trackTop = 0;
   var cur = 0, target = 0, prevT = 0, running = false, last = 0;
-  var pausedByUs = false;
 
   /* ------------------------------------------------------------ Helfer */
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
@@ -448,15 +447,9 @@
       var it = TL[i];
       apply(it.el, poseAt(it, t));
     }
-    // Das Video pausiert, solange man es nicht sieht
-    if (video) {
-      if (t > 2.4 && !video.paused) { video.pause(); pausedByUs = true; }
-      else if (t < 2.3 && pausedByUs && video.paused) {
-        pausedByUs = false;
-        var pr = video.play();
-        if (pr && pr.catch) { pr.catch(function () {}); }
-      }
-    }
+    // Das Video läuft mit dem Scrollen mit: oben das Standbild, während der Rahmen
+    // wächst (t 0 … 1) zoomt das Video einmal ganz hinein (js/hero-video.js)
+    if (video && window.MudeHero && t <= WIN.hero[1]) { window.MudeHero.setze(seg(t, 0, 1)); }
     prevT = t;
   }
 
