@@ -63,6 +63,10 @@
 
 .mt-tabelle { width: 100%; border-collapse: collapse; font-size: 0.86rem; line-height: 1.4; }
 .mt-tabelle th, .mt-tabelle td { padding: 8px 10px; border-bottom: 1px solid rgba(125, 211, 252, 0.1); text-align: left; vertical-align: top; }
+/* Senkrechte Striche zwischen den Spalten. Die erste Spalte klebt beim
+   seitlichen Scrollen fest – ihr Strich ist deshalb ein Schatten, der mitwandert. */
+.mt-tabelle th + th, .mt-tabelle td + td { border-left: 1px solid rgba(125, 211, 252, 0.3); }
+.mt-tabelle th:first-child, .mt-zeile td:first-child { box-shadow: inset -1px 0 0 rgba(125, 211, 252, 0.3); }
 .mt-tabelle th {
   position: sticky;
   top: 0;

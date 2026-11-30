@@ -637,3 +637,128 @@ html:has(body.v3) { background: #04050c; }
   .v3 .icon-toggle__label { font-size: 0.72rem; }
   .v3 .gx-credit__k { font-size: 0.7rem; }
 }
+
+/* ==========================================================================
+   Creator-Seite: Plattform-Logos, Kanal-Abschnitte, Abkürzungen-Übersicht
+   ========================================================================== */
+
+/* Kleine runde Plakette mit dem Logo in der Markenfarbe. Die Zeichen kommen
+   aus dem Sprite oben in creator-v3.html (gleiche Pfade wie im Footer). */
+.pf-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1b2340;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.pf-ico svg { width: 13px; height: 13px; fill: currentColor; }
+
+/* Gleicher optischer Ausgleich wie bei den Footer-Icons */
+.pf-ico[data-brand="twitch"] svg,
+.pf-ico[data-brand="instagram"] svg { width: 11px; height: 11px; }
+.pf-ico[data-brand="x"] svg,
+.pf-ico[data-brand="tiktok"] svg { width: 12px; height: 12px; }
+
+.pf-ico[data-brand="discord"] { background: #5865f2; }
+.pf-ico[data-brand="youtube"] { background: #ff0000; }
+.pf-ico[data-brand="twitch"]  { background: #9146ff; }
+.pf-ico[data-brand="tiktok"]  { background: #010101; }
+.pf-ico[data-brand="x"]       { background: #000; }
+.pf-ico[data-brand="instagram"] {
+  background: radial-gradient(circle at 30% 108%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  background-size: 140% 140%;
+  background-position: center;
+}
+
+/* Sprung-Leiste im Kopf: Logo vor dem Namen, etwas engerer Innenabstand,
+   damit alle Kanäle nebeneinander Platz haben */
+.v3 .chero__jump { gap: 10px; max-width: 980px; margin-left: auto; margin-right: auto; }
+.v3 .chero__jump a { gap: 9px; padding: 10px 20px 10px 12px; }
+.v3 .chero__jump a:last-child { padding-left: 20px; }
+
+/* Kanal-Abschnitte (Twitch, Instagram, TikTok, Twitter) – noch ohne Texte */
+.channel-link { margin: 0; }
+.channel-link .btn { gap: 10px; text-transform: none; letter-spacing: 0.04em; border-radius: 999px; }
+
+/* Basti oben, die Übersicht in voller Breite darunter */
+.basti-grid--stack { grid-template-columns: minmax(0, 1fr); }
+
+/* Abkürzungen-Übersicht: Überschrift mittig, zwei Spalten, Linie dazwischen */
+.abbr3 { padding: clamp(22px, 3vw, 34px) clamp(18px, 3.4vw, 44px); }
+
+.v3 .abbr3__title {
+  margin: 0 0 1.4em;
+  text-align: center;
+  font-size: clamp(1rem, 1.9vw, 1.25rem);
+  letter-spacing: 0.22em;
+  color: #fff;
+}
+
+.abbr3__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.abbr3__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 clamp(18px, 3.4vw, 44px);
+}
+
+.abbr3__col:first-child { padding-left: 0; }
+
+.abbr3__col + .abbr3__col {
+  padding-right: 0;
+  border-left: 1px solid rgba(186, 230, 253, 0.3);
+}
+
+.abbr3__sub {
+  margin: 0 0 0.5em;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--v3-gold);
+}
+
+/* Beide Listen füllen die Spalte ganz aus, damit unten alles auf einer
+   Linie endet – die kürzeren Plattform-Zeilen verteilen sich gleichmäßig. */
+.abbr3__list { flex: 1; display: flex; flex-direction: column; }
+.abbr3 .abbr3__list .abbr2__row { flex: 1 1 auto; align-items: center; }
+.abbr3 .abbr3__list--pf .abbr2__row { flex-direction: row; gap: 14px; }
+
+.abbr3__list--pf dt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 86px;
+}
+
+.abbr3__list--pf dd { font-size: 1rem; }
+
+@media (max-width: 760px) {
+  .abbr3__cols { grid-template-columns: minmax(0, 1fr); }
+  .abbr3__col { padding: 0; }
+  .abbr3__col + .abbr3__col {
+    margin-top: 1.4em;
+    padding-top: 1.2em;
+    border-left: 0;
+    border-top: 1px solid rgba(186, 230, 253, 0.3);
+  }
+}
+
+@media (max-width: 480px) {
+  /* Logos in der Sprung-Leiste: zwei pro Zeile statt sieben untereinander */
+  .v3 .chero__jump { display: grid; grid-template-columns: 1fr 1fr; }
+  .v3 .chero__jump a { width: auto; justify-content: flex-start; padding-right: 12px; }
+  .v3 .chero__jump a:last-child { grid-column: 1 / -1; justify-content: center; }
+
+  /* Rollen: Kürzel über der Erklärung, beides linksbündig */
+  .abbr3 .abbr3__list:not(.abbr3__list--pf) .abbr2__row { align-items: flex-start; }
+}
