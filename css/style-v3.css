@@ -686,6 +686,14 @@ html:has(body.v3) { background: #04050c; }
 .band__head .channel-link { margin-top: 1.3em; }
 .channel-link .btn { gap: 10px; text-transform: none; letter-spacing: 0.04em; border-radius: 999px; }
 
+/* Antworten in den Glaskarten: Innenabstand, damit der Text nicht am
+   Kartenrand klebt (V2 hatte keine Karte und brauchte das nicht) */
+.v3.page-creator .qa2__inner { padding: 2px clamp(16px, 2.6vw, 28px) 24px; }
+
+/* Fragenliste füllt immer die ganze rechte Spalte – sonst ist sie nur so
+   breit wie die längste Frage und jeder Abschnitt sieht anders aus */
+.v3.page-creator .band--qa .qa-list { width: 100%; }
+
 /* Basti oben, die Übersicht in voller Breite darunter */
 .basti-grid--stack { grid-template-columns: minmax(0, 1fr); }
 
