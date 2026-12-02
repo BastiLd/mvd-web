@@ -21,6 +21,7 @@
     (D.universen || []).forEach(function (u) { namen[u.id] = (u.erde || u.titel || "") + (u.name ? " – " + u.name : ""); });
   }
   namen["universum-31081939"] = "Erde-31081939 – MUDE Ursprungs-Universum";
+  namen["delta-38-e"] = "Delta-38 e – MittelKaps MUDE-Planet";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {

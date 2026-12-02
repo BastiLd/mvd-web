@@ -2592,6 +2592,7 @@
     var b = null;
     if (o.type === "core") { b = W.fuer("universum-31081939"); }
     else if (o.real && (!o.sol || o.erde) && !o.sonder) { b = W.fuer(o.real.id); }
+    else if (o.id === "delta-38-e") { b = W.fuer(o.id); }   // MittelKaps MUDE-Planet
     if (!b) { return ""; }
     // Echtes Foto: Fotograf und Lizenz mit Link zur Quelle (die Lizenzen
     // verlangen die Nennung). KI-Bild: so gekennzeichnet.
