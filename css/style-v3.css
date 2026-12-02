@@ -423,6 +423,35 @@ html:has(body.v3) { background: #04050c; }
 /* Sprungmarken rechts */
 .v3 .secnav__dash { background: rgba(186, 230, 253, 0.35); }
 
+/* Die Striche stehen bündig am Rand. Der Name schwebt beim Überfahren links
+   daneben und nimmt sonst keinen Platz weg – vorher schob der unsichtbare
+   Name jeden Strich unterschiedlich weit nach links in den Inhalt. */
+.v3 .secnav { transition: opacity 0.25s ease; }
+.v3 .secnav__link { position: relative; }
+.v3 .secnav__label {
+  position: absolute;
+  right: calc(100% + 4px);
+  top: 50%;
+  transform: translate(8px, -50%);
+}
+@media (hover: hover) {
+  .v3 .secnav__link:hover .secnav__label { transform: translate(0, -50%); }
+}
+.v3 .secnav__link:focus-visible .secnav__label { transform: translate(0, -50%); }
+
+/* Wenig Platz neben dem Inhalt (js/section-nav.js misst nach): kurze Striche
+   ganz am Rand, damit sie nie über Text, Knöpfen oder Schlüsseln liegen. */
+.v3 .secnav--schmal { right: calc(3px + env(safe-area-inset-right, 0px)); }
+.v3 .secnav--schmal .secnav__link { padding: 7px 2px; }
+.v3 .secnav--schmal .secnav__dash { width: var(--secnav-len, 14px); }
+.v3 .secnav--schmal .secnav__link.is-active .secnav__dash { width: var(--secnav-len-aktiv, 20px); }
+@media (hover: hover) {
+  .v3 .secnav--schmal .secnav__link:hover .secnav__dash { width: var(--secnav-len-aktiv, 20px); }
+}
+
+/* Gar kein Platz: ausblenden */
+.v3 .secnav--weg { opacity: 0; pointer-events: none; visibility: hidden; }
+
 /* -------------------------------------------------- Creator-Kopf (Himmel → All) */
 .v3 .chero {
   background:
@@ -631,6 +660,9 @@ html:has(body.v3) { background: #04050c; }
     height: 44px;
     transform: translateY(-50%);
   }
+  /* Mit wenig Platz darf auch die unsichtbare Tippfläche nicht in den Inhalt
+     ragen – sonst trifft ein Tipp auf ein „+“ am Kartenrand den Strich. */
+  .v3 .secnav--schmal .secnav__link::before { right: -3px; width: var(--secnav-hit, 24px); }
 }
 
 @media (max-width: 640px), (max-height: 520px) {

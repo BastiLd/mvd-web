@@ -117,4 +117,57 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   update();
+
+  /* ------------------------------------------- Platz neben dem Inhalt prüfen
+     Die Striche dürfen nie über Text, Knöpfen oder Karten liegen. Gemessen
+     wird der freie Rand rechts neben dem Inhalt (.band__inner ohne seinen
+     Innenabstand):
+       - genug Platz  -> normale Striche
+       - wenig Platz  -> kurze Striche ganz am Rand (Klasse secnav--schmal,
+                         Länge als CSS-Variable passend zum Rand)
+       - kein Platz   -> ausgeblendet (secnav--weg)
+     Die Optik dazu steht in css/style-v3.css – Seiten ohne V3 bleiben, wie
+     sie waren. */
+  var inners = sections.map(function (s) { return s.querySelector(".band__inner"); })
+    .filter(Boolean);
+
+  function fit() {
+    if (!inners.length) { return; }
+
+    var rechts = 0;
+    inners.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      var pad = parseFloat(window.getComputedStyle(el).paddingRight) || 0;
+      rechts = Math.max(rechts, r.right - pad);
+    });
+
+    var frei = document.documentElement.clientWidth - rechts; // Rand rechts neben dem Inhalt
+    var schmal = frei < 74 && frei >= 14;
+    var weg = frei < 14;
+
+    nav.classList.toggle("secnav--schmal", schmal);
+    nav.classList.toggle("secnav--weg", weg);
+
+    if (schmal) {
+      var platz = frei - 5 - 6; // 5 px bis zum Fensterrand, 6 px Luft zum Inhalt
+      var len = Math.max(8, Math.min(24, platz - 8));
+      nav.style.setProperty("--secnav-len", len + "px");
+      nav.style.setProperty("--secnav-len-aktiv", Math.max(len, Math.min(34, platz)) + "px");
+      nav.style.setProperty("--secnav-hit", Math.max(14, Math.min(44, frei - 4)) + "px");
+    }
+  }
+
+  var fitQueued = false;
+  function onResize() {
+    if (fitQueued) { return; }
+    fitQueued = true;
+    window.requestAnimationFrame(function () {
+      fitQueued = false;
+      fit();
+    });
+  }
+
+  window.addEventListener("resize", onResize);
+  window.addEventListener("load", fit);
+  fit();
 })();
