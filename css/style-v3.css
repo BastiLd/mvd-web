@@ -771,3 +771,107 @@ html:has(body.v3) { background: #04050c; }
   /* Rollen: Kürzel über der Erklärung, beides linksbündig */
   .abbr3 .abbr3__list:not(.abbr3__list--pf) .abbr2__row { align-items: flex-start; }
 }
+
+/* ==========================================================================
+   Creator-Seite: Zugriff-Knöpfe
+   Jeder Kanal-Abschnitt hat am Ende einen goldenen Knopf „Zugriff auf …“.
+   Er klappt auf wie die Fragen, sieht aber wie ein Knopf aus. Unten im
+   Abschnitt „Zugriff“ stehen alle Knöpfe noch einmal untereinander
+   (js/zugriff.js kopiert sie von dort nach oben).
+   ========================================================================== */
+
+.v3 .qa2--zugriff {
+  background: linear-gradient(115deg, rgba(251, 191, 36, 0.2) 0%, rgba(22, 36, 86, 0.6) 42%, rgba(8, 12, 30, 0.9) 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(251, 191, 36, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.v3 .qa2--zugriff > summary {
+  padding: 15px 52px 15px 18px;
+  text-align: left;
+  color: var(--v3-gold);
+}
+
+.v3 .qa2--zugriff[open] > summary { color: #fff; }
+
+.zg-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zg-sum .pf-ico { width: 30px; height: 30px; }
+.zg-sum .pf-ico svg { width: 16px; height: 16px; }
+.zg-sum .pf-ico[data-brand="twitch"] svg,
+.zg-sum .pf-ico[data-brand="instagram"] svg { width: 14px; height: 14px; }
+
+.zg-sum__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.zg-key {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  color: var(--v3-gold);
+  opacity: 0.9;
+}
+
+.v3 .qa2--zugriff > summary::after {
+  background:
+    linear-gradient(var(--v3-gold), var(--v3-gold)) center/100% 3px no-repeat,
+    linear-gradient(var(--v3-gold), var(--v3-gold)) center/3px 100% no-repeat;
+}
+
+.v3 .qa2--zugriff[open] > summary::after {
+  background:
+    linear-gradient(#fff, #fff) center/100% 3px no-repeat,
+    linear-gradient(#fff, #fff) center/3px 0 no-repeat;
+}
+
+@media (hover: hover) {
+  .v3 .qa2--zugriff:hover {
+    background: linear-gradient(115deg, rgba(251, 191, 36, 0.32) 0%, rgba(37, 99, 235, 0.3) 45%, rgba(8, 12, 30, 0.88) 100%);
+  }
+  .v3 .qa2--zugriff > summary:hover { color: #fff; }
+}
+
+/* Der Knopf oben in einem Kanal-Abschnitt: etwas Luft zu den Fragen */
+.qa-list > .qa2--zugriff.zg-kopie { margin-top: 6px; }
+
+.zg-list { gap: 10px; }
+.zg-note { margin-top: 1.6em; }
+
+/* Grundregeln (Discord → „Was ist meine Aufgabe als Creator?“) */
+.rule-list {
+  list-style: none;
+  margin: 0.2em 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.rule-list li {
+  position: relative;
+  padding-left: 24px;
+  line-height: 1.6;
+}
+
+.rule-list li::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--v3-gold);
+}
+
+.rule-list strong { color: var(--v3-gold); }
