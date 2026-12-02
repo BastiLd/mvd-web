@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Schriften der Seite – selbst gehostet statt von Google Fonts
+
+   Barlow, Anton und Comic Neue liegen als leicht korrigierte Fassung in
+   assets/fonts/ (gebaut mit tools/build-schriften.py):
+     - der Punkt auf dem i und j sitzt etwas höher, damit das i bei kleiner
+       Schrift nicht wie ein l oder großes I aussieht,
+     - das große Y von Comic Neue hat einen geraden Strich nach unten.
+   Die Familiennamen bleiben gleich („Barlow“, „Anton“, „Comic Neue“), damit
+   alle Stylesheets und Canvas-Zeichnungen sie ohne Änderung benutzen.
+   Bangers kommt weiter von Google Fonts (Großbuchstaben, kein i-Punkt).
+   Lizenz: SIL Open Font License 1.1, siehe assets/fonts/OFL-*.txt.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-400-mude.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-500-mude.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-600-mude.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-700-mude.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Anton";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/anton-400-mude.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Comic Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/comicneue-400-mude.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Comic Neue";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/comicneue-700-mude.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Comic Neue";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/comicneue-400i-mude.woff2") format("woff2");
+}
