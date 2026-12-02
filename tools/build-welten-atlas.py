@@ -1,48 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Baut den Atlas der Weltbilder für den Spiegel-Gang (js/multiversum-spiegel.js).
+"""Baut den Atlas der Weltbilder für den Spiegel-Gang (js/multiversum-spiegel.js)
+und die kleinen Fassungen für die Glassplitter.
 
 Liest die Reihenfolge aus js/welten-bilder.js (Feld „datei“ in „liste“), nimmt die Bilder
-aus assets/welten/<datei>.webp und legt sie in ein Raster mit 6 Spalten:
+aus assets/welten/<datei>.webp und legt sie in ein quadratisches Raster. Die Spaltenzahl
+richtet sich nach der Anzahl der Bilder (bei 290 Bildern 18 × 18); das ganze Bild bleibt
+höchstens 4096 Pixel breit, damit auch Handys es als Textur laden können:
 
-  assets/welten/atlas.webp        6 × 6 Felder à 512 px  (3072 × 3072, Computer)
-  assets/welten/atlas-klein.webp  6 × 6 Felder à 256 px  (1536 × 1536, Handy)
+  assets/welten/atlas.webp        Computer (Feld z. B. 224 px bei 18 Spalten, höchstens 512)
+  assets/welten/atlas-klein.webp  Handy (halbe Feldgröße)
+  assets/welten/klein/<datei>.webp  jedes Bild 384 × 384 für die Glassplitter
+                                     (Geschichte-Intro, Startseite, Bildschirmschoner)
+
+Die Spaltenzahl wird in js/welten-bilder.js („spalten: …“) gleich mit eingetragen.
 
 Aufruf (im Ordner „MVD Web“):  python tools/build-welten-atlas.py
 Braucht Pillow (pip install pillow).
 """
+import math
 import os
 import re
-import sys
 
 from PIL import Image
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.dirname(HIER)
-SPALTEN = 6
+ORDNER = os.path.join(WEB, "assets", "welten")
+JS = os.path.join(WEB, "js", "welten-bilder.js")
+MAX_BREITE = 4032
 
 
 def reihenfolge():
-    with open(os.path.join(WEB, "js", "welten-bilder.js"), encoding="utf-8") as f:
+    with open(JS, encoding="utf-8") as f:
         text = f.read()
     liste = text[text.index("liste:"):]
     return re.findall(r'datei:\s*"([^"]+)"', liste)
 
 
-def bauen(dateien, feld, ziel):
-    zeilen = (len(dateien) + SPALTEN - 1) // SPALTEN
-    if zeilen > SPALTEN:
-        sys.exit("Zu viele Bilder für 6 × 6 Felder: " + str(len(dateien)))
-    atlas = Image.new("RGB", (SPALTEN * feld, SPALTEN * feld), (5, 6, 12))
+def bauen(dateien, spalten, feld, ziel):
+    atlas = Image.new("RGB", (spalten * feld, spalten * feld), (5, 6, 12))
     for i, name in enumerate(dateien):
-        bild = Image.open(os.path.join(WEB, "assets", "welten", name + ".webp")).convert("RGB")
+        bild = Image.open(os.path.join(ORDNER, name + ".webp")).convert("RGB")
         bild = bild.resize((feld, feld), Image.LANCZOS)
-        atlas.paste(bild, ((i % SPALTEN) * feld, (i // SPALTEN) * feld))
-    atlas.save(os.path.join(WEB, "assets", "welten", ziel), "WEBP", quality=80, method=6)
-    print(ziel, atlas.size, round(os.path.getsize(os.path.join(WEB, "assets", "welten", ziel)) / 1024), "KB")
+        atlas.paste(bild, ((i % spalten) * feld, (i // spalten) * feld))
+    atlas.save(os.path.join(ORDNER, ziel), "WEBP", quality=80, method=6)
+    print(ziel, atlas.size, round(os.path.getsize(os.path.join(ORDNER, ziel)) / 1024), "KB")
+
+
+def klein(dateien):
+    os.makedirs(os.path.join(ORDNER, "klein"), exist_ok=True)
+    for name in dateien:
+        ziel = os.path.join(ORDNER, "klein", name + ".webp")
+        quelle = os.path.join(ORDNER, name + ".webp")
+        if os.path.exists(ziel) and os.path.getmtime(ziel) >= os.path.getmtime(quelle):
+            continue
+        bild = Image.open(quelle).convert("RGB").resize((384, 384), Image.LANCZOS)
+        bild.save(ziel, "WEBP", quality=78, method=6)
+    print(len(dateien), "kleine Fassungen in assets/welten/klein/")
+
+
+def spalten_eintragen(spalten):
+    with open(JS, encoding="utf-8") as f:
+        text = f.read()
+    neu = re.sub(r"spalten:\s*\d+", "spalten: " + str(spalten), text, count=1)
+    if neu != text:
+        with open(JS, "w", encoding="utf-8", newline="") as f:
+            f.write(neu)
+        print("js/welten-bilder.js: spalten =", spalten)
 
 
 if __name__ == "__main__":
     namen = reihenfolge()
-    print(len(namen), "Bilder")
-    bauen(namen, 512, "atlas.webp")
-    bauen(namen, 256, "atlas-klein.webp")
+    spalten = max(6, math.ceil(math.sqrt(len(namen))))
+    feld = min(512, MAX_BREITE // spalten)
+    print(len(namen), "Bilder,", spalten, "Spalten, Feld", feld, "px")
+    bauen(namen, spalten, feld, "atlas.webp")
+    bauen(namen, spalten, feld // 2, "atlas-klein.webp")
+    spalten_eintragen(spalten)
+    klein(namen)

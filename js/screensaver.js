@@ -231,10 +231,12 @@
   }
 
   // Vorschaubilder der Creator-Videos: erst holen, wenn die Kristallschlucht an der Reihe ist
+  // Nur Marvel-Videos, dazu höchstens eins von Bastis eigenen (js/creators.js)
   var videoIds = [];
-  ((window.MUDE_CREATORS && window.MUDE_CREATORS.liste) || []).forEach(function (cr) {
-    (cr.videos || []).forEach(function (id) { videoIds.push(id); });
-  });
+  var CR = window.MUDE_CREATORS;
+  if (CR && CR.splitterVideos) {
+    CR.splitterVideos().forEach(function (v) { videoIds.push(v.id); });
+  }
   var bildCache = {};
   function videoBild(id) {
     if (bildCache[id]) { return bildCache[id]; }
@@ -243,6 +245,26 @@
     im.crossOrigin = "anonymous";
     im.onload = function () { try { e.tex = textur(im); } catch (err) { e.tex = null; } };
     im.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
+    return e;
+  }
+  // Bilder aus dem Multiversum (js/welten-bilder.js): quadratisch, darum für
+  // die 16:9-Scherben mittig ausgeschnitten
+  var WB = window.MUDE_WELTBILDER;
+  function weltBild(b) {
+    var key = "welt:" + b.id;
+    if (bildCache[key]) { return bildCache[key]; }
+    var e = bildCache[key] = { tex: null };
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var c = document.createElement("canvas");
+        c.width = 480; c.height = 270;
+        var x = c.getContext("2d"), s = 480 / im.naturalWidth;
+        x.drawImage(im, 0, (270 - im.naturalHeight * s) * 0.4, 480, im.naturalHeight * s);
+        e.tex = textur(c);
+      } catch (err) { e.tex = null; }
+    };
+    im.src = WB.klein ? WB.klein(b) : WB.datei(b);
     return e;
   }
 
@@ -784,12 +806,18 @@
         kristallStart(s);
         z.seite = pm(); z.sx = z.seite * rr(0.15, 0.45); z.sy = rr(-0.05, 0.12); z.ph = rnd() * TAU;
         w.uBruch = 9; w.uWand = [rr(-4000, 4000), rr(-4000, 4000), 1600];
-        // Creator-Videos als Scherben: links und rechts der Lichtsäule
-        var ids = videoIds.slice().sort(function () { return rnd() - 0.5; }).slice(0, STUFE > 0 ? 4 : 3);
-        z.karten = ids.map(function (id, i) {
+        // Scherben links und rechts der Lichtsäule: Marvel-Videos der Creator
+        // und Bilder aus dem Multiversum, bunt gemischt
+        var anzahl = STUFE > 0 ? 4 : 3;
+        var bilder = videoIds.slice().sort(function () { return rnd() - 0.5; }).slice(0, Math.ceil(anzahl / 2)).map(videoBild);
+        if (WB && WB.zufall) {
+          WB.zufall(anzahl - bilder.length).forEach(function (b) { bilder.push(weltBild(b)); });
+        }
+        bilder.sort(function () { return rnd() - 0.5; });
+        z.karten = bilder.slice(0, anzahl).map(function (bild, i) {
           var links = (i % 2 === 0) === (z.seite > 0);
           return {
-            bild: videoBild(id), x: (links ? -1 : 1) * rr(0.62, 1.2), y: rr(-0.42, 0.46),
+            bild: bild, x: (links ? -1 : 1) * rr(0.62, 1.2), y: rr(-0.42, 0.46),
             gr: rr(0.26, 0.36), winkel: rr(-0.16, 0.16), keil: (links ? 1 : -1) * rr(0.1, 0.24), ph: rnd() * TAU, ab: 1.5 + i * 1.3
           };
         });

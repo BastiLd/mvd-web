@@ -427,6 +427,8 @@
   var atlasCtx = atlasCanvas.getContext("2d");
   var atlasTex = new THREE.CanvasTexture(atlasCanvas);
   atlasTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  // Zum Prüfen in der Konsole: MUDE_GX.atlas() = alle Bilder der Splitter-Rückseiten
+  window.MUDE_GX = { atlas: function () { return atlasCanvas; } };
 
   /* ----------------------------------------------------------------- Shader */
   var SHARD_VS = [
@@ -1035,24 +1037,36 @@
 
   /* ==========================================================================
      6. DIE BILDER AUF DER RÜCKSEITE
-     Ein Atlas mit 16 Feldern: echte Bilder der Seite und der Creator-Videos,
-     aufgefüllt mit frisch gemalten Comic-Panels. Bei jedem Bruch neu gemischt.
+     Ein Atlas mit 25 Feldern (kleinste Stufe 16): Bilder aus dem Multiversum,
+     Marvel-Videos der Creator, zwei Felder mit den Namen der Creator, Rest
+     Comic-Panels. Bei jedem Besuch und jedem Bruch neu gemischt.
      ========================================================================== */
 
+  // Nur Bilder mit Marvel-Bezug (Wunsch vom 02.12.2026). Die Info-Grafiken
+  // (karte-*.jpg) und das Kanalbild mit Batman sind deshalb raus.
   var SOURCES = [
     { src: "assets/images/hero-video-poster.jpg", poster: true },
     { src: "assets/images/HAUPT.jpg" },
-    { src: "assets/images/karte-kanal.jpg", crop: [0, 0, 1024, 1024] },
-    { src: "assets/images/karte-zusammenarbeit.jpg", crop: [0, 0, 1024, 1024] },
-    { src: "assets/images/karte-community.jpg", crop: [0, 0, 1024, 1024] },
-    { src: "assets/images/header-beach.jpg" },
-    { src: "assets/images/montrigor-avatar.jpg" }
+    { src: "assets/images/header-beach.jpg" }
   ];
   // Vorschaubilder aus den Kanälen der Beteiligten (i.ytimg.com erlaubt das
   // Laden in WebGL). Klappt das nicht, bleiben einfach mehr Comic-Panels.
-  ["Q3KSUp04o0M", "n6lZZ-EuUpo", "o2QgUnjF-yM", "ZY09KGJIERg", "cpXOkN6T2OU",
-   "x12fS1WcH_g", "0WGw6VRx0Es", "qP2ctSUA__0", "0i26aiSp6Vw"].forEach(function (id) {
+  // Von Bastis eigenen Videos (kein Marvel) kommt höchstens eins dazu.
+  var BASTI_VIDEOS = ["ZY09KGJIERg", "cpXOkN6T2OU", "x12fS1WcH_g"];
+  ["Q3KSUp04o0M", "n6lZZ-EuUpo", "o2QgUnjF-yM", "0WGw6VRx0Es", "qP2ctSUA__0", "0i26aiSp6Vw",
+   BASTI_VIDEOS[Math.floor(Math.random() * BASTI_VIDEOS.length)]].forEach(function (id) {
     SOURCES.push({ src: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", crop: [0, 45, 480, 270], cors: true });
+  });
+  // Bilder aus dem Multiversum (js/welten-bilder.js): bei jedem Besuch andere
+  var WELTBILDER = window.MUDE_WELTBILDER;
+  if (WELTBILDER && WELTBILDER.zufall) {
+    WELTBILDER.zufall(18).forEach(function (b) {
+      SOURCES.push({ src: WELTBILDER.klein ? WELTBILDER.klein(b) : WELTBILDER.datei(b), welt: true });
+    });
+  }
+  // Namen der Creator (js/creators.js) – als eigene Felder im Bild-Atlas
+  var NAMEN = ((window.MUDE_CREATORS && window.MUDE_CREATORS.liste) || []).map(function (cr) {
+    return { name: cr.name, alias: cr.alias || "", rolle: cr.rolle || "" };
   });
 
   // Echte Comic-Panels (js/comic-art.js → bilder) für die Felder ohne Foto
@@ -1068,38 +1082,84 @@
     ctx.drawImage(img, c[0], c[1], c[2], c[3], x + (size - dw) * rnd(), y + (size - dh) * rnd(), dw, dh);
   }
 
+  // Ein Feld mit dem Namen eines Creators: Comic-Raster, großer Name, Rolle
+  function drawNameTile(ctx, nm, x, y, size) {
+    var g = ctx.createLinearGradient(x, y, x + size, y + size);
+    g.addColorStop(0, "#1e3a8a");
+    g.addColorStop(0.55, "#0b1230");
+    g.addColorStop(1, "#3b0a1e");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = "rgba(125, 211, 252, 0.13)";
+    var step = size / 22;
+    for (var py = 0; py < 22; py++) {
+      for (var px = 0; px < 22; px++) {
+        ctx.beginPath();
+        ctx.arc(x + (px + 0.5 + (py % 2) * 0.5) * step, y + (py + 0.5) * step, step * 0.18 * (1 + py / 22), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "600 " + Math.round(size * 0.07) + "px Barlow, Arial, sans-serif";
+    ctx.fillText("CREATOR", x + size / 2, y + size * 0.36);
+    ctx.font = Math.round(size * 0.19) + "px Bangers, Anton, Impact, sans-serif";
+    ctx.lineWidth = size * 0.022;
+    ctx.strokeStyle = "#e2231a";
+    ctx.strokeText(nm.name, x + size / 2, y + size * 0.57, size * 0.86);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(nm.name, x + size / 2, y + size * 0.57, size * 0.86);
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = "600 " + Math.round(size * 0.06) + "px Barlow, Arial, sans-serif";
+    if (nm.alias) { ctx.fillText(nm.alias, x + size / 2, y + size * 0.69, size * 0.86); }
+    if (nm.rolle) { ctx.fillText(nm.rolle, x + size / 2, y + size * 0.78, size * 0.86); }
+    ctx.textAlign = "start";
+  }
+
   function buildAtlas() {
-    var n = 4, S = Q.atlas, ts = S / n;
-    var photos = shuffle(pool.slice()).slice(0, 8);
+    // Kleinste Stufe 4 × 4 Felder, sonst 5 × 5 – mehr verschiedene Bilder
+    var n = Q.atlas >= 2048 ? 5 : 4, S = Q.atlas, ts = S / n;
+    var names = NAMEN.slice(0, 2);
+    var photos = shuffle(pool.slice()).slice(0, n * n - names.length - 3);
     var comics = shuffle(comicPool.slice());     // echte Comic-Panels vor den gemalten
     var kinds = [];
-    for (var i = 0; i < n * n; i++) { kinds.push(i < photos.length ? photos[i] : null); }
+    for (var i = 0; i < n * n; i++) {
+      if (i < names.length) { kinds.push({ name: names[i] }); }
+      else { kinds.push(photos[i - names.length] || null); }
+    }
     shuffle(kinds);
     tiles = [];
     atlasCtx.fillStyle = "#05060c";
     atlasCtx.fillRect(0, 0, S, S);
     for (var t = 0; t < n * n; t++) {
       var col = t % n, row = Math.floor(t / n), x = col * ts, y = row * ts;
+      var k = kinds[t];
       atlasCtx.save();
       atlasCtx.beginPath();
       atlasCtx.rect(x, y, ts, ts);
       atlasCtx.clip();
-      if (kinds[t]) {
-        drawCover(atlasCtx, kinds[t], x, y, ts);
+      if (k && k.name) {
+        drawNameTile(atlasCtx, k.name, x, y, ts);
+      } else if (k) {
+        drawCover(atlasCtx, k, x, y, ts);
       } else if (comics.length) {
         drawCover(atlasCtx, comics.pop(), x, y, ts);
       } else {
         Art.paint(atlasCtx, x, y, ts, Art.rng((rnd() * 4294967296) >>> 0));
       }
       atlasCtx.restore();
-      tiles.push({ cu: (col + 0.5) / n, cv: 1 - (row + 0.5) / n, ts: 1 / n, photo: !!kinds[t] });
+      tiles.push({ cu: (col + 0.5) / n, cv: 1 - (row + 0.5) / n, ts: 1 / n, photo: !!k && !k.name, name: !!(k && k.name) });
     }
     atlasTex.needsUpdate = true;
   }
 
   function assignBacks() {
     var photoTiles = tiles.filter(function (t) { return t.photo; });
-    var heroList = shuffle(photoTiles.length ? photoTiles.slice() : tiles.slice());
+    var nameTiles = shuffle(tiles.filter(function (t) { return t.name; }));
+    // Die ersten großen Splitter beim Zerbrechen zeigen die Namen der Creator,
+    // die übrigen großen Splitter Bilder – kleine Splitter bekommen irgendein Feld
+    var heroList = nameTiles.concat(shuffle(photoTiles.length ? photoTiles.slice() : tiles.slice()));
     shards.forEach(function (s) {
       var t = s.heroIdx >= 0 ? heroList[s.heroIdx % heroList.length] : tiles[Math.floor(rnd() * tiles.length)];
       var k = s.heroIdx >= 0 ? 0.98 : 0.55 + rnd() * 0.43;

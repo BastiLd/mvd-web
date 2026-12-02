@@ -290,43 +290,54 @@
           });
         } });
       }
-      (cr.videos || []).forEach(function (id) {
-        jobs.push({ src: "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg", creator: true, make: function (im) {
-          return makeCardCanvas(function (x, w, h) {
-            coverDraw(x, im, w, h);
-            labelBar(x, w, h, cr.name, "VIDEO");
-            // kleines Abspiel-Zeichen
-            x.fillStyle = "rgba(226,35,26,0.92)";
-            x.beginPath(); x.arc(w * 0.88, h * 0.16, h * 0.09, 0, TAU); x.fill();
-            x.fillStyle = "#fff";
-            x.beginPath(); x.moveTo(w * 0.868, h * 0.115); x.lineTo(w * 0.9, h * 0.16); x.lineTo(w * 0.868, h * 0.205); x.closePath(); x.fill();
-          });
-        } });
-      });
     });
 
-    // Füllung, solange es wenige Creator gibt: Comic-Bilder und Bilder der Seite
+    // Videos der Creator: nur die mit Marvel-Bezug, dazu höchstens eins von
+    // Bastis eigenen Videos (js/creators.js → splitterVideos)
+    var videos = data.splitterVideos ? data.splitterVideos() : [];
+    videos.forEach(function (v) {
+      var cr = v.creator;
+      jobs.push({ src: "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg", creator: true, make: function (im) {
+        return makeCardCanvas(function (x, w, h) {
+          coverDraw(x, im, w, h);
+          labelBar(x, w, h, cr.name, "VIDEO");
+          // kleines Abspiel-Zeichen
+          x.fillStyle = "rgba(226,35,26,0.92)";
+          x.beginPath(); x.arc(w * 0.88, h * 0.16, h * 0.09, 0, TAU); x.fill();
+          x.fillStyle = "#fff";
+          x.beginPath(); x.moveTo(w * 0.868, h * 0.115); x.lineTo(w * 0.9, h * 0.16); x.lineTo(w * 0.868, h * 0.205); x.closePath(); x.fill();
+        });
+      } });
+    });
+
+    // Füllung: Bilder aus dem Multiversum (js/welten-bilder.js, jedes Mal
+    // andere), dazu die Comic-Panels – alles Marvel
     var Art = window.MVDComicArt;
-    var fillN = Math.round((jobs.length * (data.fuellung || 0)) / Math.max(0.05, 1 - (data.fuellung || 0)));
-    if (!jobs.length) { fillN = 8; }
-    var locals = ["assets/images/HAUPT.jpg", "assets/images/hero-video-poster.jpg", "assets/images/karte-zusammenarbeit.jpg"];
+    var fillN = Math.max(6, Math.round((jobs.length * (data.fuellung || 0)) / Math.max(0.05, 1 - (data.fuellung || 0))));
+    var WB = window.MUDE_WELTBILDER;
+    var welten = WB && WB.zufall ? WB.zufall(fillN) : [];
     // Echte Comic-Panels (js/comic-art.js → bilder) vor den gemalten – jedes nur einmal, bunt gemischt
     var comics = (Art && Art.bilder ? Art.bilder.slice() : []).sort(function () { return Math.random() - 0.5; });
     for (var f = 0; f < fillN; f++) {
-      if (comics.length && f % 3 !== 2) {
+      if (welten.length && f % 3 !== 2) {
+        (function (b) {
+          jobs.push({ src: WB.klein ? WB.klein(b) : WB.datei(b), creator: false, make: function (im) {
+            return makeCardCanvas(function (x, w, h) {
+              coverDraw(x, im, w, h);
+              labelBar(x, w, h, WB.titel(b), "MULTIVERSUM");
+            });
+          } });
+        })(welten.pop());
+      } else if (comics.length) {
         jobs.push({ src: comics.pop(), creator: false, make: function (im) {
           return makeCardCanvas(function (x, w, h) { coverDraw(x, im, w, h); });
         } });
-      } else if (Art && f % 3 !== 2) {
+      } else if (Art) {
         (function (seed) {
           cardImgs.push({ creator: false, canvas: makeCardCanvas(function (x, w, h) {
             try { Art.paint(x, 0, (h - w) / 2, w, Art.rng(seed)); } catch (e) { /* bleibt dunkel */ }
           }) });
         })((Math.random() * 4294967296) >>> 0);
-      } else {
-        jobs.push({ src: locals[f % locals.length], creator: false, make: function (im) {
-          return makeCardCanvas(function (x, w, h) { coverDraw(x, im, w, h); });
-        } });
       }
     }
 
@@ -351,7 +362,9 @@
     var vids = cardImgs.filter(function (c) { return c.creator && !c.avatar; });
     vids.sort(function () { return Math.random() - 0.5; });
     var fill = cardImgs.filter(function (c) { return !c.creator; });
-    var keep = Math.min(fill.length, Math.max(2, Math.round(max * 0.2)));
+    fill.sort(function () { return Math.random() - 0.5; });
+    // Etwa ein Drittel der Splitter zeigt Bilder aus dem Multiversum und Comics
+    var keep = Math.min(fill.length, Math.max(3, Math.round(max * 0.35)));
     var list = cardImgs.filter(function (c) { return c.avatar; }).concat(vids).slice(0, max - keep).concat(fill.slice(0, keep)).slice(0, max);
     cards = list.map(function (c, i) {
       var s = shape("card");

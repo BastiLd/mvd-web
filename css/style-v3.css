@@ -907,3 +907,41 @@ html:has(body.v3) { background: #04050c; }
 }
 
 .rule-list strong { color: var(--v3-gold); }
+
+/* ==========================================================================
+   Bildnachweise (bildnachweise.html)
+   ========================================================================== */
+.hero--klein { min-height: 0; padding-bottom: clamp(30px, 5vw, 60px); }
+.bn .band__inner { display: block; }
+.bn-liste {
+  list-style: none;
+  margin: 1.4em 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+.bn-eintrag {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(8, 12, 30, 0.7);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+}
+.bn-eintrag img {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.bn-eintrag__text { min-width: 0; }
+.bn-eintrag__text p { margin: 0 0 0.3em; font-size: 0.9rem; line-height: 1.45; }
+.bn-eintrag__welt { font-weight: 700; color: #fff; }
+.bn-eintrag__foto { color: var(--v3-ice-2); overflow-wrap: anywhere; }
+.bn-eintrag__titel { color: var(--v3-muted); font-size: 0.8rem !important; overflow-wrap: anywhere; }
+.bn-liste--ki { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.bn-text { margin: 1em 0 0; padding-left: 1.2em; line-height: 1.7; max-width: 80ch; }
+.bn-text code { font-size: 0.9em; color: var(--v3-ice-2); }

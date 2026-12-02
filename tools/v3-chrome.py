@@ -50,6 +50,7 @@ SEITEN = {
     "multiversum-tabelle.html": ("multiversum-tabelle", "v1.html", "v2.html"),
     "mfu-app.html": ("app", "v1.html", "v2.html"),
     "screensaver.html": ("screensaver", "v1.html", "v2.html"),
+    "bildnachweise.html": ("bildnachweise", "v1.html", "v2.html"),
 }
 
 SOCIAL = [
@@ -136,6 +137,7 @@ def fuss(page, cur, v1, v2, ind):
              ("Multiversum-Tabelle", "multiversum-tabelle.html"),
              ("Screensaver", "screensaver.html"),
              ("MFU-App", "mfu-app.html"), ("Info", "info-v3.html"),
+             ("Bildnachweise", "bildnachweise.html"),
              ("Kontakt", href("#kontakt", page)), ("Design V1", v1), ("Design V2", v2)]
     return "\n".join([
         f'{ind}<footer class="footer">',
