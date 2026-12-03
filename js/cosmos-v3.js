@@ -294,7 +294,8 @@
 
     // Videos der Creator: nur die mit Marvel-Bezug, dazu höchstens eins von
     // Bastis eigenen Videos (js/creators.js → splitterVideos)
-    var videos = data.splitterVideos ? data.splitterVideos() : [];
+    // höchstens 2 Video-Vorschaubilder pro Besuch (Wunsch vom 03.12.2026)
+    var videos = (data.splitterVideos ? data.splitterVideos() : []).sort(function () { return Math.random() - 0.5; }).slice(0, 2);
     videos.forEach(function (v) {
       var cr = v.creator;
       jobs.push({ src: "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg", creator: true, make: function (im) {
@@ -316,6 +317,14 @@
     var fillN = Math.max(6, Math.round((jobs.length * (data.fuellung || 0)) / Math.max(0.05, 1 - (data.fuellung || 0))));
     var WB = window.MUDE_WELTBILDER;
     var welten = WB && WB.zufall ? WB.zufall(fillN) : [];
+    // dazu freie Marvel-Logos und Strand/Wüste aus V1 (assets/splitter/)
+    var extras = ["logo-1", "logo-2", "logo-3", "logo-4", "logo-5", "logo-6", "logo-7", "logo-8", "strand-1", "strand-3", "wueste-1"]
+      .sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+    extras.forEach(function (n) {
+      jobs.push({ src: "assets/splitter/" + n + ".webp", creator: false, make: function (im) {
+        return makeCardCanvas(function (x, w, h) { coverDraw(x, im, w, h); });
+      } });
+    });
     // Echte Comic-Panels (js/comic-art.js → bilder) vor den gemalten – jedes nur einmal, bunt gemischt
     var comics = (Art && Art.bilder ? Art.bilder.slice() : []).sort(function () { return Math.random() - 0.5; });
     for (var f = 0; f < fillN; f++) {

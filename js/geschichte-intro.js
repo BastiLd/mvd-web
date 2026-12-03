@@ -1043,91 +1043,122 @@
 
   /* ==========================================================================
      6. DIE BILDER AUF DER RÜCKSEITE
-     Ein Atlas mit 25 Feldern (kleinste Stufe 16): Bilder aus dem Multiversum,
-     Marvel-Videos der Creator, zwei Felder mit den Namen der Creator, Rest
-     Comic-Panels. Bei jedem Besuch und jedem Bruch neu gemischt.
+     Ein Atlas mit 36 Feldern (kleinste Stufe 16): Bilder aus dem Multiversum,
+     Marvel-Logos, Strand und Wüste aus V1, zwei Marvel-Videos, je zwei Karten
+     pro Creator (Kanalbild + Name), Rest Comic-Panels. Bei jedem Besuch und
+     jedem Bruch neu gemischt.
      ========================================================================== */
 
-  // Nur Bilder mit Marvel-Bezug (Wunsch vom 02.12.2026). Die Info-Grafiken
-  // (karte-*.jpg) und das Kanalbild mit Batman sind deshalb raus.
+  // Nur Bilder mit Marvel-Bezug. Wunsch vom 03.12.2026: wenig YouTube-
+  // Vorschaubilder, dafür Marvel-Logos (frei, Wikimedia), Strand und Wüste aus
+  // V1, viele Bilder aus dem Multiversum, öfter die Creator-Karten.
   var SOURCES = [
-    { src: "assets/images/hero-video-poster.jpg", poster: true },
-    { src: "assets/images/HAUPT.jpg" },
-    { src: "assets/images/header-beach.jpg" }
+    { src: "assets/images/hero-video-poster.jpg", poster: true, ganz: true },
+    { src: "assets/images/HAUPT.jpg", ganz: true },
+    { src: "assets/splitter/strand-1.webp" },
+    { src: "assets/splitter/strand-3.webp" },
+    { src: "assets/splitter/wueste-1.webp" },
+    { src: "assets/splitter/wueste-2.webp" }
   ];
-  // Vorschaubilder aus den Kanälen der Beteiligten (i.ytimg.com erlaubt das
-  // Laden in WebGL). Klappt das nicht, bleiben einfach mehr Comic-Panels.
-  // Von Bastis eigenen Videos (kein Marvel) kommt höchstens eins dazu.
+  // Marvel-Logos: 3 zufällige von 8, immer ganz sichtbar
+  shuffle([1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3).forEach(function (n) {
+    SOURCES.push({ src: "assets/splitter/logo-" + n + ".webp", ganz: true });
+  });
+  // Vorschaubilder aus den Kanälen der Beteiligten: nur noch 2 pro Besuch
+  // (von Bastis eigenen Videos höchstens eins)
   var BASTI_VIDEOS = ["ZY09KGJIERg", "cpXOkN6T2OU", "x12fS1WcH_g"];
-  ["Q3KSUp04o0M", "n6lZZ-EuUpo", "o2QgUnjF-yM", "0WGw6VRx0Es", "qP2ctSUA__0", "0i26aiSp6Vw",
-   BASTI_VIDEOS[Math.floor(Math.random() * BASTI_VIDEOS.length)]].forEach(function (id) {
-    SOURCES.push({ src: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", crop: [0, 45, 480, 270], cors: true });
+  var videos = shuffle(["Q3KSUp04o0M", "n6lZZ-EuUpo", "o2QgUnjF-yM", "0WGw6VRx0Es", "qP2ctSUA__0", "0i26aiSp6Vw",
+    BASTI_VIDEOS[Math.floor(Math.random() * BASTI_VIDEOS.length)]]).slice(0, 2);
+  videos.forEach(function (id) {
+    SOURCES.push({ src: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", crop: [0, 45, 480, 270], cors: true, ganz: true });
   });
   // Bilder aus dem Multiversum (js/welten-bilder.js): bei jedem Besuch andere
   var WELTBILDER = window.MUDE_WELTBILDER;
   if (WELTBILDER && WELTBILDER.zufall) {
-    WELTBILDER.zufall(18).forEach(function (b) {
+    WELTBILDER.zufall(26).forEach(function (b) {
       SOURCES.push({ src: WELTBILDER.klein ? WELTBILDER.klein(b) : WELTBILDER.datei(b), welt: true });
     });
   }
-  // Namen der Creator (js/creators.js) – als eigene Felder im Bild-Atlas
-  var NAMEN = ((window.MUDE_CREATORS && window.MUDE_CREATORS.liste) || []).map(function (cr) {
-    return { name: cr.name, alias: cr.alias || "", rolle: cr.rolle || "" };
+  // Die Creator (js/creators.js) mit Kanalbild – als eigene Karten im Atlas,
+  // jeder Creator zweimal, damit die Namen öfter auftauchen
+  var NAMEN = [];
+  ((window.MUDE_CREATORS && window.MUDE_CREATORS.liste) || []).forEach(function (cr) {
+    var nm = { name: cr.name, alias: cr.alias || "", rolle: cr.rolle || "", avatar: null };
+    if (cr.avatar) {
+      var im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = function () { nm.avatar = im; };
+      im.src = cr.avatar;
+    }
+    NAMEN.push(nm);
   });
 
   // Echte Comic-Panels (js/comic-art.js → bilder) für die Felder ohne Foto
   var COMICS = (Art && Art.bilder) || [];
   var comicPool = [];
 
-  function drawCover(ctx, item, x, y, size) {
+  // Bild ins Feld: füllt es, kaum Zoom, Ausschnitt eher aus der Mitte – so
+  // bleibt erkennbar, was drauf ist. Etwa jedes fünfte Foto in Schwarz-Weiß.
+  function drawCover(ctx, item, x, y, size, sw) {
     var img = item.img;
     var c = item.crop || [0, 0, img.naturalWidth, img.naturalHeight];
-    var zoom = 1 + rnd() * 0.35;
+    var zoom = item.ganz ? 1 : 1 + rnd() * 0.12;
     var scale = Math.max(size / c[2], size / c[3]) * zoom;
     var dw = c[2] * scale, dh = c[3] * scale;
-    ctx.drawImage(img, c[0], c[1], c[2], c[3], x + (size - dw) * rnd(), y + (size - dh) * rnd(), dw, dh);
+    if (sw) { ctx.filter = "grayscale(1) contrast(1.15)"; }
+    ctx.drawImage(img, c[0], c[1], c[2], c[3], x + (size - dw) * (0.35 + rnd() * 0.3), y + (size - dh) * (0.3 + rnd() * 0.3), dw, dh);
+    ctx.filter = "none";
   }
 
-  // Ein Feld mit dem Namen eines Creators: Comic-Raster, großer Name, Rolle
-  function drawNameTile(ctx, nm, x, y, size) {
+  // Creator-Karte: Kanalbild im Kreis, darunter Name und Kanalname – alles in
+  // der Mitte des Feldes, damit es auch in einem kleinen Splitter ganz zu sehen ist
+  function drawNameTile(ctx, nm, x, y, size, farbe) {
     var g = ctx.createLinearGradient(x, y, x + size, y + size);
-    g.addColorStop(0, "#1e3a8a");
+    g.addColorStop(0, farbe ? "#3b0a1e" : "#1e3a8a");
     g.addColorStop(0.55, "#0b1230");
-    g.addColorStop(1, "#3b0a1e");
+    g.addColorStop(1, farbe ? "#1e3a8a" : "#3b0a1e");
     ctx.fillStyle = g;
     ctx.fillRect(x, y, size, size);
-    ctx.fillStyle = "rgba(125, 211, 252, 0.13)";
-    var step = size / 22;
-    for (var py = 0; py < 22; py++) {
-      for (var px = 0; px < 22; px++) {
-        ctx.beginPath();
-        ctx.arc(x + (px + 0.5 + (py % 2) * 0.5) * step, y + (py + 0.5) * step, step * 0.18 * (1 + py / 22), 0, Math.PI * 2);
-        ctx.fill();
-      }
+    var mx = x + size / 2, r = size * 0.15, my = y + size * 0.36;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(mx, my, r, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = "#1b2340";
+    ctx.fill();
+    if (nm.avatar) {
+      ctx.clip();
+      ctx.drawImage(nm.avatar, mx - r, my - r, r * 2, r * 2);
     }
+    ctx.restore();
+    ctx.lineWidth = size * 0.014;
+    ctx.strokeStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.arc(mx, my, r, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#fbbf24";
-    ctx.font = "600 " + Math.round(size * 0.07) + "px Barlow, Arial, sans-serif";
-    ctx.fillText("CREATOR", x + size / 2, y + size * 0.36);
-    ctx.font = Math.round(size * 0.19) + "px Bangers, Anton, Impact, sans-serif";
-    ctx.lineWidth = size * 0.022;
+    ctx.font = "600 " + Math.round(size * 0.05) + "px Barlow, Arial, sans-serif";
+    ctx.fillText("CREATOR", mx, y + size * 0.57);
+    ctx.font = Math.round(size * 0.1) + "px Bangers, Anton, Impact, sans-serif";
+    ctx.lineWidth = size * 0.016;
     ctx.strokeStyle = "#e2231a";
-    ctx.strokeText(nm.name, x + size / 2, y + size * 0.57, size * 0.86);
+    ctx.strokeText(nm.name, mx, y + size * 0.68, size * 0.46);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(nm.name, x + size / 2, y + size * 0.57, size * 0.86);
+    ctx.fillText(nm.name, mx, y + size * 0.68, size * 0.46);
     ctx.fillStyle = "#bae6fd";
-    ctx.font = "600 " + Math.round(size * 0.06) + "px Barlow, Arial, sans-serif";
-    if (nm.alias) { ctx.fillText(nm.alias, x + size / 2, y + size * 0.69, size * 0.86); }
-    if (nm.rolle) { ctx.fillText(nm.rolle, x + size / 2, y + size * 0.78, size * 0.86); }
+    ctx.font = "600 " + Math.round(size * 0.045) + "px Barlow, Arial, sans-serif";
+    if (nm.alias) { ctx.fillText(nm.alias, mx, y + size * 0.76, size * 0.56); }
     ctx.textAlign = "start";
   }
 
   function buildAtlas() {
-    // Kleinste Stufe 4 × 4 Felder, sonst 5 × 5 – mehr verschiedene Bilder
-    var n = Q.atlas >= 2048 ? 5 : 4, S = Q.atlas, ts = S / n;
-    var names = NAMEN.slice(0, 2);
-    var photos = shuffle(pool.slice()).slice(0, n * n - names.length - 3);
+    // Kleinste Stufe 4 × 4 Felder, sonst 6 × 6 – viele verschiedene Bilder
+    var n = Q.atlas >= 2048 ? 6 : 4, S = Q.atlas, ts = S / n;
+    var names = [];
+    NAMEN.forEach(function (nm) { names.push({ nm: nm, farbe: 0 }); if (n > 4) { names.push({ nm: nm, farbe: 1 }); } });
+    var photos = shuffle(pool.slice()).slice(0, n * n - names.length - 2);
     var comics = shuffle(comicPool.slice());     // echte Comic-Panels vor den gemalten
     var kinds = [];
     for (var i = 0; i < n * n; i++) {
@@ -1146,16 +1177,17 @@
       atlasCtx.rect(x, y, ts, ts);
       atlasCtx.clip();
       if (k && k.name) {
-        drawNameTile(atlasCtx, k.name, x, y, ts);
+        drawNameTile(atlasCtx, k.name.nm, x, y, ts, k.name.farbe);
       } else if (k) {
-        drawCover(atlasCtx, k, x, y, ts);
+        drawCover(atlasCtx, k, x, y, ts, !k.ganz && rnd() < 0.2);
       } else if (comics.length) {
-        drawCover(atlasCtx, comics.pop(), x, y, ts);
+        drawCover(atlasCtx, comics.pop(), x, y, ts, rnd() < 0.25);
       } else {
         Art.paint(atlasCtx, x, y, ts, Art.rng((rnd() * 4294967296) >>> 0));
       }
       atlasCtx.restore();
-      tiles.push({ cu: (col + 0.5) / n, cv: 1 - (row + 0.5) / n, ts: 1 / n, photo: !!k && !k.name, name: !!(k && k.name) });
+      tiles.push({ cu: (col + 0.5) / n, cv: 1 - (row + 0.5) / n, ts: 1 / n,
+        photo: !!k && !k.name, name: !!(k && k.name), ganz: !!(k && (k.name || k.ganz)) });
     }
     atlasTex.needsUpdate = true;
   }
@@ -1163,14 +1195,16 @@
   function assignBacks() {
     var photoTiles = tiles.filter(function (t) { return t.photo; });
     var nameTiles = shuffle(tiles.filter(function (t) { return t.name; }));
-    // Die ersten großen Splitter beim Zerbrechen zeigen die Namen der Creator,
-    // die übrigen großen Splitter Bilder – kleine Splitter bekommen irgendein Feld
+    // Die ersten großen Splitter beim Zerbrechen zeigen die Creator, die
+    // übrigen großen Splitter Bilder – kleine Splitter bekommen irgendein Feld
     var heroList = nameTiles.concat(shuffle(photoTiles.length ? photoTiles.slice() : tiles.slice()));
     shards.forEach(function (s) {
       var t = s.heroIdx >= 0 ? heroList[s.heroIdx % heroList.length] : tiles[Math.floor(rnd() * tiles.length)];
-      var k = s.heroIdx >= 0 ? 0.98 : 0.55 + rnd() * 0.43;
+      // Namen und Logos immer ganz und mittig, Fotos fast ganz – keine winzigen
+      // Ausschnitte mehr, auf denen man nichts erkennt
+      var k = t.ganz ? 1.04 : (s.heroIdx >= 0 ? 0.98 : 0.8 + rnd() * 0.18);
       var scale = (t.ts * 0.47 * k) / s.R;
-      var maxOff = Math.max(0, t.ts * 0.48 - s.R * scale);
+      var maxOff = t.ganz ? 0 : Math.max(0, t.ts * 0.48 - s.R * scale) * 0.6;
       var cu = t.cu + (rnd() * 2 - 1) * maxOff;
       var cv = t.cv + (rnd() * 2 - 1) * maxOff;
       var attr = s.mesh.geometry.attributes.aUvB;
@@ -1204,7 +1238,7 @@
       if (s.cors) { img.crossOrigin = "anonymous"; }
       img.decoding = "async";
       img.onload = function () {
-        pool.push({ img: img, crop: s.crop });
+        pool.push({ img: img, crop: s.crop, ganz: !!s.ganz });
         if (s.poster) { poster = img; }
         if (--left === 0) { done(); }
       };

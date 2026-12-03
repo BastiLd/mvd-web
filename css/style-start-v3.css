@@ -338,3 +338,24 @@
 .sx-on.sx-narrow .s3-end .s3-tile { min-height: 0; padding: 16px 18px; }
 .sx-on.sx-narrow .s3-end .s3-tile__text { display: none; }
 .sx-on.sx-narrow .s3-end .s3-tile__title { font-size: 1.5rem; }
+
+/* ------------------------------------------- Team-Übersicht (js/team-rad.js) */
+.team-rad {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.28) 0%, rgba(6, 9, 24, 0.92) 62%),
+    #05060c;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.25);
+}
+.team-rad__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.team-rad__pfeil { opacity: 0.45; }
+.team-rad__pfeil.is-aktiv { opacity: 1; stroke: #fbbf24; }
+.team-rad__titel { font: 34px Bangers, Anton, Impact, sans-serif; fill: #fff; letter-spacing: 2px; }
+.team-rad__name { font: 26px Bangers, Anton, Impact, sans-serif; fill: #fff; letter-spacing: 1px; }
+.team-rad__alias { font: 600 15px Barlow, Arial, sans-serif; fill: #bae6fd; }
+.team-rad__frei-text { font: 600 15px Barlow, Arial, sans-serif; fill: #7dd3fc; opacity: 0.8; }
+.team-rad__frei { animation: trDreh 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes trDreh { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .team-rad__frei { animation: none; } }

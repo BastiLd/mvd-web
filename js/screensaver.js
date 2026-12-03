@@ -809,7 +809,7 @@
         // Scherben links und rechts der Lichtsäule: Marvel-Videos der Creator
         // und Bilder aus dem Multiversum, bunt gemischt
         var anzahl = STUFE > 0 ? 4 : 3;
-        var bilder = videoIds.slice().sort(function () { return rnd() - 0.5; }).slice(0, Math.ceil(anzahl / 2)).map(videoBild);
+        var bilder = videoIds.slice().sort(function () { return rnd() - 0.5; }).slice(0, 1).map(videoBild);
         if (WB && WB.zufall) {
           WB.zufall(anzahl - bilder.length).forEach(function (b) { bilder.push(weltBild(b)); });
         }
