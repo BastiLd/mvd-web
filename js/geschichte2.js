@@ -969,7 +969,12 @@
     if (Math.abs(diff) < 0.0004) { wS = wRaw; }
 
     // Erde, Wolken, Ring, Mond, Trümmer
-    earth.rotation.y = wS * 0.05 + t * 0.004;
+    // Die Erde zeigt immer mit dem MUDE-Schriftzug zur Kamera (Logo bei u = 0.25 =
+    // lokale +Z-Achse). Sie schaukelt nur leicht hin und her, statt sich mit der
+    // Zeit wegzudrehen – so sieht man nie nur die Rückseite (Wunsch vom 03.12.2026).
+    var zielY = Math.atan2(camera.position.x - G.position.x, camera.position.z - G.position.z) - 0.1 + Math.sin(t * 0.12) * 0.08;
+    var dyE = Math.atan2(Math.sin(zielY - earth.rotation.y), Math.cos(zielY - earth.rotation.y));
+    earth.rotation.y += dyE * (1 - Math.exp(-dt * 2.5));
     clouds.rotation.y = earth.rotation.y + t * 0.012;
     ring.rotation.y = t * 0.06;
     var ma = t * 0.05 + 1.2;

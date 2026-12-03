@@ -945,3 +945,11 @@ html:has(body.v3) { background: #04050c; }
 .bn-liste--ki { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .bn-text { margin: 1em 0 0; padding-left: 1.2em; line-height: 1.7; max-width: 80ch; }
 .bn-text code { font-size: 0.9em; color: var(--v3-ice-2); }
+
+/* Info-Seite: Creator zum Aufklappen (Profilbild + Name, Text erst beim Öffnen) */
+.v3 .team-klapp > summary { text-align: left; padding: 14px 52px 14px 16px; }
+.team-klapp__kopf { display: flex; align-items: center; gap: 16px; }
+.team-klapp__kopf .team-card__avatar { flex: 0 0 auto; }
+.team-klapp__kopf .team-card__name { margin: 0; }
+.team-klapp + .team-klapp { margin-top: 12px; }
+.team-klapp .team-card__body { padding-top: 4px; }
