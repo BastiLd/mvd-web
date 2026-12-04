@@ -49,9 +49,11 @@
 
   // Spiegelwand-Seite? Dann liegt unter diesem Canvas die WebGL-Schicht (GL).
   var SPIEGEL = document.body.classList.contains("page-mv-spiegel");
-  // Karte mit Spiegelwand davor (multiversum.html, js/multiversum-wand.js): Mausrad wie beim
-  // Weltenbaum – runter = hinein, hoch = hinaus (ganz draußen geht es zurück zur Wand)
+  // Karte mit Spiegelwand (multiversum.html, js/multiversum-wand.js): Die Übersicht ist eine
+  // Spiegelwand voller Risse – in jedem Splitter ein Universum. Diese Karte hier zeigt nur noch
+  // das Innere eines Universums (das Sonnensystem). Mausrad wie beim Weltenbaum: runter = hinein.
   var WAND = document.body.classList.contains("page-mv-wand");
+  var wandHaken = null;        // die Wand fängt Reisen ab (Suche, Zufallssprung, „Hineinfliegen“)
   var GL = null;
   var DATA = window.MUDE_MULTIVERSUM || null;
 
@@ -1342,7 +1344,8 @@
     ["mude", "MUDE-Projekt", "Alles, was MUDE selbst erfunden hat: Erde-31081939, Geschichte, Creator, Community"],
     ["unlogisch", "Unlogisches ausblenden", "Nur logische Welten: blendet Gag-, Kids- und abgedrehte Welten aus (dazu Zufallswelten und ungeprüfte Einträge)"]
   ];
-  var SWITCH_DEFAULT = { haupt: true, alle: false, mude: true, unlogisch: true };
+  // Auf der Spiegelwand sind von Anfang an alle Erden zu sehen (jede ist ein Splitter mit Bild)
+  var SWITCH_DEFAULT = { haupt: true, alle: WAND, mude: true, unlogisch: true };
 
   /* Feinfilter: Gruppen mit Untergruppen. Eine Gruppe lässt sich ganz aus- und
      einschalten oder aufklappen und Stück für Stück wählen. Die ersten acht
@@ -1656,6 +1659,11 @@
     if (!whole) { o = bodyFor(o); }
     var D = whole ? o.drawer : o.inD || null;
     showAnyway(D, o);
+    // Spiegelwand: Steht man noch vor der Wand, fliegt die Wand zum Splitter und öffnet ihn
+    if (WAND && wandHaken && D && openD !== D) {
+      var zielO = o;
+      if (wandHaken(drawers.indexOf(D), function () { oeffneJetzt(D); if (!whole) { window.setTimeout(function () { travelTo(zielO, z, quiet); }, 300); } })) { return; }
+    }
     // Spiegel-Gang: Hypersprung zum Splitter, er zerbricht – dahinter die Schublade
     if (GL && GL.gang && GL.aktiv && D && (GL.modus() !== "schublade" || D !== openD)) {
       closePanel();
@@ -2920,6 +2928,12 @@
 
   function goHome() {
     closePanel();
+    // Spiegelwand: zurück zur ganzen Wand (ein offenes Universum wird geschlossen)
+    if (WAND) {
+      selD = null; renderDrawerCard();
+      try { window.dispatchEvent(new CustomEvent("mude:mv-heim")); } catch (e) { /* alter Browser */ }
+      return;
+    }
     if (GL && GL.gang && GL.aktiv) {
       if (openD) { closeDrawer(); } else { GL.zumAnfang(); }
       return;
@@ -2955,7 +2969,7 @@
   // Zufallssprung: in eine zufällige Schublade, die gerade zu sehen ist
   // (ohne „Unlogisches ausblenden“ manchmal auch weit hinaus in den Zufallsraum)
   function randomJump() {
-    if (!filter.unlogisch && Math.random() < 0.3) {
+    if (!filter.unlogisch && Math.random() < 0.3 && !WAND) {
       var a = Math.random() * TAU, d = RB + 30000 + Math.random() * 250000;
       warpTo(Math.cos(a) * d, Math.sin(a) * d, 0.5 + Math.random() * 0.5);
       toast("Zufallssprung · " + fmt(d / 10) + " Lichtjahre weit, mitten in den Zufallsraum");
@@ -2964,7 +2978,7 @@
     var list = drawers.filter(function (D) { return D !== openD && passes(D.obj); });
     if (!list.length) { toast("Kein Ziel – der Filter blendet alles aus."); return; }
     var D = list[Math.floor(Math.random() * list.length)];
-    if (GL && GL.gang && GL.aktiv) { toast("Zufallssprung · " + D.line1); travelTo(D.obj); return; }
+    if ((GL && GL.gang && GL.aktiv) || WAND) { toast("Zufallssprung · " + D.line1); travelTo(D.obj); return; }
     var dj = drawerCam(D, zOpen(D) * 1.02);
     warpTo(dj[0], dj[1], zOpen(D) * 1.02);
     toast("Zufallssprung · " + D.line1 + " · " + fmt(Math.hypot(D.x, D.y) / 10) + " Lj von MUDE");
@@ -5420,8 +5434,19 @@
     renderInnen();
     var sw = filterBox && filterBox.querySelector("[data-ansicht]");
     if (sw) { sw.setAttribute("aria-checked", ansicht === "bezirke" ? "true" : "false"); }
-    if (!openD && !(GL && GL.gang && GL.aktiv)) { var fv = fitVisible(true); closePanel(); flyTo(fv.x, fv.y, fv.z, 1.4); }
+    if (!openD && !(GL && GL.gang && GL.aktiv) && !WAND) { var fv = fitVisible(true); closePanel(); flyTo(fv.x, fv.y, fv.z, 1.4); }
     toast(ansicht === "bezirke" ? "Bezirke: die Welten nach Gruppen geordnet" : "Frei verteilt");
+  }
+
+  // Spiegelwand: sofort in einem Universum (die Wand hat den Weg schon gezeigt)
+  function oeffneJetzt(D) {
+    closePanel();
+    selD = D;
+    showAnyway(D, D.obj);
+    zeigeSchublade(D);
+    updateFocus();
+    renderDrawerCard();
+    discover(D.obj);
   }
 
   // Spiegel-Gang: direkt in eine Schublade (nach dem Zerbrechen des Splitters)
@@ -5900,6 +5925,23 @@
     halt: function (an) { angehalten = !!an; return angehalten; },
     // für die Spiegelwand: so weit draußen ist „ganz am Anfang“ (die ganze Übersicht im Bild)
     heimZoom: function () { return homeZoom(); },
+    // für die Spiegelwand: alle Universen, die der Filter zeigt, mit ihrem Platz (frei oder Bezirke)
+    wandWelten: function () {
+      var out = [];
+      drawers.forEach(function (D, nr) {
+        if (!passes(D.obj)) { return; }
+        var o = D.obj;
+        out.push({ nr: nr, x: D.tx, y: D.ty, G: D.G, hue: D.hue, name: D.line1, unter: D.line2, kind: D.kind,
+          bild: o.type === "schublade" && o.id ? o.id : (o.real ? o.real.id : o.id) });
+      });
+      return out;
+    },
+    // ändert sich das, baut die Wand ihr Mosaik neu
+    wandStand: function () { return filterVersion + ":" + ansicht; },
+    waehleNr: function (nr) { var D = drawers[nr]; if (D) { waehle(D); } return !!D; },
+    oeffneNr: function (nr) { var D = drawers[nr]; if (D) { oeffneJetzt(D); } return !!D; },
+    schliessen: function () { if (openD) { closeDrawer(); } else { selD = null; renderDrawerCard(); } },
+    wandHaken: function (f) { wandHaken = f; },
     // für die Spiegelwand: welche Welten gerade wo auf dem Bildschirm liegen (CSS-Pixel) –
     // ihre Splitter fliegen beim Zerspringen genau dorthin und werden zu ihnen
     wandZiele: function () {

@@ -1,18 +1,20 @@
 /* ==========================================================================
-   MUDE – Multiversum-Karte: die Spiegelwand am Anfang (js/multiversum-wand.js)
-   Liegt über der flachen Karte, unter Kopfleiste (90) und Menü (89).
+   MUDE – Multiversum-Karte: die Spiegelwand (js/multiversum-wand.js)
+   Die Übersicht der Karte. Liegt über dem Canvas der Karte, aber unter Suche,
+   Filter, Knöpfen und Fenstern – die bleiben immer bedienbar.
    ========================================================================== */
 
 .mvw {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 80;
+  z-index: 1;
   overflow: hidden;
   background: #04040f;
   touch-action: none;
-  cursor: pointer;
+  transition: opacity 0.4s ease;
 }
-.mvw--bricht { background: transparent; cursor: default; pointer-events: none; }
+.mvw[hidden] { display: none; }
+.mvw--weg { opacity: 0; pointer-events: none; }
 
 .mvw__bild {
   position: absolute;
@@ -20,12 +22,16 @@
   display: block;
   width: 100%;
   height: 100%;
+  outline: none;
+  cursor: grab;
 }
+.mvw__bild.is-hover { cursor: pointer; }
+.mvw__bild.is-dragging { cursor: grabbing; }
 
 .mvw__hinweis {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(28px, 8vh, 70px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(84px, 14vh, 120px));
   transform: translateX(-50%);
   margin: 0;
   width: max-content;
@@ -40,7 +46,6 @@
   pointer-events: none;
   transition: opacity 0.5s ease;
 }
-
 .mvw__pfeil {
   display: block;
   width: 14px;
@@ -58,10 +63,10 @@
 
 .mvw__weiter {
   position: absolute;
-  right: clamp(12px, 3vw, 26px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(12px, 3vw, 22px));
-  min-height: 38px;
-  padding: 9px 14px;
+  right: clamp(64px, 6vw, 84px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(14px, 3vw, 24px));
+  min-height: 36px;
+  padding: 8px 14px;
   border: 0;
   border-radius: 999px;
   background: rgba(6, 6, 24, 0.55);
@@ -72,21 +77,27 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: opacity 0.4s ease;
 }
 @media (hover: hover) { .mvw__weiter:hover { background: var(--red); } }
 .mvw__weiter:focus-visible { outline: 2px solid #c7d2fe; outline-offset: 2px; }
 
-.mvw--risse .mvw__hinweis { opacity: 0.45; }
-.mvw--bricht .mvw__hinweis,
-.mvw--bricht .mvw__weiter {
+.mvw--risse .mvw__hinweis,
+.mvw--risse .mvw__weiter { opacity: 0; pointer-events: none; }
+
+/* der helle Blitz beim Hineingehen in ein Universum */
+.mvw__blitz {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, #fff 0%, rgba(220, 228, 255, 0.85) 40%, rgba(160, 175, 255, 0) 75%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
 }
+.mvw__blitz.an { animation: mvwBlitz 0.5s ease-out 1; }
+@keyframes mvwBlitz { 0% { opacity: 0.9; } 100% { opacity: 0; } }
 
-/* solange die Wand steht, ist die Hilfe unten noch nicht dran */
-.wand-an .mv-help { opacity: 0; }
-.mvw[hidden] { display: none; }
+/* vor der Wand: die Hilfe der flachen Karte passt nicht */
+.wand-an .mv-help { opacity: 0; pointer-events: none; }
 
 /* Lautsprecher: standardmäßig aus (durchgestrichen), an = golden */
 .page-mv-wand .mv-klang { color: #b9c4f0; }
@@ -94,3 +105,9 @@
 .page-mv-wand .mv-klang.is-on { color: #10122e; background: #fcd34d; box-shadow: 0 0 22px rgba(252, 211, 77, 0.55); }
 .page-mv-wand .mv-klang.is-on .mv-klang__an { display: block; }
 .page-mv-wand .mv-klang.is-on .mv-klang__aus { display: none; }
+
+/* am Handy über den Knöpfen unten (dort stehen Ursprung und Zufall) */
+@media (max-width: 640px) {
+  .mvw__weiter { right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }
+  .mvw__hinweis { bottom: calc(env(safe-area-inset-bottom, 0px) + 130px); }
+}
