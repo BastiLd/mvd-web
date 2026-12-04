@@ -28,11 +28,12 @@
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/style-multiversum.css">
+<link rel="stylesheet" href="css/style-multiversum-raum.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
 </head>
-<body class="v3 page-mv">
+<body class="v3 page-mv page-mv-raum">
 
   <!-- V3:KOPF:START -->
   <header class="topbar" id="topbar">
@@ -89,6 +90,8 @@
   <main class="mv" id="mv">
     <h1 class="sr-only">Das MUDE-Multiversum</h1>
     <canvas class="mv__himmel" id="mv-himmel" aria-hidden="true"></canvas>
+    <!-- Die Spiegel im Raum (js/multiversum-raum.js, WebGL) – ohne 3D-Grafik bleibt es bei der flachen Karte -->
+    <canvas class="mv__gl" id="mv-gl" aria-hidden="true"></canvas>
     <canvas class="mv__canvas" id="mv-canvas" tabindex="0"
             aria-label="Karte des MUDE-Multiversums. Mit den Pfeiltasten bewegen, Plus und Minus zoomen, Enter öffnet, was in der Mitte liegt."></canvas>
 
@@ -136,14 +139,20 @@
       <button class="mv-btn mv-btn--jump" id="mv-jump" type="button"><span>Zufall<span class="mv-btn__long">ssprung</span></span></button>
     </div>
 
-    <div class="mv-zoom" role="group" aria-label="Zoom">
+    <div class="mv-zoom" role="group" aria-label="Zoom und Ton">
+      <button class="mv-btn mv-btn--icon mv-klang" id="mv-klang" type="button" aria-pressed="false" aria-label="Ton einschalten">
+        <svg class="mv-klang__an" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="mv-klang__aus" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5"/><path d="M22 9.5l-5 5"/></svg>
+      </button>
       <button class="mv-btn mv-btn--icon" id="mv-zoom-in" type="button" aria-label="Hineinzoomen">+</button>
       <button class="mv-btn mv-btn--icon" id="mv-zoom-out" type="button" aria-label="Herauszoomen">−</button>
     </div>
 
     <p class="mv-help" id="mv-help">
-      <span class="mv-help__desk">Klick auf eine Galaxie: Infos links · Doppelklick: hineinfliegen · Ziehen und Mausrad zum Erkunden · oben suchen und filtern</span>
-      <span class="mv-help__touch">Galaxie antippen: Infos · doppelt tippen: hineinfliegen · wischen und zwei Finger zum Erkunden</span>
+      <span class="mv-help__desk mv-help--3d">Ziehen: umschauen · Mausrad: fliegen · Klick auf einen Spiegel: Infos · Doppelklick: hinein · oben suchen, filtern, Bezirke</span>
+      <span class="mv-help__touch mv-help--3d">Wischen zur Seite: umschauen · hoch und runter: fliegen · Spiegel antippen: Infos · doppelt tippen: hinein</span>
+      <span class="mv-help__desk mv-help--2d">Klick auf eine Galaxie: Infos links · Doppelklick: hineinfliegen · Ziehen und Mausrad zum Erkunden · oben suchen und filtern</span>
+      <span class="mv-help__touch mv-help--2d">Galaxie antippen: Infos · doppelt tippen: hineinfliegen · wischen und zwei Finger zum Erkunden</span>
     </p>
 
     <aside class="mv-panel" id="mv-panel" hidden aria-labelledby="mv-panel-title">
@@ -169,7 +178,12 @@
   <script defer src="js/welten-bilder.js"></script>
   <script defer src="js/mv-kosmos.shader.js"></script>
   <script defer src="js/webgl-huelle.js"></script>
+  <script defer src="https://unpkg.com/three@0.160.0/build/three.min.js"
+          onerror="document.documentElement.classList.add('no-three')"></script>
+  <script defer src="js/mude-klang.js"></script>
+  <script defer src="js/multiversum-raum.js"></script>
   <script defer src="js/multiversum.js"></script>
+  <script defer src="js/multiversum-wand.js"></script>
   <script defer src="js/geburtstag.js"></script>
 </body>
 </html>

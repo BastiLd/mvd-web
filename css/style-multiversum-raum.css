@@ -1,0 +1,129 @@
+/* ==========================================================================
+   MUDE – Multiversum-Karte in 3D (Ergänzung zu style-multiversum.css, 04.12.2026)
+
+   Die Bedienelemente sind dieselben wie auf der flachen Karte. Hier steht nur,
+   was der 3D-Raum zusätzlich braucht: die WebGL-Fläche mit den Spiegeln
+   (js/multiversum-raum.js), den Lautsprecher-Knopf und die Spiegelwand am
+   Anfang (js/multiversum-wand.js).
+   ========================================================================== */
+
+/* Die Spiegel liegen zwischen dem Weltraum (mv-himmel) und den Beschriftungen (mv-canvas) */
+.page-mv-raum .mv__gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.page-mv-raum.mv-gl-an .mv__canvas { background: transparent; }
+/* Anders als im Spiegel-Gang bleibt der Weltraum der Karte hier immer zu sehen – die Spiegel schweben darin */
+.page-mv-raum.mv-gl-an:not(.mv-gang-zu) .mv__himmel { display: block; }
+.page-mv-raum.mv-gang-zu .mv__gl { opacity: 0; }
+.page-mv-raum.mv-ohne-gl .mv__gl { display: none; }
+@media (prefers-reduced-motion: reduce) { .page-mv-raum .mv__gl { transition: none; } }
+
+/* Hilfe: 3D-Text, ohne 3D-Grafik der Text der flachen Karte */
+.page-mv-raum .mv-help--2d { display: none !important; }
+.page-mv-raum.mv-ohne-gl .mv-help--3d { display: none !important; }
+.page-mv-raum.mv-ohne-gl .mv-help__desk.mv-help--2d { display: inline !important; }
+@media (pointer: coarse) {
+  .page-mv-raum.mv-ohne-gl .mv-help__desk.mv-help--2d { display: none !important; }
+  .page-mv-raum.mv-ohne-gl .mv-help__touch.mv-help--2d { display: inline !important; }
+}
+
+/* Lautsprecher: standardmäßig aus (durchgestrichen), an = golden */
+.page-mv-raum .mv-klang { color: #b9c4f0; }
+.page-mv-raum .mv-klang__an { display: none; }
+.page-mv-raum .mv-klang.is-on { color: #10122e; background: #fcd34d; box-shadow: 0 0 22px rgba(252, 211, 77, 0.55); }
+.page-mv-raum .mv-klang.is-on .mv-klang__an { display: block; }
+.page-mv-raum .mv-klang.is-on .mv-klang__aus { display: none; }
+.page-mv-raum.mv-ohne-gl .mv-klang { display: none; }
+
+/* ==========================================================================
+   Die Spiegelwand am Anfang – liegt über allem außer Kopfleiste (90) und Menü (89)
+   ========================================================================== */
+.mvw {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  background: #04040f;
+  touch-action: none;
+  cursor: pointer;
+}
+.mvw--bricht { background: transparent; cursor: default; pointer-events: none; }
+
+.mvw__bild {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mvw__hinweis {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(28px, 8vh, 70px));
+  transform: translateX(-50%);
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #eef0ff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.mvw__pfeil {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 12px auto 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  animation: mvwPfeil 1.6s ease-in-out infinite;
+}
+@keyframes mvwPfeil {
+  0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.55; }
+  50% { transform: translateY(7px) rotate(45deg); opacity: 1; }
+}
+
+.mvw__weiter {
+  position: absolute;
+  right: clamp(12px, 3vw, 26px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(12px, 3vw, 22px));
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(6, 6, 24, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+@media (hover: hover) { .mvw__weiter:hover { background: var(--red); } }
+.mvw__weiter:focus-visible { outline: 2px solid #c7d2fe; outline-offset: 2px; }
+
+.mvw--risse .mvw__hinweis { opacity: 0.45; }
+.mvw--bricht .mvw__hinweis,
+.mvw--bricht .mvw__weiter {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* solange die Wand steht, ist die Hilfe unten noch nicht dran */
+.wand-an .mv-help { opacity: 0; }
