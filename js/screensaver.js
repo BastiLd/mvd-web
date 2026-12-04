@@ -1266,13 +1266,13 @@
   if (btnPause) { btnPause.addEventListener("click", function () { setPause(!paused); }); }
   canvas.addEventListener("dblclick", toggleFull);
 
-  // Ton: standardmäßig aus (js/mude-klang.js merkt die Wahl). Der leise Weltraumklang läuft nur, solange das Bild läuft –
-  // im Screensaver nur Planetentöne, ohne Glasklingen und ohne Rauschen.
+  // Ton: standardmäßig aus (js/mude-klang.js merkt die Wahl). Der Weltraumklang läuft nur, solange das Bild läuft –
+  // im Screensaver der allererste Ton: das tiefe Weltraum-Brummen (seit 04.12.2026 wieder), kein Glas.
   function brummen() {
-    if (window.MudeKlang) { window.MudeKlang.schweben(!paused && !document.hidden && !fellBack, true); }
+    if (window.MudeKlang) { window.MudeKlang.weltraum(!paused && !document.hidden && !fellBack); }
   }
   if (window.MudeKlang) {
-    window.MudeKlang.knopf(btnKlang);
+    window.MudeKlang.knopf(btnKlang, true);
     window.MudeKlang.wechsel.push(brummen);
   } else if (btnKlang) {
     btnKlang.hidden = true;

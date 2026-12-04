@@ -8,6 +8,9 @@
      schweben(an)     Weltraum im Hintergrund (Spiegel-Gang, Screensaver): ab und zu ein leiser
                       Planetenton oder ein zartes Glasklingen – kein Dauerton, kein Bass
                       (brummen(an) heißt noch genauso, für ältere Aufrufe)
+     weltraum(an)     der allererste Ton vom 28.11.2026: tiefes Weltraum-Brummen mit
+                      langsamem Atmen und dunklem Rauschen (Screensaver, seit 04.12.2026
+                      wieder). Läuft als Einziges am Hochpass vorbei, sonst wäre es weg.
 
    KEIN BRUMMEN (30.11.2026): Wie in der allerersten Ton-Version gibt es keine
    tiefen Anteile mehr. Entfernt wurden der dumpfe „Bruch“ beim Klirren, der
@@ -33,6 +36,7 @@
   try { an = localStorage.getItem(KEY) === "1"; } catch (e) { an = false; }
 
   var ctx = null, master = null, summer = null, rauschen = null;   // summer: der laufende Weltraumklang
+  var begrenzer = null, weltall = null, dunkel = null;   // für weltraum(): Begrenzer, laufender Klang, dunkles Rauschen
   var wach = false;        // der Browser erlaubt Ton erst nach einer Eingabe
   var knoepfe = [];
 
@@ -54,6 +58,7 @@
       comp.ratio.value = 6;
       master.connect(hp1); hp1.connect(hp2); hp2.connect(comp);
       comp.connect(ctx.destination);
+      begrenzer = comp;
       // Rauschen einmal erzeugen (2 Sekunden), es wird für Klirren und den Hypersprung
       // gebraucht. Weißes Rauschen – das frühere war stark ins Tiefe gedreht und brummte.
       var n = Math.floor(ctx.sampleRate * 2);
@@ -224,6 +229,74 @@
     s.timer = window.setTimeout(naechster, 600);
   }
 
+  // Der allererste Ton (28.11.2026), genau wie damals: vier tiefe Sinustöne, die
+  // gegeneinander schweben (41,2 / 43,6 / 27,5 / 82,9 Hz), darunter dunkles Rauschen
+  // bis 150 Hz, und die Lautstärke atmet langsam (alle 14 Sekunden).
+  function weltraum(soll) {
+    if (!soll || !an) {
+      if (weltall) {
+        var alt = weltall;
+        weltall = null;
+        try {
+          alt.gain.gain.cancelScheduledValues(ctx.currentTime);
+          alt.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.5);
+          window.setTimeout(function () { alt.quellen.forEach(function (q) { try { q.stop(); } catch (e) { /* schon aus */ } }); }, 2600);
+        } catch (e) { /* egal */ }
+      }
+      return;
+    }
+    if (weltall || !start() || ctx.state !== "running") { return; }
+    if (!dunkel) {
+      var n = Math.floor(ctx.sampleRate * 2), last = 0;
+      dunkel = ctx.createBuffer(1, n, ctx.sampleRate);
+      var d = dunkel.getChannelData(0);
+      for (var i = 0; i < n; i++) {
+        var w = Math.random() * 2 - 1;
+        last = (last + 0.02 * w) / 1.02;       // etwas dunkler als weißes Rauschen
+        d[i] = w * 0.6 + last * 6;
+      }
+    }
+    var t0 = ctx.currentTime;
+    var aus = ctx.createGain();               // wie damals: 0,9 in den Begrenzer, ohne Hochpass
+    aus.gain.value = 0.9;
+    aus.connect(begrenzer);
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.setTargetAtTime(0.085, t0, 1.6);
+    gain.connect(aus);
+    var quellen = [];
+    [[41.2, 0.5], [43.6, 0.42], [27.5, 0.6], [82.9, 0.07]].forEach(function (p) {
+      var o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = p[0];
+      var g = ctx.createGain();
+      g.gain.value = p[1];
+      o.connect(g); g.connect(gain);
+      o.start();
+      quellen.push(o);
+    });
+    var src = ctx.createBufferSource();
+    src.buffer = dunkel;
+    src.loop = true;
+    var lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 150;
+    var ng = ctx.createGain();
+    ng.gain.value = 0.5;
+    src.connect(lp); lp.connect(ng); ng.connect(gain);
+    src.start();
+    quellen.push(src);
+    // langsames Atmen
+    var lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.07;
+    var lg = ctx.createGain();
+    lg.gain.value = 0.025;
+    lfo.connect(lg); lg.connect(gain.gain);
+    lfo.start();
+    quellen.push(lfo);
+    weltall = { gain: gain, quellen: quellen };
+  }
+
   function zeig() {
     knoepfe.forEach(function (b) {
       b.setAttribute("aria-pressed", an ? "true" : "false");
@@ -236,7 +309,7 @@
   function setze(wert) {
     an = !!wert;
     try { localStorage.setItem(KEY, an ? "1" : "0"); } catch (e) { /* egal */ }
-    if (an) { if (start()) { weck(); } } else { schweben(false); }
+    if (an) { if (start()) { weck(); } } else { schweben(false); weltraum(false); }
     zeig();
     api.wechsel.forEach(function (f) { f(an); });
   }
@@ -262,13 +335,15 @@
     sprung: sprung,
     schweben: schweben,
     brummen: schweben,
+    weltraum: weltraum,
     // Einen Knopf anschließen: Klick schaltet um, der Zustand steht in aria-pressed
-    knopf: function (b) {
+    // ohneKlirr: beim Einschalten kein Glas-Klirren (Screensaver)
+    knopf: function (b, ohneKlirr) {
       if (!b) { return; }
       knoepfe.push(b);
       b.addEventListener("click", function () {
         setze(!an);
-        if (an) { window.setTimeout(function () { klirr(0.5); }, 120); }
+        if (an && !ohneKlirr) { window.setTimeout(function () { klirr(0.5); }, 120); }
       });
       zeig();
     }
