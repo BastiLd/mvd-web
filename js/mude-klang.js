@@ -331,10 +331,14 @@
     istAn: function () { return an; },
     bereit: function () { return !!(an && ctx && ctx.state === "running"); },
     setze: setze,
-    klirr: klirr,
-    sprung: sprung,
-    schweben: schweben,
-    brummen: schweben,
+    // Seit 04.12.2026 gibt es überall nur noch EINEN Klang: das tiefe Weltraum-Brummen (der
+    // allererste Ton). Kein Zerbrech-Klirren, kein Sprung-Rauschen, keine Planetentöne oder
+    // Glasklingen mehr – die alten Aufrufe bleiben gültig, tun aber nichts bzw. spielen das Brummen.
+    // (klirr, sprung, schweben und glasklang stehen oben noch, falls sie je zurück sollen.)
+    klirr: function () {},
+    sprung: function () {},
+    schweben: weltraum,
+    brummen: weltraum,
     weltraum: weltraum,
     // Einen Knopf anschließen: Klick schaltet um, der Zustand steht in aria-pressed
     // ohneKlirr: beim Einschalten kein Glas-Klirren (Screensaver)
@@ -343,7 +347,6 @@
       knoepfe.push(b);
       b.addEventListener("click", function () {
         setze(!an);
-        if (an && !ohneKlirr) { window.setTimeout(function () { klirr(0.5); }, 120); }
       });
       zeig();
     }

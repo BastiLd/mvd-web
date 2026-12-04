@@ -1,49 +1,8 @@
 /* ==========================================================================
-   MUDE – Multiversum-Karte in 3D (Ergänzung zu style-multiversum.css, 04.12.2026)
-
-   Die Bedienelemente sind dieselben wie auf der flachen Karte. Hier steht nur,
-   was der 3D-Raum zusätzlich braucht: die WebGL-Fläche mit den Spiegeln
-   (js/multiversum-raum.js), den Lautsprecher-Knopf und die Spiegelwand am
-   Anfang (js/multiversum-wand.js).
+   MUDE – Multiversum-Karte: die Spiegelwand am Anfang (js/multiversum-wand.js)
+   Liegt über der flachen Karte, unter Kopfleiste (90) und Menü (89).
    ========================================================================== */
 
-/* Die Spiegel liegen zwischen dem Weltraum (mv-himmel) und den Beschriftungen (mv-canvas) */
-.page-mv-raum .mv__gl {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-}
-.page-mv-raum.mv-gl-an .mv__canvas { background: transparent; }
-/* Anders als im Spiegel-Gang bleibt der Weltraum der Karte hier immer zu sehen – die Spiegel schweben darin */
-.page-mv-raum.mv-gl-an:not(.mv-gang-zu) .mv__himmel { display: block; }
-.page-mv-raum.mv-gang-zu .mv__gl { opacity: 0; }
-.page-mv-raum.mv-ohne-gl .mv__gl { display: none; }
-@media (prefers-reduced-motion: reduce) { .page-mv-raum .mv__gl { transition: none; } }
-
-/* Hilfe: 3D-Text, ohne 3D-Grafik der Text der flachen Karte */
-.page-mv-raum .mv-help--2d { display: none !important; }
-.page-mv-raum.mv-ohne-gl .mv-help--3d { display: none !important; }
-.page-mv-raum.mv-ohne-gl .mv-help__desk.mv-help--2d { display: inline !important; }
-@media (pointer: coarse) {
-  .page-mv-raum.mv-ohne-gl .mv-help__desk.mv-help--2d { display: none !important; }
-  .page-mv-raum.mv-ohne-gl .mv-help__touch.mv-help--2d { display: inline !important; }
-}
-
-/* Lautsprecher: standardmäßig aus (durchgestrichen), an = golden */
-.page-mv-raum .mv-klang { color: #b9c4f0; }
-.page-mv-raum .mv-klang__an { display: none; }
-.page-mv-raum .mv-klang.is-on { color: #10122e; background: #fcd34d; box-shadow: 0 0 22px rgba(252, 211, 77, 0.55); }
-.page-mv-raum .mv-klang.is-on .mv-klang__an { display: block; }
-.page-mv-raum .mv-klang.is-on .mv-klang__aus { display: none; }
-.page-mv-raum.mv-ohne-gl .mv-klang { display: none; }
-
-/* ==========================================================================
-   Die Spiegelwand am Anfang – liegt über allem außer Kopfleiste (90) und Menü (89)
-   ========================================================================== */
 .mvw {
   position: fixed;
   inset: 0;
@@ -127,3 +86,11 @@
 
 /* solange die Wand steht, ist die Hilfe unten noch nicht dran */
 .wand-an .mv-help { opacity: 0; }
+.mvw[hidden] { display: none; }
+
+/* Lautsprecher: standardmäßig aus (durchgestrichen), an = golden */
+.page-mv-wand .mv-klang { color: #b9c4f0; }
+.page-mv-wand .mv-klang__an { display: none; }
+.page-mv-wand .mv-klang.is-on { color: #10122e; background: #fcd34d; box-shadow: 0 0 22px rgba(252, 211, 77, 0.55); }
+.page-mv-wand .mv-klang.is-on .mv-klang__an { display: block; }
+.page-mv-wand .mv-klang.is-on .mv-klang__aus { display: none; }

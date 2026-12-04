@@ -49,8 +49,9 @@
 
   // Spiegelwand-Seite? Dann liegt unter diesem Canvas die WebGL-Schicht (GL).
   var SPIEGEL = document.body.classList.contains("page-mv-spiegel");
-  // Die Karte in 3D (04.12.2026): multiversum.html – Spiegel im Raum (js/multiversum-raum.js)
-  var RAUM = document.body.classList.contains("page-mv-raum");
+  // Karte mit Spiegelwand davor (multiversum.html, js/multiversum-wand.js): Mausrad wie beim
+  // Weltenbaum – runter = hinein, hoch = hinaus (ganz draußen geht es zurück zur Wand)
+  var WAND = document.body.classList.contains("page-mv-wand");
   var GL = null;
   var DATA = window.MUDE_MULTIVERSUM || null;
 
@@ -697,8 +698,7 @@
   var BESUCH = Math.random() * TAU;      // die Planeten stehen bei jedem Besuch woanders
   var ANSICHT_KEY = "mude-mv-ansicht";
   var ansicht = "frei";        // „frei“ oder „bezirke“
-  // (in der 3D-Karte beginnt es immer verstreut)
-  try { if (!RAUM && localStorage.getItem(ANSICHT_KEY) === "bezirke") { ansicht = "bezirke"; } } catch (e) { /* egal */ }
+  try { if (localStorage.getItem(ANSICHT_KEY) === "bezirke") { ansicht = "bezirke"; } } catch (e) { /* egal */ }
 
   var SONDER = [
     { key: "dunkel", name: "Dunkle Dimension", lex: "Dark Dimension", hue: 286 },
@@ -1342,8 +1342,7 @@
     ["mude", "MUDE-Projekt", "Alles, was MUDE selbst erfunden hat: Erde-31081939, Geschichte, Creator, Community"],
     ["unlogisch", "Unlogisches ausblenden", "Nur logische Welten: blendet Gag-, Kids- und abgedrehte Welten aus (dazu Zufallswelten und ungeprüfte Einträge)"]
   ];
-  // In der 3D-Karte sind von Anfang an alle Erden zu sehen (jede ist ein Spiegel mit Bild)
-  var SWITCH_DEFAULT = { haupt: true, alle: RAUM, mude: true, unlogisch: true };
+  var SWITCH_DEFAULT = { haupt: true, alle: false, mude: true, unlogisch: true };
 
   /* Feinfilter: Gruppen mit Untergruppen. Eine Gruppe lässt sich ganz aus- und
      einschalten oder aufklappen und Stück für Stück wählen. Die ersten acht
@@ -1978,11 +1977,6 @@
         h.setze("uExposure", (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
         var az = 0.4 + clamp(cam.x * 0.000025, -4, 4), ho = 0.12 - clamp(cam.y * 0.00002, -0.55, 0.55);
         var br = 1.35 * (1 + 0.1 * clamp(Math.log(cam.z / 0.05), -2, 4.5));
-        // 3D-Karte: der Weltraum steht fest, die Kamera schaut sich darin um
-        if (GL && GL.raum && GL.aktiv && GL.himmel && GL.modus() !== "schublade") {
-          var hb = GL.himmel();
-          az = hb.az; ho = hb.ho; br = 1.25;
-        }
         h.kamera(WS.kamera(1, ho, az, 0), br);
       },
       wennBereit: function () { himmelAn = true; document.body.classList.add("mv-himmel-an"); },
@@ -2961,7 +2955,7 @@
   // Zufallssprung: in eine zufällige Schublade, die gerade zu sehen ist
   // (ohne „Unlogisches ausblenden“ manchmal auch weit hinaus in den Zufallsraum)
   function randomJump() {
-    if (!filter.unlogisch && Math.random() < 0.3 && !(GL && GL.raum && GL.aktiv)) {
+    if (!filter.unlogisch && Math.random() < 0.3) {
       var a = Math.random() * TAU, d = RB + 30000 + Math.random() * 250000;
       warpTo(Math.cos(a) * d, Math.sin(a) * d, 0.5 + Math.random() * 0.5);
       toast("Zufallssprung · " + fmt(d / 10) + " Lichtjahre weit, mitten in den Zufallsraum");
@@ -5274,7 +5268,7 @@
         '<button class="mv-drawer__btn" type="button" data-d="abwahl" aria-label="Auswahl aufheben">×</button></p>' +
         '<p class="mv-drawer__tipp">Tipp: Doppelklick auf eine Galaxie fliegt direkt hinein.</p>';
     } else {
-      h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.raum ? "← zurück ins Multiversum" : (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht")) + "</button>" +
+      h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
         '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
         (D.kind === "creator" || D.kind === "community" ? "Über diese Schublade" : "Alles über diese Welt") + "</button></p>";
     }
@@ -5423,7 +5417,6 @@
     ansicht = ansicht === "bezirke" ? "frei" : "bezirke";
     try { localStorage.setItem(ANSICHT_KEY, ansicht); } catch (e) { /* egal */ }
     ordnen(false);
-    if (GL && GL.raum && GL.aktiv && GL.ansicht) { GL.ansicht(ansicht); }
     renderInnen();
     var sw = filterBox && filterBox.querySelector("[data-ansicht]");
     if (sw) { sw.setAttribute("aria-checked", ansicht === "bezirke" ? "true" : "false"); }
@@ -5671,7 +5664,7 @@
     follow = null;
     // im Gang wie beim Weltenbaum: Mausrad runter = vor, hoch = zurück (04.12.2026)
     if (gangAn()) { GL.fahren(-clamp(dy, -300, 300) * 0.06); return; }
-    zoomAt(xy[0], xy[1], Math.exp(-clamp(dy, -300, 300) * 0.0018));
+    zoomAt(xy[0], xy[1], Math.exp((WAND ? 1 : -1) * clamp(dy, -300, 300) * 0.0018));
   }, { passive: false });
 
   var MOVE_KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
@@ -5750,8 +5743,7 @@
     var z = cam.z;
     var txt;
     if (gangAn()) {
-      txt = GL.raum ? (GL.modus() === "gang" ? "Multiversum · " + GL.abschnitt() : "Unterwegs …") :
-        (GL.modus() === "gang" ? "Spiegel-Gang · " + GL.abschnitt() : "Hypersprung …");
+      txt = GL.modus() === "gang" ? "Spiegel-Gang · " + GL.abschnitt() : "Hypersprung …";
     } else if (fly && fly.ziel) {
       // unterwegs: die Entfernung zum Ziel läuft live herunter
       var rest = Math.hypot(fly.tx - cam.x, fly.ty - cam.y) / 10;
@@ -5772,7 +5764,7 @@
     }
     if (posEl && txt !== lastPosText) { posEl.textContent = txt; lastPosText = txt; }
 
-    var lvl = gangAn() ? (GL.raum ? "3D-Raum" : "Gang") : openD ? (z < zOpen(openD) * 2.5 ? "Universum" : "Details") : (Math.hypot(cam.x, cam.y) < RB ? "Übersicht" :
+    var lvl = gangAn() ? "Gang" : openD ? (z < zOpen(openD) * 2.5 ? "Universum" : "Details") : (Math.hypot(cam.x, cam.y) < RB ? "Übersicht" :
       (z < 0.07 ? "Galaxien" : (z < 0.28 ? "Sterne" : (z < 2 ? "Welten" : "Details"))));
     var ly = 120 / z / 10;
     var sc = lvl + " · 120 px ≈ " + (ly >= 1000 ? fmt(ly / 1000) + " Tsd." : fmt(ly)) + " Lj";
@@ -5906,7 +5898,21 @@
     filter: function (s) { filterAll(); filterFromString(s); applyFilter(); },
     sichtbar: function () { return visibleObjs; },
     halt: function (an) { angehalten = !!an; return angehalten; },
-    ansicht: function () { return ansicht; },
+    // für die Spiegelwand: so weit draußen ist „ganz am Anfang“ (die ganze Übersicht im Bild)
+    heimZoom: function () { return homeZoom(); },
+    // für die Spiegelwand: welche Welten gerade wo auf dem Bildschirm liegen (CSS-Pixel) –
+    // ihre Splitter fliegen beim Zerspringen genau dorthin und werden zu ihnen
+    wandZiele: function () {
+      var out = [];
+      drawers.forEach(function (D) {
+        if (!passes(D.obj)) { return; }
+        var p = toScreen(D.x, D.y);
+        if (p[0] < 30 || p[0] > W - 30 || p[1] < 70 || p[1] > H - 30) { return; }
+        var o = D.obj;
+        out.push({ id: o.real ? o.real.id : o.id, name: D.line1, x: p[0], y: p[1], r: clamp(D.G * cam.z * 0.42, 12, 150), hue: D.hue, mude: D.kind === "mude" });
+      });
+      return out;
+    },
     // zum Prüfen: offene Schublade, laufender Spiegelbruch (0…1), Zoom, Flug, Himmel
     zustand: function () {
       return { offen: openD ? openD.id : null, bruch: bruch ? +bruch.t.toFixed(3) : null, zoom: +cam.z.toFixed(3), flug: !!fly, himmel: himmelAn };
@@ -5918,10 +5924,7 @@
   if (SPIEGEL && SPIEGEL_GANG && typeof window.MUDE_SPIEGEL === "function") {
     try { GL = window.MUDE_SPIEGEL(API) || null; } catch (e) { GL = null; if (window.console) { console.warn("Spiegelwand:", e); } }
   }
-  if (RAUM && typeof window.MUDE_RAUM === "function") {
-    try { GL = window.MUDE_RAUM(API) || null; } catch (e) { GL = null; if (window.console) { console.warn("3D-Karte:", e); } }
-  }
-  if ((SPIEGEL || RAUM) && !(GL && GL.aktiv)) { document.body.classList.add("mv-ohne-gl"); }
+  if (SPIEGEL && !(GL && GL.aktiv)) { document.body.classList.add("mv-ohne-gl"); }
   if (SPIEGEL && !SPIEGEL_GANG) {
     var ersatz = document.querySelector(".mv-ersatz");
     if (ersatz) { ersatz.textContent = "Der Spiegel-Gang wird gerade gebaut – bis dahin siehst du hier die neue Karte mit denselben Schubladen."; }

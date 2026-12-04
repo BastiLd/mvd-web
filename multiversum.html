@@ -28,12 +28,12 @@
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/style-multiversum.css">
-<link rel="stylesheet" href="css/style-multiversum-raum.css">
+<link rel="stylesheet" href="css/style-multiversum-wand.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
 </head>
-<body class="v3 page-mv page-mv-raum">
+<body class="v3 page-mv page-mv-wand">
 
   <!-- V3:KOPF:START -->
   <header class="topbar" id="topbar">
@@ -90,8 +90,6 @@
   <main class="mv" id="mv">
     <h1 class="sr-only">Das MUDE-Multiversum</h1>
     <canvas class="mv__himmel" id="mv-himmel" aria-hidden="true"></canvas>
-    <!-- Die Spiegel im Raum (js/multiversum-raum.js, WebGL) – ohne 3D-Grafik bleibt es bei der flachen Karte -->
-    <canvas class="mv__gl" id="mv-gl" aria-hidden="true"></canvas>
     <canvas class="mv__canvas" id="mv-canvas" tabindex="0"
             aria-label="Karte des MUDE-Multiversums. Mit den Pfeiltasten bewegen, Plus und Minus zoomen, Enter öffnet, was in der Mitte liegt."></canvas>
 
@@ -149,10 +147,8 @@
     </div>
 
     <p class="mv-help" id="mv-help">
-      <span class="mv-help__desk mv-help--3d">Ziehen: umschauen · Mausrad: fliegen · Klick auf einen Spiegel: Infos · Doppelklick: hinein · oben suchen, filtern, Bezirke</span>
-      <span class="mv-help__touch mv-help--3d">Wischen zur Seite: umschauen · hoch und runter: fliegen · Spiegel antippen: Infos · doppelt tippen: hinein</span>
-      <span class="mv-help__desk mv-help--2d">Klick auf eine Galaxie: Infos links · Doppelklick: hineinfliegen · Ziehen und Mausrad zum Erkunden · oben suchen und filtern</span>
-      <span class="mv-help__touch mv-help--2d">Galaxie antippen: Infos · doppelt tippen: hineinfliegen · wischen und zwei Finger zum Erkunden</span>
+      <span class="mv-help__desk">Klick auf eine Galaxie: Infos links · Doppelklick: hineinfliegen · Ziehen und Mausrad zum Erkunden · oben suchen und filtern</span>
+      <span class="mv-help__touch">Galaxie antippen: Infos · doppelt tippen: hineinfliegen · wischen und zwei Finger zum Erkunden</span>
     </p>
 
     <aside class="mv-panel" id="mv-panel" hidden aria-labelledby="mv-panel-title">
@@ -178,10 +174,7 @@
   <script defer src="js/welten-bilder.js"></script>
   <script defer src="js/mv-kosmos.shader.js"></script>
   <script defer src="js/webgl-huelle.js"></script>
-  <script defer src="https://unpkg.com/three@0.160.0/build/three.min.js"
-          onerror="document.documentElement.classList.add('no-three')"></script>
   <script defer src="js/mude-klang.js"></script>
-  <script defer src="js/multiversum-raum.js"></script>
   <script defer src="js/multiversum.js"></script>
   <script defer src="js/multiversum-wand.js"></script>
   <script defer src="js/geburtstag.js"></script>
