@@ -197,7 +197,8 @@
       });
     }
   }
-  function schweben(soll) {
+  // nurPlaneten: nur Planetentöne, kein Glasklingen (Screensaver, seit 04.12.2026)
+  function schweben(soll, nurPlaneten) {
     if (!soll || !an) {
       if (summer) {
         var alt = summer;
@@ -212,12 +213,12 @@
     bus.gain.setValueAtTime(0.0001, ctx.currentTime);
     bus.gain.setTargetAtTime(1, ctx.currentTime, 0.8);
     bus.connect(master);
-    var s = { bus: bus, timer: 0 };
+    var s = { bus: bus, timer: 0, nur: !!nurPlaneten };
     summer = s;
     function naechster() {
       if (summer !== s) { return; }
       var t = ctx.currentTime + 0.05;
-      if (Math.random() < 0.5) { planetenton(t, bus); } else { glasklang(t, bus); }
+      if (s.nur || Math.random() < 0.5) { planetenton(t, bus); } else { glasklang(t, bus); }
       s.timer = window.setTimeout(naechster, 2200 + Math.random() * 4200);
     }
     s.timer = window.setTimeout(naechster, 600);

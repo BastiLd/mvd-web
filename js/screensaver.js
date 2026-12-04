@@ -937,7 +937,7 @@
       starr: art === "spiegel" || STUFE < 2 || (ga.kosten || 6) + (gb.kosten || 6) > 13,
       aDa: false, gezeigt: false
     };
-    if (art === "spiegel" && window.MudeKlang) { window.MudeKlang.klirr(1); }
+    // (Kein Glas-Klirren mehr beim Spiegel-Übergang – im Weltall nur Planetentöne, 04.12.2026)
   }
 
   function beendeUebergang() {
@@ -1266,9 +1266,10 @@
   if (btnPause) { btnPause.addEventListener("click", function () { setPause(!paused); }); }
   canvas.addEventListener("dblclick", toggleFull);
 
-  // Ton: standardmäßig aus (js/mude-klang.js merkt die Wahl). Der leise Weltraumklang läuft nur, solange das Bild läuft.
+  // Ton: standardmäßig aus (js/mude-klang.js merkt die Wahl). Der leise Weltraumklang läuft nur, solange das Bild läuft –
+  // im Screensaver nur Planetentöne, ohne Glasklingen und ohne Rauschen.
   function brummen() {
-    if (window.MudeKlang) { window.MudeKlang.schweben(!paused && !document.hidden && !fellBack); }
+    if (window.MudeKlang) { window.MudeKlang.schweben(!paused && !document.hidden && !fellBack, true); }
   }
   if (window.MudeKlang) {
     window.MudeKlang.knopf(btnKlang);
