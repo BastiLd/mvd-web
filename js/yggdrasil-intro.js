@@ -8,6 +8,10 @@
    leuchtenden Ranken und durch einen Tunnel aus Licht – erst dann zerspringt das
    Bild wie ein Spiegel, und dahinter liegt der Gang. Zurückscrollen fliegt wieder
    hinaus, solange das Bild noch ganz ist.
+   ZURÜCK ZUM BAUM (04.12.2026): Wer im Gang ganz am Anfang steht und weiter
+   zurückscrollt (Mausrad runter bzw. Finger nach unten – so fährt der Gang
+   rückwärts), holt den Baum zurück: Die Scherben fliegen wieder zusammen, dann
+   fliegt man rückwärts aus den Ranken hinaus bis vor den Baum.
 
    Gemacht mit Higgsfield (29.11.2026), nach dem Yggdrasil aus „Loki“ (Staffel 2,
    Finale, 0:08–0:20) – nur in Gegenrichtung und ohne Figuren:
@@ -34,7 +38,7 @@
 
    Der Eingang fällt weg bei „Bewegung reduzieren“, mit #… in der Adresse
    (Sprung zu einer Welt), beim Zurückblättern im Verlauf und mit ?ohne-intro.
-   ?intro erzwingt ihn. Zum Prüfen: MUDE_YGG.zu(0…1), .zerspringen(), .zustand().
+   ?intro erzwingt ihn. Zum Prüfen: MUDE_YGG.zu(0…1), .zerspringen(), .zurueck(), .zustand().
    ========================================================================== */
 
 (function () {
@@ -210,6 +214,8 @@
 
   /* ------------------------------------------------------------------ Flug */
   var ziel = 0, p = 0, zeit = 0, autoFlug = false, aktiv = true, schmutzig = true;
+  var autoRueck = false;   // nach der Rückkehr aus dem Gang: von selbst rückwärts hinausfliegen
+  var sperreBis = 0;       // kurz nach der Rückkehr zählen Eingaben nicht (der Schwung des Scrollens)
 
   function zeichneFlug(fuerBruch) {
     var stand;
@@ -246,7 +252,8 @@
   }
 
   function schub(d) {
-    if (!aktiv || bruch) { return; }
+    if (!aktiv || bruch || zeit < sperreBis) { return; }
+    autoRueck = false;
     ziel = clamp(ziel + d, 0, 1);
     if (d < 0) { autoFlug = false; }
   }
@@ -362,7 +369,8 @@
   }
   function zeichneBruch(dt) {
     var b = bruch;
-    b.t += dt / b.dauer;
+    b.t += (b.rueck ? -dt * 1.25 : dt) / b.dauer;
+    if (b.rueck && b.t <= 0) { zusammen(); return; }
     var t = Math.min(1, b.t);
     ctx.clearRect(0, 0, cw, ch);
     b.zellen.forEach(function (z) {
@@ -425,7 +433,7 @@
       ctx.fillRect(0, 0, cw, ch);
       ctx.restore();
     }
-    if (b.t >= 1) { ende(); }
+    if (b.t >= 1 && !b.rueck) { ende(); }
   }
 
   /* ------------------------------------------------------------------ Gang anhalten
@@ -451,7 +459,8 @@
     window.removeEventListener("keydown", taste, true);
     window.removeEventListener("resize", groesse);
     document.documentElement.classList.remove("ygg-an");
-    if (el.parentNode) { el.parentNode.removeChild(el); }
+    el.hidden = true;          // bleibt da (mit Video und Bildern), damit man zurück kann
+    randZaehler = 0;
     var mvc = document.getElementById("mv-canvas");
     if (mvc && mvc.focus) { try { mvc.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
     try { window.dispatchEvent(new CustomEvent("mude:ygg-ende")); } catch (e) { /* alter Browser */ }
@@ -496,11 +505,81 @@
     e.stopImmediatePropagation();
     if (d) { schub(d); }
   }
-  window.addEventListener("wheel", rad, { passive: false, capture: true });
-  window.addEventListener("touchstart", tStart, { passive: true, capture: true });
-  window.addEventListener("touchmove", tZug, { passive: false, capture: true });
-  window.addEventListener("keydown", taste, true);
-  window.addEventListener("resize", groesse);
+  function anmelden() {
+    window.addEventListener("wheel", rad, { passive: false, capture: true });
+    window.addEventListener("touchstart", tStart, { passive: true, capture: true });
+    window.addEventListener("touchmove", tZug, { passive: false, capture: true });
+    window.addEventListener("keydown", taste, true);
+    window.addEventListener("resize", groesse);
+  }
+  anmelden();
+
+  /* ------------------------------------------------------------------ Zurück zum Baum
+     Im Gang: Steht man ganz am Anfang (Kamera am hinteren Ende, z ≥ 3,95) und
+     scrollt weiter zurück, zählt das mit. Ist genug zusammengekommen, kommt der Baum. */
+  var randZaehler = 0, randZeit = 0, randY = null;
+  function amAnfang() {
+    var mv = window.MUDE_MV, s = mv && mv.spiegel;
+    if (aktiv || !s || !s.zustand || document.body.classList.contains("mv-gang-zu")) { return false; }
+    var z = s.zustand();
+    return z.modus === "gang" && z.kamera && z.kamera.z >= 3.95;
+  }
+  function randSchub(menge) {
+    var jetzt = performance.now();
+    if (jetzt - randZeit > 900) { randZaehler = 0; }
+    randZeit = jetzt;
+    randZaehler += menge;
+    if (randZaehler >= 1) { randZaehler = 0; rueckkehr(); }
+  }
+  window.addEventListener("wheel", function (e) {
+    if (aktiv || e.deltaY <= 0 || e.ctrlKey || !e.target.closest || !e.target.closest("#mv-canvas")) { return; }
+    if (!amAnfang()) { randZaehler = 0; return; }
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
+    randSchub(dy / 700);
+  }, { passive: true });
+  window.addEventListener("touchstart", function (e) {
+    randY = (!aktiv && e.touches.length === 1 && e.target.closest && e.target.closest("#mv-canvas")) ? e.touches[0].clientY : null;
+  }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (aktiv || randY === null || e.touches.length !== 1) { return; }
+    var y = e.touches[0].clientY, d = y - randY;
+    randY = y;
+    if (d <= 0 || !amAnfang()) { return; }
+    randSchub(d / (window.innerHeight * 0.45));
+  }, { passive: true });
+
+  function rueckkehr() {
+    if (aktiv) { return; }
+    aktiv = true;
+    autoFlug = false;
+    el.hidden = false;
+    document.documentElement.classList.add("ygg-an");
+    groesse();
+    anmelden();
+    sperreBis = zeit + 1.4;
+    if (bruch && bruch.bild.width === cw && bruch.bild.height === ch) {
+      // die Scherben fliegen wieder zusammen (der Bruch läuft rückwärts)
+      bruch.rueck = true;
+      bruch.t = 1;
+      var K = window.MudeKlang;
+      if (K && K.bereit && K.bereit()) { try { K.klirr(0.6); } catch (e) { /* ohne Klang */ } }
+    } else {
+      zusammen();
+    }
+    last = 0;
+    window.requestAnimationFrame(bild);
+  }
+  // Bild ist wieder ganz: zurück in die Ranken, dann von selbst rückwärts hinaus
+  function zusammen() {
+    bruch = null;
+    el.classList.remove("ygg--bricht");
+    if (video) { video.style.visibility = ""; }
+    p = ziel = 0.97;
+    autoRueck = true;
+    schmutzig = true;
+    var mv = window.MUDE_MV;
+    if (mv && mv.halt) { mv.halt(true); gangHalt = true; }
+  }
   el.querySelector(".ygg__weiter").addEventListener("click", function () { zerspringen(true); });
   canvas.addEventListener("click", function () { if (!bruch) { autoFlug = true; } });
 
@@ -514,6 +593,7 @@
     zeit += dt;
     if (bruch) { zeichneBruch(dt); return; }
     if (autoFlug) { ziel = Math.min(1, ziel + dt * 0.08); }        // ein Klick: der ganze Flug in gut 12 Sekunden
+    if (autoRueck) { ziel = Math.max(0, ziel - dt * 0.2); if (!ziel) { autoRueck = false; } }   // rückwärts hinaus in 5 Sekunden
     var vorher = p;
     p += (ziel - p) * (1 - Math.exp(-dt * 7));
     if (Math.abs(ziel - p) < 0.0004) { p = ziel; }
@@ -530,8 +610,9 @@
     zu: function (x) { ziel = p = clamp(+x || 0, 0, 1); schmutzig = true; return p; },
     zerspringen: function () { zerspringen(false); },
     ueberspringen: function () { zerspringen(true); },
+    zurueck: function () { rueckkehr(); },
     zustand: function () {
-      return { stufe: stufe, modus: modus, p: p, ziel: ziel, aktiv: aktiv, bruch: bruch ? bruch.t : null, geladen: bilder.filter(Boolean).length,
+      return { stufe: stufe, modus: modus, p: p, ziel: ziel, aktiv: aktiv, bruch: bruch ? bruch.t : null, rueck: autoRueck, geladen: bilder.filter(Boolean).length,
         video: video ? { da: videoDa, t: +video.currentTime.toFixed(3), dauer: dauer, sucht: sucht, bereit: video.readyState, spult: video.seeking } : null };
     }
   };

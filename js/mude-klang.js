@@ -5,14 +5,15 @@
 
      klirr(staerke)   Kristall zerspringt: heller Splitter-Rauschstoß und Glas-Obertöne
      sprung(staerke)  Hypersprung: helles Rauschen, das nach oben zieht, am Ende ein Glockenton
-     schweben(an)     Weltraum im Hintergrund (Spiegel-Gang, Screensaver): ab und zu ein
-                      zartes Glasklingen – kein Dauerton, kein Bass
+     schweben(an)     Weltraum im Hintergrund (Spiegel-Gang, Screensaver): ab und zu ein leiser
+                      Planetenton oder ein zartes Glasklingen – kein Dauerton, kein Bass
                       (brummen(an) heißt noch genauso, für ältere Aufrufe)
 
    KEIN BRUMMEN (30.11.2026): Wie in der allerersten Ton-Version gibt es keine
    tiefen Anteile mehr. Entfernt wurden der dumpfe „Bruch“ beim Klirren, der
    Rückkopplungs-Hall (er schnarrte als Flatter-Echo und klang metallisch nach),
-   der tiefe Ton beim Hypersprung und die pfeifenden Planetentöne im Hintergrund.
+   der tiefe Ton beim Hypersprung. (Die Planetentöne im Hintergrund sind seit
+   04.12.2026 wieder da.)
    Zur Sicherheit läuft alles durch einen Hochpass: nichts unter 200 Hz.
 
    Der Ton ist STANDARDMÄSSIG AUS. Erst ein Klick auf den Lautsprecher-Knopf
@@ -141,10 +142,40 @@
     [1, 2.32].forEach(function (v, k) { stimme(t0 + d, 1180 * v, 1.2 / (1 + k), 0.05 * s / (1 + k * 1.5), 0, "sine"); });
   }
 
-  // Weltraum im Hintergrund: KEIN Dauerton und kein Bass, nur ab und zu ein bis
-  // drei zarte Glastöne, wie Splitter, die sich berühren. Dazwischen ist Stille.
-  // (Die früheren Planetentöne – gleitende Pfeiftöne mit Beben – sind raus, sie
-  // klangen als Überton/Brummen.)
+  // Weltraum im Hintergrund: KEIN Dauerton und kein Bass, sondern ab und zu ein
+  // leiser, heller Klang –
+  //   Planetenton   ein langsam gleitender Pfeifton mit sanftem Beben, wie die
+  //                 „Klänge der Planeten“ aus Raumsonden-Aufnahmen (3–6 Sekunden)
+  //   Glasklang     ein bis drei zarte Glastöne, wie Splitter, die sich berühren
+  // Dazwischen ist Stille. (Die Planetentöne waren vom 30.11. bis 04.12.2026 raus,
+  // auf Wunsch sind sie wieder da – genau wie vorher.)
+  function planetenton(t, ziel) {
+    var f0 = 330 + Math.random() * 640, f1 = f0 * (0.72 + Math.random() * 0.7), d = 3 + Math.random() * 3;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.03 + Math.random() * 0.015, t + d * 0.42);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    var aus = g;
+    if (ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = Math.random() * 1.4 - 0.7; g.connect(p); aus = p; }
+    aus.connect(ziel);
+    var beben = ctx.createOscillator(), bg = ctx.createGain();
+    beben.frequency.value = 3.5 + Math.random() * 3;
+    bg.gain.value = f0 * 0.011;
+    beben.connect(bg);
+    // Grundton und eine leise Quinte darüber
+    [[1, 1], [1.5, 0.3]].forEach(function (s) {
+      var o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f0 * s[0], t);
+      o.frequency.exponentialRampToValueAtTime(f1 * s[0], t + d);
+      bg.connect(o.frequency);
+      var og = ctx.createGain();
+      og.gain.value = s[1];
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + d + 0.05);
+    });
+    beben.start(t); beben.stop(t + d + 0.05);
+  }
   function glasklang(t, ziel) {
     var n = 1 + Math.floor(Math.random() * 3), VERH = [1, 2.32, 4.25];
     for (var i = 0; i < n; i++) {
@@ -186,8 +217,8 @@
     function naechster() {
       if (summer !== s) { return; }
       var t = ctx.currentTime + 0.05;
-      glasklang(t, bus);
-      s.timer = window.setTimeout(naechster, 2600 + Math.random() * 4600);
+      if (Math.random() < 0.5) { planetenton(t, bus); } else { glasklang(t, bus); }
+      s.timer = window.setTimeout(naechster, 2200 + Math.random() * 4200);
     }
     s.timer = window.setTimeout(naechster, 600);
   }

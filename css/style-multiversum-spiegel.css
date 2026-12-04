@@ -115,6 +115,8 @@
   cursor: pointer;
 }
 
+.ygg[hidden] { display: none; }
+
 .ygg--bricht {
   background: transparent;
   cursor: default;
