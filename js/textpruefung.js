@@ -1,9 +1,9 @@
 /* ==========================================================================
    Textprüfung – zum gemeinsamen Durchgehen aller Texte (04.12.2026)
 
-   Nur für das Team, Besucher sehen nichts davon. Einschalten: an die Adresse
-   „?pruefen“ hängen (z. B. info-v3.html?pruefen) – der Browser merkt sich das
-   dann für alle Seiten. Ausschalten: „Beenden“ in der Leiste oder ?pruefen=aus.
+   Seit 04.12.2026 IMMER an (Wunsch der Inhaber) – auch ohne ?pruefen. Wer es
+   nicht sehen will: „Beenden“ in der Leiste oder ?pruefen=aus (der Browser
+   merkt sich das); ?pruefen schaltet es wieder ein.
 
    Rechts neben jedem Text steht dann ein Kreis zum Abhaken:
      - bei jeder Frage (der Haken gilt für Frage UND Antwort),
@@ -22,9 +22,9 @@
   var SCHALTER = "mude-pruefen", SPEICHER = "mude-textpruefung";
   var such = window.location.search || "";
   try {
-    if (/[?&]pruefen=aus\b/.test(such)) { localStorage.removeItem(SCHALTER); }
+    if (/[?&]pruefen=aus\b/.test(such)) { localStorage.setItem(SCHALTER, "0"); }
     else if (/[?&]pruefen\b/.test(such)) { localStorage.setItem(SCHALTER, "1"); }
-    if (localStorage.getItem(SCHALTER) !== "1") { return; }
+    if (localStorage.getItem(SCHALTER) === "0") { return; }
   } catch (e) { return; }
 
   var main = document.querySelector("main") || document.body;   // Info und Creator haben kein <main>
@@ -156,7 +156,7 @@
     zaehlen();
   });
   leiste.querySelector(".tp-aus").addEventListener("click", function () {
-    try { localStorage.removeItem(SCHALTER); } catch (e) { /* egal */ }
+    try { localStorage.setItem(SCHALTER, "0"); } catch (e) { /* egal */ }
     window.location.href = window.location.pathname;
   });
 })();
