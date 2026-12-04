@@ -5659,7 +5659,8 @@
     var xy = localXY(e);
     var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     follow = null;
-    if (gangAn()) { GL.fahren(clamp(dy, -300, 300) * 0.06); return; }
+    // im Gang wie beim Weltenbaum: Mausrad runter = vor, hoch = zurück (04.12.2026)
+    if (gangAn()) { GL.fahren(-clamp(dy, -300, 300) * 0.06); return; }
     zoomAt(xy[0], xy[1], Math.exp(-clamp(dy, -300, 300) * 0.0018));
   }, { passive: false });
 

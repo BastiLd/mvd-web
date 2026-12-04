@@ -9,8 +9,8 @@
    Bild wie ein Spiegel, und dahinter liegt der Gang. Zurückscrollen fliegt wieder
    hinaus, solange das Bild noch ganz ist.
    ZURÜCK ZUM BAUM (04.12.2026): Wer im Gang ganz am Anfang steht und weiter
-   zurückscrollt (Mausrad runter bzw. Finger nach unten – so fährt der Gang
-   rückwärts), holt den Baum zurück: Die Scherben fliegen wieder zusammen, dann
+   zurückscrollt (Mausrad hoch bzw. Finger nach unten – wie beim Baum), holt
+   den Baum zurück: Die Scherben fliegen wieder zusammen, dann
    fliegt man rückwärts aus den Ranken hinaus bis vor den Baum.
 
    Gemacht mit Higgsfield (29.11.2026), nach dem Yggdrasil aus „Loki“ (Staffel 2,
@@ -532,10 +532,10 @@
     if (randZaehler >= 1) { randZaehler = 0; rueckkehr(); }
   }
   window.addEventListener("wheel", function (e) {
-    if (aktiv || e.deltaY <= 0 || e.ctrlKey || !e.target.closest || !e.target.closest("#mv-canvas")) { return; }
+    if (aktiv || e.deltaY >= 0 || e.ctrlKey || !e.target.closest || !e.target.closest("#mv-canvas")) { return; }
     if (!amAnfang()) { randZaehler = 0; return; }
     var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
-    randSchub(dy / 700);
+    randSchub(-dy / 700);
   }, { passive: true });
   window.addEventListener("touchstart", function (e) {
     randY = (!aktiv && e.touches.length === 1 && e.target.closest && e.target.closest("#mv-canvas")) ? e.touches[0].clientY : null;
