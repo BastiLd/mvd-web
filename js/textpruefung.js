@@ -870,12 +870,43 @@
   pKnopf.addEventListener("click", function () { pinfoZeigen(pinfo.hidden); });   // am Handy: antippen
   zaehlen();
 
+  // „Nächster“: der Reihe nach (so wie die Texte auf der Seite stehen) zum nächsten grauen Text – auch
+  // wenn er in einer zugeklappten Frage steckt (z. B. die Team-Karten): die wird dann aufgeklappt.
+  function aufklappen(el) {
+    var kette = [], start = el.tagName === "SUMMARY" ? el.parentElement && el.parentElement.parentElement : el.parentElement;
+    var d = start ? start.closest("details") : null;
+    while (d) { if (!d.open) { kette.unshift(d); } d = d.parentElement ? d.parentElement.closest("details") : null; }
+    kette.forEach(function (dd) {                     // von außen nach innen
+      var s = dd.querySelector(":scope > summary");
+      if (s) { s.click(); } else { dd.open = true; }  // über den Klick, damit js/qa.js sauber aufklappt (und offen lässt)
+    });
+    return kette.length > 0;
+  }
+  function erreichbar(el) { return el.getClientRects().length > 0 || !!(el.closest("details:not([open])")); }
+  function inReihe() {
+    var gesehen = {};
+    return ziele.slice().sort(function (a, b) { return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; })
+      .filter(function (z) { if (gesehen[z.key]) { return false; } gesehen[z.key] = 1; return true; });
+  }
+  var letzterSprung = null;
+  function hinZu(z) {
+    ziele.forEach(function (y) { y.el.classList.remove("tp-jetzt"); });
+    var warte = aufklappen(z.el) ? 360 : 0;
+    letzterSprung = z;
+    window.setTimeout(function () {
+      z.el.classList.add("tp-jetzt");
+      z.el.scrollIntoView({ behavior: "smooth", block: "center" });
+      platz();
+    }, warte);
+  }
   leiste.querySelector(".tp-weiter").addEventListener("click", function () {
-    ziele.forEach(function (z) { z.el.classList.remove("tp-jetzt"); });
-    var n = ziele.filter(function (z) { return !holen(z.key).s && z.el.getClientRects().length; })[0];
-    if (!n) { toast(eindeutig().length ? "Auf dieser Seite ist alles angeschaut." : "Hier gibt es nichts zu prüfen."); return; }
-    n.el.classList.add("tp-jetzt");
-    n.el.scrollIntoView({ behavior: "smooth", block: "center" });
+    var reihe = inReihe(), offenListe = reihe.filter(function (z) { return !holen(z.key).s && erreichbar(z.el); });
+    if (!offenListe.length) { toast(reihe.length ? "Auf dieser Seite ist alles angeschaut. ✓" : "Hier gibt es nichts zu prüfen."); return; }
+    // der nächste nach dem zuletzt angesprungenen (am Ende wieder von vorn)
+    var ab = letzterSprung ? reihe.indexOf(letzterSprung) : -1;
+    var n = offenListe.filter(function (z) { return reihe.indexOf(z) > ab; })[0] || offenListe[0];
+    hinZu(n);
+    toast(offenListe.length === 1 ? "Das ist der letzte offene Text auf dieser Seite." : "Noch " + offenListe.length + " offen auf dieser Seite");
   });
   leiste.querySelector(".tp-aus").addEventListener("click", function () {
     try { localStorage.setItem(SCHALTER, "0"); } catch (e) { /* egal */ }
@@ -1146,11 +1177,7 @@
   function zuText(key) {
     var z = ziele.filter(function (y) { return y.key === key; })[0];
     if (!z) { toast("Diesen Text gibt es auf der Seite so nicht mehr."); return; }
-    ziele.forEach(function (y) { y.el.classList.remove("tp-jetzt"); });
-    var d = z.el.closest("details");
-    if (d && z.el.tagName !== "SUMMARY") { d.open = true; }
-    z.el.classList.add("tp-jetzt");
-    z.el.scrollIntoView({ behavior: "smooth", block: "center" });
+    hinZu(z);
   }
   if (/^#tp-[0-9a-z]+-\d+$/.test(window.location.hash)) {
     var sprung = window.location.hash.slice(4);
