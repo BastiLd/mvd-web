@@ -14,9 +14,11 @@
    2,4 Sekunden gedrückt halten: kleines Fenster direkt am Knopf für eine
    Anmerkung (normal oder fett). Gibt es eine Anmerkung, hat der Knopf einen
    kleinen Punkt.
-   Textstelle: Markiert man vorher im Text eine Stelle (oder bei offener
-   Anmerkung), gehört die Anmerkung genau zu ihr – die Stelle wird im Text in
-   der gewählten Farbe eingefärbt (kräftig, solange die Anmerkung offen ist).
+   Textstellen: Markiert man vorher im Text eine Stelle (oder bei offener
+   Anmerkung), kommt sie als eigener Eintrag ins Fenster – mit eigener Farbe
+   und eigener Anmerkung; beliebig viele Stellen je Text. Die Stellen werden im
+   Text eingefärbt (kräftig, solange die Anmerkung offen ist). Oben im Fenster
+   bleibt Platz für eine Anmerkung zum ganzen Text.
 
    Unten rechts zählt eine Leiste mit; „Nächster“ springt zum nächsten grauen Text.
    Daneben der Fortschritt in Prozent über alle drei Seiten (Die Idee, Für
@@ -29,7 +31,8 @@
    Markierungen. Ändert sich ein Text, ist seine Markierung weg – er muss neu
    geprüft werden.
    Format pro Text: { s: "ok" | "welle" | "x" | "", n: "<Anmerkung als HTML>", d: "JJJJ-MM-TT",
-   t: { a, e, txt, f } (Textstelle, optional) }. Die Liste der Texte je Seite steht in
+   st: [ { a, e, txt, f, n } ] (Textstellen mit eigener Anmerkung, optional) } – ältere Einträge mit
+   einer einzelnen Stelle „t“ werden weiter gelesen. Die Liste der Texte je Seite steht in
    „mude-textpruefung-namen“ (für Fortschritt und Vergleich).
    Ältere Einträge sind nur ein Datum ("2026-12-04") – das heißt „Haken“ und
    bleibt so lesbar.
@@ -98,24 +101,36 @@
   function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(alle)); } catch (e) { /* egal */ } }
   function heute() { return new Date().toISOString().slice(0, 10); }
 
-  // t = die Textstelle, auf die sich die Anmerkung bezieht: { a, e } = Anfang/Ende im Text des Elements,
-  // txt = der markierte Text (zur Kontrolle), f = Farbe
+  // st = die Textstellen der Anmerkung (beliebig viele), je { a, e } = Anfang/Ende im Text des Elements,
+  // txt = der markierte Text (zur Kontrolle), f = Farbe, n = Anmerkung genau zu dieser Stelle.
+  // n am Eintrag selbst = Anmerkung zum ganzen Text. (Früher gab es nur eine Stelle „t“ ohne eigene
+  // Anmerkung – solche Einträge werden weiter gelesen: die Stelle ist dann die erste in der Liste.)
   function stelleOk(t) {
     return !!(t && typeof t === "object" && typeof t.txt === "string" && t.txt && t.txt.length <= 600 &&
       Number.isInteger(t.a) && Number.isInteger(t.e) && t.a >= 0 && t.e > t.a && FARBEN.some(function (f) { return f.id === t.f; }));
   }
+  function stellenVon(v) {
+    var liste = [];
+    if (Array.isArray(v.st)) {
+      v.st.forEach(function (t) { if (stelleOk(t)) { liste.push({ a: t.a, e: t.e, txt: t.txt, f: t.f, n: typeof t.n === "string" ? t.n : "" }); } });
+    } else if (stelleOk(v.t)) {
+      liste.push({ a: v.t.a, e: v.t.e, txt: v.t.txt, f: v.t.f, n: "" });
+    }
+    return liste;
+  }
   function holenAus(karte, key) {
     var v = karte && karte[key];
-    if (!v) { return { s: "", n: "" }; }
-    if (typeof v === "string") { return { s: "ok", n: "", d: v }; }   // alter Eintrag = Haken
-    return { s: REIHE.indexOf(v.s) > 0 ? v.s : "", n: v.n || "", d: v.d, t: stelleOk(v.t) ? v.t : null };
+    if (!v) { return { s: "", n: "", st: [] }; }
+    if (typeof v === "string") { return { s: "ok", n: "", d: v, st: [] }; }   // alter Eintrag = Haken
+    return { s: REIHE.indexOf(v.s) > 0 ? v.s : "", n: v.n || "", d: v.d, st: stellenVon(v) };
   }
   function holen(key) { return holenAus(haken, key); }
+  function hatNotiz(e) { return !!(nurText(e.n) || (e.st || []).some(function (t) { return nurText(t.n); })); }
   function setzen(key, e) {
     neuLesen();
-    var t = stelleOk(e.t) ? { a: e.t.a, e: e.t.e, txt: e.t.txt, f: e.t.f } : null;
-    if (!e.s && !nurText(e.n) && !t) { delete haken[key]; }
-    else { haken[key] = { s: e.s, n: nurText(e.n) ? e.n : "", d: heute() }; if (t) { haken[key].t = t; } }
+    var st = (e.st || []).filter(stelleOk).map(function (t) { return { a: t.a, e: t.e, txt: t.txt, f: t.f, n: nurText(t.n) ? t.n : "" }; });
+    if (!e.s && !nurText(e.n) && !st.length) { delete haken[key]; }
+    else { haken[key] = { s: e.s, n: nurText(e.n) ? e.n : "", d: heute() }; if (st.length) { haken[key].st = st; } }
     speichern();
   }
 
@@ -144,7 +159,9 @@
     return "::highlight(tp-" + f.id + ") { background-color: " + c + "0.34); text-decoration: underline; text-decoration-color: " + c + "1); text-decoration-thickness: 2px; }\n" +
       "::highlight(tp-" + f.id + "-an) { background-color: " + c + "0.85); color: #0b0b16; }\n" +
       ".tp-n-werkzeug [data-farbe='" + f.id + "'] i, .tp-v-stelle[data-farbe='" + f.id + "'] mark { background: " + c + "1); }\n" +
-      ".tp-n-stelle[data-farbe='" + f.id + "'] q { background: " + c + "0.3); box-shadow: inset 0 -2px 0 " + c + "1); }";
+      ".tp-n-st[data-farbe='" + f.id + "'] q { background: " + c + "0.3); box-shadow: inset 0 -2px 0 " + c + "1); }\n" +
+      ".tp-n-st[data-farbe='" + f.id + "'] { border-left-color: " + c + "1); }\n" +
+      ".tp-n-st[data-farbe='" + f.id + "'] .tp-n-st-farbe i { background: " + c + "1); }";
   }).join("\n");
 
   var css = document.createElement("style");
@@ -173,13 +190,14 @@
     "summary.tp-ziel > .tp-knopf { top: 50%; margin-top: -12px; }",
     ".tp-ziel.tp-jetzt { outline: 3px solid #facc15; outline-offset: 6px; border-radius: 6px; }",
     // Anmerkungs-Fenster (klein, direkt am Knopf)
-    ".tp-notiz { position: absolute; z-index: 250; width: 300px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 8px;",
+    ".tp-notiz { position: fixed; z-index: 250; width: 300px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 8px;",
     "  border-radius: 12px; background: rgba(14,14,30,0.97); color: #fff; box-shadow: 0 10px 32px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.18);",
     "  font: 400 0.92rem/1.45 var(--font-read, system-ui, sans-serif); text-align: left; letter-spacing: normal; text-transform: none; }",
     ".tp-notiz[hidden] { display: none; }",
     ".tp-notiz::before { content: ''; position: absolute; left: var(--pfeil, 50%); width: 12px; height: 12px; margin-left: -6px; background: rgba(14,14,30,0.97); transform: rotate(45deg); }",
     ".tp-notiz.unten::before { top: -6px; box-shadow: -1px -1px 0 0 rgba(255,255,255,0.18); }",
     ".tp-notiz.oben::before { bottom: -6px; box-shadow: 1px 1px 0 0 rgba(255,255,255,0.18); }",
+    ".tp-notiz.ohne-pfeil::before { display: none; }",
     ".tp-n-kopf { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }",
     ".tp-n-kopf .tp-n-titel { flex: 1; font-weight: 600; font-size: 0.8rem; opacity: 0.75; padding-left: 2px; }",
     ".tp-notiz button { border: 0; cursor: pointer; font: inherit; color: #fff; background: rgba(255,255,255,0.1); border-radius: 7px; height: 28px; min-width: 28px; padding: 0 6px;",
@@ -203,16 +221,26 @@
     ".tp-n-werkzeug i { display: block; width: 14px; height: 14px; border-radius: 50%; }",
     ".tp-n-werkzeug .tp-n-fett { font-weight: 800; }",
     ".tp-n-werkzeug .tp-n-fett.an { background: rgba(255,255,255,0.32); }",
-    ".tp-n-werkzeug .tp-n-ohne i { background: transparent; border: 2px solid rgba(255,255,255,0.6); position: relative; }",
-    ".tp-n-werkzeug .tp-n-ohne i::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: rgba(255,255,255,0.8); transform: rotate(45deg); }",
     ".tp-n-trenn { width: 1px; align-self: stretch; margin: 2px 3px; background: rgba(255,255,255,0.18); }",
     ".tp-n-wort { font-size: 0.74rem; font-weight: 600; opacity: 0.7; margin-right: 2px; }",
     ".tp-n-werkzeug [data-farbe].an { box-shadow: inset 0 0 0 2px #fff; background: rgba(255,255,255,0.18); }",
     ".tp-notiz button:disabled { opacity: 0.35; cursor: default; }",
-    ".tp-n-stelle { margin: 0 0 6px; font-size: 0.82rem; line-height: 1.4; }",
-    ".tp-n-stelle q { padding: 0 0.15em; border-radius: 3px; quotes: '„' '“'; -webkit-box-decoration-break: clone; box-decoration-break: clone; }",
-    ".tp-n-tipp { opacity: 0.6; font-size: 0.78rem; }",
-    ".tp-v-stelle { margin-top: 6px; font-size: 0.86rem; } .tp-v-stelle mark { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }",
+    // die Textstellen: je ein Eintrag mit Farbpunkt, Zitat und eigener Anmerkung
+    ".tp-n-innen { overflow-y: auto; overscroll-behavior: contain; }",
+    ".tp-n-stellen { display: grid; gap: 6px; margin-top: 6px; }",
+    ".tp-n-st { padding: 6px 7px 7px 9px; border-radius: 9px; background: rgba(255,255,255,0.05); border-left: 3px solid rgba(255,255,255,0.4); }",
+    ".tp-n-st-kopf { display: flex; gap: 6px; align-items: flex-start; font-size: 0.8rem; line-height: 1.4; }",
+    ".tp-n-st-kopf q { flex: 1; min-width: 0; padding: 0 0.15em; border-radius: 3px; quotes: '„' '“'; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }",
+    ".tp-notiz .tp-n-st-farbe, .tp-notiz .tp-n-st-weg { height: 22px; min-width: 22px; padding: 0; flex: none; }",
+    ".tp-n-st-farbe i { display: block; width: 12px; height: 12px; border-radius: 50%; }",
+    ".tp-notiz .tp-n-st-weg { background: transparent; opacity: 0.6; font-size: 1.05rem; line-height: 1; } .tp-notiz .tp-n-st-weg:hover { opacity: 1; }",
+    ".tp-n-st-feld { margin-top: 5px; min-height: 1.9em; padding: 4px 7px; border-radius: 7px; outline: none; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem;",
+    "  background: rgba(0,0,0,0.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); cursor: text; }",
+    ".tp-n-st-feld:focus { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4); }",
+    ".tp-n-st-feld:empty::before { content: attr(data-leer); opacity: 0.45; pointer-events: none; }",
+    ".tp-n-st-feld b, .tp-n-st-feld strong { font-weight: 700; }",
+    ".tp-n-tipp { opacity: 0.6; font-size: 0.78rem; line-height: 1.4; }",
+    ".tp-v-stelle { margin-top: 6px; padding-left: 8px; border-left: 2px solid rgba(255,255,255,0.18); font-size: 0.86rem; } .tp-v-stelle mark { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }",
     ".tp-v-stelle q { quotes: '„' '“'; font-style: italic; }",
     farbCss,
     // Leiste
@@ -291,9 +319,14 @@
     ".tp-v-leer { margin-top: 6px; opacity: 0.5; font-style: italic; font-size: 0.85rem; }",
     ".tp-v-aktion { display: flex; gap: 8px; margin: 8px 0 0 !important; flex-wrap: wrap; } .tp-v-aktion button { padding: 6px 12px; font-size: 0.8rem; }",
     ".tp-v-nichts { padding: 18px; text-align: center; opacity: 0.85; }",
-    "@media (max-width: 560px) { .tp-leiste { left: 8px; right: 8px; bottom: 8px; gap: 6px; padding: 7px 8px; justify-content: center; flex-wrap: wrap; border-radius: 16px; }",
-    "  .tp-leiste > span:first-child { flex-basis: 100%; text-align: center; } .tp-leiste .tp-name { display: none; } .tp-leiste button { padding: 6px 10px; }",
-    "  .tp-toast { bottom: 118px; } }"
+    // Handy: die Leiste nur eine Zeile hoch (verdeckt weniger Text) – die Zähler stehen beim Antippen der
+    // Prozentanzeige, „Beenden“ im Menü „Daten“
+    ".tp-pi-zaehler { display: none; margin-top: 4px; }",
+    ".tp-pinfo .tp-c-ok { color: #4ade80; } .tp-pinfo .tp-c-welle { color: #fbbf24; } .tp-pinfo .tp-c-x { color: #f87171; } .tp-pinfo .tp-c-offen { color: rgba(255,255,255,0.6); }",
+    "@media (max-width: 560px) { .tp-leiste { left: 50%; right: auto; transform: translateX(-50%); bottom: 8px; gap: 6px; padding: 5px 6px; border-radius: 999px; }",
+    "  .tp-leiste .tp-stand, .tp-leiste .tp-aus { display: none; } .tp-leiste button { padding: 6px 11px; }",
+    "  .tp-leiste .tp-prozent[hidden] + .tp-weiter { margin-left: 2px; } .tp-pi-zaehler { display: block; }",
+    "  .tp-toast { bottom: 64px; } }"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -338,9 +371,10 @@
       k.innerHTML = ZEICHEN[e.s] + RING + '<span class="tp-punkt"></span>';
     }
     REIHE.forEach(function (s) { if (s) { k.classList.toggle("ist-" + s, e.s === s); } });
-    var notiz = nurText(e.n);
-    k.classList.toggle("hat-notiz", !!notiz);
+    var notiz = nurText(e.n), stellen = e.st.length;
+    k.classList.toggle("hat-notiz", !!notiz || stellen > 0);
     k.title = NAMEN[e.s] + (notiz ? "\nAnmerkung: " + (notiz.length > 140 ? notiz.slice(0, 140) + " …" : notiz) : "") +
+      (stellen ? "\n" + stellen + (stellen === 1 ? " markierte Stelle" : " markierte Stellen") : "") +
       "\n\nTippen: weiterschalten · 2,4 s gedrückt halten: Anmerkung";
     k.setAttribute("aria-label", "Textprüfung (" + NAMEN[e.s] + "): " + z.name);
   }
@@ -407,14 +441,22 @@
     });
   });
 
-  // Liegt rechts kein Platz für den Knopf, kommt er ins Element hinein
+  // Liegt rechts kein Platz für den Knopf, kommt er ins Element hinein: am Bildrand, in Karten, die
+  // alles Überstehende abschneiden, und immer auf der Scroll-Bühne der Idee-Seite (dort fliegen die
+  // Texte herum – wo am Ende Platz ist, lässt sich beim Laden nicht messen).
+  function innenNoetig(z) {
+    if (z.el.closest("#sx")) { return true; }
+    var r = z.el.getBoundingClientRect();
+    if (!r.width) { return false; }
+    var grenze = document.documentElement.clientWidth;
+    for (var a = z.el.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (/(hidden|clip|auto|scroll)/.test(window.getComputedStyle(a).overflowX)) { grenze = Math.min(grenze, a.getBoundingClientRect().right); break; }
+    }
+    return r.right + 38 > grenze;
+  }
   function platz() {
-    var b = document.documentElement.clientWidth;
-    ziele.forEach(function (z) {
-      z.el.classList.remove("tp-innen");
-      var r = z.el.getBoundingClientRect();
-      if (r.width && r.right + 38 > b) { z.el.classList.add("tp-innen"); }
-    });
+    ziele.forEach(function (z) { z.el.classList.remove("tp-innen"); });
+    ziele.forEach(function (z) { if (innenNoetig(z)) { z.el.classList.add("tp-innen"); } });
     if (offen) { notizPlatz(); }
   }
   platz();
@@ -428,20 +470,19 @@
   notiz.setAttribute("role", "dialog");
   notiz.setAttribute("aria-label", "Anmerkung zum Text");
   notiz.innerHTML =
-    '<div class="tp-n-kopf"><span class="tp-n-titel">Anmerkung</span><span class="tp-n-stand">' +
+    '<div class="tp-n-innen">' + '<div class="tp-n-kopf"><span class="tp-n-titel">Anmerkung</span><span class="tp-n-stand">' +
       '<button type="button" data-s="" title="' + NAMEN[""] + '"><i></i></button>' +
       '<button type="button" data-s="ok" title="' + NAMEN.ok + '">' + ZEICHEN.ok.replace(' class="tp-zeichen"', "") + '</button>' +
       '<button type="button" data-s="welle" title="' + NAMEN.welle + '">' + ZEICHEN.welle.replace(' class="tp-zeichen"', "") + '</button>' +
       '<button type="button" data-s="x" title="' + NAMEN.x + '">' + ZEICHEN.x.replace(' class="tp-zeichen"', "") + '</button>' +
     '</span><button type="button" class="tp-n-zu" title="Schließen (Esc)" aria-label="Schließen">×</button></div>' +
-    '<p class="tp-n-stelle"></p>' +
-    '<div class="tp-n-feld" contenteditable="true" spellcheck="true" data-leer="Anmerkung schreiben …"></div>' +
+    '<div class="tp-n-feld" contenteditable="true" spellcheck="true" data-leer="Anmerkung zum ganzen Text …"></div>' +
+    '<div class="tp-n-stellen"></div>' +
     '<div class="tp-n-werkzeug">' +
       '<button type="button" class="tp-n-fett" title="Fett (Strg+B)" aria-label="Fett">B</button>' +
-      '<span class="tp-n-trenn"></span><span class="tp-n-wort">Stelle:</span>' +
-      FARBEN.map(function (f) { return '<button type="button" data-farbe="' + f.id + '" title="Farbe der Textstelle: ' + f.id + '" aria-label="Farbe der Textstelle ' + f.id + '"><i></i></button>'; }).join("") +
-      '<button type="button" class="tp-n-ohne" title="Textstelle entfernen (die Anmerkung bleibt)" aria-label="Textstelle entfernen"><i></i></button>' +
-    '</div>';
+      '<span class="tp-n-trenn"></span><span class="tp-n-wort">Neue Stelle:</span>' +
+      FARBEN.map(function (f) { return '<button type="button" data-farbe="' + f.id + '" title="Farbe für die nächste markierte Stelle: ' + f.id + '" aria-label="Farbe für neue Stellen ' + f.id + '"><i></i></button>'; }).join("") +
+    '</div></div>';
   document.body.appendChild(notiz);
   var feld = notiz.querySelector(".tp-n-feld");
   var fettKnopf = notiz.querySelector(".tp-n-fett");
@@ -520,10 +561,11 @@
     var mengen = {};
     FARBEN.forEach(function (f) { mengen["tp-" + f.id] = []; mengen["tp-" + f.id + "-an"] = []; });
     ziele.forEach(function (z) {
-      var e = holen(z.key);
-      if (!e.t) { return; }
-      var r = bereichFuer(z, e.t);
-      if (r) { mengen["tp-" + e.t.f + (offen && offen.key === z.key ? "-an" : "")].push(r); }
+      var e = holen(z.key), an = offen && offen.key === z.key;
+      e.st.forEach(function (t) {
+        var r = bereichFuer(z, t);
+        if (r) { mengen["tp-" + t.f + (an ? "-an" : "")].push(r); }
+      });
     });
     Object.keys(mengen).forEach(function (name) {
       if (!mengen[name].length) { CSS.highlights.delete(name); return; }
@@ -541,6 +583,7 @@
     if (!w.contains(r.startContainer) || !w.contains(r.endContainer) || notiz.contains(r.startContainer)) { return null; }
     return r.toString().trim() ? r.cloneRange() : null;
   }
+  // eine neue Stelle (in der Farbe für neue Stellen) – oder, ist genau diese Stelle schon da, zu ihr
   function stelleSetzen(z, r) {
     var w = stellWurzel(z), txt = r.toString();
     var a = versatz(w, r.startContainer, r.startOffset), e = versatz(w, r.endContainer, r.endOffset);
@@ -548,28 +591,57 @@
     a += vorne; e -= hinten; txt = txt.trim();
     if (!txt || e <= a) { return; }
     if (txt.length > 600) { toast("Die Textstelle ist zu lang – bitte höchstens ein paar Sätze markieren."); return; }
-    var en = holen(z.key);
-    en.t = { a: a, e: e, txt: txt, f: (en.t && en.t.f) || stellFarbe };
-    setzen(z.key, en);
-    alleGleichen(z.key);
+    var en = holen(z.key), i = -1;
+    en.st.forEach(function (t, j) { if (t.a === a && t.e === e) { i = j; } });
+    if (i < 0) {
+      if (en.st.length >= 50) { toast("Mehr als 50 Stellen gehen nicht."); return; }
+      en.st.push({ a: a, e: e, txt: txt, f: stellFarbe, n: "" });
+      i = en.st.length - 1;
+      setzen(z.key, en);
+      alleGleichen(z.key);
+    }
     var sel = window.getSelection();
     if (sel) { sel.removeAllRanges(); }
     stellenZeigen();
-    if (offen === z) { stelleAnzeigen(); }
+    if (offen === z) {
+      stelleAnzeigen();
+      var f = notiz.querySelector('.tp-n-st[data-i="' + i + '"] .tp-n-st-feld'), liste = notiz.querySelector(".tp-n-innen");
+      notizPlatz();
+      if (f) {
+        f.focus({ preventScroll: true });
+        // nur die Liste im Fenster zur Stelle rollen – nie die Seite (sonst wäre der Text weg)
+        var box = f.closest(".tp-n-st");
+        if (box && liste) { liste.scrollTop = Math.max(0, box.offsetTop - liste.offsetTop - 4); }
+      }
+    }
   }
   function stelleAnzeigen() {
     if (!offen) { return; }
-    var e = holen(offen.key), p = notiz.querySelector(".tp-n-stelle");
-    if (e.t) {
-      p.setAttribute("data-farbe", e.t.f);
-      p.innerHTML = '<span class="tp-n-wort">Zur Stelle:</span> <q>' + esc(e.t.txt.length > 110 ? e.t.txt.slice(0, 110) + " …" : e.t.txt) + "</q>";
+    var e = holen(offen.key), box = notiz.querySelector(".tp-n-stellen");
+    if (!e.st.length) {
+      box.innerHTML = '<p class="tp-n-tipp">Tipp: Markiere im Text eine Stelle, um die es geht – sie wird eingefärbt und bekommt hier eine eigene Anmerkung. Mehrere Stellen gehen auch.</p>';
     } else {
-      p.removeAttribute("data-farbe");
-      p.innerHTML = '<span class="tp-n-tipp">Tipp: Markiere im Text die Stelle, um die es geht – dann gehört die Anmerkung genau zu ihr und die Stelle wird eingefärbt.</span>';
+      box.innerHTML = e.st.map(function (t, i) {
+        return '<div class="tp-n-st" data-i="' + i + '" data-farbe="' + t.f + '">' +
+          '<div class="tp-n-st-kopf"><button type="button" class="tp-n-st-farbe" title="Farbe dieser Stelle wechseln" aria-label="Farbe dieser Stelle wechseln"><i></i></button>' +
+          '<q>' + esc(t.txt.length > 110 ? t.txt.slice(0, 110) + " …" : t.txt) + '</q>' +
+          '<button type="button" class="tp-n-st-weg" title="Diese Stelle entfernen" aria-label="Diese Stelle entfernen">×</button></div>' +
+          '<div class="tp-n-st-feld" contenteditable="true" spellcheck="true" data-leer="Anmerkung zu dieser Stelle …">' + sauberesHtml(t.n) + '</div></div>';
+      }).join("");
     }
-    var aktiv = e.t ? e.t.f : stellFarbe;
-    notiz.querySelectorAll(".tp-n-werkzeug [data-farbe]").forEach(function (b) { b.classList.toggle("an", b.getAttribute("data-farbe") === aktiv); });
-    notiz.querySelector(".tp-n-ohne").disabled = !e.t;
+    notiz.querySelectorAll(".tp-n-werkzeug [data-farbe]").forEach(function (b) { b.classList.toggle("an", b.getAttribute("data-farbe") === stellFarbe); });
+  }
+  // die Anmerkung zu einer Stelle speichern (aus ihrem Feld)
+  function stellNotizSpeichern(fe) {
+    if (!offen || !fe) { return; }
+    var box = fe.closest(".tp-n-st"), i = box ? +box.getAttribute("data-i") : -1;
+    var en = holen(offen.key);
+    if (!en.st[i]) { return; }
+    saeubern(fe);
+    if (!nurText(fe.innerHTML)) { fe.innerHTML = ""; }
+    en.st[i].n = fe.innerHTML;
+    setzen(offen.key, en);
+    alleGleichen(offen.key);
   }
 
   function notizStand() {
@@ -585,21 +657,60 @@
     setzen(offen.key, e);
     alleGleichen(offen.key);
   }
+  // Freier Bereich des Bildschirms: unter der Kopfleiste, über der Prüf-Leiste unten
+  function bereichOben() {
+    var t = document.querySelector(".topbar");
+    if (!t) { return 0; }
+    var pos = window.getComputedStyle(t).position, r = t.getBoundingClientRect();
+    return (pos === "fixed" || pos === "sticky") && r.bottom > 0 ? r.bottom : 0;
+  }
+  function bereichUnten() {
+    var l = typeof leiste !== "undefined" && leiste ? leiste.getBoundingClientRect() : null;
+    return l && l.height ? l.top : window.innerHeight;
+  }
+  // Das Fenster steht neben, unter oder über dem ganzen Text – nie auf ihm (sonst kann man die Stelle
+  // nicht markieren). Es ist am Bildschirm festgemacht und wandert beim Scrollen mit dem Text mit.
   function notizPlatz() {
     if (!offen) { return; }
-    var r = offen.knopf.getBoundingClientRect();
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var vw = document.documentElement.clientWidth;
+    var k = offen.knopf.getBoundingClientRect(), t = stellWurzel(offen).getBoundingClientRect();
+    var oben = bereichOben() + 8, unten = bereichUnten() - 8;
+    // nie höher als der freie Platz – dann rollt das Fenster innen
+    var innen = notiz.querySelector(".tp-n-innen");
+    if (innen) { innen.style.maxHeight = Math.max(140, unten - oben - 16) + "px"; }
     var w = notiz.offsetWidth, h = notiz.offsetHeight;
-    var mitte = r.left + r.width / 2;
-    var links = Math.max(8, Math.min(vw - 8 - w, r.right + 10 - w));
-    var unten = r.bottom + 10 + h <= vh - 8 || r.top - 10 - h < 8;
-    var oben = unten ? r.bottom + 10 : r.top - 10 - h;
-    notiz.classList.toggle("unten", unten);
-    notiz.classList.toggle("oben", !unten);
-    notiz.style.left = (links + window.scrollX) + "px";
-    notiz.style.top = (oben + window.scrollY) + "px";
-    notiz.style.setProperty("--pfeil", Math.max(14, Math.min(w - 14, mitte - links)) + "px");
+    var tt = Math.max(t.top, oben), tb = Math.min(t.bottom, unten);       // sichtbarer Teil des Texts
+    var x = Math.max(8, Math.min(vw - 8 - w, k.right + 10 - w)), y, art;
+    if (tb + 12 + h <= unten) { y = tb + 12; art = "unten"; }                       // unter dem Text
+    else if (tt - 12 - h >= oben) { y = tt - 12 - h; art = "oben"; }                // über dem Text
+    else if (vw - t.right - 20 >= w) { x = t.right + 12; y = Math.max(oben, Math.min(unten - h, k.top - 16)); art = "seite"; }   // rechts daneben
+    else if (t.left - 20 >= w) { x = t.left - 12 - w; y = Math.max(oben, Math.min(unten - h, k.top - 16)); art = "seite"; }    // links daneben
+    else { y = Math.max(oben, unten - h); art = "unten-bild"; }                     // geht nicht anders: unten im Bild
+    notiz.classList.toggle("unten", art === "unten");
+    notiz.classList.toggle("oben", art === "oben");
+    notiz.classList.toggle("ohne-pfeil", art === "seite" || art === "unten-bild");
+    notiz.style.left = Math.round(x) + "px";
+    notiz.style.top = Math.round(y) + "px";
+    notiz.style.setProperty("--pfeil", Math.max(14, Math.min(w - 14, k.left + k.width / 2 - x)) + "px");
   }
+  // Beim Öffnen: passt das Fenster nirgends neben den Text, die Seite so scrollen, dass Text und Fenster
+  // zusammen zu sehen sind (nicht auf der Scroll-Bühne der Idee-Seite – dort hängt alles am Scrollen)
+  function notizEinpassen() {
+    if (!offen || offen.el.closest("#sx")) { return; }
+    var t = stellWurzel(offen).getBoundingClientRect(), h = notiz.offsetHeight, w = notiz.offsetWidth;
+    var vw = document.documentElement.clientWidth, oben = bereichOben() + 8, unten = bereichUnten() - 8;
+    var passt = t.bottom + 12 + h <= unten || t.top - 12 - h >= oben || vw - t.right - 20 >= w || t.left - 20 >= w;
+    if (passt) { return; }
+    var noetig = Math.min(t.height, unten - oben - h - 24);
+    if (noetig <= 0) { return; }
+    // so scrollen, dass der Text oben anfängt und das Fenster darunter Platz hat
+    window.scrollBy({ top: t.top - oben, behavior: "instant" });
+  }
+  var platzUhr = 0;
+  window.addEventListener("scroll", function () {
+    if (!offen || platzUhr) { return; }
+    platzUhr = window.requestAnimationFrame(function () { platzUhr = 0; notizPlatz(); });
+  }, { passive: true });
   function notizOeffnen(z) {
     if (offen && offen !== z) { notizSchliessen(); }
     offen = z;
@@ -611,8 +722,9 @@
     notizStand();
     stelleAnzeigen();
     stellenZeigen();
+    notizEinpassen();
     notizPlatz();
-    feld.focus();
+    feld.focus({ preventScroll: true });
     var sel = window.getSelection(), r = document.createRange();
     r.selectNodeContents(feld);
     r.collapse(false);
@@ -630,17 +742,26 @@
     if (notiz.contains(document.activeElement)) { k.focus({ preventScroll: true }); }
   }
 
+  // das Schreibfeld, in dem man zuletzt war (Anmerkung zum ganzen Text oder zu einer Stelle)
+  var aktivFeld = null;
+  notiz.addEventListener("focusin", function (e) { if (e.target.isContentEditable) { aktivFeld = e.target; fettZeigen(); } });
+  function zielFeld() { return aktivFeld && notiz.contains(aktivFeld) ? aktivFeld : feld; }
+  function feldSpeichern(fe) { if (fe === feld) { notizSpeichern(); } else { stellNotizSpeichern(fe); } }
   function befehl(name, wert, mitCss) {
-    feld.focus();
+    var fe = zielFeld();
+    fe.focus({ preventScroll: true });
     try { document.execCommand("styleWithCSS", false, !!mitCss); } catch (e) { /* egal */ }
     try { document.execCommand(name, false, wert); } catch (e) { /* egal */ }
-    notizSpeichern();
+    feldSpeichern(fe);
     notizPlatz();
     fettZeigen();
   }
   function auswahlImFeld() {
     var sel = window.getSelection();
-    return sel.rangeCount && feld.contains(sel.getRangeAt(0).commonAncestorContainer);
+    if (!sel.rangeCount) { return false; }
+    var n = sel.getRangeAt(0).commonAncestorContainer;
+    var el = n.nodeType === 1 ? n : n.parentElement;
+    return !!(el && notiz.contains(el) && el.closest("[contenteditable='true']"));
   }
   function fettZeigen() {
     var an = false;
@@ -656,27 +777,35 @@
     if (!b || !offen) { return; }
     e.preventDefault();
     if (b.classList.contains("tp-n-zu")) { notizSchliessen(); return; }
-    if (b.hasAttribute("data-s")) { standSetzen(offen, b.getAttribute("data-s")); feld.focus(); return; }
+    if (b.hasAttribute("data-s")) { standSetzen(offen, b.getAttribute("data-s")); zielFeld().focus({ preventScroll: true }); return; }
     if (b === fettKnopf) { befehl("bold", null, false); return; }
-    if (b.classList.contains("tp-n-ohne")) {           // Textstelle weg, die Anmerkung bleibt
-      var e0 = holen(offen.key);
-      e0.t = null;
-      setzen(offen.key, e0);
+    var box = b.closest(".tp-n-st");
+    if (box) {                                         // eine Stelle: Farbe wechseln oder entfernen
+      var i = +box.getAttribute("data-i"), en = holen(offen.key);
+      if (!en.st[i]) { return; }
+      if (b.classList.contains("tp-n-st-weg")) {
+        var hatText = nurText(en.st[i].n);
+        if (hatText && !window.confirm("Diese Stelle samt ihrer Anmerkung entfernen?")) { return; }
+        en.st.splice(i, 1);
+      } else if (b.classList.contains("tp-n-st-farbe")) {
+        var j = FARBEN.map(function (f) { return f.id; }).indexOf(en.st[i].f);
+        en.st[i].f = FARBEN[(j + 1) % FARBEN.length].id;
+      }
+      setzen(offen.key, en);
       alleGleichen(offen.key);
       stellenZeigen();
       stelleAnzeigen();
+      notizPlatz();
       return;
     }
     var f = FARBEN.filter(function (x) { return x.id === b.getAttribute("data-farbe"); })[0];
-    if (f) {                                           // Farbe der Textstelle (oder der nächsten)
+    if (f) {                                           // Farbe für die nächste Stelle
       stellFarbe = f.id;
-      var e1 = holen(offen.key);
-      if (e1.t) { e1.t.f = f.id; setzen(offen.key, e1); stellenZeigen(); }
       stelleAnzeigen();
-      feld.focus();
+      zielFeld().focus({ preventScroll: true });
     }
   });
-  // Stelle markiert, während die Anmerkung offen ist: sie gehört dann zu ihr
+  // Stelle markiert, während die Anmerkung offen ist: sie kommt als neue Stelle dazu
   var auswahlUhr = 0;
   function auswahlPruefen() {
     if (!offen) { return; }
@@ -690,19 +819,26 @@
     window.clearTimeout(auswahlUhr);
     auswahlUhr = window.setTimeout(auswahlPruefen, 1200);
   });
-  feld.addEventListener("input", function () { notizSpeichern(); notizPlatz(); });
-  feld.addEventListener("keyup", fettZeigen);
-  feld.addEventListener("mouseup", fettZeigen);
+  // Schreiben: in allen Feldern des Fensters (ganzer Text und jede Stelle)
+  notiz.addEventListener("input", function (e) {
+    if (!e.target.isContentEditable) { return; }
+    feldSpeichern(e.target);
+    notizPlatz();
+  });
+  notiz.addEventListener("keyup", function (e) { if (e.target.isContentEditable) { fettZeigen(); } });
+  notiz.addEventListener("mouseup", function (e) { if (e.target.isContentEditable) { fettZeigen(); } });
   document.addEventListener("selectionchange", function () { if (offen) { fettZeigen(); } });
   // Einfügen nur als reiner Text (keine fremden Formate)
-  feld.addEventListener("paste", function (e) {
+  notiz.addEventListener("paste", function (e) {
+    if (!e.target.closest || !e.target.closest("[contenteditable='true']")) { return; }
     var t = (e.clipboardData || window.clipboardData);
     if (!t) { return; }
     e.preventDefault();
     var text = t.getData("text/plain") || "";
     try { document.execCommand("insertText", false, text); } catch (er) { /* egal */ }
   });
-  feld.addEventListener("keydown", function (e) {
+  notiz.addEventListener("keydown", function (e) {
+    if (!e.target.isContentEditable) { return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[biu]$/i.test(e.key)) {
       e.preventDefault();
       if (e.key.toLowerCase() === "b") { befehl("bold", null, false); }
@@ -765,7 +901,8 @@
     '<button type="button" role="menuitem" data-m="vergleich">Vergleichen … <small>mit einer exportierten Datei</small></button>' +
     '<hr>' +
     '<button type="button" role="menuitemcheckbox" data-m="prozent" aria-checked="true"><span class="tp-haekchen"></span>Fortschritt in % anzeigen</button>' +
-    '<button type="button" role="menuitem" data-m="null">Diese Seite zurücksetzen <small>alle Markierungen hier löschen</small></button>';
+    '<button type="button" role="menuitem" data-m="null">Diese Seite zurücksetzen <small>alle Markierungen hier löschen</small></button>' +
+    '<button type="button" role="menuitem" data-m="aus">Prüfmodus beenden <small>wieder an mit ?pruefen in der Adresse</small></button>';
   document.body.appendChild(menue);
   var toastEl = document.createElement("div");
   toastEl.className = "tp-toast";
@@ -846,7 +983,8 @@
     var f = fortschritt(), p = pz(f.fertig, f.gesamt);
     pKnopf.querySelector("b").textContent = p + " %";
     pKnopf.querySelector("i").style.width = p + "%";
-    pinfo.innerHTML = '<p class="tp-pi-kopf">Geschafft: <b>' + p + ' %</b><br><small>' + f.fertig + ' von ' + f.gesamt + ' Texten angeschaut (Haken, Welle oder X)</small></p>' +
+    pinfo.innerHTML = '<p class="tp-pi-kopf">Geschafft: <b>' + p + ' %</b><br><small>' + f.fertig + ' von ' + f.gesamt + ' Texten angeschaut (Haken, Welle oder X)</small>' +
+      '<span class="tp-pi-zaehler">Diese Seite: ' + leiste.querySelector(".tp-zahl").innerHTML + '</span></p>' +
       f.seiten.map(function (s) {
         if (s.unbekannt) { return '<p class="tp-pi-zeile"><span>' + esc(s.name) + '</span><small>wird noch geladen …</small></p>'; }
         var q = pz(s.fertig, s.gesamt);
@@ -895,9 +1033,18 @@
     letzterSprung = z;
     window.setTimeout(function () {
       z.el.classList.add("tp-jetzt");
-      z.el.scrollIntoView({ behavior: "smooth", block: "center" });
+      // Idee-Seite: auf der Scroll-Bühne steht ein Text nur bei einer bestimmten Scrollposition fertig da
+      var y = window.MUDE_SX && window.MUDE_SX.an && window.MUDE_SX.an() ? window.MUDE_SX.yFuer(z.el) : null;
+      if (typeof y === "number") { window.scrollTo({ top: y, behavior: "smooth" }); }
+      else { inDieMitte(z.el); }
       platz();
     }, warte);
+  }
+  // mittig in den freien Bereich (unter der Kopfleiste, über der Prüf-Leiste) – lange Texte oben anfangen
+  function inDieMitte(el) {
+    var r = el.getBoundingClientRect(), oben = bereichOben() + 12, unten = bereichUnten() - 12, frei = unten - oben;
+    var ziel = r.height < frei ? oben + (frei - r.height) / 2 : oben;
+    window.scrollTo({ top: Math.max(0, window.scrollY + r.top - ziel), behavior: "smooth" });
   }
   leiste.querySelector(".tp-weiter").addEventListener("click", function () {
     var reihe = inReihe(), offenListe = reihe.filter(function (z) { return !holen(z.key).s && erreichbar(z.el); });
@@ -943,6 +1090,7 @@
       return;
     }
     menueZeigen(false);
+    if (m === "aus") { leiste.querySelector(".tp-aus").click(); return; }
     if (m === "export") { exportieren(); }
     else if (m === "import") { dateiWaehlen(importFragen); }
     else if (m === "vergleich") { dateiWaehlen(vergleichOeffnen); }
@@ -961,7 +1109,7 @@
   function zaehleDaten(m) {
     var n = { mark: 0, notiz: 0 };
     Object.keys(m || {}).forEach(function (p) {
-      Object.keys(m[p] || {}).forEach(function (k) { var e = holenAus(m[p], k); if (e.s) { n.mark++; } if (nurText(e.n)) { n.notiz++; } });
+      Object.keys(m[p] || {}).forEach(function (k) { var e = holenAus(m[p], k); if (e.s) { n.mark++; } if (hatNotiz(e)) { n.notiz++; } });
     });
     return n;
   }
@@ -1021,10 +1169,13 @@
         if (!v || typeof v !== "object") { return; }
         var s = REIHE.indexOf(v.s) > 0 ? v.s : "", n = typeof v.n === "string" ? sauberesHtml(v.n.slice(0, 20000)) : "";
         if (!nurText(n)) { n = ""; }
-        var t = stelleOk(v.t) ? { a: v.t.a, e: v.t.e, txt: v.t.txt, f: v.t.f } : null;
-        if (s || n || t) {
+        var st = stellenVon(v).slice(0, 50).map(function (t) {
+          var tn = sauberesHtml(String(t.n || "").slice(0, 20000));
+          return { a: t.a, e: t.e, txt: t.txt, f: t.f, n: nurText(tn) ? tn : "" };
+        });
+        if (s || n || st.length) {
           sauber[p][k] = { s: s, n: n, d: typeof v.d === "string" ? v.d.slice(0, 10) : heute() };
-          if (t) { sauber[p][k].t = t; }
+          if (st.length) { sauber[p][k].st = st; }
         }
       });
     });
@@ -1100,11 +1251,18 @@
     vergleichZeichnen();
   }
   function textGleich(a, b) { return nurText(a).replace(/\s+/g, " ").trim() === nurText(b).replace(/\s+/g, " ").trim(); }
-  function stelleText(e) { return e.t ? e.t.txt.replace(/\s+/g, " ") : ""; }
+  // alle Stellen samt ihrer Anmerkungen als ein Vergleichstext (Reihenfolge egal, Farbe egal)
+  function stelleText(e) {
+    return (e.st || []).map(function (t) { return t.txt.replace(/\s+/g, " ") + "|" + nurText(t.n).replace(/\s+/g, " ").trim(); }).sort().join("§");
+  }
   function chip(e) {
     return '<span class="tp-v-chip tp-v-' + (e.s || "grau") + '">' + (ZEICHEN[e.s] || "") + esc(VKURZ[e.s]) + '</span>' +
-      (e.t ? '<div class="tp-v-stelle" data-farbe="' + e.t.f + '"><mark></mark>Zur Stelle: <q>' + esc(e.t.txt.length > 140 ? e.t.txt.slice(0, 140) + " …" : e.t.txt) + '</q></div>' : "") +
-      (nurText(e.n) ? '<div class="tp-v-notiz">' + sauberesHtml(e.n) + '</div>' : (e.s || e.t ? "" : '<div class="tp-v-leer">noch nicht angeschaut</div>'));
+      (nurText(e.n) ? '<div class="tp-v-notiz">' + sauberesHtml(e.n) + '</div>' : "") +
+      (e.st || []).map(function (t) {
+        return '<div class="tp-v-stelle" data-farbe="' + t.f + '"><mark></mark><q>' + esc(t.txt.length > 140 ? t.txt.slice(0, 140) + " …" : t.txt) + '</q>' +
+          (nurText(t.n) ? '<div class="tp-v-notiz">' + sauberesHtml(t.n) + '</div>' : "") + '</div>';
+      }).join("") +
+      (e.s || nurText(e.n) || (e.st && e.st.length) ? "" : '<div class="tp-v-leer">noch nicht angeschaut</div>');
   }
   function vergleichZeichnen() {
     if (!verg) { return; }
@@ -1117,7 +1275,7 @@
       Object.keys(meine).concat(Object.keys(ihre)).forEach(function (k) { if (!(k in namen)) { namen[k] = null; alt++; } });
       reihe.forEach(function (k) {
         var a = holenAus(meine, k), b = holenAus(ihre, k);
-        var leer = !a.s && !b.s && !nurText(a.n) && !nurText(b.n) && !a.t && !b.t;
+        var leer = !a.s && !b.s && !nurText(a.n) && !nurText(b.n) && !a.st.length && !b.st.length;
         var gleich = a.s === b.s && textGleich(a.n, b.n) && stelleText(a) === stelleText(b);
         if (leer) { n.leer++; } else if (gleich) { n.gleich++; } else { n.anders++; }
         if (verg.seite !== "alle" && verg.seite !== p) { return; }
@@ -1163,7 +1321,7 @@
         var v = d.markierungen[z.p] && d.markierungen[z.p][z.k];
         if (v) {
           alle[z.p][z.k] = typeof v === "string" ? v : { s: v.s, n: v.n, d: heute() };
-          if (typeof v !== "string" && v.t) { alle[z.p][z.k].t = v.t; }
+          if (typeof v !== "string" && v.st) { alle[z.p][z.k].st = v.st; }
         } else { delete alle[z.p][z.k]; }
         speichern();
         neuLesen();
@@ -1189,7 +1347,7 @@
     if (e.key === SPEICHER || e.key === null) {
       neuLesen();
       ziele.forEach(zeigen);
-      if (offen && document.activeElement !== feld) { feld.innerHTML = sauberesHtml(holen(offen.key).n); notizStand(); }
+      if (offen && !notiz.contains(document.activeElement)) { feld.innerHTML = sauberesHtml(holen(offen.key).n); notizStand(); stelleAnzeigen(); }
     }
     if (e.key === NAMEN_SPEICHER || e.key === null) { index = namenLesen(); }
     zaehlen();

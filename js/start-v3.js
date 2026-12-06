@@ -489,4 +489,37 @@
     if (on && anchors[id]) { anchors[id].scrollIntoView({ behavior: "instant", block: "start" }); onScroll(); }
   });
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { if (on) { layout(); } }); }
+
+  /* -------------------------------------------- Für andere Skripte (Textprüfung)
+     Auf der Bühne steht ein Text nur bei einer bestimmten Scrollposition fertig da. Hier kann man
+     fragen, wohin man scrollen muss, damit ein Element ruhig und ganz zu sehen ist – und ob es
+     gerade zu sehen ist. */
+  var SZENE_T = { hero: 0, idee: null, cards: null, end: null };
+  function ruheZeit(el) {
+    for (var n = el; n && n !== sx; n = n.parentElement) {
+      for (var i = 0; i < TL.length; i++) {
+        if (TL[i].el !== n) { continue; }
+        var a = TL[i].inW ? TL[i].inW[1] : 0, b = TL[i].outW ? TL[i].outW[0] : END;
+        return (a + Math.min(b, END)) / 2;
+      }
+    }
+    var name = null;
+    Object.keys(scenes).forEach(function (k) { if (scenes[k] && scenes[k].contains(el)) { name = k; } });
+    if (!name) { return null; }
+    SZENE_T.idee = ANCHOR.idee; SZENE_T.cards = ANCHOR.creator; SZENE_T.end = ANCHOR.kontakt;
+    return SZENE_T[name];
+  }
+  window.MUDE_SX = {
+    an: function () { return on; },
+    // Scrollposition (window.scrollY), bei der das Element fertig dasteht – oder null (nicht auf der Bühne)
+    yFuer: function (el) {
+      if (!on || !el || !sx.contains(el)) { return null; }
+      var t = ruheZeit(el);
+      return t === null ? null : Math.round(trackTop + t * vh);
+    },
+    // steht die Bühne gerade still (fertig hingescrollt)?
+    ruhig: function () { return !on || (!running && Math.abs(readTarget() - cur) < 0.002); },
+    // ohne Gleiten sofort an die aktuelle Scrollposition (zum Prüfen)
+    sofort: function () { if (!on) { return; } target = readTarget(); cur = target; render(cur); }
+  };
 })();
