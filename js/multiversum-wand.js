@@ -1032,20 +1032,99 @@
   // Maßstab, bei dem ein Splitter den Bildschirm zu diesem Anteil füllt
   function sFuer(c, anteil) { return Math.min(W, H) * anteil / Math.max(c.box[2] - c.box[0], c.box[3] - c.box[1]); }
 
-  /* ------------------------------------------------------------------ In ein Universum hinein – und zurück */
-  var blitz = document.createElement("div");
-  blitz.className = "mvw__blitz";
-  el.appendChild(blitz);
+  /* ------------------------------------------------------------------ In ein Universum hinein – und zurück
+     Kein Überblenden: Hinein zersplittert die Wand – erst laufen Risse über das Bild, dann fliegen die
+     Scherben von der Mitte aus nach außen (und auf einen zu), dahinter liegt das Universum. Hinaus fliegen
+     die Scherben von draußen herein und setzen sich wieder zur Wand zusammen. */
+  var splitter = null;
+  function bildKopie() {
+    var k = document.createElement("canvas");
+    k.width = canvas.width; k.height = canvas.height;
+    k.getContext("2d").drawImage(canvas, 0, 0);
+    return k;
+  }
+  function scherbenBauen() {
+    var saat = (Math.floor(performance.now()) ^ 0x5f3759df) >>> 0, rnd = mvRng(saat);
+    var cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2, n = grob ? 30 : 46, seeds = [];
+    for (var i = 0; i < n; i++) {
+      // dichter in der Mitte (dort trifft der Stoß), größer zum Rand hin
+      var a = rnd() * Math.PI * 2, r = Math.pow(rnd(), 0.8) * R * 1.05;
+      seeds.push({ x: clamp(cx + Math.cos(a) * r, 1, W - 1), y: clamp(cy + Math.sin(a) * r, 1, H - 1) });
+    }
+    return zellenVon(seeds, [0, 0, W, H]).map(function (c) {
+      var f = schwerpunkt(c.poly) || { x: c.cx, y: c.cy };
+      var dx = f.x - cx, dy = f.y - cy, d = Math.hypot(dx, dy);
+      if (d < 1) { var w0 = rnd() * Math.PI * 2; dx = Math.cos(w0); dy = Math.sin(w0); d = 1; }
+      return { poly: c.poly, mx: f.x, my: f.y, dx: dx / d, dy: dy / d, weit: Math.min(1, d / R),
+        dreh: (rnd() - 0.5) * 1.8, tempo: 0.75 + rnd() * 0.55, R: R };
+    });
+  }
+  // richtung "raus": zersplittern (Hinein ins Universum) · "rein": zusammensetzen (zurück zur Wand)
+  function splitterStart(richtung, bild, dann) {
+    el.classList.add("mvw--splitter");
+    if (ruhig) { splitter = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); if (dann) { dann(); } return; }
+    splitter = { richtung: richtung, bild: bild, stuecke: scherbenBauen(), t: 0, dauer: richtung === "raus" ? 1.15 : 1.0, dann: dann };
+  }
+  function splitterSchritt(dt) {
+    var s = splitter;
+    s.t = Math.min(1, s.t + dt / s.dauer);
+    // p: 0 = ganze Wand … 1 = alle Scherben weg
+    var p = s.richtung === "raus" ? s.t : 0.8 * (1 - weich(s.t));   // herein: die Scherben sind gleich zu sehen
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var riss0 = 0.17;                                     // so lange laufen erst nur die Risse
+    s.stuecke.forEach(function (st) {
+      var u = clamp((p - riss0 - st.weit * 0.2) / 0.62, 0, 1), e = u * u;
+      var a = 1 - sstep(0.55, 1, u);
+      if (a <= 0.01) { return; }
+      var weg = e * st.R * 1.35 * st.tempo, sc = 1 + e * 0.55;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(st.mx + st.dx * weg, st.my + st.dy * weg);
+      ctx.rotate(st.dreh * e);
+      ctx.scale(sc, sc);
+      ctx.translate(-st.mx, -st.my);
+      ctx.beginPath();
+      ctx.moveTo(st.poly[0][0], st.poly[0][1]);
+      for (var i = 1; i < st.poly.length; i++) { ctx.lineTo(st.poly[i][0], st.poly[i][1]); }
+      ctx.closePath();
+      ctx.save();
+      ctx.clip();
+      ctx.drawImage(s.bild, 0, 0, W, H);
+      // ein Hauch Glanz auf der Scherbe, je weiter sie fliegt
+      if (e > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = a * 0.18 * e; ctx.fillStyle = "#cfd8ff"; ctx.fillRect(0, 0, W, H); }
+      ctx.restore();
+      // die Risskante: läuft von der Mitte aus los, ist hell, solange die Scherbe noch fliegt
+      var kante = clamp((p - st.weit * riss0 * 0.9) / (riss0 * 0.5), 0, 1);
+      if (kante > 0) {
+        ctx.globalAlpha = a * kante * (0.55 + 0.45 * (1 - e));
+        ctx.lineWidth = 1.4 / sc;
+        ctx.strokeStyle = "rgba(235,240,255,0.95)";
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+    if (s.t >= 1) {
+      splitter = null;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (s.dann) { s.dann(); }
+    }
+  }
+
   function hinein(c, weiter) {
-    if (!c || !c.welt || fahrt) { return; }
+    if (!c || !c.welt || fahrt || splitter) { return; }
     rissZiel = 1;
     if (riss < 1) { riss = Math.max(riss, 0.999); }
     el.classList.add("mvw--risse");
     var nr = c.welt.nr, nah = cam.s > sFuer(c, 0.5);
     fahreZu(c.sx, c.sy, sFuer(c, 1.7), nah ? 0.6 : 1.8, function () {
-      blitz.classList.remove("an"); void blitz.offsetWidth; blitz.classList.add("an");
+      zeichne();                                       // so sieht die Wand gerade aus – das zersplittert
+      var kopie = bildKopie();
       if (weiter) { weiter(); } else { mv.oeffneNr(nr); }
-      verstecken(nr);
+      if (mv.halt) { mv.halt(false); }                 // das Universum dahinter läuft schon
+      splitterStart("raus", kopie, function () { verstecken(nr); });
     });
   }
   function verstecken(nr) {
@@ -1057,25 +1136,34 @@
     el.classList.add("mvw--weg");
     document.documentElement.classList.remove("wand-an");
     if (mv.halt) { mv.halt(false); }
-    window.setTimeout(function () { if (!sichtbar) { el.hidden = true; } }, 450);
+    el.hidden = true;                                  // sofort weg (die Scherben sind schon fort)
+    el.classList.remove("mvw--splitter");
   }
-  // Aus dem Universum ganz hinausgezoomt (oder „← Übersicht“): wieder vor der Wand, vor seinem Splitter
+  // Aus dem Universum ganz hinausgezoomt (oder „← Übersicht“): die Scherben setzen sich wieder zur Wand
+  // zusammen, vor dem Splitter des Universums
   function zeigen() {
     if ((mv.wandStand && mv.wandStand() !== stand) || neuNoetig) { bauen(); }
     var c = byNr[offenNr];
+    el.classList.add("mvw--splitter");                 // durchsichtig, kein Einblenden
     el.hidden = false;
     void el.offsetWidth;
     el.classList.remove("mvw--weg");
     sichtbar = true;
     document.documentElement.classList.add("wand-an");
-    if (mv.halt) { mv.halt(true); }
-    if (c) {
-      cam.x = c.sx; cam.y = c.sy; cam.s = sFuer(c, 1.4);
-      fahreZu(c.sx, c.sy, Math.max(sFit, sFuer(c, 0.5)), 0.8);
-    }
+    if (c) { cam.x = c.sx; cam.y = c.sy; cam.s = sFuer(c, 1.4); }
+    zeichne();
+    var kopie = bildKopie();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);   // nicht kurz die fertige Wand zeigen
     offenNr = -1;
-    schmutzig = true;
     last = 0;
+    splitterStart("rein", kopie, function () {
+      el.classList.remove("mvw--splitter");
+      if (mv.halt) { mv.halt(true); }
+      if (c) { fahreZu(c.sx, c.sy, Math.max(sFit, sFuer(c, 0.5)), 0.8); }
+      schmutzig = true;
+    });
+    if (!splitter) { schmutzig = true; }
     window.requestAnimationFrame(bild);
   }
   window.setInterval(function () {
@@ -1225,6 +1313,7 @@
     var dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016;
     last = now;
     zeit += dt;
+    if (splitter) { splitterSchritt(dt); return; }        // Zersplittern / Zusammensetzen läuft
     // Filter oder „Bezirke anzeigen“ geändert: die Splitter falten sich um
     if (mv.wandStand && mv.wandStand() !== stand && !fahrt) { umbauen(); }
     wechselSchritt(dt);
@@ -1252,7 +1341,7 @@
     messen: function () { layoutCache = {}; cacheReihe = []; bauen(); var ohne = bauMs; bauen(); return { neu: ohne, gemerkt: bauMs }; },
     zustand: function () {
       return { sichtbar: sichtbar, riss: +riss.toFixed(3), zoom: +(cam.s / sFit).toFixed(3), splitter: zellen.length,
-        universen: welten.length, leer: zellen.filter(function (c) { return !c.welt; }).length, offen: offenNr, fahrt: !!fahrt,
+        splitter: splitter ? splitter.richtung + " " + splitter.t.toFixed(2) : "", universen: welten.length, leer: zellen.filter(function (c) { return !c.welt; }).length, offen: offenNr, fahrt: !!fahrt,
         frei: { l: frei.l, t: frei.t, r: frei.r, b: frei.b }, bezirke: +bezirkeA.toFixed(2), umfalten: !!wechsel, gruppen: gruppen.length,
         bauMs: bauMs, stueckeZuViel: (function () {
           // wie viele Gruppen-Stücke mehr als eins je Gruppe (0 = jede Gruppe hängt zusammen)

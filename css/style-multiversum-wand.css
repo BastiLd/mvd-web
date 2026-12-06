@@ -85,16 +85,11 @@
 .mvw--risse .mvw__hinweis,
 .mvw--risse .mvw__weiter { opacity: 0; pointer-events: none; }
 
-/* der helle Blitz beim Hineingehen in ein Universum */
-.mvw__blitz {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 50%, #fff 0%, rgba(220, 228, 255, 0.85) 40%, rgba(160, 175, 255, 0) 75%);
-  opacity: 0;
-  pointer-events: none;
-}
-.mvw__blitz.an { animation: mvwBlitz 0.5s ease-out 1; }
-@keyframes mvwBlitz { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+/* Zersplittern beim Hinein- und Hinausgehen (statt Überblenden): die Wand ist durchsichtig, nur die
+   Scherben sind zu sehen – dahinter liegt schon das Universum. Kein Ein- oder Ausblenden. */
+.mvw.mvw--splitter { background: transparent; transition: none; pointer-events: none; }
+.mvw.mvw--splitter .mvw__hinweis,
+.mvw.mvw--splitter .mvw__weiter { opacity: 0; transition: none; }
 
 /* vor der Wand: die Hilfe der flachen Karte passt nicht */
 .wand-an .mv-help { opacity: 0; pointer-events: none; }
