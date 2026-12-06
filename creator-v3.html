@@ -113,6 +113,7 @@
       <p class="chero__claim">Alles zu Social Media, Discord und Zugriff – auf einen Blick.</p>
 
       <nav class="chero__jump" aria-label="Hauptpunkte">
+        <a href="#allgemein">Allgemein</a>
         <a href="#discord"><span class="pf-ico" data-brand="discord" aria-hidden="true"><svg><use href="#pf-discord"/></svg></span>Discord</a>
         <a href="#youtube"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>YouTube</a>
         <a href="#twitch"><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span>Twitch</a>
@@ -124,12 +125,171 @@
     </div>
   </section>
 
-  <!-- 1. DISCORD ---------------------------------------------------------- -->
+  <!-- 1. ALLGEMEIN – was für alle Plattformen gilt, steht hier genau einmal (06.12.2026, Vorschlag B).
+       Wo die Antwort je Plattform anders ist, wählt man die Plattform per Knopf (js/plattform-knoepfe.js);
+       hinter jedem Knopf steht die Antwort wortwörtlich so, wie sie vorher beim Kanal stand. -->
+  <section class="band band--ink band--qa" id="allgemein" data-nav="Allgemein" data-deco="bubble,spark">
+    <span class="band__mark" aria-hidden="true">Allgemein</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">01</span>
+        <h2 class="band__title"><span class="hl">Allgemein</span></h2>
+        <p class="band__lead">Gilt für alle Plattformen – egal ob Discord, YouTube, Twitch, Instagram, TikTok oder X.</p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Soll ich auf meinen eigenen Kanälen auf MUDE hinweisen?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <div class="pf-wahl" data-pf-wahl>
+                <div class="pf-wahl__knoepfe" role="tablist" aria-label="Plattform wählen">
+                  <button type="button" role="tab" id="pfw-hinweis-youtube-k" aria-controls="pfw-hinweis-youtube" aria-selected="true"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>YouTube</button>
+                  <button type="button" role="tab" id="pfw-hinweis-twitch-k" aria-controls="pfw-hinweis-twitch" aria-selected="false"><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span>Twitch</button>
+                  <button type="button" role="tab" id="pfw-hinweis-instagram-k" aria-controls="pfw-hinweis-instagram" aria-selected="false"><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span>Instagram</button>
+                  <button type="button" role="tab" id="pfw-hinweis-tiktok-k" aria-controls="pfw-hinweis-tiktok" aria-selected="false"><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span>TikTok</button>
+                  <button type="button" role="tab" id="pfw-hinweis-x-k" aria-controls="pfw-hinweis-x" aria-selected="false"><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span>X</button>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-hinweis-youtube" aria-labelledby="pfw-hinweis-youtube-k">
+                  <p>Kein Muss, aber schön: Erwähne ab und zu in deinen eigenen Videos, dass es MUDE gibt – zum Beispiel „Schaut auch auf dem deutschen Marvel-Universe-Kanal vorbei, da sind mehrere Creator dabei“ – und verlinke den Discord in der Beschreibung. Auch Trailer oder Neuigkeiten von MUDE dürfen gern auf deinem eigenen Kanal landen.</p>
+                  <p>Dein eigener Kanal bleibt dabei ganz deiner. Nur bei Videos für den MUDE-Kanal lieber nicht „Abonniert meinen Kanal“ sagen oder ein eigenes Abo-Banner einblenden, damit es nicht so klingt, als wäre das Video nur für einen selbst.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-hinweis-twitch" aria-labelledby="pfw-hinweis-twitch-k">
+                  <p>Kein Muss, aber schön: Erwähne in deinen eigenen Streams ab und zu, dass es MUDE gibt, und verlinke den Discord in deinen Kanal-Infos oder per Chat-Befehl. Dein eigener Kanal bleibt dabei ganz deiner.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-hinweis-instagram" aria-labelledby="pfw-hinweis-instagram-k">
+                  <p>Kein Muss, aber schön: Markiere ab und zu @marvel.universede in deinen Beiträgen oder Storys und verlinke den Discord in deiner Bio. Dein eigener Account bleibt dabei ganz deiner.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-hinweis-tiktok" aria-labelledby="pfw-hinweis-tiktok-k">
+                  <p>Kein Muss, aber schön: Markiere ab und zu @marveluniversede in deinen Videos und erwähne, dass es MUDE gibt. Dein eigener Account bleibt dabei ganz deiner.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-hinweis-x" aria-labelledby="pfw-hinweis-x-k">
+                  <p>Kein Muss, aber schön: Markiere ab und zu @MarvelUniversDE oder teile Posts von MUDE. Dein eigener Account bleibt dabei ganz deiner.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Werden Creator markiert oder verlinkt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <div class="pf-wahl" data-pf-wahl>
+                <div class="pf-wahl__knoepfe" role="tablist" aria-label="Plattform wählen">
+                  <button type="button" role="tab" id="pfw-markiert-youtube-k" aria-controls="pfw-markiert-youtube" aria-selected="true"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>YouTube</button>
+                  <button type="button" role="tab" id="pfw-markiert-twitch-k" aria-controls="pfw-markiert-twitch" aria-selected="false"><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span>Twitch</button>
+                  <button type="button" role="tab" id="pfw-markiert-instagram-k" aria-controls="pfw-markiert-instagram" aria-selected="false"><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span>Instagram</button>
+                  <button type="button" role="tab" id="pfw-markiert-tiktok-k" aria-controls="pfw-markiert-tiktok" aria-selected="false"><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span>TikTok</button>
+                  <button type="button" role="tab" id="pfw-markiert-x-k" aria-controls="pfw-markiert-x" aria-selected="false"><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span>X</button>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-markiert-youtube" aria-labelledby="pfw-markiert-youtube-k">
+                  <p>Ja – in der Videobeschreibung wird jeder beteiligte Creator mit seinem Kanal verlinkt.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-markiert-twitch" aria-labelledby="pfw-markiert-twitch-k">
+                  <p>Ja – im Stream-Titel, im Chat und unter dem Stream: Unter der Beschreibung gibt es den Bereich mit den Infofeldern und Knöpfen (zum Beispiel zum Spenden) – dort werden sie markiert und verlinkt.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-markiert-instagram" aria-labelledby="pfw-markiert-instagram-k">
+                  <p>Ja – mit @ im Beitrag.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-markiert-tiktok" aria-labelledby="pfw-markiert-tiktok-k">
+                  <p>Ja – mit @ im Beitrag.</p>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-markiert-x" aria-labelledby="pfw-markiert-x-k">
+                  <p>Ja – mit @ im Post.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Was ist meine Aufgabe als Teammitglied?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <div class="pf-wahl" data-pf-wahl>
+                <div class="pf-wahl__knoepfe" role="tablist" aria-label="Plattform wählen">
+                  <button type="button" role="tab" id="pfw-aufgabe-discord-k" aria-controls="pfw-aufgabe-discord" aria-selected="true"><span class="pf-ico" data-brand="discord" aria-hidden="true"><svg><use href="#pf-discord"/></svg></span>Discord</button>
+                  <button type="button" role="tab" id="pfw-aufgabe-youtube-k" aria-controls="pfw-aufgabe-youtube" aria-selected="false"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>YouTube</button>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-aufgabe-discord" aria-labelledby="pfw-aufgabe-discord-k">
+                  <p>Eigentlich kann man sich das fast selbst beantworten: Als Teammitglied bist du ein Vorbild für die Community. Ein paar Grundregeln:</p>
+                  <ul class="rule-list">
+                    <li><strong>Vorbild sein:</strong> Du darfst ganz normal schreiben, auch umgangssprachlich – aber höflich und respektvoll muss es immer sein. Du musst nicht der Allerschlauste sein.</li>
+                    <li><strong>Geheimes bleibt geheim:</strong> Was intern besprochen wird, was für die Zukunft geplant ist oder noch ein Geheimnis ist, wird nicht verraten. Darüber spricht man nur in den Kanälen, in denen es erlaubt ist – zum Beispiel im Team-, Mod- oder Admin-Chat.</li>
+                    <li><strong>Regeln gelten auch für dich:</strong> Die Server-Regeln gelten für das Team genauso.</li>
+                    <li><strong>Ab und zu aktiv sein:</strong> Du musst nicht jeden Tag etwas schreiben oder hochladen. Aber ab und zu eine Nachricht – und sei es nur im Team-Chat – sollte drin sein. Man hat nicht immer Zeit, aber man sollte es im Blick haben.</li>
+                    <li><strong>Keine Zeit für Videos?</strong> Das kann passieren – auch mal zwei oder drei Monate ohne ein einziges Video. Dann gilt: Wenigstens auf dem Discord sollte man in dieser Zeit ein bisschen aktiv sein.</li>
+                    <li><strong>Wertschätzen:</strong> Wer ins Team aufgenommen wird, sollte das auch wertschätzen.</li>
+                  </ul>
+                </div>
+                <div class="pf-wahl__inhalt" role="tabpanel" id="pfw-aufgabe-youtube" aria-labelledby="pfw-aufgabe-youtube-k">
+                  <p>Du musst nicht in jedem Video dabei sein – aber ab und zu solltest du auf dem Kanal präsent sein. Wie oft „ab und zu“ genau ist, ist noch offen.</p>
+                  <p>Wichtig ist auch der Discord: Am besten hast du einen Discord-Account und bist auf dem MUDE-Server, denn der ist das Hauptzentrum. Wenn du in Videos dabei bist, solltest du dort auch ab und zu aktiv sein.</p>
+                  <p>Hochgeladen wird auf dem gemeinsamen Kanal immer in Absprache mit dem Team. Und auch hier gelten die Grundregeln fürs Team: Vorbild sein, Internes für sich behalten und das Team wertschätzen (siehe Discord → „Was ist meine Aufgabe als Teammitglied?“).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Was passiert, wenn ein Teammitglied aussteigt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Er bekommt keine Einnahmen mehr, und die Videos bleiben.</p>
+              <p>Was sonst passiert, hängt immer von der Bindung zum Mitglied ab – und davon, warum man nicht mehr Teil des Teams ist. Auf jeden Fall wird die Rolle „MUDE-Creator“ auf dem Discord entfernt, und wer Zugriff auf einen Account hatte, verliert ihn.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wie komme ich ins Team – gibt es ein Bewerbungsverfahren?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Ja – über ein Ticket auf dem Discord. Dafür gibt es einen eigenen Kanal „Teammitglied werden“, den jeder mit der Creator-Rolle sieht. Dort erstellst du ein Ticket, beantwortest ein paar Fragen und kannst selbst noch etwas über dich schreiben. Wir schauen uns das an, reden vielleicht noch in einem Call mit dir und sagen dir dann Ja oder Nein. Wenn es passt, kommst du ins Team und bekommst die Rolle „MUDE-Creator“.</p>
+              <p>Feste Voraussetzungen gibt es keine. Wie das Ticketsystem genau funktioniert, steht auf der <a href="info-v3.html#weiteres">Info-Seite unter „Weiteres“</a>.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Darf ich weiterhin eigene Projekte machen?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Eigene Projekte bleiben eigene Projekte: Jeder Creator kann weiterhin privat hochladen, eigene Projekte machen, andere Partnerschaften haben und auf seinem eigenen Server alles machen, was er will. Niemand ist dafür an MUDE gebunden.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wie werden Einnahmen aufgeteilt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Wie die Einnahmen aufgeteilt werden, ist noch nicht festgelegt. Aktuell ist das alles nur als Community-Projekt geplant – um so etwas wird sich erst gekümmert, wenn es Einnahmen gibt.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wie kann ich etwas auf der Website ändern lassen?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Sag MittelKap7 und Basti Bescheid – und zwar genau, was du wozu ändern möchtest und warum.</p>
+              <p>Dafür kommt auf dem Discord auch ein eigener Kanal, in dem es nur um die Website geht: Dort schreibst du rein, was du dir auf der Website wünschst oder geändert haben möchtest. Am Anfang ist das ein normaler Chat. Damit er nicht irgendwann überfüllt ist, kann daraus später ein Formular werden, in dem jede Änderung einzeln aufgelistet ist. MittelKap7 und Basti schauen sich jeden Wunsch an und entscheiden gemeinsam, ob er umgesetzt wird.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DISCORD ---------------------------------------------------------- -->
   <section class="band band--paper band--qa" id="discord" data-nav="Discord" data-deco="bubble,spark">
     <span class="band__mark" aria-hidden="true">Discord</span>
     <div class="band__inner">
       <header class="band__head reveal">
-        <span class="band__num">01</span>
+        <span class="band__num">02</span>
         <h2 class="band__title"><span class="hl">Discord</span></h2>
         <p class="channel-link"><a class="btn btn--dark" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener"><span class="pf-ico" data-brand="discord" aria-hidden="true"><svg><use href="#pf-discord"/></svg></span>discord.gg/M64PfNtug2</a></p>
       </header>
@@ -147,34 +307,19 @@
           </div>
         </details>
 
-        <details class="qa2">
-          <summary><span>Was ist meine Aufgabe als Teammitglied?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Eigentlich kann man sich das fast selbst beantworten: Als Teammitglied bist du ein Vorbild für die Community. Ein paar Grundregeln:</p>
-              <ul class="rule-list">
-                <li><strong>Vorbild sein:</strong> Du darfst ganz normal schreiben, auch umgangssprachlich – aber höflich und respektvoll muss es immer sein. Du musst nicht der Allerschlauste sein.</li>
-                <li><strong>Geheimes bleibt geheim:</strong> Was intern besprochen wird, was für die Zukunft geplant ist oder noch ein Geheimnis ist, wird nicht verraten. Darüber spricht man nur in den Kanälen, in denen es erlaubt ist – zum Beispiel im Team-, Mod- oder Admin-Chat.</li>
-                <li><strong>Regeln gelten auch für dich:</strong> Die Server-Regeln gelten für das Team genauso.</li>
-                <li><strong>Ab und zu aktiv sein:</strong> Du musst nicht jeden Tag etwas schreiben oder hochladen. Aber ab und zu eine Nachricht – und sei es nur im Team-Chat – sollte drin sein. Man hat nicht immer Zeit, aber man sollte es im Blick haben.</li>
-                <li><strong>Keine Zeit für Videos?</strong> Das kann passieren – auch mal zwei oder drei Monate ohne ein einziges Video. Dann gilt: Wenigstens auf dem Discord sollte man in dieser Zeit ein bisschen aktiv sein.</li>
-                <li><strong>Wertschätzen:</strong> Wer ins Team aufgenommen wird, sollte das auch wertschätzen.</li>
-              </ul>
-            </div>
-          </div>
-        </details>
-
         <div class="zg-slot" data-zugriff="discord"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 2. YOUTUBE ---------------------------------------------------------- -->
+  <!-- 3. YOUTUBE ---------------------------------------------------------- -->
   <section class="band band--ink band--qa" id="youtube" data-nav="YouTube" data-deco="play">
     <span class="band__mark" aria-hidden="true">YouTube</span>
     <div class="band__inner">
       <header class="band__head reveal">
-        <span class="band__num">02</span>
+        <span class="band__num">03</span>
         <h2 class="band__title"><span class="hl">YouTube</span></h2>
         <p class="channel-link"><a class="btn btn--dark" href="https://www.youtube.com/@MarvelUniverseDE" target="_blank" rel="noopener"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>@MarvelUniverseDE</a></p>
       </header>
@@ -219,57 +364,19 @@
           </div>
         </details>
 
-        <details class="qa2">
-          <summary><span>Was ist meine Aufgabe als Teammitglied?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Du musst nicht in jedem Video dabei sein – aber ab und zu solltest du auf dem Kanal präsent sein. Wie oft „ab und zu“ genau ist, ist noch offen.</p>
-              <p>Wichtig ist auch der Discord: Am besten hast du einen Discord-Account und bist auf dem MUDE-Server, denn der ist das Hauptzentrum. Wenn du in Videos dabei bist, solltest du dort auch ab und zu aktiv sein.</p>
-              <p>Hochgeladen wird auf dem gemeinsamen Kanal immer in Absprache mit dem Team. Und auch hier gelten die Grundregeln fürs Team: Vorbild sein, Internes für sich behalten und das Team wertschätzen (siehe Discord → „Was ist meine Aufgabe als Teammitglied?“).</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Was passiert, wenn ein Teammitglied aussteigt?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Er bekommt keine Einnahmen mehr, und die Videos bleiben.</p>
-              <p>Was sonst passiert, hängt immer von der Bindung zum Mitglied ab – und davon, warum man nicht mehr Teil des Teams ist. Auf jeden Fall wird die Rolle „MUDE-Creator“ auf dem Discord entfernt, und wer Zugriff auf einen Account hatte, verliert ihn.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Werden Creator in Videos markiert oder verlinkt?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Ja – in der Videobeschreibung wird jeder beteiligte Creator mit seinem Kanal verlinkt.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Soll ich in meinen eigenen Videos auf MUDE hinweisen?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Kein Muss, aber schön: Erwähne ab und zu in deinen eigenen Videos, dass es MUDE gibt – zum Beispiel „Schaut auch auf dem deutschen Marvel-Universe-Kanal vorbei, da sind mehrere Creator dabei“ – und verlinke den Discord in der Beschreibung. Auch Trailer oder Neuigkeiten von MUDE dürfen gern auf deinem eigenen Kanal landen.</p>
-              <p>Dein eigener Kanal bleibt dabei ganz deiner. Nur bei Videos für den MUDE-Kanal lieber nicht „Abonniert meinen Kanal“ sagen oder ein eigenes Abo-Banner einblenden, damit es nicht so klingt, als wäre das Video nur für einen selbst.</p>
-            </div>
-          </div>
-        </details>
-
         <div class="zg-slot" data-zugriff="youtube"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 3. TWITCH -------------------------------------------- -->
+  <!-- 4. TWITCH -------------------------------------------- -->
   <section class="band band--paper band--qa band--channel" id="twitch" data-nav="Twitch" data-deco="play,spark">
     <span class="band__mark" aria-hidden="true">Twitch</span>
     <div class="band__inner">
       <header class="band__head reveal">
-        <span class="band__num">03</span>
+        <span class="band__num">04</span>
         <h2 class="band__title"><span class="hl">Twitch</span></h2>
         <p class="channel-link"><a class="btn btn--dark" href="https://www.twitch.tv/marveluniversede" target="_blank" rel="noopener"><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span>twitch.tv/marveluniversede</a></p>
       </header>
@@ -295,35 +402,19 @@
           </div>
         </details>
 
-        <details class="qa2">
-          <summary><span>Werden Creator in Streams markiert oder verlinkt?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Ja – im Stream-Titel, im Chat und unter dem Stream: Unter der Beschreibung gibt es den Bereich mit den Infofeldern und Knöpfen (zum Beispiel zum Spenden) – dort werden sie markiert und verlinkt.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Soll ich in meinen eigenen Streams auf MUDE hinweisen?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Kein Muss, aber schön: Erwähne in deinen eigenen Streams ab und zu, dass es MUDE gibt, und verlinke den Discord in deinen Kanal-Infos oder per Chat-Befehl. Dein eigener Kanal bleibt dabei ganz deiner.</p>
-            </div>
-          </div>
-        </details>
-
         <div class="zg-slot" data-zugriff="twitch"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 4. INSTAGRAM ----------------------------------------- -->
+  <!-- 5. INSTAGRAM ----------------------------------------- -->
   <section class="band band--ink band--qa band--channel" id="instagram" data-nav="Instagram" data-deco="spark">
     <span class="band__mark" aria-hidden="true">Instagram</span>
     <div class="band__inner">
       <header class="band__head reveal">
-        <span class="band__num">04</span>
+        <span class="band__num">05</span>
         <h2 class="band__title"><span class="hl">Instagram</span></h2>
         <p class="channel-link"><a class="btn btn--dark" href="https://www.instagram.com/marvel.universede/" target="_blank" rel="noopener"><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span>@marvel.universede</a></p>
       </header>
@@ -345,35 +436,19 @@
           </div>
         </details>
 
-        <details class="qa2">
-          <summary><span>Werden Creator in Beiträgen markiert oder verlinkt?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Ja – mit @ im Beitrag.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Soll ich auf meinem eigenen Account auf MUDE hinweisen?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Kein Muss, aber schön: Markiere ab und zu @marvel.universede in deinen Beiträgen oder Storys und verlinke den Discord in deiner Bio. Dein eigener Account bleibt dabei ganz deiner.</p>
-            </div>
-          </div>
-        </details>
-
         <div class="zg-slot" data-zugriff="instagram"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 5. TIKTOK -------------------------------------------- -->
+  <!-- 6. TIKTOK -------------------------------------------- -->
   <section class="band band--paper band--qa band--channel" id="tiktok" data-nav="TikTok" data-deco="play">
     <span class="band__mark" aria-hidden="true">TikTok</span>
     <div class="band__inner">
       <header class="band__head reveal">
-        <span class="band__num">05</span>
+        <span class="band__num">06</span>
         <h2 class="band__title"><span class="hl">TikTok</span></h2>
         <p class="channel-link"><a class="btn btn--dark" href="https://www.tiktok.com/@marveluniversede" target="_blank" rel="noopener"><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span>@marveluniversede</a></p>
       </header>
@@ -397,35 +472,19 @@
           </div>
         </details>
 
-        <details class="qa2">
-          <summary><span>Werden Creator in Beiträgen markiert oder verlinkt?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Ja – mit @ im Beitrag.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Soll ich auf meinem eigenen Account auf MUDE hinweisen?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Kein Muss, aber schön: Markiere ab und zu @marveluniversede in deinen Videos und erwähne, dass es MUDE gibt. Dein eigener Account bleibt dabei ganz deiner.</p>
-            </div>
-          </div>
-        </details>
-
         <div class="zg-slot" data-zugriff="tiktok"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 6. TWITTER / X --------------------------------------- -->
+  <!-- 7. TWITTER / X --------------------------------------- -->
   <section class="band band--ink band--qa band--channel" id="twitter" data-nav="Twitter" data-deco="bubble">
     <span class="band__mark" aria-hidden="true">Twitter</span>
     <div class="band__inner">
       <header class="band__head reveal">
-        <span class="band__num">06</span>
+        <span class="band__num">07</span>
         <h2 class="band__title"><span class="hl">Twitter/X</span></h2>
         <p class="channel-link"><a class="btn btn--dark" href="https://x.com/MarvelUniversDE" target="_blank" rel="noopener"><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span>@MarvelUniversDE</a></p>
       </header>
@@ -444,37 +503,21 @@
           </div>
         </details>
 
-        <details class="qa2">
-          <summary><span>Werden Creator in Beiträgen markiert oder verlinkt?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Ja – mit @ im Post.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Soll ich auf meinem eigenen Account auf MUDE hinweisen?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Kein Muss, aber schön: Markiere ab und zu @MarvelUniversDE oder teile Posts von MUDE. Dein eigener Account bleibt dabei ganz deiner.</p>
-            </div>
-          </div>
-        </details>
-
         <div class="zg-slot" data-zugriff="twitter"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 7. ZUGRIFF – alle Plattformen als Knöpfe untereinander. Das hier ist die
+  <!-- 8. ZUGRIFF – alle Plattformen als Knöpfe untereinander. Das hier ist die
        einzige Quelle: js/zugriff.js kopiert jeden Knopf zusätzlich an das Ende
        seines Kanal-Abschnitts oben (die Stellen mit class="zg-slot"). -------- -->
   <section class="band band--paper" id="zugriff" data-nav="Zugriff" data-deco="key,shield">
     <span class="band__mark" aria-hidden="true">Zugriff</span>
     <div class="band__inner">
       <header class="band__head reveal">
-        <span class="band__num">07</span>
+        <span class="band__num">08</span>
         <h2 class="band__title"><span class="hl">Zugriff</span></h2>
         <p class="band__lead">Jede Plattform funktioniert ein bisschen anders: Bei manchen geht vieles ohne Passwort, bei anderen nur mit Login. Die Knöpfe stehen auch direkt bei jedem Kanal – hier ist alles noch einmal auf einen Blick.</p>
       </header>
@@ -573,57 +616,17 @@
         <span class="info-note__mark" aria-hidden="true">i</span>
         <span><strong>Zusatz-Info:</strong> (Das ist der aktuelle Stand und kann sich noch ändern – es kann sein, dass Creator auf manchen Plattformen Zugriffsrechte bekommen.)</span>
       </p>
-
-      <div class="qa-list qa-list--after reveal">
-        <details class="qa2">
-          <summary><span>Wie komme ich ins Team – gibt es ein Bewerbungsverfahren?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Ja – über ein Ticket auf dem Discord. Dafür gibt es einen eigenen Kanal „Teammitglied werden“, den jeder mit der Creator-Rolle sieht. Dort erstellst du ein Ticket, beantwortest ein paar Fragen und kannst selbst noch etwas über dich schreiben. Wir schauen uns das an, reden vielleicht noch in einem Call mit dir und sagen dir dann Ja oder Nein. Wenn es passt, kommst du ins Team und bekommst die Rolle „MUDE-Creator“.</p>
-              <p>Feste Voraussetzungen gibt es keine. Wie das Ticketsystem genau funktioniert, steht auf der <a href="info-v3.html#weiteres">Info-Seite unter „Weiteres“</a>.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Darf ich weiterhin eigene Projekte machen?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Eigene Projekte bleiben eigene Projekte: Jeder Creator kann weiterhin privat hochladen, eigene Projekte machen, andere Partnerschaften haben und auf seinem eigenen Server alles machen, was er will. Niemand ist dafür an MUDE gebunden.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Wie werden Einnahmen aufgeteilt?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Wie die Einnahmen aufgeteilt werden, ist noch nicht festgelegt. Aktuell ist das alles nur als Community-Projekt geplant – um so etwas wird sich erst gekümmert, wenn es Einnahmen gibt.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="qa2">
-          <summary><span>Wie kann ich etwas auf der Website ändern lassen?</span></summary>
-          <div class="qa2__answer">
-            <div class="qa2__inner">
-              <p>Sag MittelKap7 und Basti Bescheid – und zwar genau, was du wozu ändern möchtest und warum.</p>
-              <p>Dafür kommt auf dem Discord auch ein eigener Kanal, in dem es nur um die Website geht: Dort schreibst du rein, was du dir auf der Website wünschst oder geändert haben möchtest. Am Anfang ist das ein normaler Chat. Damit er nicht irgendwann überfüllt ist, kann daraus später ein Formular werden, in dem jede Änderung einzeln aufgelistet ist. MittelKap7 und Basti schauen sich jeden Wunsch an und entscheiden gemeinsam, ob er umgesetzt wird.</p>
-            </div>
-          </div>
-        </details>
-      </div>
     </div>
   </section>
 
-  <!-- 8. BASTI und darunter die Abkürzungen-Übersicht im gepunkteten Band -- -->
+  <!-- 9. BASTI ------------------------------------------------------------ -->
   <section class="band band--basti" id="basti" data-nav="Basti" data-deco="gear,spark">
     <span class="band__mark" aria-hidden="true">Team</span>
     <div class="band__inner">
       <div class="basti-grid basti-grid--stack">
         <div class="reveal">
           <header class="band__head band__head--tight">
-            <span class="band__num">08</span>
+            <span class="band__num">09</span>
             <h2 class="band__title band__title--sm">Was für Aufgaben übernimmt <span class="hl">Basti</span> und was ist seine Rolle?</h2>
           </header>
 
@@ -637,14 +640,14 @@
     </div>
   </section>
 
-  <!-- 9. ABKÜRZUNGEN – eigener Bereich: links die Plattformen, rechts die Rollen,
+  <!-- 10. ABKÜRZUNGEN – eigener Bereich: links die Plattformen, rechts die Rollen,
        dazwischen eine senkrechte Trennlinie. ------------------------------- -->
   <section class="band band--basti band--abkuerzungen" id="abkuerzungen" data-nav="Abkürzungen" data-deco="spark">
     <span class="band__mark" aria-hidden="true">Abkürzungen</span>
     <div class="band__inner">
       <div class="basti-grid basti-grid--stack">
         <header class="band__head band__head--tight reveal">
-          <span class="band__num">09</span>
+          <span class="band__num">10</span>
           <h2 id="abbr2-title" class="band__title band__title--sm">Abkürzungen <span class="hl">Übersicht</span></h2>
         </header>
 
@@ -727,6 +730,7 @@
   <script defer src="js/app.js"></script>
   <script defer src="js/main-v2.js"></script>
   <script defer src="js/zugriff.js"></script>
+  <script defer src="js/plattform-knoepfe.js"></script>
   <script defer src="js/qa.js"></script>
   <script defer src="js/section-nav.js"></script>
   <script defer src="js/deco.js"></script>
