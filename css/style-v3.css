@@ -726,6 +726,12 @@ html:has(body.v3) { background: #04050c; }
    breit wie die längste Frage und jeder Abschnitt sieht anders aus */
 .v3.page-creator .band--qa .qa-list { width: 100%; }
 
+/* Info-Seite genauso (06.12.2026): Die Fragen sind von Anfang an so breit wie die Spalte (vorher nur so
+   breit wie die längste Frage – beim Aufklappen sprangen sie breiter), und die Antworten haben links und
+   rechts Luft zum Kartenrand. Nur die Karten der Liste selbst, nicht die Team-Karten darin. */
+.v3.page-info .band--qa .qa-list { width: 100%; }
+.v3.page-info .qa-list > .qa2 > .qa2__answer > .qa2__inner { padding: 2px clamp(18px, 3vw, 34px) 24px; }
+
 /* Basti oben, die Übersicht in voller Breite darunter */
 .basti-grid--stack { grid-template-columns: minmax(0, 1fr); }
 
