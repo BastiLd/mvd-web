@@ -5926,16 +5926,24 @@
     // für die Spiegelwand: so weit draußen ist „ganz am Anfang“ (die ganze Übersicht im Bild)
     heimZoom: function () { return homeZoom(); },
     // für die Spiegelwand: alle Universen, die der Filter zeigt, mit ihrem Platz (frei oder Bezirke)
+    // und ihrer Gruppe (Bezirk) – „mitte“ (MUDE, Creator, Community) und „haupt“ liegen im Zentrum
     wandWelten: function () {
       var out = [];
       drawers.forEach(function (D, nr) {
         if (!passes(D.obj)) { return; }
-        var o = D.obj;
-        out.push({ nr: nr, x: D.tx, y: D.ty, G: D.G, hue: D.hue, name: D.line1, unter: D.line2, kind: D.kind,
-          bild: o.type === "schublade" && o.id ? o.id : (o.real ? o.real.id : o.id) });
+        var o = D.obj, bd = BEZIRK_DEF[D.district];
+        out.push({ nr: nr, x: D.tx, y: D.ty, fx: D.fx, fy: D.fy, G: D.G, hue: D.hue, name: D.line1, unter: D.line2, kind: D.kind,
+          bild: o.type === "schublade" && o.id ? o.id : (o.real ? o.real.id : o.id),
+          gruppe: D.district,
+          gruppeName: bd ? bd[1] : (D.district === "haupt" ? KAT.haupt.name : "MUDE"),
+          gruppeHue: bd ? bd[3] : (D.district === "haupt" ? KAT.haupt.hue : 2),
+          gruppeWinkel: bd ? bd[2] : null,
+          winkel: D.winkel !== undefined ? D.winkel : null });
       });
       return out;
     },
+    // Bezirke an oder aus (die Wand faltet ihre Splitter danach um)
+    wandAnsicht: function () { return ansicht; },
     // ändert sich das, baut die Wand ihr Mosaik neu
     wandStand: function () { return filterVersion + ":" + ansicht; },
     waehleNr: function (nr) { var D = drawers[nr]; if (D) { waehle(D); } return !!D; },
