@@ -1377,6 +1377,15 @@
     riss: function (x) { rissZiel = riss = clamp(+x || 0, 0, 1); el.classList.toggle("mvw--risse", riss > 0.03); schmutzig = true; return riss; },
     zoom: function (f) { zoomUm(W / 2, H / 2, f); return +(cam.s / sFit).toFixed(3); },
     hinein: function (nr) { hinein(byNr[nr]); return !!byNr[nr]; },
+    // zum Prüfen (und für Aufnahmen): wo liegt jeder Splitter gerade auf dem Bildschirm? Mitte, Rahmen, Name, Gruppe
+    orte: function () {
+      return zellen.filter(function (c) { return c.welt && c.poly && c.poly.length; }).map(function (c) {
+        var f = schwerpunkt(c.poly) || { x: c.sx, y: c.sy }, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        c.poly.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+        return { nr: c.welt.nr, name: c.welt.name, unter: c.welt.unter || "", gruppe: c.welt.gruppeName || "", bild: c.welt.bild || "",
+          x: Math.round(sx(f.x)), y: Math.round(sy(f.y)), l: Math.round(sx(x0)), t: Math.round(sy(y0)), r: Math.round(sx(x1)), b: Math.round(sy(y1)) };
+      });
+    },
     // misst, wie lange das Mosaik zum Neulegen braucht (ohne gemerkte Verteilung), in ms
     messen: function () { layoutCache = {}; cacheReihe = []; bauen(); var ohne = bauMs; bauen(); return { neu: ohne, gemerkt: bauMs }; },
     zustand: function () {
