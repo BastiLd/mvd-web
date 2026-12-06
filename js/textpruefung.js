@@ -65,7 +65,34 @@
   var SEITEN = [["index.html", "Die Idee"], ["creator-v3.html", "Für Creator"], ["info-v3.html", "Info"]];
   var NAMEN_SPEICHER = "mude-textpruefung-namen", PROZENT_SCHALTER = "mude-textpruefung-prozent";
   function lesen() { try { var v = JSON.parse(localStorage.getItem(SPEICHER)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  // Texte, die bewusst geändert wurden: Markierung und Anmerkung ziehen auf die neue Fassung um,
+  // statt verloren zu gehen (gilt auch beim Import und Vergleich alter Dateien). Alt → neu je Seite.
+  var UMZUG = {
+    "info-v3.html": {
+      "1bhcbr1-1065": "14vs2ph-1048"   // 06.12.2026: „Wofür sind die einzelnen Seiten da?“ (Idee-Seite statt Startseite, Multiversum neu)
+    }
+  };
+  function umziehen(m) {
+    var geaendert = false;
+    for (var runde = 0; runde < 5; runde++) {      // auch Ketten (alt → neu → neuer)
+      var etwas = false;
+      Object.keys(UMZUG).forEach(function (p) {
+        var karte = m && m[p];
+        if (!karte || typeof karte !== "object") { return; }
+        Object.keys(UMZUG[p]).forEach(function (alt) {
+          if (karte[alt] === undefined) { return; }
+          var neu = UMZUG[p][alt];
+          if (karte[neu] === undefined) { karte[neu] = karte[alt]; }
+          delete karte[alt];
+          etwas = geaendert = true;
+        });
+      });
+      if (!etwas) { break; }
+    }
+    return geaendert;
+  }
   var alle = lesen();
+  if (umziehen(alle)) { try { localStorage.setItem(SPEICHER, JSON.stringify(alle)); } catch (e) { /* egal */ } }
   var haken = alle[seite] = alle[seite] || {};
   function neuLesen() { alle = lesen(); haken = alle[seite] = alle[seite] || {}; }
   function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(alle)); } catch (e) { /* egal */ } }
@@ -971,6 +998,7 @@
       });
     });
     if (!ok) { return null; }
+    umziehen(sauber);                                 // alte Datei: geänderte Texte auf die neue Fassung
     var namen = {};
     if (d.namen && typeof d.namen === "object") {
       Object.keys(d.namen).forEach(function (p) {
