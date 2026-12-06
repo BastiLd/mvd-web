@@ -131,11 +131,14 @@ def fuss(page, cur, v1, v2, ind):
             icons.append(f'{ind}      <a class="social-icon" data-brand="{brand}" href="{url}" target="_blank" rel="noopener" title="{title}">{svg}</a>')
         else:
             icons.append(f'{ind}      <span class="social-icon social-icon--soon" data-brand="{brand}" title="{title}">{svg}</span>')
-    links = [("Startseite", "index.html"), ("Für Creator", "creator-v3.html"), ("Community", "community-v3.html"),
+    # Reihenfolge wie im Menü: Screensaver ganz oben, die Startseite heißt „Die Idee“.
+    # Im Footer stehen die Links in Spalten zu je vier nebeneinander (CSS: .v3 .footer__links),
+    # die erste Spalte endet also bei „Community“.
+    links = [("Screensaver", "screensaver.html"),
+             ("Die Idee", "index.html"), ("Für Creator", "creator-v3.html"), ("Community", "community-v3.html"),
              ("Geschichte", "geschichte-v3.html"), ("Geschichte 2", "geschichte2-v3.html"),
              ("Multiversum", "multiversum-spiegel.html"), ("Multiversum Karte", "multiversum.html"),
              ("Multiversum-Tabelle", "multiversum-tabelle.html"),
-             ("Screensaver", "screensaver.html"),
              ("MFU-App", "mfu-app.html"), ("Info", "info-v3.html"),
              ("Bildnachweise", "bildnachweise.html"),
              ("Kontakt", href("#kontakt", page)), ("Design V1", v1), ("Design V2", v2)]
@@ -163,7 +166,7 @@ def fuss(page, cur, v1, v2, ind):
         f'{ind}    </div>',
         f'{ind}  </div>',
         f'{ind}',
-        f'{ind}  <p class="footer__copyright">© 2026 MUDE – Bastian Klaus &amp; LightningDart. Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>',
+        f'{ind}  <p class="footer__copyright">© 2026 MUDE. Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>',
         f'{ind}</footer>',
     ])
 

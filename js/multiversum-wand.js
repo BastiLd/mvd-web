@@ -260,7 +260,12 @@
       s = { l: 0, t: oben, r: W, b: unten };
       if ((s.b - s.t) < H * 0.4) { s = { l: 0, t: 0, r: W, b: H }; }
     }
-    return { l: Math.round(s.l), t: Math.round(s.t), r: Math.round(W - s.r), b: Math.round(H - s.b) };
+    var erg = { l: Math.round(s.l), t: Math.round(s.t), r: Math.round(W - s.r), b: Math.round(H - s.b) };
+    // waagrecht mittig (06.12.2026): links und rechts gleich viel Abstand, sonst rutscht die ganze Wand
+    // (und die Schrift darauf) zur Seite, nur weil rechts die Zoom-Knöpfe stehen – außer es bliebe zu schmal
+    var seite = Math.max(erg.l, erg.r);
+    if (W - 2 * seite >= W * 0.6) { erg.l = erg.r = seite; }
+    return erg;
   }
   function freiPruefen() {
     var n = freiMessen();
@@ -786,6 +791,8 @@
     // Ein Splitter kommt zum Vorschein, sobald der Riss ihn erreicht – sein Universum gleich mit,
     // fertig ist er, wenn er rundum eingerahmt ist. (Ein Riss ohne Universum daneben gibt es nicht.)
     var vorlauf = typ * 0.9;
+    // Bezirke: wie stark die Gruppen zu sehen sind (Farbton, Rand, Namen) – erst, wenn die Splitter an ihrem Platz sind
+    var gA = bezirkeA * Math.pow(1 - falten, 2) * clamp(riss * 1.2, 0, 1);
     // die Splitter: das Universum statt des Spiegelbilds
     var umriss = [];
     zellen.forEach(function (c) {
@@ -819,6 +826,13 @@
       ctx.globalAlpha = a * (hover === c ? 0.2 : 0.08);
       ctx.fillStyle = "#9fb4ff";
       ctx.fillRect(x0, y0, w, h);
+      // Bezirke: jede Gruppe bekommt ihren eigenen Farbton – so sieht man auf einen Blick, was zusammengehört
+      if (gA > 0.01 && c.g) {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = a * gA * 0.22;
+        ctx.fillStyle = "hsl(" + (c.welt.gruppeHue || 0) + ",90%,52%)";
+        ctx.fillRect(x0, y0, w, h);
+      }
       ctx.restore();
       if (falten > 0.001) {
         // gefaltet: jeder Splitter hat seine eigene Glaskante
@@ -837,7 +851,8 @@
     if (R > 0 && falten < 0.98) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = 1 - falten;
+      // mit Bezirken treten die Risse innerhalb einer Gruppe zurück, damit die Grenzen der Gruppen auffallen
+      ctx.globalAlpha = (1 - falten) * (1 - 0.55 * gA);
       ctx.lineCap = "round";
       [[5, "rgba(130,150,255,0.16)"], [2.2, "rgba(190,205,255,0.5)"], [0.9, "rgba(255,255,255,0.95)"]].forEach(function (stil) {
         ctx.lineWidth = stil[0] * dick;
@@ -856,27 +871,49 @@
       });
       ctx.restore();
     }
-    // Bezirke: um jede Gruppe eine dickere Linie (sie bildet sich, wenn die Splitter an ihrem Platz sind)
-    var gA = bezirkeA * Math.pow(1 - falten, 2) * clamp(riss * 1.2, 0, 1);
+    // Bezirke (06.12.2026 deutlicher): Jede Gruppe hat innen einen breiten Rand in ihrer eigenen Farbe,
+    // auf der Grenze selbst liegt eine dunkle Linie mit einem feinen hellen Strich. So heben sich die
+    // Gruppen klar von den normalen Rissen ab (vorher nur eine etwas dickere weiße Linie).
     if (gA > 0.01 && kanten.length) {
+      var gd = clamp(Math.sqrt(cam.s / sFit), 1, 2.4);
+      var grenzen = kanten.filter(function (k) {
+        if (!k.grenz && !k.rand) { return false; }
+        var g1 = zellen[k.z1], g2 = k.z2 >= 0 ? zellen[k.z2] : null;     // nur, wo die Wand schon aufgerissen ist
+        return (g1.a || 0) > 0.5 || (g2 && (g2.a || 0) > 0.5);
+      });
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      var gd = clamp(Math.sqrt(cam.s / sFit), 1, 2.4);
-      [[7.5 * gd, "rgba(4,4,16,0.55)"], [3.4 * gd, "rgba(255,255,255,0.96)"]].forEach(function (stil, si) {
+      // 1. der farbige Innenrand: je Gruppe nur innerhalb ihrer eigenen Splitter zu sehen
+      gruppen.forEach(function (gr) {
+        var eigene = grenzen.filter(function (k) { return zellen[k.z1].g === gr.id || (k.z2 >= 0 && zellen[k.z2].g === gr.id); });
+        if (!eigene.length) { return; }
+        ctx.save();
+        ctx.beginPath();
+        gr.zellen.forEach(function (c) {
+          var p = c.poly;
+          ctx.moveTo(sx(p[0][0]), sy(p[0][1]));
+          for (var i = 1; i < p.length; i++) { ctx.lineTo(sx(p[i][0]), sy(p[i][1])); }
+          ctx.closePath();
+        });
+        ctx.clip();
+        ctx.globalAlpha = gA;
+        ctx.lineWidth = 11 * gd;
+        ctx.strokeStyle = "hsla(" + gr.hue + ",92%,60%,0.95)";
+        ctx.shadowColor = "hsla(" + gr.hue + ",95%,60%,0.9)";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        eigene.forEach(function (k) { ctx.moveTo(sx(k.a[0]), sy(k.a[1])); ctx.lineTo(sx(k.b[0]), sy(k.b[1])); });
+        ctx.stroke();
+        ctx.restore();
+      });
+      // 2. die Grenze selbst: dunkel, darauf ein feiner heller Strich
+      [[4.2 * gd, "rgba(4,4,16,0.92)"], [1.2 * gd, "rgba(255,255,255,0.85)"]].forEach(function (stil) {
         ctx.globalAlpha = gA;
         ctx.lineWidth = stil[0];
         ctx.strokeStyle = stil[1];
-        if (si === 1) { ctx.shadowColor = "rgba(170,190,255,0.9)"; ctx.shadowBlur = 10; }
         ctx.beginPath();
-        for (var i = 0; i < kanten.length; i++) {
-          var k = kanten[i];
-          if (!k.grenz && !k.rand) { continue; }
-          var g1 = zellen[k.z1], g2 = k.z2 >= 0 ? zellen[k.z2] : null;     // nur, wo die Wand schon aufgerissen ist
-          if ((g1.a || 0) <= 0.5 && (!g2 || (g2.a || 0) <= 0.5)) { continue; }
-          ctx.moveTo(sx(k.a[0]), sy(k.a[1]));
-          ctx.lineTo(sx(k.b[0]), sy(k.b[1]));
-        }
+        grenzen.forEach(function (k) { ctx.moveTo(sx(k.a[0]), sy(k.a[1])); ctx.lineTo(sx(k.b[0]), sy(k.b[1])); });
         ctx.stroke();
       });
       ctx.restore();
@@ -974,7 +1011,10 @@
   function schriftZeichnen() {
     var a = 1 - sstep(0.5, 0.92, riss);
     if (a <= 0.01) { return; }
-    var cx = sx(mitte[0]), cy = sy(mitte[1]), z = cam.s / sFit;
+    // Die Schrift sitzt in der Mitte des Bildschirms (bei voller Übersicht) – nicht in der Mitte des
+    // freien Platzes, der oben durch Suche und Schalter kleiner ist als unten. Beim Zoomen wandert sie
+    // mit der Wand mit.
+    var cx = sx(heimX(sFit)), cy = sy(heimY(sFit)), z = cam.s / sFit;
     var gr = clamp(W * 0.12, 46, 150) * z;
     ctx.save();
     ctx.globalAlpha = a;

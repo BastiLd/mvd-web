@@ -134,4 +134,52 @@
 
   var items = document.querySelectorAll("details.qa, details.qa2");
   Array.prototype.forEach.call(items, setup);
+
+  /* Einzeilige Antworten stehen mittig (V3: Creator- und Info-Seite).
+     Passt die ganze Antwort in eine Zeile – ein einziger Absatz oder eine
+     einzige Reihe Stichwörter –, bekommt sie die Klasse qa2__inner--einzeilig.
+     Wie viele Zeilen es sind, hängt von der Breite ab: gemessen wird beim
+     Aufklappen (zu ist nichts gesetzt) und nach jeder Größenänderung neu. */
+  var body = document.body;
+  if (!body || !body.classList.contains("v3") ||
+      !(body.classList.contains("page-creator") || body.classList.contains("page-info"))) { return; }
+
+  function zeilen(el) {
+    var r = document.createRange();
+    r.selectNodeContents(el);
+    var oben = [];
+    Array.prototype.forEach.call(r.getClientRects(), function (rc) {
+      if (rc.width < 1) { return; }
+      if (!oben.some(function (o) { return Math.abs(o - rc.top) < 6; })) { oben.push(rc.top); }
+    });
+    return oben.length;
+  }
+  function istEinzeilig(inner) {
+    var kinder = Array.prototype.filter.call(inner.children, function (k) { return k.getClientRects().length > 0; });
+    if (kinder.length !== 1) { return false; }
+    var k = kinder[0];
+    if (k.tagName === "P") { return zeilen(k) === 1; }
+    if (k.classList.contains("tag-list") && k.children.length) {
+      var oben = k.children[0].offsetTop;
+      return Array.prototype.every.call(k.children, function (li) { return Math.abs(li.offsetTop - oben) < 4; });
+    }
+    return false;
+  }
+  function pruefen(details) {
+    if (!details.open) { return; }
+    var inner = details.querySelector(".qa2__inner");
+    if (!inner) { return; }
+    inner.classList.remove("qa2__inner--einzeilig");   // erst ohne Mitte messen
+    if (istEinzeilig(inner)) { inner.classList.add("qa2__inner--einzeilig"); }
+  }
+  var qa2 = document.querySelectorAll("details.qa2");
+  Array.prototype.forEach.call(qa2, function (d) {
+    d.addEventListener("toggle", function () { pruefen(d); });
+    pruefen(d);
+  });
+  var uhr = 0;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(uhr);
+    uhr = window.setTimeout(function () { Array.prototype.forEach.call(qa2, pruefen); }, 150);
+  });
 })();

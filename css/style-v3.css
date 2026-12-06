@@ -732,6 +732,11 @@ html:has(body.v3) { background: #04050c; }
 .v3.page-info .band--qa .qa-list { width: 100%; }
 .v3.page-info .qa-list > .qa2 > .qa2__answer > .qa2__inner { padding: 2px clamp(18px, 3vw, 34px) 24px; }
 
+/* Einzeilige Antworten mittig (06.12.2026) – die Klasse setzt js/qa.js, wenn die ganze
+   Antwort (ein Absatz oder eine Reihe Stichwörter) in eine Zeile passt */
+.v3 .qa2__inner--einzeilig { text-align: center; }
+.v3 .qa2__inner--einzeilig .tag-list { justify-content: center; }
+
 /* Basti oben, die Übersicht in voller Breite darunter */
 .basti-grid--stack { grid-template-columns: minmax(0, 1fr); }
 
@@ -959,3 +964,29 @@ html:has(body.v3) { background: #04050c; }
 .team-klapp__kopf .team-card__name { margin: 0; }
 .team-klapp + .team-klapp { margin-top: 12px; }
 .team-klapp .team-card__body { padding-top: 4px; }
+
+/* Namen, die nie am Zeilenende zerrissen werden (06.12.2026): passt
+   „Marvel Universe DE“ oder „Marvel-Creatorn“ nicht mehr in die Zeile,
+   rutscht der ganze Name in die nächste. */
+.kein-umbruch { white-space: nowrap; }
+
+/* Footer-Links nebeneinander statt einer langen Liste (06.12.2026): Spalten zu je
+   vier Links (Screensaver, Die Idee, Für Creator, Community | Geschichte …), also
+   immer gleich lang. Auf schmalen Handys zwei Spalten. */
+.v3 .footer__inner { grid-template-columns: minmax(170px, 1fr) minmax(272px, 1fr) minmax(0, 2.4fr); }
+.v3 .footer__links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  justify-content: start;
+  column-gap: clamp(20px, 3vw, 44px);
+}
+.v3 .footer__links li { white-space: nowrap; }
+@media (max-width: 1000px) {
+  .v3 .footer__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v3 .footer__inner > .footer__col:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .v3 .footer__inner { grid-template-columns: minmax(0, 1fr); }
+  .v3 .footer__links { grid-template-rows: repeat(8, auto); }
+}
