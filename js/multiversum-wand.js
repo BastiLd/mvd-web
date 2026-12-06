@@ -1153,13 +1153,14 @@
     }
   }
 
-  function hinein(c, weiter) {
+  // anteil (nur für Aufnahmen): wie groß der Splitter beim Zersplittern ist – sonst immer 1,7
+  function hinein(c, weiter, anteil) {
     if (!c || !c.welt || fahrt || splitter) { return; }
     rissZiel = 1;
     if (riss < 1) { riss = Math.max(riss, 0.999); }
     el.classList.add("mvw--risse");
     var nr = c.welt.nr, nah = cam.s > sFuer(c, 0.5);
-    fahreZu(c.sx, c.sy, sFuer(c, 1.7), nah ? 0.6 : 1.8, function () {
+    fahreZu(c.sx, c.sy, sFuer(c, anteil > 0 ? anteil : 1.7), nah ? 0.6 : 1.8, function () {
       zeichne();                                       // so sieht die Wand gerade aus – das zersplittert
       var kopie = bildKopie();
       if (weiter) { weiter(); } else { mv.oeffneNr(nr); }
@@ -1376,14 +1377,26 @@
   window.MUDE_WAND = {
     riss: function (x) { rissZiel = riss = clamp(+x || 0, 0, 1); el.classList.toggle("mvw--risse", riss > 0.03); schmutzig = true; return riss; },
     zoom: function (f) { zoomUm(W / 2, H / 2, f); return +(cam.s / sFit).toFixed(3); },
-    hinein: function (nr) { hinein(byNr[nr]); return !!byNr[nr]; },
-    // zum Prüfen (und für Aufnahmen): wo liegt jeder Splitter gerade auf dem Bildschirm? Mitte, Rahmen, Name, Gruppe
+    hinein: function (nr, anteil) { hinein(byNr[nr], null, anteil); return !!byNr[nr]; },
+    // nur für Aufnahmen: die Kamera ohne Fahrt auf einen Splitter setzen (er füllt den Bildschirm zu „anteil“);
+    // ohne Nummer: nur ablesen, wo die Kamera steht
+    kamera: function (nr, anteil) {
+      var c = byNr[nr];
+      if (c && !fahrt && !splitter) { cam.x = c.sx; cam.y = c.sy; cam.s = sFuer(c, anteil > 0 ? anteil : 1.7); schmutzig = true; }
+      return { x: cam.x, y: cam.y, s: cam.s, fit: sFit, breit: W, hoch: H };
+    },
+    // zum Prüfen (und für Aufnahmen): wo liegt jeder Splitter gerade auf dem Bildschirm? Mitte, Rahmen, Name, Gruppe,
+    // dazu seine Form (form), der Punkt, auf den die Kamera beim Hineinfliegen zielt (mx, my), und der Kasten des Bilds (kasten)
     orte: function () {
+      var r1 = function (v) { return Math.round(v * 10) / 10; };
       return zellen.filter(function (c) { return c.welt && c.poly && c.poly.length; }).map(function (c) {
         var f = schwerpunkt(c.poly) || { x: c.sx, y: c.sy }, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         c.poly.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
         return { nr: c.welt.nr, name: c.welt.name, unter: c.welt.unter || "", gruppe: c.welt.gruppeName || "", bild: c.welt.bild || "",
-          x: Math.round(sx(f.x)), y: Math.round(sy(f.y)), l: Math.round(sx(x0)), t: Math.round(sy(y0)), r: Math.round(sx(x1)), b: Math.round(sy(y1)) };
+          x: Math.round(sx(f.x)), y: Math.round(sy(f.y)), l: Math.round(sx(x0)), t: Math.round(sy(y0)), r: Math.round(sx(x1)), b: Math.round(sy(y1)),
+          mx: r1(sx(c.sx)), my: r1(sy(c.sy)), farbton: c.welt.gruppeHue || 0,
+          kasten: [r1(sx(c.box[0])), r1(sy(c.box[1])), r1(sx(c.box[2])), r1(sy(c.box[3]))],
+          form: c.poly.map(function (p) { return [r1(sx(p[0])), r1(sy(p[1]))]; }) };
       });
     },
     // misst, wie lange das Mosaik zum Neulegen braucht (ohne gemerkte Verteilung), in ms
