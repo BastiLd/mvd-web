@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vorschau: Vorschlag A – Für Creator – MUDE</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04050c">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/icon-180-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MUDE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/schriften.css">
+<link rel="stylesheet" href="css/style-v2.css">
+<link rel="stylesheet" href="css/style-creator-v2.css">
+<link rel="stylesheet" href="css/style-v3.css">
+<link rel="stylesheet" href="css/app.css">
+<script>
+  document.documentElement.classList.add("js");
+</script>
+  <style>
+    /* ---- Vorschlag: Liste der Plattform-Unterschiede in einer Antwort */
+    .allg-pf { list-style: none; margin: 0.6em 0 0.4em; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); text-align: left; }
+    .allg-pf li { display: grid; grid-template-columns: 28px 96px minmax(0, 1fr); gap: 10px; align-items: start;
+      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    .allg-pf li b { font-family: var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.78rem; padding-top: 4px; color: var(--v3-gold); }
+    .allg-pf .pf-ico { width: 26px; height: 26px; margin: 0; }
+    @media (max-width: 560px) { .allg-pf li { grid-template-columns: 26px minmax(0, 1fr); } .allg-pf li span:last-child { grid-column: 1 / -1; } }
+    /* ---- Vorschlag: Hinweis nach oben in jedem Plattform-Bereich */
+    .allg-hinweis { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 13px 18px; border-radius: 14px;
+      background: rgba(250, 204, 21, 0.08); box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.4); color: #fff; font-size: 0.95rem; line-height: 1.45; }
+    .allg-hinweis__stern { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--v3-gold); color: #111; font-weight: 800; }
+    .allg-hinweis a { color: var(--v3-gold); font-weight: 700; }
+    /* ---- Vorschlag B: Plattform-Knöpfe in der Antwort */
+    .allg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.9em 0; }
+    .allg-tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 14px 6px 8px; border-radius: 999px; border: 0;
+      background: rgba(10, 16, 40, 0.85); box-shadow: inset 0 0 0 1px var(--v3-glass); color: #fff; font-family: var(--font-display);
+      letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.76rem; cursor: pointer; }
+    .allg-tabs button .pf-ico { margin: 0; }
+    .allg-tabs button.an { background: var(--v3-gold); color: #111; box-shadow: none; }
+    .allg-tabtext { padding: 13px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); margin: 0 0 0.6em; }
+    /* ---- Vorschlag C: Tabs oben */
+    .chero__jump a.ist-an { background: var(--v3-gold) !important; color: #111 !important; box-shadow: none !important; }
+    .tab-bereich[hidden] { display: none !important; }
+    /* ---- nur in dieser Vorschau: Markierungen auf „So ist es jetzt“ und die Leiste oben */
+    .vs-doppelt { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: #e2231a; color: #fff;
+      font-style: normal; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: middle; white-space: nowrap; }
+    .vs-doppelt--blau { background: #2563eb; }
+    .vs-vorschau-leiste { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; gap: 10px; align-items: center;
+      padding: 7px 14px; border-radius: 999px; background: var(--v3-gold); color: #111; font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); white-space: nowrap; }
+    .vs-vorschau-leiste a { color: #111; font-weight: 800; }
+    .vs-vorschau-leiste[hidden] { display: none; }
+  </style>
+</head>
+<body class="v3 page-creator">
+
+  <!-- Plattform-Logos einmal als Sprite (Pfade wie im Footer), benutzt in der
+       Sprung-Leiste, den Kanal-Abschnitten und der Abkürzungen-Übersicht. -->
+  <svg class="sr-only" aria-hidden="true" focusable="false">
+    <symbol id="pf-discord" viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a13.5 13.5 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-5 1.4C.5 9 0 13.3.3 17.6a19.9 19.9 0 0 0 6 3l1.2-1.7c-.7-.3-1.3-.6-1.9-1l.5-.3a14.2 14.2 0 0 0 12 0l.5.3c-.6.4-1.2.7-1.9 1l1.2 1.7a19.9 19.9 0 0 0 6-3c.4-5-.5-9.2-3.6-13.2zM8.1 15c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4S9.3 15 8.1 15zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></symbol>
+    <symbol id="pf-youtube" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.6V8.4l6.3 3.6z"/></symbol>
+    <symbol id="pf-twitch" viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></symbol>
+    <symbol id="pf-instagram" viewBox="0 0 24 24"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></symbol>
+    <symbol id="pf-tiktok" viewBox="0 0 24 24"><path fill="#25f4ee" transform="translate(-1.1 -1.1)" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path fill="#fe2c55" transform="translate(1.1 1.1)" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path fill="#fff" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/></symbol>
+    <symbol id="pf-x" viewBox="0 0 24 24"><path d="M18.2 2.3h3.4l-7.4 8.5L23 21.7h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2.3h7l4.8 6.4zm-1.2 17.4h1.9L7.1 4.2H5z"/></symbol>
+    <!-- Schlüssel für die Zugriff-Knöpfe -->
+    <symbol id="ico-key" viewBox="0 0 24 24"><path fill="currentColor" d="M12.65 10A6 6 0 0 0 7 6a6 6 0 1 0 5.65 8H17v4h4v-4h2v-4H12.65zM7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></symbol>
+  </svg>
+
+  <!-- V3:KOPF:START -->
+  <header class="topbar" id="topbar">
+    <a class="topbar__brand" href="index.html" aria-label="MUDE – zur Startseite">
+      <span class="hl">MUDE</span>
+    </a>
+  
+    <nav class="topbar__nav" aria-label="Hauptmenü">
+      <a href="screensaver.html">Screensaver</a>
+      <a href="index.html#top">Die Idee</a>
+      <a href="creator-v3.html" aria-current="page">Für Creator</a>
+      <a href="community-v3.html">Community</a>
+      <a href="geschichte-v3.html">Geschichte</a>
+      <a href="geschichte2-v3.html">Geschichte 2</a>
+      <a href="multiversum-spiegel.html">Multiversum</a>
+      <a href="multiversum.html">Multiversum Karte</a>
+      <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
+      <a href="mfu-app.html">MFU-App</a>
+      <a href="info-v3.html">Info</a>
+      <span class="vswitch" role="group" aria-label="Andere Designs"><a href="creator.html" title="Diese Seite im Design V1">V1</a><a href="creator-v2.html" title="Diese Seite im Design V2">V2</a></span>
+    </nav>
+  
+    <button id="menu-toggle" class="hamburger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+  
+  <nav id="menu" class="menu" hidden>
+    <ul>
+      <li><a href="index.html">Startseite</a></li>
+      <li><a href="screensaver.html">Screensaver</a></li>
+      <li><a href="index.html#top">Die Idee</a></li>
+      <li><a href="creator-v3.html" aria-current="page">Für Creator</a></li>
+      <li><a href="community-v3.html">Community</a></li>
+      <li><a href="geschichte-v3.html">Geschichte</a></li>
+      <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
+      <li><a href="multiversum-spiegel.html">Multiversum</a></li>
+      <li><a href="multiversum.html">Multiversum Karte</a></li>
+      <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
+      <li><a href="mfu-app.html">MFU-App</a></li>
+      <li><a href="info-v3.html">Info</a></li>
+      <li><a href="index.html#kontakt">Kontakt</a></li>
+      <li><a class="menu__version" href="creator.html">Design V1 ansehen</a></li>
+      <li><a class="menu__version" href="creator-v2.html">Design V2 ansehen</a></li>
+    </ul>
+  </nav>
+  <!-- V3:KOPF:END -->
+
+  <section class="chero">
+    <div class="chero__sky" aria-hidden="true">
+      <span class="cloud cloud--1"></span>
+      <span class="cloud cloud--2"></span>
+      <span class="cloud cloud--3"></span>
+      <span class="cloud cloud--4"></span>
+      <span class="cloud cloud--5"></span>
+    </div>
+    <div class="chero__rays" aria-hidden="true"></div>
+    <div class="chero__dots" aria-hidden="true"></div>
+
+    <div class="chero__inner">
+      <p class="chero__kicker">Creator-Seite, Hauptpunkte:</p>
+      <h1 class="chero__title">Für <span class="hl">Creator</span></h1>
+      <p class="chero__claim">Alles zu Social Media, Discord und Zugriff – auf einen Blick.</p>
+
+      <nav class="chero__jump" aria-label="Hauptpunkte">
+        <a href="#allgemein">Allgemein</a>
+        <a href="#discord"><span class="pf-ico" data-brand="discord" aria-hidden="true"><svg><use href="#pf-discord"/></svg></span>Discord</a>
+        <a href="#youtube"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>YouTube</a>
+        <a href="#twitch"><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span>Twitch</a>
+        <a href="#instagram"><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span>Instagram</a>
+        <a href="#tiktok"><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span>TikTok</a>
+        <a href="#twitter"><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span>Twitter</a>
+        <a href="#zugriff">Zugriff</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 1. ALLGEMEIN – alles, was für jede Plattform gilt, steht hier genau einmal -->
+  <section class="band band--ink band--qa" id="allgemein" data-nav="Allgemein" data-deco="bubble,spark">
+    <span class="band__mark" aria-hidden="true">Allgemein</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">01</span>
+        <h2 class="band__title"><span class="hl">Allgemein</span></h2>
+        <p class="band__lead">Gilt für alle Plattformen – egal ob Discord, YouTube, Twitch, Instagram, TikTok oder X.</p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Soll ich auf meinen eigenen Kanälen auf MUDE hinweisen?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Kein Muss, aber schön – dein eigener Kanal oder Account bleibt dabei ganz deiner. So geht es je Plattform:</p>
+              <ul class="allg-pf">
+                <li><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span><b>YouTube</b><span>Erwähne ab und zu in deinen eigenen Videos, dass es MUDE gibt – zum Beispiel „Schaut auch auf dem deutschen Marvel-Universe-Kanal vorbei, da sind mehrere Creator dabei“ – und verlinke den Discord in der Beschreibung. Auch Trailer oder Neuigkeiten von MUDE dürfen gern auf deinem eigenen Kanal landen. Nur bei Videos für den MUDE-Kanal lieber nicht „Abonniert meinen Kanal“ sagen oder ein eigenes Abo-Banner einblenden, damit es nicht so klingt, als wäre das Video nur für einen selbst.</span></li>
+                <li><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span><b>Twitch</b><span>Erwähne in deinen eigenen Streams ab und zu, dass es MUDE gibt, und verlinke den Discord in deinen Kanal-Infos oder per Chat-Befehl.</span></li>
+                <li><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span><b>Instagram</b><span>Markiere ab und zu @marvel.universede in deinen Beiträgen oder Storys und verlinke den Discord in deiner Bio.</span></li>
+                <li><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span><b>TikTok</b><span>Markiere ab und zu @marveluniversede in deinen Videos und erwähne, dass es MUDE gibt.</span></li>
+                <li><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span><b>X</b><span>Markiere ab und zu @MarvelUniversDE oder teile Posts von MUDE.</span></li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Werden Creator markiert oder verlinkt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Ja – auf jeder Plattform so, wie es dort geht:</p>
+              <ul class="allg-pf">
+                <li><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span><b>YouTube</b><span>In der Videobeschreibung wird jeder beteiligte Creator mit seinem Kanal verlinkt.</span></li>
+                <li><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span><b>Twitch</b><span>Im Stream-Titel, im Chat und unter dem Stream: Unter der Beschreibung gibt es den Bereich mit den Infofeldern und Knöpfen (zum Beispiel zum Spenden) – dort werden sie markiert und verlinkt.</span></li>
+                <li><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span><b>Instagram</b><span>Mit @ im Beitrag.</span></li>
+                <li><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span><b>TikTok</b><span>Mit @ im Beitrag.</span></li>
+                <li><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span><b>X</b><span>Mit @ im Post.</span></li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Was ist meine Aufgabe als Teammitglied?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+<p>Eigentlich kann man sich das fast selbst beantworten: Als Teammitglied bist du ein Vorbild für die Community. Ein paar Grundregeln:</p>
+              <ul class="rule-list">
+                <li><strong>Vorbild sein:</strong> Du darfst ganz normal schreiben, auch umgangssprachlich – aber höflich und respektvoll muss es immer sein. Du musst nicht der Allerschlauste sein.</li>
+                <li><strong>Geheimes bleibt geheim:</strong> Was intern besprochen wird, was für die Zukunft geplant ist oder noch ein Geheimnis ist, wird nicht verraten. Darüber spricht man nur in den Kanälen, in denen es erlaubt ist – zum Beispiel im Team-, Mod- oder Admin-Chat.</li>
+                <li><strong>Regeln gelten auch für dich:</strong> Die Server-Regeln gelten für das Team genauso.</li>
+                <li><strong>Ab und zu aktiv sein:</strong> Du musst nicht jeden Tag etwas schreiben oder hochladen. Aber ab und zu eine Nachricht – und sei es nur im Team-Chat – sollte drin sein. Man hat nicht immer Zeit, aber man sollte es im Blick haben.</li>
+                <li><strong>Keine Zeit für Videos?</strong> Das kann passieren – auch mal zwei oder drei Monate ohne ein einziges Video. Dann gilt: Wenigstens auf dem Discord sollte man in dieser Zeit ein bisschen aktiv sein.</li>
+                <li><strong>Wertschätzen:</strong> Wer ins Team aufgenommen wird, sollte das auch wertschätzen.</li>
+              </ul>
+              <p><strong>Bei YouTube:</strong> Du musst nicht in jedem Video dabei sein – aber ab und zu solltest du auf dem Kanal präsent sein. Wie oft „ab und zu“ genau ist, ist noch offen.</p>
+              <p>Wichtig ist auch der Discord: Am besten hast du einen Discord-Account und bist auf dem MUDE-Server, denn der ist das Hauptzentrum. Wenn du in Videos dabei bist, solltest du dort auch ab und zu aktiv sein.</p>
+              <p>Hochgeladen wird auf dem gemeinsamen Kanal immer in Absprache mit dem Team.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Was passiert, wenn ein Teammitglied aussteigt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Er bekommt keine Einnahmen mehr, und die Videos bleiben.</p>
+              <p>Was sonst passiert, hängt immer von der Bindung zum Mitglied ab – und davon, warum man nicht mehr Teil des Teams ist. Auf jeden Fall wird die Rolle „MUDE-Creator“ auf dem Discord entfernt, und wer Zugriff auf einen Account hatte, verliert ihn.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wie komme ich ins Team – gibt es ein Bewerbungsverfahren?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Ja – über ein Ticket auf dem Discord. Dafür gibt es einen eigenen Kanal „Teammitglied werden“, den jeder mit der Creator-Rolle sieht. Dort erstellst du ein Ticket, beantwortest ein paar Fragen und kannst selbst noch etwas über dich schreiben. Wir schauen uns das an, reden vielleicht noch in einem Call mit dir und sagen dir dann Ja oder Nein. Wenn es passt, kommst du ins Team und bekommst die Rolle „MUDE-Creator“.</p>
+              <p>Feste Voraussetzungen gibt es keine. Wie das Ticketsystem genau funktioniert, steht auf der <a href="info-v3.html#weiteres">Info-Seite unter „Weiteres“</a>.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Darf ich weiterhin eigene Projekte machen?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Eigene Projekte bleiben eigene Projekte: Jeder Creator kann weiterhin privat hochladen, eigene Projekte machen, andere Partnerschaften haben und auf seinem eigenen Server alles machen, was er will. Niemand ist dafür an MUDE gebunden.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wie werden Einnahmen aufgeteilt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Wie die Einnahmen aufgeteilt werden, ist noch nicht festgelegt. Aktuell ist das alles nur als Community-Projekt geplant – um so etwas wird sich erst gekümmert, wenn es Einnahmen gibt.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wie kann ich etwas auf der Website ändern lassen?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Sag MittelKap7 und Basti Bescheid – und zwar genau, was du wozu ändern möchtest und warum.</p>
+              <p>Dafür kommt auf dem Discord auch ein eigener Kanal, in dem es nur um die Website geht: Dort schreibst du rein, was du dir auf der Website wünschst oder geändert haben möchtest. Am Anfang ist das ein normaler Chat. Damit er nicht irgendwann überfüllt ist, kann daraus später ein Formular werden, in dem jede Änderung einzeln aufgelistet ist. MittelKap7 und Basti schauen sich jeden Wunsch an und entscheiden gemeinsam, ob er umgesetzt wird.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper band--qa" id="discord" data-nav="Discord" data-deco="bubble,spark">
+    <span class="band__mark" aria-hidden="true">Discord</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">02</span>
+        <h2 class="band__title"><span class="hl">Discord</span></h2>
+        <p class="channel-link"><a class="btn btn--dark" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener"><span class="pf-ico" data-brand="discord" aria-hidden="true"><svg><use href="#pf-discord"/></svg></span>discord.gg/M64PfNtug2</a></p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Wofür wird er genutzt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Der Discord-Server ist das Hauptzentrum von MUDE: Hier kommen alle Creator und die ganze Community an einem Ort zusammen. Er soll keinen bestehenden Server ersetzen, sondern erweitern.</p>
+              <p>Für Creator ist er auch ein Rückzugsort: Selbst wenn gerade keine Zeit für Videos ist, kann man hier mit anderen Creatorn und mit der Community reden, und es gibt eigene Chats, in die nur das Team schreibt. Creator können über ein eigenes Ticket sagen, dass sie Creator sind – einer von uns prüft das, und dann bekommen sie die Rolle „Creator“. Wer ins Team kommt, bekommt die Rolle „MUDE-Creator“, die über der Creator-Rolle steht – so sieht jeder auf einen Blick, wer Creator ist und wer zum Team gehört.</p>
+              <p>Die Community tauscht sich hier aus, teilt eigene Kreationen und informiert sich über aktuelle Themen. Man kann Fragen zu Games stellen, Erfolge teilen, Mitspieler suchen und sich untereinander austauschen – eben alles, was man sich unter einem Server vorstellt. Im News-Chat kommt zum Beispiel zu jedem News-Video jedes Creators eine Benachrichtigung, und über Benachrichtigungsrollen wählt jede Person selbst, von welchen Creatorn oder zu welchen Themen sie Neuigkeiten bekommen möchte.</p>
+              <p>Kurz gesagt: Auf dem Server gibt es alles, was man sich unter einem Universum vorstellen kann – und in Zukunft kommt noch mehr dazu.</p>
+            </div>
+          </div>
+        </details>
+
+        <div class="zg-slot" data-zugriff="discord"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--ink band--qa" id="youtube" data-nav="YouTube" data-deco="play">
+    <span class="band__mark" aria-hidden="true">YouTube</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">03</span>
+        <h2 class="band__title"><span class="hl">YouTube</span></h2>
+        <p class="channel-link"><a class="btn btn--dark" href="https://www.youtube.com/@MarvelUniverseDE" target="_blank" rel="noopener"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>@MarvelUniverseDE</a></p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Was soll auf dem gemeinsamen Kanal hochgeladen werden?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Geplant sind Inhalte wie:</p>
+              <ul class="tag-list">
+                <li>News</li>
+                <li>Livestreams</li>
+                <li>Trailer-Analysen</li>
+                <li>Reactions</li>
+                <li>Gaming</li>
+                <li>Filme &amp; Serien</li>
+                <li>Comics</li>
+                <li>Theorien</li>
+                <li>Rankings</li>
+                <li>Podcasts</li>
+                <li>Community-Projekte</li>
+                <li>Diskussionen</li>
+                <li>Events rund um das Marvel-Universum</li>
+              </ul>
+              <p>Kurz gesagt: alles, was gewünscht ist – alles, worauf die Leute Bock haben.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wie entsteht ein Video auf dem Marvel Universe DE Kanal?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Wer Zugriff auf den Kanal hat, kann dort Videos hochladen – aber immer in Absprache mit dem Creator, dessen Video es ist. Das Ziel: Auf dem Kanal soll alles vertreten sein, also News, Trailer-Analysen, Reactions, Gaming, Filme &amp; Serien und alles andere aus der Liste oben. Ein News-Video ist dabei nur ein Beispiel.</p>
+              <p><strong>Weg 1 – ein Video vom eigenen Kanal:</strong> Ein Creator macht ein Video für seinen eigenen Kanal und kann es dem CEO und COO zeigen. Die schauen unter anderem, welches Video am meisten Infos hat. Ist alles Wichtige drin, wird es als Kollaboration hochgeladen – es erscheint also auf dem Kanal des Creators und auf dem MUDE-Kanal. Fehlt etwas Wichtiges, zum Beispiel Neuigkeiten, wird für den MUDE-Kanal eine neue, vollständige Fassung gemacht. Seine eigene Version kann der Creator natürlich trotzdem auf seinem Kanal hochladen.</p>
+              <p>Auf dem MUDE-Kanal sollen nicht zwei Videos landen, in denen fast dasselbe vorkommt – es kommt immer das beste Video drauf. Am besten ist es, ein Video gleich für den MUDE-Kanal aufzunehmen, mit allen Infos aus dem Discord, damit jede Neuigkeit drin ist. Wenn das mal nicht geht, weil keine Zeit ist oder etwas dazwischenkommt, sucht man gemeinsam einen anderen Weg.</p>
+              <p><strong>So kommt das Video auf den Kanal:</strong> Man nimmt das Video auf und fragt nach, ob es für den MUDE-Kanal passt. Passt es, schickt man die Videodatei an jemanden, der Zugriff auf den Kanal hat – der lädt es dann hoch.</p>
+              <p><strong>Weg 2 – ein Video direkt für den MUDE-Kanal:</strong> Das wird vorher abgesprochen, zum Beispiel eine Woche im Voraus. Auf dem Discord gibt es einen Kanal, in dem neue Themen gesammelt werden, sobald sie kommen – etwa jede neue Neuigkeit. Daraus entsteht eine Liste, was im Video gesagt wird. Im Video kann ein Creator allein sein, oder mehrere teilen es sich auf: Einer sagt das eine, der andere das andere.</p>
+              <p>Klar: Nicht jeder Krümel muss ins Video – es ist sehr schwer, wirklich jede Marvel-Neuigkeit unterzubringen. Aber man sollte darauf achten, dass alles Wichtige drin ist.</p>
+            </div>
+          </div>
+        </details>
+
+        <div class="zg-slot" data-zugriff="youtube"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper band--qa band--channel" id="twitch" data-nav="Twitch" data-deco="play,spark">
+    <span class="band__mark" aria-hidden="true">Twitch</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">04</span>
+        <h2 class="band__title"><span class="hl">Twitch</span></h2>
+        <p class="channel-link"><a class="btn btn--dark" href="https://www.twitch.tv/marveluniversede" target="_blank" rel="noopener"><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span>twitch.tv/marveluniversede</a></p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Was wird auf dem Twitch-Kanal gestreamt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Alles Mögliche zu Marvel!</p>
+              <ul class="tag-list">
+                <li>Gaming</li>
+                <li>Community</li>
+                <li>Live-Reactions (z. B. auf Trailer)</li>
+                <li>Rankings</li>
+                <li>Gemeinsame Streams mit Creatorn</li>
+                <li>Zusammen etwas anschauen</li>
+                <li>Livestreams von Events</li>
+                <li>Fragen &amp; Antworten</li>
+              </ul>
+              <p>YouTube ist eher für fertige Videos da – Twitch für alles, was live passiert.</p>
+            </div>
+          </div>
+        </details>
+
+        <div class="zg-slot" data-zugriff="twitch"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--ink band--qa band--channel" id="instagram" data-nav="Instagram" data-deco="spark">
+    <span class="band__mark" aria-hidden="true">Instagram</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">05</span>
+        <h2 class="band__title"><span class="hl">Instagram</span></h2>
+        <p class="channel-link"><a class="btn btn--dark" href="https://www.instagram.com/marvel.universede/" target="_blank" rel="noopener"><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span>@marvel.universede</a></p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Was wird auf Instagram gepostet?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Alles zu Marvel, was zu Instagram passt – kleine Shorts oder Reels.</p>
+              <ul class="tag-list">
+                <li>Reels</li>
+                <li>Fotos (z. B. von Events oder Sammlungen)</li>
+                <li>Memes</li>
+                <li>Umfragen in der Story</li>
+                <li>Ankündigungen</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <div class="zg-slot" data-zugriff="instagram"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper band--qa band--channel" id="tiktok" data-nav="TikTok" data-deco="play">
+    <span class="band__mark" aria-hidden="true">TikTok</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">06</span>
+        <h2 class="band__title"><span class="hl">TikTok</span></h2>
+        <p class="channel-link"><a class="btn btn--dark" href="https://www.tiktok.com/@marveluniversede" target="_blank" rel="noopener"><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span>@marveluniversede</a></p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Welche Inhalte kommen auf TikTok?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Alles rund um Marvel:</p>
+              <ul class="tag-list">
+                <li>Clips</li>
+                <li>Eigene Videos</li>
+                <li>Livestreams</li>
+                <li>Matches</li>
+                <li>Q&amp;As (Fragen und Antworten)</li>
+              </ul>
+              <p>In den Livestreams werden gemeinsam Dinge besprochen – also das, was man in TikTok-Livestreams so macht und was es auf den anderen Plattformen nicht gibt.</p>
+              <p>Nebenbei könnte zum Beispiel Gameplay laufen – muss aber nicht. Es kann auch etwas anderes laufen, oder man redet einfach nur. Das ist nur dafür da, dass keine Langeweile aufkommt: Manche zeigen sich nicht selbst, und dann läuft eben etwas nebenbei, damit man trotzdem etwas zeigen kann.</p>
+            </div>
+          </div>
+        </details>
+
+        <div class="zg-slot" data-zugriff="tiktok"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--ink band--qa band--channel" id="twitter" data-nav="Twitter" data-deco="bubble">
+    <span class="band__mark" aria-hidden="true">Twitter</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">07</span>
+        <h2 class="band__title"><span class="hl">Twitter/X</span></h2>
+        <p class="channel-link"><a class="btn btn--dark" href="https://x.com/MarvelUniversDE" target="_blank" rel="noopener"><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span>@MarvelUniversDE</a></p>
+      </header>
+
+      <div class="qa-list reveal">
+        <details class="qa2">
+          <summary><span>Wofür wird der Account genutzt?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <ul class="tag-list">
+                <li>News</li>
+                <li>Ankündigungen</li>
+                <li>Umfragen</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <div class="zg-slot" data-zugriff="twitter"></div>
+
+        <p class="allg-hinweis"><span class="allg-hinweis__stern" aria-hidden="true">★</span><span>Gilt für alle Plattformen: Auf MUDE hinweisen · Markieren &amp; Verlinken · Aufgaben im Team – steht oben unter <a href="#allgemein">01 Allgemein</a>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper" id="zugriff" data-nav="Zugriff" data-deco="key,shield">
+    <span class="band__mark" aria-hidden="true">Zugriff</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">08</span>
+        <h2 class="band__title"><span class="hl">Zugriff</span></h2>
+        <p class="band__lead">Jede Plattform funktioniert ein bisschen anders: Bei manchen geht vieles ohne Passwort, bei anderen nur mit Login. Die Knöpfe stehen auch direkt bei jedem Kanal – hier ist alles noch einmal auf einen Blick.</p>
+      </header>
+
+      <div class="qa-list zg-list reveal">
+        <details class="qa2 qa2--zugriff" data-zugriff="discord">
+          <summary><span class="zg-sum"><span class="pf-ico" data-brand="discord" aria-hidden="true"><svg><use href="#pf-discord"/></svg></span><span class="zg-sum__text">Zugriff auf Discord</span><svg class="zg-key" aria-hidden="true"><use href="#ico-key"/></svg></span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Für Discord braucht man einen Discord-Account. Für Creator ist das keine Pflicht, aber sehr empfohlen – denn der Server ist das Hauptzentrum. Ein Account ist komplett kostenlos. Wer ganz neu bei Discord ist und Fragen oder Probleme hat, kann jederzeit nachfragen.</p>
+              <p>Dann tritt man dem Server bei. Manche sind zuerst normal in der Community aktiv, haben die Creator-Rolle und werden später Teil des Teams, wenn sie über das Ticket „Teammitglied werden“ aufgenommen werden – andere kommen direkt ins Team. Das ist immer unterschiedlich.</p>
+              <p>Der Discord-Zugriff wird so gehandhabt, dass jeder Creator, sobald er offiziell Teil des Teams ist, eine neue Rolle bekommt, die „MUDE-Creator“ heißt. So sieht jeder auf dem Server sofort, wer zum Team gehört.</p>
+              <p>Wie alle auf dem Server haben Creator überall Zugang. Mit der Rolle „MUDE-Creator“ kommen eigene Bereiche dazu, zum Beispiel die Team-Kategorie und der Team-Chat, wo man schreiben und Vorschläge einbringen kann. Manchmal kommen auch Moderator- oder Admin-Kanäle dazu – das ist aber nicht immer so.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2 qa2--zugriff" data-zugriff="youtube">
+          <summary><span class="zg-sum"><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span><span class="zg-sum__text">Zugriff auf YouTube</span><svg class="zg-key" aria-hidden="true"><use href="#ico-key"/></svg></span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Der Zugriff auf den gemeinsamen YT-Kanal wird nicht an beteiligte Creator vergeben, sondern bleibt bei den 2 Administratoren/Managern, genauer gesagt dem CEO und COO/CFO.</p>
+              <p>Alles wird zu 100 % mit den Creatorn geteilt, was Geld, Community und anderes betrifft.</p>
+              <p>Den Zugriff bekommt nicht einfach jeder Creator – es kommt auf die Person an. Vorerst bleibt er bei Basti und MittelKap7, später können es mehr werden.</p>
+              <p><strong>So funktioniert die Einladung (Kanalberechtigungen):</strong> YouTube kann Personen per E-Mail zum Kanal einladen. Sie bekommen eine Einladung an ihre eigene E-Mail-Adresse und bestätigen sie. Danach können sie in YouTube Studio mit ihrem eigenen Google-Konto auf den MUDE-Kanal wechseln – ganz ohne Passwort. Das eigene Konto und die eigene E-Mail bleiben dabei genau so, wie sie sind, niemand verliert etwas, und der MUDE-Kanal kommt umgekehrt nicht an dein Konto. Welche Rechte jemand bekommt (zum Beispiel nur Videos hochladen und bearbeiten), wird einzeln festgelegt und kann jederzeit wieder entzogen werden.</p>
+              <p>Oder man schickt das Video an jemanden, der Zugriff hat – der schaut es sich an und lädt es nach Absprache hoch.</p>
+              <p><strong>Gemeinsame Livestreams – zwei Wege:</strong></p>
+              <ul class="rule-list">
+                <li><strong>Mit Zugriff:</strong> Wer Zugriff auf den Kanal hat, kann über YouTube Studio selbst auf dem MUDE-Kanal live gehen.</li>
+                <li><strong>Als Gast oder im Call:</strong> Einer streamt auf dem MUDE-Kanal, die anderen sind zum Beispiel im Discord-Call dabei und reden mit.</li>
+              </ul>
+              <p><strong>Chat moderieren:</strong> Mit dem eigenen YouTube-Account kann man die Moderator-Rolle für den Live-Chat bekommen – dafür braucht man keinen Zugriff auf den Kanal.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2 qa2--zugriff" data-zugriff="twitch">
+          <summary><span class="zg-sum"><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span><span class="zg-sum__text">Zugriff auf Twitch</span><svg class="zg-key" aria-hidden="true"><use href="#ico-key"/></svg></span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Bei Twitch ist es schwieriger: Auf dem Kanal streamen kann nur, wer im Account eingeloggt ist. Deshalb läuft das über die, die Zugriff haben.</p>
+              <p><strong>Gemeinsame Livestreams – zwei Wege:</strong></p>
+              <ul class="rule-list">
+                <li><strong>Mit Zugriff:</strong> Wer Zugriff auf den Account hat, ist dort eingeloggt und streamt selbst darauf – immer abgesprochen mit dem Team.</li>
+                <li><strong>Als Gast oder im Call:</strong> Einer streamt auf dem MUDE-Kanal, die anderen sind zum Beispiel im Discord-Call dabei und reden mit.</li>
+              </ul>
+              <p>Den Chat moderieren geht auch ohne Login: Dafür bekommt man mit dem eigenen Twitch-Account die Moderator-Rolle.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2 qa2--zugriff" data-zugriff="instagram">
+          <summary><span class="zg-sum"><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span><span class="zg-sum__text">Zugriff auf Instagram</span><svg class="zg-key" aria-hidden="true"><use href="#ico-key"/></svg></span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Bei Instagram geht vieles ohne Passwort: Ein Beitrag kann als gemeinsamer Beitrag (Collab) erscheinen – dann ist er auf dem MUDE-Account und auf deinem eigenen Account zu sehen.</p>
+              <p>Ist der Account mit der Meta Business Suite verbunden, kann man dort einzelnen Personen Zugriff geben, ohne das Passwort weiterzugeben. Sonst schickt man den Beitrag an jemanden, der Zugriff hat, und der postet ihn nach Absprache.</p>
+              <p><strong>Gemeinsame Livestreams – zwei Wege:</strong></p>
+              <ul class="rule-list">
+                <li><strong>Mit Zugriff:</strong> Wer auf dem MUDE-Account eingeloggt ist, geht selbst darauf live.</li>
+                <li><strong>Als Gast oder im Call:</strong> Einer geht auf dem MUDE-Account live, die anderen kommen mit ihrem eigenen Account als Gast dazu – oder sind im Discord-Call dabei.</li>
+              </ul>
+              <p><strong>Chat moderieren:</strong> Für Livestreams kann man mit dem eigenen Instagram-Account als Moderator eingetragen werden.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2 qa2--zugriff" data-zugriff="tiktok">
+          <summary><span class="zg-sum"><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span><span class="zg-sum__text">Zugriff auf TikTok</span><svg class="zg-key" aria-hidden="true"><use href="#ico-key"/></svg></span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p><strong>Videos posten – zwei Wege:</strong> Entweder ist man selbst im MUDE-Account eingeloggt, oder man schickt das Video an jemanden, der Zugriff hat, und der postet es nach Absprache. Wer genau Zugriff bekommt, wird noch besprochen.</p>
+              <p><strong>Gemeinsame Livestreams – zwei Wege:</strong></p>
+              <ul class="rule-list">
+                <li><strong>Mit Zugriff:</strong> Wer im MUDE-Account eingeloggt ist, streamt selbst darauf.</li>
+                <li><strong>Als Gast oder im Call:</strong> Einer streamt auf dem MUDE-Kanal, der andere kommt mit seinem eigenen Account als Gast in den Livestream dazu – oder ist im Discord-Call dabei.</li>
+              </ul>
+              <p><strong>Chat moderieren:</strong> Mit dem eigenen TikTok-Account kann man im Livestream die Moderator-Rolle bekommen.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2 qa2--zugriff" data-zugriff="twitter">
+          <summary><span class="zg-sum"><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span><span class="zg-sum__text">Zugriff auf Twitter/X</span><svg class="zg-key" aria-hidden="true"><use href="#ico-key"/></svg></span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Auf X postet nur, wer im Account eingeloggt ist – das läuft über die, die Zugriff haben. Wer genau das ist, wird noch besprochen.</p>
+              <p>Creator können aber jederzeit Beiträge vorschlagen. Und markieren, teilen oder zitieren geht natürlich immer mit dem eigenen Account.</p>
+              <p><strong>Gemeinsam live:</strong> Bei Live-Gesprächen auf X (Spaces) startet der MUDE-Account das Gespräch, und die anderen sprechen mit ihrem eigenen Account als Gast oder Co-Gastgeber mit – Co-Gastgeber können das Gespräch auch moderieren.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <p class="info-note zg-note reveal">
+        <span class="info-note__mark" aria-hidden="true">i</span>
+        <span><strong>Zusatz-Info:</strong> (Das ist der aktuelle Stand und kann sich noch ändern – es kann sein, dass Creator auf manchen Plattformen Zugriffsrechte bekommen.)</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="band band--basti" id="basti" data-nav="Basti" data-deco="gear,spark">
+    <span class="band__mark" aria-hidden="true">Team</span>
+    <div class="band__inner">
+      <div class="basti-grid basti-grid--stack">
+        <div class="reveal">
+          <header class="band__head band__head--tight">
+            <span class="band__num">09</span>
+            <h2 class="band__title band__title--sm">Was für Aufgaben übernimmt <span class="hl">Basti</span> und was ist seine Rolle?</h2>
+          </header>
+
+          <div class="basti2">
+            <p>Bastian Klaus ist unser Techniker und ist für diese und andere Webseiten verantwortlich.</p>
+            <p>Zudem kümmert er sich um Bots auf dem Discord-Server und die Moderation.</p>
+            <p class="basti2__roles">Die Hauptrolle von Basti ist der COO und dazu auch die Nebenrollen CFO &amp; CTO &amp; CRO.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--basti band--abkuerzungen" id="abkuerzungen" data-nav="Abkürzungen" data-deco="spark">
+    <span class="band__mark" aria-hidden="true">Abkürzungen</span>
+    <div class="band__inner">
+      <div class="basti-grid basti-grid--stack">
+        <header class="band__head band__head--tight reveal">
+          <span class="band__num">10</span>
+          <h2 id="abbr2-title" class="band__title band__title--sm">Abkürzungen <span class="hl">Übersicht</span></h2>
+        </header>
+
+        <div class="abbr2 abbr3 reveal" aria-labelledby="abbr2-title">
+          <div class="abbr3__cols">
+            <div class="abbr3__col">
+              <h4 class="abbr3__sub">PLATTFORMEN</h4>
+              <dl class="abbr2__list abbr3__list abbr3__list--pf">
+                <div class="abbr2__row"><dt><span class="pf-ico" data-brand="discord" aria-hidden="true"><svg><use href="#pf-discord"/></svg></span>DC</dt><dd>Discord</dd></div>
+                <div class="abbr2__row"><dt><span class="pf-ico" data-brand="youtube" aria-hidden="true"><svg><use href="#pf-youtube"/></svg></span>YT</dt><dd>YouTube</dd></div>
+                <div class="abbr2__row"><dt><span class="pf-ico" data-brand="twitch" aria-hidden="true"><svg><use href="#pf-twitch"/></svg></span>TTV</dt><dd>Twitch</dd></div>
+                <div class="abbr2__row"><dt><span class="pf-ico" data-brand="instagram" aria-hidden="true"><svg><use href="#pf-instagram"/></svg></span>IG</dt><dd>Instagram</dd></div>
+                <div class="abbr2__row"><dt><span class="pf-ico" data-brand="tiktok" aria-hidden="true"><svg><use href="#pf-tiktok"/></svg></span>TT</dt><dd>TikTok</dd></div>
+                <div class="abbr2__row"><dt><span class="pf-ico" data-brand="x" aria-hidden="true"><svg><use href="#pf-x"/></svg></span>X</dt><dd>Twitter/X</dd></div>
+              </dl>
+            </div>
+            <div class="abbr3__col">
+              <h4 class="abbr3__sub">ROLLEN</h4>
+              <dl class="abbr2__list abbr3__list">
+                <div class="abbr2__row"><dt>CEO</dt><dd>Chief Executive Officer <span>(Gründer / Gesamtleiter)</span></dd></div>
+                <div class="abbr2__row"><dt>COO</dt><dd>Chief Operating Officer <span>(Mitgründer / operativer Leiter)</span></dd></div>
+                <div class="abbr2__row"><dt>CFO</dt><dd>Chief Financial Officer <span>(Finanzleiter / zuständig für Einnahmen &amp; Budgets)</span></dd></div>
+                <div class="abbr2__row"><dt>CTO</dt><dd>Chief Technology Officer <span>(Technischer Leiter / zuständig für Website &amp; Bots)</span></dd></div>
+                <div class="abbr2__row"><dt>CRO</dt><dd>Chief Revenue Officer <span>(Umsatzleiter / zuständig für Monetarisierung &amp; Partnerschaften)</span></dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- V3:FUSS:START -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col">
+        <p class="footer__brand"><span class="hl">MUDE</span></p>
+        <p class="footer__note">Marvel Universe Deutsch – ein Fan-Projekt im Aufbau.</p>
+      </div>
+  
+      <div class="footer__col">
+        <h4>Social Media</h4>
+        <div class="footer__social">
+        <a class="social-icon" data-brand="youtube" href="https://www.youtube.com/@MarvelUniverseDE" target="_blank" rel="noopener" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.6V8.4l6.3 3.6z"/></svg><span class="sr-only">YouTube</span></a>
+        <a class="social-icon" data-brand="twitch" href="https://www.twitch.tv/marveluniversede" target="_blank" rel="noopener" title="Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg><span class="sr-only">Twitch</span></a>
+        <a class="social-icon" data-brand="discord" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a13.5 13.5 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-5 1.4C.5 9 0 13.3.3 17.6a19.9 19.9 0 0 0 6 3l1.2-1.7c-.7-.3-1.3-.6-1.9-1l.5-.3a14.2 14.2 0 0 0 12 0l.5.3c-.6.4-1.2.7-1.9 1l1.2 1.7a19.9 19.9 0 0 0 6-3c.4-5-.5-9.2-3.6-13.2zM8.1 15c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4S9.3 15 8.1 15zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg><span class="sr-only">Discord</span></a>
+        <a class="social-icon" data-brand="instagram" href="https://www.instagram.com/marvel.universede/" target="_blank" rel="noopener" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg><span class="sr-only">Instagram</span></a>
+        <a class="social-icon" data-brand="tiktok" href="https://www.tiktok.com/@marveluniversede" target="_blank" rel="noopener" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tt tt--cyan" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path class="tt tt--magenta" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/><path class="tt tt--main" d="M16.6 5.8a4.8 4.8 0 0 1-1.1-3.1h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.7a6.2 6.2 0 1 0 5.3 6.1V9.2a8 8 0 0 0 4.7 1.5V7.4a4.8 4.8 0 0 1-3.6-1.6z"/></svg><span class="sr-only">TikTok</span></a>
+        <a class="social-icon" data-brand="x" href="https://x.com/MarvelUniversDE" target="_blank" rel="noopener" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.5L23 21.7h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2.3h7l4.8 6.4zm-1.2 17.4h1.9L7.1 4.2H5z"/></svg><span class="sr-only">X</span></a>
+        </div>
+        <p class="footer__note">Kontakt läuft über den <a href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">Discord-Server</a>.</p>
+      </div>
+  
+      <div class="footer__col">
+        <h4>Links</h4>
+        <ul class="footer__links">
+          <li><a href="screensaver.html">Screensaver</a></li>
+          <li><a href="index.html">Die Idee</a></li>
+          <li><a href="creator-v3.html">Für Creator</a></li>
+          <li><a href="community-v3.html">Community</a></li>
+          <li><a href="geschichte-v3.html">Geschichte</a></li>
+          <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
+          <li><a href="multiversum-spiegel.html">Multiversum</a></li>
+          <li><a href="multiversum.html">Multiversum Karte</a></li>
+          <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
+          <li><a href="mfu-app.html">MFU-App</a></li>
+          <li><a href="info-v3.html">Info</a></li>
+          <li><a href="bildnachweise.html">Bildnachweise</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+          <li><a href="creator.html">Design V1</a></li>
+          <li><a href="creator-v2.html">Design V2</a></li>
+        </ul>
+      </div>
+    </div>
+  
+    <p class="footer__copyright">© 2026 MUDE. Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>
+  </footer>
+  <!-- V3:FUSS:END -->
+
+  <div class="vs-vorschau-leiste" hidden>Vorschau: <b>Vorschlag A</b> · <a href="vorschlag-creator-k7q2.html#a">← zur Übersicht</a></div>
+  <script>
+    // Nur wenn die Vorschau allein geöffnet ist: Leiste zeigen. Im Rahmen der Übersicht öffnen Links
+    // auf andere Seiten in einem neuen Tab, damit die Übersicht stehen bleibt.
+    if (window.self === window.top) { document.querySelector('.vs-vorschau-leiste').hidden = false; }
+    else { document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]');
+      if (a && a.getAttribute('href').charAt(0) !== '#') { a.target = '_blank'; a.rel = 'noopener'; } }, true); }
+  </script>
+
+  <script defer src="js/app.js"></script>
+  <script defer src="js/main-v2.js"></script>
+  <script defer src="js/zugriff.js"></script>
+  <script defer src="js/qa.js"></script>
+  <script defer src="js/section-nav.js"></script>
+  <script defer src="js/deco.js"></script>
+  <script defer src="js/icon-colors.js"></script>
+  <script defer src="js/cosmos-v3.js"></script>
+  <script defer src="js/geburtstag.js"></script>
+</body>
+</html>
