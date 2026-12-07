@@ -113,7 +113,6 @@ def kopf(page, cur, v1, v2, ind):
         f'{ind}',
         f'{ind}<nav id="menu" class="menu" hidden>',
         f'{ind}  <ul>',
-        f'{ind}    <li><a href="index.html"{start_cur}>Startseite</a></li>',
         *[m.replace(ind + "    ", ind + "    ", 1) for m in menu],
         f'{ind}    <li><a href="{href("#kontakt", page)}">Kontakt</a></li>',
         f'{ind}    <li><a class="menu__version" href="{v1}">Design V1 ansehen</a></li>',
