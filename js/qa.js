@@ -48,49 +48,6 @@
     }
   }
 
-  /* "Mehr lesen": Wo in einer Antwort eine <strong class="kurz"> steht, ist
-     das die fette Kurz-Antwort. Alles dahinter (Rest des Absatzes und die
-     folgenden Elemente) bleibt zunächst eingeklappt und geht mit einem Knopf
-     auf. Der Text selbst wird nicht verändert und nicht verschoben; der Knopf
-     trägt seine Beschriftung per CSS, damit er den Text der Antwort nicht
-     ergänzt. Ohne dieses Skript steht die ganze Antwort einfach da. */
-  function mehrLesen(inner) {
-    var kurz = inner.querySelector(".kurz");
-    if (!kurz) { return; }
-    var absatz = kurz;
-    while (absatz && absatz.parentNode !== inner) { absatz = absatz.parentNode; }
-    if (!absatz) { return; }
-
-    var rest = document.createElement("span");
-    rest.className = "qa2__rest";
-    while (kurz.nextSibling) { rest.appendChild(kurz.nextSibling); }
-    if (rest.childNodes.length) { kurz.parentNode.appendChild(rest); }
-
-    var weiter = document.createElement("div");
-    weiter.className = "qa2__mehr";
-    while (absatz.nextSibling) { weiter.appendChild(absatz.nextSibling); }
-    if (weiter.childNodes.length) { inner.appendChild(weiter); }
-    if (!rest.childNodes.length && !weiter.childNodes.length) { return; }
-
-    var knopf = document.createElement("button");
-    knopf.type = "button";
-    knopf.className = "qa2__mehr-knopf";
-    knopf.setAttribute("aria-expanded", "false");
-    knopf.setAttribute("aria-label", "Mehr lesen");
-    inner.insertBefore(knopf, weiter.parentNode ? weiter : null);
-    inner.classList.add("qa2__inner--kurz");
-
-    knopf.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var auf = inner.classList.toggle("ist-mehr");
-      knopf.setAttribute("aria-expanded", auf ? "true" : "false");
-      knopf.setAttribute("aria-label", auf ? "Weniger lesen" : "Mehr lesen");
-      inner.parentNode.parentNode.dispatchEvent(new Event("qa2-mehr"));   // Mittig-Prüfung neu
-      var panel = inner.parentNode;
-      if (panel && panel.style.height && panel.style.height !== "auto") { panel.style.height = "auto"; }
-    });
-  }
-
   function setup(details) {
     var summary = details.querySelector("summary");
     var panel = details.querySelector(".qa__answer, .qa2__answer");
@@ -212,10 +169,6 @@
     }
   }
 
-  if (nurKlick) {
-    Array.prototype.forEach.call(document.querySelectorAll("details.qa2 .qa2__inner"), mehrLesen);
-  }
-
   var items = document.querySelectorAll("details.qa, details.qa2");
   Array.prototype.forEach.call(items, setup);
 
@@ -239,11 +192,7 @@
     return oben.length;
   }
   function istEinzeilig(inner) {
-    /* Der "Mehr lesen"-Knopf zählt nicht als Inhalt: steht nur ein einzeiliger Satz da,
-       wird er samt Knopf mittig gesetzt. */
-    var kinder = Array.prototype.filter.call(inner.children, function (k) {
-      return k.getClientRects().length > 0 && !k.classList.contains("qa2__mehr-knopf");
-    });
+    var kinder = Array.prototype.filter.call(inner.children, function (k) { return k.getClientRects().length > 0; });
     if (kinder.length !== 1) { return false; }
     var k = kinder[0];
     if (k.tagName === "P") { return zeilen(k) === 1; }
@@ -263,7 +212,6 @@
   var qa2 = document.querySelectorAll("details.qa2");
   Array.prototype.forEach.call(qa2, function (d) {
     d.addEventListener("toggle", function () { pruefen(d); });
-    d.addEventListener("qa2-mehr", function () { pruefen(d); });
     pruefen(d);
   });
   var uhr = 0;

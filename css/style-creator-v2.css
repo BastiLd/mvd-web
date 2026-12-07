@@ -430,40 +430,6 @@
 .band--ink .qa2__answer,
 .band--basti .qa2__answer { color: var(--text-on-dark); }
 
-/* Fette Kurz-Antwort + "Mehr lesen" (js/qa.js, nur Creator-Seite).
-   Zuerst steht nur der fette Satz; der Rest ist zu, bis man den Knopf drückt. */
-.qa2__inner .kurz { font-weight: 700; }
-.qa2__inner--kurz .qa2__rest,
-.qa2__inner--kurz .qa2__mehr { display: none; }
-.qa2__inner--kurz.ist-mehr .qa2__rest { display: inline; }
-.qa2__inner--kurz.ist-mehr .qa2__mehr { display: block; }
-.qa2__inner--kurz > p:first-child { margin-bottom: 0; }
-
-.qa2__mehr-knopf {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 0 14px;
-  padding: 6px 14px;
-  font: inherit;
-  font-size: 0.85em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--red);
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-.qa2__mehr-knopf::before { content: "Mehr lesen"; }
-.qa2__mehr-knopf::after { content: "+"; font-weight: 700; }
-.qa2__inner--kurz.ist-mehr .qa2__mehr-knopf::before { content: "Weniger lesen"; }
-.qa2__inner--kurz.ist-mehr .qa2__mehr-knopf::after { content: "−"; }
-.qa2__mehr-knopf:hover,
-.qa2__mehr-knopf:focus-visible { background: var(--red); color: #fff; outline: none; }
-.qa2__inner--kurz > .qa2__mehr-knopf:last-child { margin-bottom: 0; }
-
 /* ==========================================================================
    Basti
    ========================================================================== */
