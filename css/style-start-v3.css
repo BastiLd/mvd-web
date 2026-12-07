@@ -274,6 +274,10 @@
 .sx-on .sx-scene--cards .cards__note { margin-bottom: clamp(14px, 3vh, 34px); }
 .sx-on .sx-scene--cards .card__media { aspect-ratio: 1024 / 837; }
 /* Dass die Kartenbilder ganz gezeigt werden, regelt .card__media in style-v2.css. */
+/* Vier Karten nebeneinander: breiter Bereich und schmale Lücken, damit die Linie
+   durch alle Bilder wie eine Linie wirkt. */
+.sx-on:not(.sx-narrow) .sx-scene--cards .cards__inner { max-width: min(1480px, 96vw); }
+.sx-on:not(.sx-narrow) .sx-scene--cards .cards__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 
 /* --- Abschluss: CTA als Glasplatte, darunter die drei Wege */
 .sx-on .s3-end { padding: 0; }

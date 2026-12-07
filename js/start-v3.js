@@ -10,7 +10,7 @@
      2.0 – 3.2  Die drei Punkte fliegen von oben, links und rechts herein,
                 dann das Bild von links und die Vision von rechts unten
      3.9 – 4.5  Alles fliegt wieder hinaus
-     4.4 – 6.6  „Was dich erwartet“ mit den drei Bildern (schmal: einzeln)
+     4.4 – 6.7  „Was dich erwartet“ mit den vier Bildern (schmal: einzeln)
      ab 6.5     Mitmachen + die Kacheln Geschichte / Multiversum / Community
 
    Ohne JavaScript, mit „Bewegung reduzieren“ oder auf sehr flachen
@@ -138,15 +138,17 @@
       add(C[0], { x: -0.85, ry: 70, rz: -10, s: 0.8 }, [4.6, 5.1], { y: -0.95, rx: 45, s: 0.55, rz: -14 }, [6.05, 6.5]);
       add(C[1], { y: 0.95, rx: -55, s: 0.8 }, [4.7, 5.2], { y: -1.0, rx: 45, s: 0.55 }, [6.1, 6.55]);
       add(C[2], { x: 0.85, ry: -70, rz: 10, s: 0.8 }, [4.8, 5.3], { y: -0.95, rx: 45, s: 0.55, rz: 14 }, [6.15, 6.6]);
+      add(C[3], { x: 0.95, y: 0.5, ry: -60, rz: 12, s: 0.8 }, [4.9, 5.4], { y: -0.95, rx: 45, s: 0.55, rz: 16 }, [6.2, 6.65]);
       ANCHOR.creator = 5.38;
     } else {
       // Schmal: die drei Karten liegen übereinander und kommen nacheinander
-      OFF = 1;
-      add(".sx-scene--cards .section-title", { y: -0.55, s: 1.4 }, [4.4, 4.75], { y: -0.6, s: 0.8 }, [7.15, 7.5]);
-      add(".sx-scene--cards .cards__note", { y: 0.1 }, [4.5, 4.85], { y: -0.1 }, [7.15, 7.45]);
+      OFF = 2;
+      add(".sx-scene--cards .section-title", { y: -0.55, s: 1.4 }, [4.4, 4.75], { y: -0.6, s: 0.8 }, [8.05, 8.4]);
+      add(".sx-scene--cards .cards__note", { y: 0.1 }, [4.5, 4.85], { y: -0.1 }, [8.05, 8.35]);
       add(C[0], { x: -1.05, rz: -12 }, [4.6, 4.95], { x: -1.05, rz: -14 }, [5.45, 5.75]);
       add(C[1], { x: 1.05, rz: 12 }, [5.5, 5.85], { x: 1.05, rz: 14 }, [6.3, 6.6]);
-      add(C[2], { y: 0.9, rx: -40, s: 0.85 }, [6.35, 6.7], { y: -0.9, rx: 40, s: 0.6 }, [7.2, 7.55]);
+      add(C[2], { y: 0.9, rx: -40, s: 0.85 }, [6.35, 6.7], { x: -1.05, rz: -14 }, [7.2, 7.5]);
+      add(C[3], { x: 1.05, rz: 12 }, [7.25, 7.6], { y: -0.9, rx: 40, s: 0.6 }, [8.1, 8.45]);
       ANCHOR.creator = 4.98;
     }
 
