@@ -224,11 +224,14 @@
     // Zum Ausprobieren der Ersatzansicht: multiversum-spiegel.html?ohne-gl
     if (/[?&]ohne-gl\b/.test(window.location.search)) { return null; }
 
+    // Leistungs-Zentrale (js/leistung.js): Kantenglättung, Pixeldichte und Atlas-Größe je Gerät
+    var L = window.MUDE_LEISTUNG;
     var renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: L ? L.msaa(true) : true, alpha: false, powerPreference: "high-performance" });
     } catch (e) { return null; }
     if (!renderer.getContext()) { return null; }
+    if (L && L.meldeGl) { L.meldeGl(renderer.getContext()); }
 
     var rnd = Math.random;
     var ruhig = !!api.reduced;
@@ -266,7 +269,8 @@
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 420);
     var grob = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    var dpr = Math.min(window.devicePixelRatio || 1, grob ? 1.5 : 2);   // die Wand ist ein teurer Shader
+    var dprMax = grob ? 1.5 : 2;
+    var dpr = L ? L.dpr(dprMax) : Math.min(window.devicePixelRatio || 1, dprMax);   // die Wand ist ein teurer Shader
 
     /* ------------------------------------------------------------ Spiegelwand (links und rechts)
        Zwei große Flächen, die mit der Kamera mitwandern. Das Muster aus Scherben steht fest in der
@@ -657,7 +661,9 @@
       var W = window.MUDE_WELTBILDER;
       if (!W || !W.atlas) { return; }
       U.uAtlasSp.value = W.atlas.spalten;
-      new THREE.TextureLoader().load(grob ? W.atlas.klein : W.atlas.gross, function (tex) {
+      // gross (4032 px, 62 MB Grafikspeicher), mittel (3024) oder klein (2016) – je nach Gerätegruppe und Einstellung
+      var sorte = L ? L.atlas(grob ? "klein" : "gross") : (grob ? "klein" : "gross");
+      new THREE.TextureLoader().load(W.atlas[sorte] || W.atlas.gross, function (tex) {
         tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         U.uAtlas.value = tex;
         atlasDa = true;
@@ -1304,6 +1310,14 @@
       if (!ablauf && Math.abs(kam.fov - alt) < 0.01) { kam.fov = FOV; }
       camera.fov = kam.fov;
       camera.updateProjectionMatrix();
+    }
+
+    // Der Regler (js/leistung.js) hat die Stufe gewechselt: Pixeldichte nachziehen
+    if (L) {
+      L.onAenderung(function () {
+        var n = L.dpr(dprMax);
+        if (W && Math.abs(n - dpr) > 0.01) { dpr = n; groesse(W, H); }
+      });
     }
 
     function zeichne(st) {

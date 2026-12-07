@@ -334,14 +334,18 @@
      Zuerst grob geschätzt, danach an der echten Bildrate nachgeschärft.
      ========================================================================== */
 
+  // Leistungs-Zentrale (js/leistung.js): Stufe, Kantenglättung und Pixeldichte nach Gerätegruppe und Grafikkarte
+  var L = window.MUDE_LEISTUNG;
+
   function pickTier() {
     var cores = navigator.hardwareConcurrency || 4;
     var mem = navigator.deviceMemory || 4;
     var small = Math.min(window.innerWidth, window.innerHeight) < 560;
     var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    if (cores >= 8 && mem >= 8 && !small && !coarse) { return 2; }
-    if (cores >= 4 && mem >= 4 && !small) { return 1; }
-    return 0;
+    var alt = 0;
+    if (cores >= 8 && mem >= 8 && !small && !coarse) { alt = 2; }
+    else if (cores >= 4 && mem >= 4 && !small) { alt = 1; }
+    return L ? L.stufe(alt) : alt;
   }
 
   var TIER = pickTier();
@@ -355,13 +359,14 @@
   try {
     renderer = new THREE.WebGLRenderer({
       canvas: canvas,
-      antialias: TIER > 0,
+      antialias: L ? L.msaa(TIER > 0) : TIER > 0,
       powerPreference: "high-performance"
     });
   } catch (err) {
     staticMode();
     return;
   }
+  if (L && L.meldeGl) { L.meldeGl(renderer.getContext()); }
 
   root.classList.add("gx-gl");
   renderer.setClearColor(0x03050d, 1);
@@ -384,7 +389,7 @@
   keepAnchor();
   window.addEventListener("load", keepAnchor);
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(keepAnchor); }
-  var dpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
+  var dpr = L ? L.dpr(Q.dpr) : Math.min(window.devicePixelRatio || 1, Q.dpr);
 
   /* ==========================================================================
      4. SZENE
@@ -1680,6 +1685,14 @@
       regenerate(null);
     }
     if (HOOK && HOOK.layout) { HOOK.layout(w, h); }
+  }
+
+  // Der Regler (js/leistung.js) hat die Stufe gewechselt: Pixeldichte nachziehen
+  if (L) {
+    L.onAenderung(function () {
+      var n = L.dpr(Q.dpr);
+      if (Math.abs(n - dpr) > 0.01) { dpr = n; layout(); }
+    });
   }
 
   function scrollLength() {

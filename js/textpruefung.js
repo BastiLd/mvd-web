@@ -49,6 +49,12 @@
     if (localStorage.getItem(SCHALTER) === "0") { return; }
   } catch (e) { return; }
 
+  // 07.12.2026, Leistungs-Zentrale (js/leistung.js): Das Prüfwerkzeug ist nicht mehr für ALLE Besucher an (es legt auf
+  // jeder Seite viele Knöpfe an und kostet Grafikspeicher). An ist es mit ?pruefen (merkt sich der Browser), auf
+  // Geräten, auf denen schon Markierungen gemacht wurden, und wenn das Dashboard es für alle einschaltet.
+  var LEI = window.MUDE_LEISTUNG;
+  if (LEI && !LEI.textpruefungAn()) { return; }
+
   var main = document.querySelector("main") || document.body;   // Info und Creator haben kein <main>
   if (!main) { return; }
   var seite = (window.location.pathname.split("/").pop() || "index.html").replace(/\?.*$/, "");

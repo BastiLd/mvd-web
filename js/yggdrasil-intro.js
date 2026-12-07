@@ -70,8 +70,13 @@
     try { return !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.640033"'); } catch (e) { return false; }
   }
   var erzwungen = /[?&]ygg=(4k|1080|720)\b/.exec(such);
+  // Leistungs-Zentrale (js/leistung.js): Stufe nach Gerätegruppe und Einstellung. Die 4K-Stufe gibt es nur noch auf
+  // ausdrücklichen Wunsch (?ygg=4k oder Dashboard): beim Spulen schafft sie nur etwa 14 Bildwechsel je Sekunde
+  // (1080: etwa 49) und die Zeichenfläche ist ohnehin auf 2560 Pixel Breite begrenzt.
+  var LEI = window.MUDE_LEISTUNG;
+  var stufeAlt = grob || sparen || !videoGeht() ? "720" : "1080";
   var stufe = erzwungen ? erzwungen[1] :
-    (grob || sparen || !videoGeht() ? "720" : (physBreite >= 2600 ? "4k" : "1080"));
+    (grob || sparen || !videoGeht() ? "720" : (LEI ? LEI.videoStufe(stufeAlt) : stufeAlt));
 
   /* ------------------------------------------------------------------ Aufbau */
   var el = document.createElement("div");
@@ -98,7 +103,7 @@
   function groesse() {
     var w = window.innerWidth, h = window.innerHeight;
     // in voller Schärfe rechnen, aber nicht breiter als 2560 Pixel (beim 4K-Video zeigt das Video selbst die 4K)
-    var s = Math.min(Math.min(dprEcht, 2), 2560 / Math.max(1, w));
+    var s = Math.min(LEI ? LEI.dpr(2) : Math.min(dprEcht, 2), 2560 / Math.max(1, w));
     cw = canvas.width = Math.round(w * s);
     ch = canvas.height = Math.round(h * s);
     schmutzig = true;

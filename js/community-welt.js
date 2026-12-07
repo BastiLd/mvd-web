@@ -42,7 +42,7 @@
   W.webgl(canvas, {
     name: "ss-planet",
     einblenden: false,                       // eingeblendet wird die ganze Hülle (CSS), nicht nur das Canvas
-    massstab: Math.min(2, window.devicePixelRatio || 1),
+    massstab: (window.MUDE_LEISTUNG ? window.MUDE_LEISTUNG.dpr(2) : Math.min(2, window.devicePixelRatio || 1)),
     maxKante: 760,
     schein: [0.5, 0.6],
     uniforms: {

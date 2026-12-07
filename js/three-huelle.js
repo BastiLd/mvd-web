@@ -137,11 +137,14 @@
 
     var q = W.STUFEN[W.stufe()];
     var stufen = W.stufenFuer(quelle, opt.stufen);
-    var maxMassstab = opt.massstab || q.massstab;
+    // Leistungs-Zentrale (js/leistung.js): Faktor auf die Auflösung (Einstellung „shader“, Regler-Stufe) und Leuchtschein an/aus
+    var Lz = window.MUDE_LEISTUNG, sf = Lz ? Lz.shader() : 1;
+    var maxMassstab = (opt.massstab || q.massstab) * sf;
     var minAnteil = opt.minAnteil || 0.4;        // unter diesen Anteil von maxMassstab regelt die Hülle nicht
-    var maxKante = opt.maxKante || q.maxKante;
+    var maxKante = (opt.maxKante || q.maxKante) * sf;
     var ziel = opt.zielMs || [5, 18];
     var sch = opt.schein != null ? (typeof opt.schein === "number" ? [opt.schein, 0.55] : opt.schein) : (vorg.schein || [0, 0.55]);
+    if (Lz && !Lz.schein()) { sch = [0, sch[1]]; }
 
     // Uniforms aus der Quelle ablesen und passend anlegen
     var uniforms = {};
@@ -330,9 +333,30 @@
 
     // Übersetzen, ohne die Szene anzuhalten (unter Windows dauert das beim ersten Mal Sekunden)
     var t0 = performance.now();
+    // Die Grafikkarte übersetzt den Shader (3,7–4,3 Sekunden Hänger beim ersten Sichtbarwerden des Schwarzen Lochs, gemessen
+    // 07.12.2026) erst beim ERSTEN Zeichnen – compileAsync allein reicht nicht. Darum jeder Durchgang einmal winzig
+    // (4 × 4 Pixel) in zwei Wegwerf-Ziele zeichnen, solange noch nichts zu sehen ist.
+    function waermen() {
+      var wa = null, wb = null, alt = renderer.getRenderTarget();
+      try {
+        wa = new THREE.WebGLRenderTarget(4, 4);
+        wb = new THREE.WebGLRenderTarget(4, 4);
+        netz.material = mat;
+        renderer.setRenderTarget(wa);
+        renderer.render(innen, innenKam);
+        lauf(mHell, wa.texture, wb);
+        lauf(mBlur, wb.texture, wa);
+        lauf(mRunter, wa.texture, wb);
+      } catch (e) { /* egal – dann eben beim ersten Zeigen */ }
+      netz.material = mat;
+      renderer.setRenderTarget(alt);
+      if (wa) { wa.dispose(); }
+      if (wb) { wb.dispose(); }
+    }
     function fertig() {
       h.uebersetzMs = Math.round(performance.now() - t0);
       h.bereit = true;
+      waermen();
       if (opt.wennBereit) { opt.wennBereit(h); }
     }
     if (renderer.compileAsync) { renderer.compileAsync(innen, innenKam).then(fertig, fertig); }

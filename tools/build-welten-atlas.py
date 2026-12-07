@@ -8,6 +8,7 @@ richtet sich nach der Anzahl der Bilder (bei 290 Bildern 18 × 18); das ganze Bi
 höchstens 4096 Pixel breit, damit auch Handys es als Textur laden können:
 
   assets/welten/atlas.webp        Computer (Feld z. B. 224 px bei 18 Spalten, höchstens 512)
+  assets/welten/atlas-mittel.webp schwächere Computer (dreiviertel Feldgröße, 3024 px statt 4032)
   assets/welten/atlas-klein.webp  Handy (halbe Feldgröße)
   assets/welten/klein/<datei>.webp  jedes Bild 384 × 384 für die Glassplitter
                                      (Geschichte-Intro, Startseite, Bildschirmschoner)
@@ -15,11 +16,13 @@ höchstens 4096 Pixel breit, damit auch Handys es als Textur laden können:
 Die Spaltenzahl wird in js/welten-bilder.js („spalten: …“) gleich mit eingetragen.
 
 Aufruf (im Ordner „MVD Web“):  python tools/build-welten-atlas.py
+Nur die mittlere Fassung neu:  python tools/build-welten-atlas.py mittel
 Braucht Pillow (pip install pillow).
 """
 import math
 import os
 import re
+import sys
 
 from PIL import Image
 
@@ -74,7 +77,11 @@ if __name__ == "__main__":
     spalten = max(6, math.ceil(math.sqrt(len(namen))))
     feld = min(512, MAX_BREITE // spalten)
     print(len(namen), "Bilder,", spalten, "Spalten, Feld", feld, "px")
+    if len(sys.argv) > 1 and sys.argv[1] == "mittel":
+        bauen(namen, spalten, feld * 3 // 4, "atlas-mittel.webp")
+        sys.exit(0)
     bauen(namen, spalten, feld, "atlas.webp")
+    bauen(namen, spalten, feld * 3 // 4, "atlas-mittel.webp")
     bauen(namen, spalten, feld // 2, "atlas-klein.webp")
     spalten_eintragen(spalten)
     klein(namen)

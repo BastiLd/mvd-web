@@ -708,8 +708,9 @@
   function wy(py) { return (py - H / 2) / cam.s + cam.y; }
 
   var neuUhr = 0, neuNoetig = false;     // neuNoetig: Größe geändert, während eine Kamerafahrt lief
+  var LEI = window.MUDE_LEISTUNG;        // Leistungs-Zentrale (js/leistung.js): Pixeldichte je Gerät
   function groesse() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = LEI ? LEI.dpr(2) : Math.min(window.devicePixelRatio || 1, 2);
     W = el.clientWidth || window.innerWidth; H = el.clientHeight || window.innerHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);

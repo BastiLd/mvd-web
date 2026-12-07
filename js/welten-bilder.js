@@ -27,7 +27,7 @@
 
 window.MUDE_WELTBILDER = {
   ordner: "assets/welten/",
-  atlas: { gross: "assets/welten/atlas.webp", klein: "assets/welten/atlas-klein.webp", spalten: 18 },
+  atlas: { gross: "assets/welten/atlas.webp", mittel: "assets/welten/atlas-mittel.webp", klein: "assets/welten/atlas-klein.webp", spalten: 18 },
   liste: [
     { id: "universum-31081939", datei: "mude", alt: "Ein strahlender Stern in der Mitte, von dem rote Lichtfäden zu vielen kleinen Welten und Spiegelsplittern laufen" },
     { id: "erde-616", datei: "erde-616", alt: "New York bei Sonnenuntergang im klassischen Comic-Stil mit Rasterpunkten" },

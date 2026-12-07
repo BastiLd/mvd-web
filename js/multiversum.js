@@ -916,13 +916,27 @@
       var spread = D.winkel !== undefined ? 0.35 : 1.25;
       var r0 = (center ? DM.G : 0) + D.G + gap;
       var best = null;
+      // Gleiches Ergebnis wie früher (gleiche Zufallszahlen, gleiche Prüfung), nur schneller: Abstände ohne
+      // Math.hypot (quadriert verglichen) und der zuletzt blockierende Nachbar wird zuerst geprüft – meist
+      // blockiert er die nächste Probe wieder. Das Öffnen der Karte hing vorher etwa eine halbe Sekunde.
+      var sperre = -1;
       for (var round = 0; round < 80 && !best; round++) {
         var bestR = Infinity;
         for (var k = 0; k < 24; k++) {
           var ang = pref * Math.PI / 180 + (rr() - 0.5) * spread * 2;
           var r = r0 + rr() * (D.G + 900);
           var x = Math.cos(ang) * r, y = Math.sin(ang) * r;
-          var ok = placed.every(function (p) { return Math.hypot(p.x - x, p.y - y) >= p.G + D.G + (p.gap + gap) / 2; });
+          var ok = true, pi, pp, pdx, pdy, pt;
+          if (sperre >= 0) {
+            pp = placed[sperre]; pdx = pp.x - x; pdy = pp.y - y; pt = pp.G + D.G + (pp.gap + gap) / 2;
+            if (pdx * pdx + pdy * pdy < pt * pt) { ok = false; }
+          }
+          if (ok) {
+            for (pi = 0; pi < placed.length; pi++) {
+              pp = placed[pi]; pdx = pp.x - x; pdy = pp.y - y; pt = pp.G + D.G + (pp.gap + gap) / 2;
+              if (pdx * pdx + pdy * pdy < pt * pt) { ok = false; sperre = pi; break; }
+            }
+          }
           if (ok && r < bestR) { bestR = r; best = [x, y]; }
         }
         r0 += 0.5 * D.G + 350;
@@ -1593,8 +1607,16 @@
   var corePulse = 0;
   var goldMode = false;
 
+  // Leistungs-Zentrale (js/leistung.js): Pixeldichte und niedrigere Bildrate, wenn gerade niemand etwas bedient
+  var LEI = window.MUDE_LEISTUNG;
+  var ruheTor = LEI ? LEI.tor(LEI.cfg.fpsRuhe) : null;
+  var letzteEingabe = 0;
+  ["pointerdown", "pointermove", "wheel", "keydown", "touchstart", "touchmove"].forEach(function (t) {
+    window.addEventListener(t, function () { letzteEingabe = performance.now(); }, { passive: true });
+  });
+
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = LEI ? LEI.dpr(2) : Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     canvas.width = Math.round(W * DPR);
@@ -3013,7 +3035,7 @@
     ctx.font = (weight ? weight + " " : "") + Math.round(size) + "px " + (family || "Bangers, Impact, sans-serif");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    var w = ctx.measureText(txt).width;
+    var w = textW(txt, size, family, weight);      // gemerkt, nicht in jedem Bild neu gemessen
     ctx.fillStyle = "rgba(3,4,11,0.62)";
     var ph = size * 0.45;
     roundRect(x - w / 2 - ph, y - size * 0.72, w + ph * 2, size * 1.44, size * 0.5);
@@ -4428,9 +4450,22 @@
     }
     return true;
   }
+  // Textbreiten merken (wurden vorher in jedem Bild für jede Beschriftung neu gemessen); neu messen, wenn Schriften nachladen
+  var textWMerk = {}, textWAnzahl = 0;
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", function () { textWMerk = {}; textWAnzahl = 0; });
+  }
   function textW(txt, size, family, weight) {
-    ctx.font = (weight ? weight + " " : "") + Math.round(size) + "px " + (family || "Bangers, Impact, sans-serif");
-    return ctx.measureText(txt).width;
+    var font = (weight ? weight + " " : "") + Math.round(size) + "px " + (family || "Bangers, Impact, sans-serif");
+    var key = font + "|" + txt;
+    var w = textWMerk[key];
+    if (w === undefined) {
+      ctx.font = font;
+      w = ctx.measureText(txt).width;
+      if (textWAnzahl++ > 4000) { textWMerk = {}; textWAnzahl = 0; }
+      textWMerk[key] = w;
+    }
+    return w;
   }
   // zwei Zeilen: oben der Name (Comic-Schrift), darunter der deutsche Untertitel
   function twoLines(l1, l2, x, y, fs1, fs2, c1, c2, a, force) {
@@ -5831,6 +5866,8 @@
   function frame(now) {
     window.requestAnimationFrame(frame);
     if (angehalten) { last = now; return; }
+    // Ruhe: niemand bedient etwas, nichts fliegt oder bricht (nur die 2D-Karte, nicht der 3D-Gang) → niedrigerer Takt
+    if (ruheTor && !(GL && GL.aktiv) && now - letzteEingabe > 2500 && !fly && !bruch && warpFx <= 0 && !ruheTor(now)) { return; }
     echtesBild = true;
     tick(now);
     echtesBild = false;

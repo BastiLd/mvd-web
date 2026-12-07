@@ -180,7 +180,7 @@
 
     function resize() {
       var rect = canvas.getBoundingClientRect();
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = (window.MUDE_LEISTUNG ? window.MUDE_LEISTUNG.dprHg(2) : Math.min(window.devicePixelRatio || 1, 2));
 
       var w = Math.round(rect.width);
       var h = Math.round(rect.height);

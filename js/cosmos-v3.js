@@ -34,6 +34,11 @@
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var TAU = Math.PI * 2;
   var W = 0, H = 0, DPR = 1;
+  // Leistungs-Zentrale (js/leistung.js): Pixeldichte, Menge, Bildrate und Glas an/aus je Gerät.
+  // Fehlt sie, läuft alles wie früher.
+  var L = window.MUDE_LEISTUNG;
+  var hgTor = L ? L.tor(L.cfg.fpsHg) : null;
+  var glasAn = !L || L.neutral || L.cfg.glas !== false;
   var stars = [], glass = [], cards = [], meteors = [], rockets = [], smoke = [];
   var ship = null;
   var time = 0, last = 0, nextMeteor = 3, nextShip = 25 + Math.random() * 40;
@@ -429,7 +434,7 @@
      AUFBAU
      ========================================================================== */
   function build() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = L ? L.dprHg(2) : Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * DPR);
@@ -437,22 +442,25 @@
     canvas.style.width = W + "px";
     canvas.style.height = H + "px";
 
-    var count = Math.round((W * H) / (rich ? 4200 : 5200));
+    var dens = L ? L.dichte() : 1;
+    var count = Math.round((W * H) / (rich ? 4200 : 5200) * dens);
     stars = [];
     for (var i = 0; i < count; i++) {
       var depth = Math.random();
       stars.push({
         x: Math.random() * W, y: Math.random() * H * 3, d: depth,
         s: depth > 0.92 ? rnd(1.4, 2.2) : rnd(0.5, 1.3),
-        c: Math.random() < 0.08 ? "253,230,138" : (Math.random() < 0.25 ? "186,230,253" : "255,255,255"),
+        f: "rgb(" + (Math.random() < 0.08 ? "253,230,138" : (Math.random() < 0.25 ? "186,230,253" : "255,255,255")) + ")",
         tw: rnd(0.6, 2.4), ph: Math.random() * TAU
       });
     }
+    // nach Farbe sortiert: beim Zeichnen wird die Farbe nur beim Wechsel gesetzt
+    stars.sort(function (p, q) { return p.f < q.f ? -1 : (p.f > q.f ? 1 : 0); });
 
     glass = [];
-    var n = rich ? Math.max(12, Math.round(W / 72)) : Math.max(7, Math.round(W / 150));
+    var n = glasAn ? Math.round((rich ? Math.max(12, Math.round(W / 72)) : Math.max(7, Math.round(W / 150))) * dens) : 0;
     for (var k = 0; k < n; k++) { glass.push(makeGlass(false)); }
-    var bigN = rich ? Math.max(3, Math.round(W / 380)) : Math.max(1, Math.round(W / 800));
+    var bigN = glasAn ? Math.max(dens >= 0.5 ? 1 : 0, Math.round((rich ? Math.max(3, Math.round(W / 380)) : Math.max(1, Math.round(W / 800))) * dens)) : 0;
     for (var b = 0; b < bigN; b++) { glass.push(makeGlass(true)); }
     glass.sort(function (p, q) { return p.d - q.d; });
 
@@ -563,6 +571,23 @@
     ctx.restore();
   }
 
+  // Weicher runder Fleck: Deckkraft 1 in der Mitte, 0 am Rand (je Farbe einmal gezeichnet)
+  var rauchBilder = {};
+  function rauchSprite(c) {
+    var sp = rauchBilder[c];
+    if (!sp) {
+      sp = document.createElement("canvas");
+      sp.width = sp.height = 64;
+      var x = sp.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(" + c + ",1)");
+      g.addColorStop(1, "rgba(" + c + ",0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 64, 64);
+      rauchBilder[c] = sp;
+    }
+    return sp;
+  }
+
   function updateRockets(dt) {
     nextRocket -= dt;
     if (nextRocket <= 0 && rockets.length < (rich ? 3 : 1)) {
@@ -578,13 +603,11 @@
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.r += p.g * dt;
-      var a = (1 - p.life / p.max) * p.a;
-      var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-      g.addColorStop(0, "rgba(" + p.c + "," + a.toFixed(3) + ")");
-      g.addColorStop(1, "rgba(" + p.c + ",0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      // ein fertiger weicher Fleck (Sprite) statt einem neuen Farbverlauf je Rauchwölkchen und Bild
+      ctx.globalAlpha = (1 - p.life / p.max) * p.a;
+      ctx.drawImage(rauchSprite(p.c), p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
     }
+    ctx.globalAlpha = 1;
 
     for (var k = rockets.length - 1; k >= 0; k--) {
       var r = rockets[k];
@@ -595,7 +618,7 @@
       var wob = Math.sin(time * 6 + r.wob) * 0.04;
       // Rauchwölkchen hinter dem Heck
       r.puff -= dt;
-      if (r.puff <= 0 && smoke.length < 260) {
+      if (r.puff <= 0 && smoke.length < Math.round(260 * (L ? L.dichte() : 1))) {
         r.puff = 0.028;
         var bx = pos[0] - Math.cos(ang) * 20 * r.scale, by = pos[1] - Math.sin(ang) * 20 * r.scale;
         smoke.push({
@@ -627,16 +650,20 @@
     ctx.clearRect(0, 0, W, H);
     var sy = window.scrollY || 0;
 
-    // Sterne
+    // Sterne (nach Farbe sortiert: die Farbe wird nur beim Wechsel gesetzt, die Helligkeit über globalAlpha –
+    // so entstehen keine hundert Farb-Texte pro Bild mehr)
+    var farbe = "";
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
       var y = (s.y - sy * (0.05 + s.d * 0.25)) % (H * 3);
       if (y < 0) { y += H * 3; }
       if (y > H) { continue; }
       var a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * s.tw + s.ph));
-      ctx.fillStyle = "rgba(" + s.c + "," + (a * (0.4 + s.d * 0.6)).toFixed(3) + ")";
+      if (s.f !== farbe) { ctx.fillStyle = s.f; farbe = s.f; }
+      ctx.globalAlpha = a * (0.4 + s.d * 0.6);
       ctx.fillRect(s.x, y, s.s, s.s);
     }
+    ctx.globalAlpha = 1;
 
     // Sternschnuppen
     nextMeteor -= dt;
@@ -701,7 +728,7 @@
       drawGlass(cd, cd.x, cy);
     }
 
-    if (!reduced) { updateRockets(dt); }
+    if (!reduced && glasAn) { updateRockets(dt); }
 
     // Easter Egg: das kleine rote MUDE-Schiff
     nextShip -= dt;
@@ -740,6 +767,8 @@
 
   function frame(now) {
     if (document.hidden) { last = 0; window.requestAnimationFrame(frame); return; }
+    // Der Hintergrund bewegt sich langsam: nur im eigenen, niedrigeren Takt zeichnen (Einstellung „fpsHg“)
+    if (hgTor && !hgTor(now)) { window.requestAnimationFrame(frame); return; }
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     time += dt;

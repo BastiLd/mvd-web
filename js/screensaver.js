@@ -91,7 +91,9 @@
   var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
              || /[?&]ruhig\b/.test(window.location.search || "");        // zum Testen: screensaver.html?ruhig
   var ZIEL =[[9, 24], [8, 17], [6.5, 12.5]][STUFE];       // ms je Bild: darunter Auflösung rauf, darüber runter
-  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  // Leistungs-Zentrale (js/leistung.js): Pixeldichte, Auflösungsfaktor und Leuchtschein je Gerät
+  var Lz = window.MUDE_LEISTUNG;
+  var DPR = Lz ? Lz.dpr(2) : Math.min(window.devicePixelRatio || 1, 2);
   var SCHWER = { "ss-loch": 1, "ss-wurmloch": 1 };          // Shader mit Lichtweg: kleinere Auflösung von Anfang an
   var EIGENE = {
     "ss-galaxie": { GAL_LAGEN: [3, 5, 5][STUFE] },
@@ -104,11 +106,14 @@
       // Start vorsichtig; misst das Gerät gute Zeiten, geht es schrittweise bis „max“ hinauf
       var los = schwer ? Q.massstab : [0.75, 1, Math.min(DPR, 1.5)][STUFE];
       var max = schwer ? Q.massstab : [Math.min(DPR, 1.25), Math.min(DPR, 1.4), Math.min(DPR, 1.5)][STUFE];
-      guete[shader] = { m: Math.min(los, max), max: max, kante: schwer ? Q.maxKante : [1100, 1800, 2560][STUFE], kosten: 0, ms: 0 };
+      var sf = Lz ? Lz.shader() : 1;
+      guete[shader] = { m: Math.min(los, max) * sf, max: max * sf, kante: (schwer ? Q.maxKante : [1100, 1800, 2560][STUFE]) * sf, kosten: 0, ms: 0 };
     }
     return guete[shader];
   }
-  var scheinAn = true;                          // letzte Stufe: Leuchtschein aus
+  var scheinAn = Lz ? Lz.schein() : true;       // letzte Stufe: Leuchtschein aus
+  // Der Regler hat die Stufe gewechselt oder eine Einstellung ist neu: Güte neu bestimmen
+  if (Lz) { Lz.onAenderung(function () { guete = {}; scheinAn = Lz.schein(); }); }
 
   /* ==========================================================================
      WEBGL-GRUNDLAGEN

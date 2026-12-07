@@ -4,11 +4,16 @@
    Bewusst einfach: Immer zuerst das Netz. Nur wenn es nicht erreichbar ist,
    kommt die zuletzt gesehene Fassung aus dem Zwischenspeicher. So sieht man
    nie veraltete Seiten, und offline geht trotzdem, was man schon besucht hat.
-   Das große Titelvideo wird nicht gespeichert.
+
+   Gemerkt wird nur die kleine Hülle: Seiten, Skripte, Stile, Schriften.
+   Bilder, Videos, Atlanten und Bildfolgen (zusammen über 100 MB) gehen direkt
+   durchs Netz – der Browser-Zwischenspeicher kümmert sich darum. Früher wurde
+   jede Antwort ein zweites Mal im Service Worker abgelegt (07.12.2026 geändert:
+   weniger Schreibarbeit, weniger Speicher, jede Anfrage läuft ohne Umweg).
    ========================================================================== */
 
-const CACHE = "mude-v1";
-const START = ["./", "index.html", "css/style-v2.css", "css/style-v3.css", "css/app.css", "js/app.js", "assets/favicon.svg"];
+const CACHE = "mude-v2";
+const START = ["./", "index.html", "css/schriften.css", "css/style-v2.css", "css/style-v3.css", "css/app.css", "js/leistung.js", "js/app.js", "assets/favicon.svg"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -26,7 +31,10 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || req.headers.has("range")) { return; }
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || url.pathname.endsWith(".mp4")) { return; }
+  if (url.origin !== self.location.origin) { return; }
+  const art = req.destination;
+  const huelle = req.mode === "navigate" || art === "document" || art === "script" || art === "style" || art === "font" || art === "manifest" || art === "worker";
+  if (!huelle) { return; }   // Bilder, Videos & Co.: direkt ans Netz, ohne Service Worker
 
   event.respondWith(
     fetch(req).then((res) => {

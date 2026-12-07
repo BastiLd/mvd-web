@@ -69,9 +69,12 @@
     var mem = navigator.deviceMemory || 4;
     var small = Math.min(window.innerWidth, window.innerHeight) < 560;
     var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    if (cores >= 8 && mem >= 8 && !small && !coarse) { return 2; }
-    if (cores >= 4 && mem >= 4 && !small) { return 1; }
-    return 0;
+    var alt = 0;
+    if (cores >= 8 && mem >= 8 && !small && !coarse) { alt = 2; }
+    else if (cores >= 4 && mem >= 4 && !small) { alt = 1; }
+    // Leistungs-Zentrale (js/leistung.js): Gerätegruppe und Grafikkarte entscheiden, nicht nur Kerne und RAM
+    var Lz = window.MUDE_LEISTUNG;
+    return Lz ? Lz.stufe(alt) : alt;
   };
 
   // Bewährte Einstellungen je Stufe für Szenen mit Lichtweg (Schwarzes Loch, Wurmloch).
@@ -311,9 +314,13 @@
 
     var q = W.STUFEN[W.stufe()];
     var stufen = W.stufenFuer(quelle, opt.stufen);
-    var maxMassstab = opt.massstab || q.massstab;
-    var minMassstab = opt.minMassstab || 0.26;
-    var maxKante = opt.maxKante || q.maxKante;
+    // Leistungs-Zentrale (js/leistung.js): Faktor auf die Auflösung (Einstellung „shader“, Regler-Stufe)
+    var Lz = window.MUDE_LEISTUNG;
+    var basisMass = opt.massstab || q.massstab, basisKante = opt.maxKante || q.maxKante;
+    var sf = Lz ? Lz.shader() : 1;
+    var maxMassstab = basisMass * sf;
+    var minMassstab = (opt.minMassstab || 0.26) * Math.min(1, sf);
+    var maxKante = basisKante * sf;
     var ziel = opt.zielMs || [6, 20];        // unter 6 ms: Auflösung rauf, über 20 ms: runter
 
     var gl = null;
@@ -327,6 +334,7 @@
       gl = canvas.getContext("webgl2", wie) || canvas.getContext("webgl", wie);
     } catch (e) { gl = null; }
     if (!gl) { aus("webgl"); return null; }
+    if (Lz && Lz.meldeGl) { Lz.meldeGl(gl); }
     var prec = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
     if (!prec || prec.precision <= 0) { aus("highp"); return null; }
 
@@ -359,6 +367,8 @@
     var probeT = 1.5, skip = false, px = new Uint8Array(4);
     var halbeRate = opt.halbeRate != null ? opt.halbeRate : W.stufe() < 2;
     var sch = opt.schein != null ? (typeof opt.schein === "number" ? [opt.schein, 0.55] : opt.schein) : (vorg.schein || [0, 0.55]);
+    var scheinWunsch = sch;
+    if (Lz && !Lz.schein()) { sch = [0, sch[1]]; }
     var schein = null;
     // Himmelsfoto: ein Pfad oder drei Pfade [schwach, mittel, stark] – je nach Gerät die kleineren Bilder
     var himmelPfad = opt.himmel instanceof Array ? opt.himmel[Math.min(W.stufe(), opt.himmel.length - 1)] : (opt.himmel || "");
@@ -376,7 +386,7 @@
         werte.uCenter = mitte || [0, 0];
       },
       // Leuchtschein zur Laufzeit ändern (0 = aus)
-      schein: function (staerke, schwelle) { sch = [staerke, schwelle != null ? schwelle : sch[1]]; dirty = true; },
+      schein: function (staerke, schwelle) { sch = [staerke, schwelle != null ? schwelle : sch[1]]; scheinWunsch = sch; dirty = true; },
       neu: function () { dirty = true; start(); },
       massstab: function () { return massstab; },
       stopp: function () { gestoppt = true; }
@@ -500,7 +510,28 @@
       }
       uebersetzt = true;
       dirty = true;
+      waermen();
       start();
+    }
+
+    // Die Grafikkarte übersetzt den Shader (unter Windows oft Sekunden) erst beim ERSTEN Zeichnen – sonst passiert
+    // das mitten im Scrollen. Darum einmal winzig (1 × 1 Pixel) zeichnen, solange noch nichts zu sehen ist.
+    var warm = false;
+    function waermen() {
+      if (warm || lost || gestoppt) { return; }
+      warm = true;
+      try {
+        gl.useProgram(prog);
+        if (himmelTex) {
+          gl.activeTexture(gl.TEXTURE5);
+          gl.bindTexture(gl.TEXTURE_CUBE_MAP, himmelTex);
+          gl.uniform1i(U.uHimmel, 5);
+          gl.activeTexture(gl.TEXTURE0);
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, 1, 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } catch (e) { /* egal */ }
     }
     (function warte() {
       if (lost || gestoppt) { return; }
@@ -526,6 +557,19 @@
       lost = true;
       aus("kontext");
     });
+    // Der Regler (js/leistung.js) hat die Stufe gewechselt oder eine Einstellung ist neu: Auflösung und Leuchtschein anpassen
+    if (Lz) {
+      Lz.onAenderung(function () {
+        sf = Lz.shader();
+        maxMassstab = basisMass * sf;
+        maxKante = basisKante * sf;
+        minMassstab = (opt.minMassstab || 0.26) * Math.min(1, sf);
+        if (massstab > maxMassstab) { massstab = maxMassstab; }
+        sch = Lz.schein() ? scheinWunsch : [0, scheinWunsch[1]];
+        dirty = true;
+        start();
+      });
+    }
     return h;
   };
 })(window.WeltraumShader = window.WeltraumShader || {});

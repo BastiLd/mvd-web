@@ -210,7 +210,7 @@
 
   function burst() {
     if (!bctx) { return; }
-    BDPR = Math.min(window.devicePixelRatio || 1, 2);
+    BDPR = (window.MUDE_LEISTUNG ? window.MUDE_LEISTUNG.dprHg(2) : Math.min(window.devicePixelRatio || 1, 2));
     burstCanvas.width = Math.round(vw * BDPR);
     burstCanvas.height = Math.round(vh * BDPR);
     var cx = vw / 2, y = vh - 4, half = Math.min(vw, vh) / 2;

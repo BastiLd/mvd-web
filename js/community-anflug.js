@@ -52,7 +52,7 @@
 
   var cw = 0, ch = 0;
   function groesse() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = (window.MUDE_LEISTUNG ? window.MUDE_LEISTUNG.dpr(2) : Math.min(window.devicePixelRatio || 1, 2));
     var w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     var s = Math.min(dpr, 2560 / Math.max(1, w));
     cw = canvas.width = Math.round(w * s);

@@ -805,7 +805,7 @@
 
     function applyTier() {
       renderer.setPixelRatio(tier === "full"
-        ? Math.min(window.devicePixelRatio || 1, 2)
+        ? (window.MUDE_LEISTUNG ? window.MUDE_LEISTUNG.dpr(2) : Math.min(window.devicePixelRatio || 1, 2))
         : 1);
     }
 
