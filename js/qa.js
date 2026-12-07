@@ -85,6 +85,7 @@
       var auf = inner.classList.toggle("ist-mehr");
       knopf.setAttribute("aria-expanded", auf ? "true" : "false");
       knopf.setAttribute("aria-label", auf ? "Weniger lesen" : "Mehr lesen");
+      inner.parentNode.parentNode.dispatchEvent(new Event("qa2-mehr"));   // Mittig-Prüfung neu
       var panel = inner.parentNode;
       if (panel && panel.style.height && panel.style.height !== "auto") { panel.style.height = "auto"; }
     });
@@ -238,7 +239,11 @@
     return oben.length;
   }
   function istEinzeilig(inner) {
-    var kinder = Array.prototype.filter.call(inner.children, function (k) { return k.getClientRects().length > 0; });
+    /* Der "Mehr lesen"-Knopf zählt nicht als Inhalt: steht nur ein einzeiliger Satz da,
+       wird er samt Knopf mittig gesetzt. */
+    var kinder = Array.prototype.filter.call(inner.children, function (k) {
+      return k.getClientRects().length > 0 && !k.classList.contains("qa2__mehr-knopf");
+    });
     if (kinder.length !== 1) { return false; }
     var k = kinder[0];
     if (k.tagName === "P") { return zeilen(k) === 1; }
@@ -258,6 +263,7 @@
   var qa2 = document.querySelectorAll("details.qa2");
   Array.prototype.forEach.call(qa2, function (d) {
     d.addEventListener("toggle", function () { pruefen(d); });
+    d.addEventListener("qa2-mehr", function () { pruefen(d); });
     pruefen(d);
   });
   var uhr = 0;
