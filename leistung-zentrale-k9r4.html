@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Leistungs-Zentrale – MUDE (intern)</title>
+<script src="js/leistung.js"></script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/schriften.css">
+<link rel="stylesheet" href="css/style-leistung.css">
+</head>
+<body class="lz">
+
+  <!-- Versteckte Seite: nicht verlinkt, nicht für Suchmaschinen. Nur wer den Link kennt, kommt hierher.
+       Alles läuft im Browser dieses Geräts (localStorage); es wird nichts an einen Server geschickt. -->
+  <header class="lz-kopf">
+    <a class="lz-marke" href="leistung-zentrale-k9r4.html"><b>MUDE</b> Leistungs-Zentrale</a>
+    <span class="lz-hinweis">intern – nur per Link</span>
+    <div class="lz-kopf__rechts" id="lz-chips" aria-live="polite"></div>
+  </header>
+
+  <nav class="lz-tabs" id="lz-tabs" role="tablist" aria-label="Bereiche">
+    <button type="button" role="tab" data-tab="uebersicht" aria-selected="true">Übersicht</button>
+    <button type="button" role="tab" data-tab="einstellungen" aria-selected="false">Einstellungen</button>
+    <button type="button" role="tab" data-tab="vorschau" aria-selected="false">Geräte-Vorschau</button>
+    <button type="button" role="tab" data-tab="tests" aria-selected="false">Tests</button>
+    <button type="button" role="tab" data-tab="statistik" aria-selected="false">Statistik</button>
+    <button type="button" role="tab" data-tab="bericht" aria-selected="false">Bericht</button>
+  </nav>
+
+  <main class="lz-main">
+    <section class="lz-tab" id="tab-uebersicht" role="tabpanel"></section>
+    <section class="lz-tab" id="tab-einstellungen" role="tabpanel" hidden></section>
+    <section class="lz-tab" id="tab-vorschau" role="tabpanel" hidden></section>
+    <section class="lz-tab" id="tab-tests" role="tabpanel" hidden></section>
+    <section class="lz-tab" id="tab-statistik" role="tabpanel" hidden></section>
+    <section class="lz-tab" id="tab-bericht" role="tabpanel" hidden></section>
+  </main>
+
+  <div class="lz-toast" id="lz-toast" role="status"></div>
+
+  <script defer src="js/leistung-daten.js"></script>
+  <script defer src="js/leistung-dashboard.js"></script>
+</body>
+</html>
