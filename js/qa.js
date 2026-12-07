@@ -27,6 +27,69 @@
   var pointer = window.matchMedia && window.matchMedia("(hover: hover)");
   var canHover = pointer ? pointer.matches : false;
 
+  /* Creator-Seite: kein Aufgehen beim Drüberfahren (man rutscht sonst beim
+     Scrollen versehentlich in offene Fragen). Dort öffnet nur der Klick, und
+     es ist immer nur eine Frage offen. */
+  var nurKlick = !!(document.body && document.body.classList.contains("page-creator"));
+  var alle = [];
+
+  /* Alle anderen offenen Fragen sofort schließen. Liegen sie über der
+     angeklickten, würde diese sonst nach oben rutschen – das gleichen wir
+     über die Scrollposition wieder aus. */
+  function andereZu(aktuell, summary) {
+    var vorher = summary.getBoundingClientRect().top;
+    var geschlossen = false;
+    alle.forEach(function (d) {
+      if (d !== aktuell && d.open) { d._sofortZu(); geschlossen = true; }
+    });
+    if (geschlossen) {
+      var delta = summary.getBoundingClientRect().top - vorher;
+      if (Math.abs(delta) > 1) { window.scrollBy(0, delta); }
+    }
+  }
+
+  /* "Mehr lesen": Wo in einer Antwort eine <strong class="kurz"> steht, ist
+     das die fette Kurz-Antwort. Alles dahinter (Rest des Absatzes und die
+     folgenden Elemente) bleibt zunächst eingeklappt und geht mit einem Knopf
+     auf. Der Text selbst wird nicht verändert und nicht verschoben; der Knopf
+     trägt seine Beschriftung per CSS, damit er den Text der Antwort nicht
+     ergänzt. Ohne dieses Skript steht die ganze Antwort einfach da. */
+  function mehrLesen(inner) {
+    var kurz = inner.querySelector(".kurz");
+    if (!kurz) { return; }
+    var absatz = kurz;
+    while (absatz && absatz.parentNode !== inner) { absatz = absatz.parentNode; }
+    if (!absatz) { return; }
+
+    var rest = document.createElement("span");
+    rest.className = "qa2__rest";
+    while (kurz.nextSibling) { rest.appendChild(kurz.nextSibling); }
+    if (rest.childNodes.length) { kurz.parentNode.appendChild(rest); }
+
+    var weiter = document.createElement("div");
+    weiter.className = "qa2__mehr";
+    while (absatz.nextSibling) { weiter.appendChild(absatz.nextSibling); }
+    if (weiter.childNodes.length) { inner.appendChild(weiter); }
+    if (!rest.childNodes.length && !weiter.childNodes.length) { return; }
+
+    var knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = "qa2__mehr-knopf";
+    knopf.setAttribute("aria-expanded", "false");
+    knopf.setAttribute("aria-label", "Mehr lesen");
+    inner.insertBefore(knopf, weiter.parentNode ? weiter : null);
+    inner.classList.add("qa2__inner--kurz");
+
+    knopf.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var auf = inner.classList.toggle("ist-mehr");
+      knopf.setAttribute("aria-expanded", auf ? "true" : "false");
+      knopf.setAttribute("aria-label", auf ? "Weniger lesen" : "Mehr lesen");
+      var panel = inner.parentNode;
+      if (panel && panel.style.height && panel.style.height !== "auto") { panel.style.height = "auto"; }
+    });
+  }
+
   function setup(details) {
     var summary = details.querySelector("summary");
     var panel = details.querySelector(".qa__answer, .qa2__answer");
@@ -39,6 +102,15 @@
     var pinned = false;
     var hovering = false;
     var timer = null;
+
+    /* Sofort zu, ohne Animation – für die anderen Fragen, wenn eine aufgeht. */
+    function sofortZu() {
+      clearTimer();
+      pinned = false;
+      details.open = false;
+      panel.style.height = "";
+    }
+    details._sofortZu = sofortZu;
 
     function clearTimer() {
       if (timer) {
@@ -103,6 +175,11 @@
          zusätzlich um und die Animation kommt aus dem Takt. */
       event.preventDefault();
 
+      if (nurKlick) {
+        if (details.open) { close(); } else { andereZu(details, summary); open(); }
+        return;
+      }
+
       if (!canHover) {
         if (details.open) { close(); } else { open(); }
         return;
@@ -119,7 +196,9 @@
       }
     });
 
-    if (canHover) {
+    alle.push(details);
+
+    if (canHover && !nurKlick) {
       details.addEventListener("mouseenter", function () {
         hovering = true;
         open();
@@ -130,6 +209,10 @@
         if (!pinned) { close(); }
       });
     }
+  }
+
+  if (nurKlick) {
+    Array.prototype.forEach.call(document.querySelectorAll("details.qa2 .qa2__inner"), mehrLesen);
   }
 
   var items = document.querySelectorAll("details.qa, details.qa2");
