@@ -94,13 +94,23 @@
   <script defer src="js/menue-gruppen.js"></script>
   <!-- V3:KOPF:END -->
 
-  <section class="hero">
-    <div class="hero__inner">
+  <section class="rt-hero" data-rt-schild aria-labelledby="rt-titel">
+    <div class="rt-hero__buehne">
+      <canvas class="rt-hero__canvas" aria-hidden="true"></canvas>
+      <div class="rt-hero__labels" aria-hidden="true"></div>
+      <div class="rt-tipp" aria-hidden="true"></div>
+    </div>
+    <div class="rt-hero__text">
       <p class="hero__kicker">Rechtliches</p>
-      <h1 class="hero__title"><span class="hl">Datenschutz</span></h1>
+      <h1 class="hero__title" id="rt-titel"><span class="hl">Datenschutz</span></h1>
       <p class="hero__lockup">Marvel Universe Deutsch</p>
       <p class="hero__claim">Was beim Besuch dieser Seite technisch passiert – und was nicht. Kurz, ehrlich, ohne Juristendeutsch.</p>
-
+      <div class="rt-hero__aktionen">
+        <button type="button" class="rt-knopf rt-knopf--rot" data-rt-regen><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5zm-3.5 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 16a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg><span>Cookie-Regen</span></button>
+        <button type="button" class="rt-knopf rt-knopf--glas" data-rt-video aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Video-Klick simulieren</span></button>
+      </div>
+      <p class="rt-hero__stand"><span class="rt-hero__zahl" data-rt-abgewehrt>0</span> abgewehrt <span class="rt-hero__trenner" aria-hidden="true">·</span> <span class="rt-hero__zahl rt-hero__zahl--null">0</span> durchgelassen</p>
+      <p class="rt-hero__hinweis">Pack Cookies, Tracker &amp; Co. mit der Maus und wirf sie gegen den Schild – am Handy einfach antippen.</p>
       <nav class="hero__jump" aria-label="Hauptpunkte">
         <a href="#ueberblick">Überblick</a>
         <a href="#verantwortlicher">Verantwortlicher</a>
@@ -340,5 +350,8 @@
   <script defer src="js/deco.js"></script>
   <script defer src="js/icon-colors.js"></script>
   <script defer src="js/cosmos-v3.js"></script>
+  <script defer src="js/vendor/three.min.js"></script>
+  <script defer src="js/recht-buehne.js"></script>
+  <script defer src="js/recht-schild.js"></script>
 </body>
 </html>
