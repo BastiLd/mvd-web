@@ -186,18 +186,26 @@
     </a>
   
     <nav class="topbar__nav" aria-label="Hauptmenü">
-      <a href="screensaver.html" aria-current="page">Screensaver</a>
       <a href="index.html#top">Die Idee</a>
       <a href="creator-v3.html">Für Creator</a>
       <a href="community-v3.html">Community</a>
-      <a href="geschichte-v3.html">Geschichte</a>
-      <a href="geschichte2-v3.html">Geschichte 2</a>
-      <a href="multiversum-spiegel.html">Multiversum</a>
-      <a href="multiversum.html">Multiversum Karte</a>
-      <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
+      <span class="navgrp" data-navgrp>
+        <button type="button" class="navgrp__btn" aria-expanded="false" aria-haspopup="true" aria-controls="grp-geschichte">Geschichte</button>
+        <span class="navgrp__list" id="grp-geschichte">
+          <a href="geschichte-v3.html">Geschichte</a>
+          <a href="geschichte2-v3.html">Geschichte 2</a>
+        </span>
+      </span>
+      <span class="navgrp" data-navgrp>
+        <button type="button" class="navgrp__btn" aria-expanded="false" aria-haspopup="true" aria-controls="grp-multiversum">Multiversum</button>
+        <span class="navgrp__list" id="grp-multiversum">
+          <a href="multiversum-spiegel.html">Multiversum</a>
+          <a href="multiversum.html">Multiversum Karte</a>
+          <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
+        </span>
+      </span>
       <a href="mfu-app.html">MFU-App</a>
       <a href="info-v3.html">Info</a>
-      <span class="vswitch" role="group" aria-label="Andere Designs"><a href="v1.html" title="Diese Seite im Design V1">V1</a><a href="v2.html" title="Diese Seite im Design V2">V2</a></span>
     </nav>
   
     <button id="menu-toggle" class="hamburger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">
@@ -207,22 +215,30 @@
   
   <nav id="menu" class="menu" hidden>
     <ul>
-      <li><a href="screensaver.html" aria-current="page">Screensaver</a></li>
       <li><a href="index.html#top">Die Idee</a></li>
       <li><a href="creator-v3.html">Für Creator</a></li>
       <li><a href="community-v3.html">Community</a></li>
-      <li><a href="geschichte-v3.html">Geschichte</a></li>
-      <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
-      <li><a href="multiversum-spiegel.html">Multiversum</a></li>
-      <li><a href="multiversum.html">Multiversum Karte</a></li>
-      <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
+      <li class="menu__gruppe" data-navgrp>
+        <button type="button" class="navgrp__btn" aria-expanded="false" aria-controls="mgrp-geschichte">Geschichte</button>
+        <ul class="navgrp__list" id="mgrp-geschichte">
+          <li><a href="geschichte-v3.html">Geschichte</a></li>
+          <li><a href="geschichte2-v3.html">Geschichte 2</a></li>
+        </ul>
+      </li>
+      <li class="menu__gruppe" data-navgrp>
+        <button type="button" class="navgrp__btn" aria-expanded="false" aria-controls="mgrp-multiversum">Multiversum</button>
+        <ul class="navgrp__list" id="mgrp-multiversum">
+          <li><a href="multiversum-spiegel.html">Multiversum</a></li>
+          <li><a href="multiversum.html">Multiversum Karte</a></li>
+          <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
+        </ul>
+      </li>
       <li><a href="mfu-app.html">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="index.html#kontakt">Kontakt</a></li>
-      <li><a class="menu__version" href="v1.html">Design V1 ansehen</a></li>
-      <li><a class="menu__version" href="v2.html">Design V2 ansehen</a></li>
     </ul>
   </nav>
+  <script defer src="js/menue-gruppen.js"></script>
   <!-- V3:KOPF:END -->
 
   <!-- Die Reise steuert sich selbst (js/screensaver.js). -->

@@ -89,6 +89,106 @@ html:has(body.v3) { background: #04050c; }
   .v3 .topbar__nav a:not(.btn):hover { color: var(--v3-ice); }
 }
 
+/* Aufklapp-Punkte im Kopf: Geschichte, Multiversum (js/menue-gruppen.js) */
+.v3 .navgrp { position: relative; display: inline-flex; align-items: center; }
+
+.v3 .navgrp__btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+}
+
+.v3 .navgrp__btn::after {
+  content: "";
+  display: inline-block;
+  width: 0.38em;
+  height: 0.38em;
+  margin-left: 0.55em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.18em) rotate(45deg);
+  transition: transform 0.18s ease;
+}
+
+.v3 .navgrp.is-open .navgrp__btn::after { transform: translateY(0.02em) rotate(-135deg); }
+
+.v3 .navgrp[data-aktiv] .navgrp__btn { color: var(--v3-ice); }
+.v3 .navgrp[data-aktiv] .navgrp__btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--red), var(--v3-ice));
+}
+
+/* Die Liste hängt unter dem Knopf. Ein unsichtbarer Streifen darüber schließt
+   die Lücke, damit sie beim Hinunterfahren mit der Maus nicht zuklappt. */
+.v3 .topbar__nav .navgrp__list {
+  position: absolute;
+  top: 100%;
+  left: -14px;
+  min-width: 100%;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 14px 10px;
+  white-space: nowrap;
+  background: rgba(6, 9, 24, 0.97);
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  border-top: 2px solid var(--red);
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+.v3 .topbar__nav .navgrp::after { /* Brücke zwischen Knopf und Liste */
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: 100%;
+  height: 14px;
+}
+
+.v3 .topbar__nav .navgrp.is-open .navgrp__list,
+.v3 .topbar__nav .navgrp:focus-within .navgrp__list { display: flex; }
+
+.v3 .topbar__nav .navgrp__list a { padding: 8px 4px; }
+
+@media (hover: hover) {
+  .v3 .topbar__nav .navgrp:hover .navgrp__list { display: flex; }
+  .v3 .navgrp__btn:hover { color: var(--v3-ice); }
+}
+
+/* Handy-Menü: die Gruppe klappt unter ihrem Knopf auf */
+.v3 .menu .menu__gruppe { list-style: none; }
+.v3 .menu .navgrp__btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px clamp(16px, 5vw, 34px);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.v3 .menu .navgrp__btn::after { float: right; margin-top: 0.35em; }
+.v3 .menu .navgrp__list { display: none; margin: 0; padding: 0; list-style: none; background: rgba(255, 255, 255, 0.04); }
+.v3 .menu .navgrp.is-open .navgrp__list,
+.v3 .menu .menu__gruppe.is-open .navgrp__list { display: block; }
+.v3 .menu .menu__gruppe[data-aktiv] .navgrp__btn { color: var(--v3-ice); }
+.v3 .menu .navgrp__list a { padding-left: calc(clamp(16px, 5vw, 34px) + 16px); font-size: 0.92rem; }
+.v3 .menu .navgrp__list li:last-child a { border-bottom: 0; }
+
 /* Kleine Umschalter auf die alten Designs */
 .vswitch {
   display: inline-flex;
@@ -114,7 +214,9 @@ html:has(body.v3) { background: #04050c; }
 
 /* Das Klappmenü hat viele Einträge. Es darf nie höher werden als das Fenster – sonst
    wären die letzten Punkte nicht erreichbar –, also rollt es notfalls in sich.
-   Ab mittlerer Breite stehen die Einträge in zwei Spalten. */
+   Seit der Gruppierung (Geschichte, Multiversum) sind es nur noch acht Einträge –
+   sie stehen auch auf breiten Bildschirmen untereinander, damit aufgeklappte
+   Gruppen sauber darunter Platz haben. */
 .v3 .menu {
   max-height: calc(100vh - var(--topbar-h) - env(safe-area-inset-top, 0px));
   max-height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top, 0px));
@@ -124,10 +226,6 @@ html:has(body.v3) { background: #04050c; }
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .v3 .menu a { padding-top: 13px; padding-bottom: 13px; }
-@media (min-width: 700px) {
-  .v3 .menu ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; }
-  .v3 .menu li:nth-last-child(2) a { border-bottom: 0; }
-}
 .v3 .menu a[aria-current="page"] { color: var(--v3-ice); }
 .v3 .menu__version { color: var(--v3-gold) !important; }
 
@@ -137,7 +235,7 @@ html:has(body.v3) { background: #04050c; }
   .v3 .topbar__nav a { font-size: 0.78rem; letter-spacing: 0.08em; }
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 1040px) {
   .v3 .topbar__nav { display: none; }
   .v3 .hamburger { display: flex; }
 }
