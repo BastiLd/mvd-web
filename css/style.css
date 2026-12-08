@@ -618,3 +618,69 @@ main {
   background-size: 140% 140%;
   background-position: center;
 }
+
+/* ==========================================================================
+   Social-Media-Icons: Hover-Ring in der Farbe der Plattform
+   (gilt im Farbmodus UND im schlichten S/W-Modus, js/icon-colors.js)
+
+   Ein dünner Ring mit etwas Abstand legt sich um den Kreis. Gezeichnet wird
+   er mit einem Pseudo-Element samt Maske, damit auch Verläufe möglich sind:
+   Instagram bekommt seinen Verlauf, TikTok Cyan + Magenta.
+   ========================================================================== */
+
+.social-icon {
+  position: relative;
+  --ring: #ffffff;
+}
+.social-icon[data-brand="discord"]   { --ring: #5865f2; }
+.social-icon[data-brand="youtube"]   { --ring: #ff0000; }
+.social-icon[data-brand="twitch"]    { --ring: #9146ff; }
+.social-icon[data-brand="instagram"] { --ring: linear-gradient(45deg, #fdf497 0%, #fd5949 35%, #d6249f 65%, #285aeb 100%); }
+.social-icon[data-brand="tiktok"]    { --ring: linear-gradient(135deg, #25f4ee 0%, #25f4ee 45%, #fe2c55 55%, #fe2c55 100%); }
+.social-icon[data-brand="x"]         { --ring: #ffffff; }
+
+.social-icon::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+
+.social-icon:focus-visible::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: hover) {
+  .social-icon:hover::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* S/W-Modus: keine rote Füllung mehr, nur der farbige Ring zählt. */
+  html:not(.brand-icons) .social-icon:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #fff;
+  }
+
+  /* Farbmodus: Icon behält seine Markenfarbe, der alte weiße Hover-Ring
+     weicht dem farbigen. */
+  .brand-icons .social-icon:hover {
+    filter: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-icon::after { transition: none; transform: none; }
+}
