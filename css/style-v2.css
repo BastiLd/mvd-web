@@ -900,12 +900,31 @@ h1, h2, h3, h4 {
     transform: scale(1);
   }
 
-  /* S/W-Modus: keine rote Füllung mehr, nur der farbige Ring zählt. */
+  /* S/W-Modus: beim Hovern füllt sich die ganze Kugel mit der Farbe der
+     Plattform (zusätzlich zum Ring). */
   html:not(.brand-icons) .social-icon:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.55);
+    border-color: transparent;
     color: #fff;
   }
+  html:not(.brand-icons) .social-icon[data-brand="discord"]:hover  { background: #5865f2; }
+  html:not(.brand-icons) .social-icon[data-brand="youtube"]:hover  { background: #ff0000; }
+  html:not(.brand-icons) .social-icon[data-brand="twitch"]:hover   { background: #9146ff; }
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover   { background: #010101; }
+  html:not(.brand-icons) .social-icon[data-brand="x"]:hover        { background: #000000; }
+  html:not(.brand-icons) .social-icon[data-brand="instagram"]:hover {
+    background: radial-gradient(circle at 30% 108%,
+        #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    background-size: 140% 140%;
+    background-position: center;
+  }
+  /* TikTok: auch beim Hovern die Cyan-/Magenta-Ebenen und weiße Note. */
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--cyan {
+    display: block; fill: #25f4ee; transform: translate(-1.1px, -1.1px);
+  }
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--magenta {
+    display: block; fill: #fe2c55; transform: translate(1.1px, 1.1px);
+  }
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--main { fill: #fff; }
 
   /* Farbmodus: Icon behält seine Markenfarbe, der alte weiße Hover-Ring
      weicht dem farbigen. */
