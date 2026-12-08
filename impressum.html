@@ -23,13 +23,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/schriften.css">
 <link rel="stylesheet" href="css/style-v2.css">
+<link rel="stylesheet" href="css/style-info-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
 </head>
-<body class="v3 page-recht">
+<body class="v3 page-recht" data-cosmos="rich">
 
   <!-- V3:KOPF:START -->
   <header class="topbar" id="topbar">
@@ -93,60 +94,132 @@
   <script defer src="js/menue-gruppen.js"></script>
   <!-- V3:KOPF:END -->
 
-  <section class="hero hero--klein">
+  <section class="hero">
     <div class="hero__inner">
       <p class="hero__kicker">Rechtliches</p>
       <h1 class="hero__title"><span class="hl">Impressum</span></h1>
-      <p class="hero__claim">Wer hinter MUDE steht und wie du uns erreichst.</p>
+      <p class="hero__lockup">Marvel Universe Deutsch</p>
+      <p class="hero__claim">Wer hinter MUDE steht und wie du uns erreichst – offen und ohne Kleingedrucktes.</p>
+
+      <nav class="hero__jump" aria-label="Hauptpunkte">
+        <a href="#medieninhaber">Medieninhaber</a>
+        <a href="#projekt">Projekt</a>
+        <a href="#hinweise">Hinweise</a>
+      </nav>
     </div>
   </section>
 
-  <section class="band band--paper bn rt" id="offenlegung">
+  <!-- 1. MEDIENINHABER ---------------------------------------------------- -->
+  <section class="band band--paper rt-sektion" id="medieninhaber" data-nav="Medieninhaber" data-deco="spark,key">
+    <span class="band__mark" aria-hidden="true">Wer</span>
     <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">Offenlegung</span></h2>
-        <p class="band__lead">Angaben nach § 25 Mediengesetz (Österreich).</p>
+      <header class="band__head reveal">
+        <span class="band__num">01</span>
+        <h2 class="band__title"><span class="hl">Wer</span></h2>
+        <p class="band__lead">Medieninhaber und Herausgeber. Angaben nach § 25 Mediengesetz (Österreich).</p>
       </header>
 
-      <dl class="rt-liste">
-        <div>
-          <dt>Medieninhaber und Herausgeber</dt>
-          <dd>Bastian Klaus, Arnoldstein, Österreich</dd>
-        </div>
-        <div>
-          <dt>Rolle im Projekt</dt>
-          <dd>COO (Hauptrolle) sowie CFO, CTO und CRO, stellvertretender CEO</dd>
-        </div>
-        <div>
-          <dt>Projekt</dt>
-          <dd>MUDE – Marvel Universe Deutsch, ein Zusammenschluss von Marvel-Fans und Creatorn ohne eigene Rechtsform.</dd>
-        </div>
-        <div>
-          <dt>Unternehmensgegenstand</dt>
-          <dd>Keiner. MUDE ist ein nicht auf Gewinn gerichtetes Fan- und Community-Projekt.</dd>
-        </div>
-        <div>
-          <dt>Kontakt</dt>
-          <dd>Über den <a href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">MUDE-Discord-Server</a>.</dd>
-        </div>
-        <div>
-          <dt>Grundlegende Richtung</dt>
-          <dd>Information und Unterhaltung für die deutschsprachige Marvel-Community; ein Fan-Projekt ohne Verbindung zu Marvel oder Disney.</dd>
-        </div>
-      </dl>
+      <div class="rt-stapel reveal">
+        <article class="rt-karte rt-profil">
+          <div class="rt-profil__bild" aria-hidden="true"><span>BK</span></div>
+          <div class="rt-profil__text">
+            <h3 class="rt-profil__name">Bastian Klaus</h3>
+            <p class="rt-profil__ort">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>
+              Arnoldstein, Österreich
+            </p>
+            <ul class="rt-pillen" aria-label="Rollen im Projekt">
+              <li class="rt-pillen__haupt">COO · Hauptrolle</li>
+              <li>CFO</li>
+              <li>CTO</li>
+              <li>CRO</li>
+              <li>Stellvertretender CEO</li>
+            </ul>
+          </div>
+          <div class="rt-profil__kontakt">
+            <p class="rt-label">Kontakt</p>
+            <a class="rt-knopf" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a13.5 13.5 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-5 1.4C.5 9 0 13.3.3 17.6a19.9 19.9 0 0 0 6 3l1.2-1.7c-.7-.3-1.3-.6-1.9-1l.5-.3a14.2 14.2 0 0 0 12 0l.5.3c-.6.4-1.2.7-1.9 1l1.2 1.7a19.9 19.9 0 0 0 6-3c.4-5-.5-9.2-3.6-13.2zM8.1 15c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4S9.3 15 8.1 15zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+              Schreib uns auf Discord
+            </a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section class="band band--ink bn rt" id="hinweise">
+  <!-- 2. PROJEKT ---------------------------------------------------------- -->
+  <section class="band band--ink rt-sektion" id="projekt" data-nav="Projekt" data-deco="gear,spark">
+    <span class="band__mark" aria-hidden="true">Projekt</span>
     <div class="band__inner">
-      <header class="band__head">
+      <header class="band__head reveal">
+        <span class="band__num">02</span>
+        <h2 class="band__title"><span class="hl">Projekt</span></h2>
+        <p class="band__lead">Was MUDE ist – und was nicht.</p>
+      </header>
+
+      <div class="rt-raster reveal">
+        <article class="rt-karte rt-fakt">
+          <span class="rt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>
+          <h3>Das Projekt</h3>
+          <p>MUDE – Marvel Universe Deutsch, ein Zusammenschluss von Marvel-Fans und Creatorn ohne eigene Rechtsform.</p>
+        </article>
+        <article class="rt-karte rt-fakt">
+          <span class="rt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></span>
+          <h3>Unternehmensgegenstand</h3>
+          <p>Keiner. MUDE ist ein nicht auf Gewinn gerichtetes Fan- und Community-Projekt.</p>
+        </article>
+        <article class="rt-karte rt-fakt">
+          <span class="rt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+          <h3>Grundlegende Richtung</h3>
+          <p>Information und Unterhaltung für die deutschsprachige Marvel-Community; ein Fan-Projekt ohne Verbindung zu Marvel oder Disney.</p>
+        </article>
+        <article class="rt-karte rt-fakt">
+          <span class="rt-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.4 8-8 9-4.6-1-8-4.4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+          <h3>Marken und Figuren</h3>
+          <p>Marvel sowie die gezeigten Figuren, Namen und Logos gehören Marvel bzw. Disney.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HINWEISE --------------------------------------------------------- -->
+  <section class="band band--paper rt-sektion" id="hinweise" data-nav="Hinweise" data-deco="play,bubble">
+    <span class="band__mark" aria-hidden="true">Hinweise</span>
+    <div class="band__inner">
+      <header class="band__head reveal">
+        <span class="band__num">03</span>
         <h2 class="band__title"><span class="hl">Hinweise</span></h2>
       </header>
-      <ul class="bn-text">
-        <li><strong>Marken und Figuren:</strong> Marvel sowie die gezeigten Figuren, Namen und Logos gehören Marvel bzw. Disney. MUDE ist ein Fan-Projekt und steht in keiner Verbindung zu Marvel oder Disney. Woher die Bilder kommen, steht auf der Seite <a href="bildnachweise.html">Bildnachweise</a>.</li>
-        <li><strong>Externe Links:</strong> Für die Inhalte verlinkter Seiten (zum Beispiel Discord, YouTube, Twitch, Instagram, TikTok, X) sind deren Betreiber verantwortlich.</li>
-        <li><strong>Datenschutz:</strong> Was bei einem Besuch dieser Seite technisch passiert, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</li>
-      </ul>
+
+      <div class="qa-list reveal">
+        <details class="qa2" open>
+          <summary><span>Woher kommen die Bilder?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Echte Fotos stehen unter freien Lizenzen, KI-Bilder sind gekennzeichnet. Zu jedem Bild gibt es Fotograf, Lizenz und Quelle auf der Seite <a href="bildnachweise.html">Bildnachweise</a>. MUDE ist ein Fan-Projekt und steht in keiner Verbindung zu Marvel oder Disney.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Wer ist für externe Links verantwortlich?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Für die Inhalte verlinkter Seiten (zum Beispiel Discord, YouTube, Twitch, Instagram, TikTok, X) sind deren Betreiber verantwortlich.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Was passiert mit meinen Daten?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Was bei einem Besuch dieser Seite technisch passiert, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>. Kurz: keine Cookies, keine Statistik, keine Werbung.</p>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -201,5 +274,10 @@
 
   <script defer src="js/app.js"></script>
   <script defer src="js/main-v2.js"></script>
+  <script defer src="js/qa.js"></script>
+  <script defer src="js/section-nav.js"></script>
+  <script defer src="js/deco.js"></script>
+  <script defer src="js/icon-colors.js"></script>
+  <script defer src="js/cosmos-v3.js"></script>
 </body>
 </html>

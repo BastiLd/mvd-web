@@ -23,13 +23,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/schriften.css">
 <link rel="stylesheet" href="css/style-v2.css">
+<link rel="stylesheet" href="css/style-info-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
 </head>
-<body class="v3 page-recht">
+<body class="v3 page-recht" data-cosmos="rich">
 
   <!-- V3:KOPF:START -->
   <header class="topbar" id="topbar">
@@ -93,80 +94,193 @@
   <script defer src="js/menue-gruppen.js"></script>
   <!-- V3:KOPF:END -->
 
-  <section class="hero hero--klein">
+  <section class="hero">
     <div class="hero__inner">
       <p class="hero__kicker">Rechtliches</p>
       <h1 class="hero__title"><span class="hl">Datenschutz</span></h1>
-      <p class="hero__claim">Was beim Besuch dieser Seite technisch passiert – und was nicht.</p>
+      <p class="hero__lockup">Marvel Universe Deutsch</p>
+      <p class="hero__claim">Was beim Besuch dieser Seite technisch passiert – und was nicht. Kurz, ehrlich, ohne Juristendeutsch.</p>
+
+      <nav class="hero__jump" aria-label="Hauptpunkte">
+        <a href="#ueberblick">Überblick</a>
+        <a href="#verantwortlicher">Verantwortlicher</a>
+        <a href="#dritte">Drittanbieter</a>
+        <a href="#rechte">Deine Rechte</a>
+      </nav>
     </div>
   </section>
 
-  <section class="band band--paper bn rt" id="kurz">
+  <!-- 1. ÜBERBLICK -------------------------------------------------------- -->
+  <section class="band band--paper rt-sektion" id="ueberblick" data-nav="Überblick" data-deco="spark,key">
+    <span class="band__mark" aria-hidden="true">Kurz</span>
     <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">Kurz gesagt</span></h2>
+      <header class="band__head reveal">
+        <span class="band__num">01</span>
+        <h2 class="band__title"><span class="hl">Kurz</span></h2>
+        <p class="band__lead">MUDE ist eine Infoseite. Wir speichern selbst keine Daten über dich.</p>
       </header>
-      <p>MUDE ist eine Infoseite. Sie hat <strong>keine Cookies, keine Statistik und kein Tracking, keine Werbung, keine Newsletter und keine Formulare</strong>. Wir speichern selbst keine Daten über dich.</p>
-      <p>Trotzdem laufen beim Besuch ein paar Dinge über Dritte. Das steht unten, damit du es weißt.</p>
+
+      <div class="rt-stapel reveal">
+        <ul class="rt-nein" aria-label="Was es auf dieser Seite nicht gibt">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>Keine Cookies</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>Keine Statistik</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>Kein Tracking</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>Keine Werbung</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>Kein Newsletter</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>Keine Formulare</li>
+        </ul>
+
+        <p class="rt-zwischen">Trotzdem laufen beim Besuch ein paar Dinge über Dritte. So sieht der Weg deiner Daten aus:</p>
+
+        <div class="rt-wege">
+          <article class="rt-karte rt-weg">
+            <span class="rt-zeit rt-zeit--immer">Bei jedem Besuch</span>
+            <h3>GitHub</h3>
+            <p>liefert die Seite aus und sieht dabei deine IP-Adresse.</p>
+          </article>
+          <article class="rt-karte rt-weg">
+            <span class="rt-zeit rt-zeit--laden">Beim Laden</span>
+            <h3>YouTube-Vorschaubilder</h3>
+            <p>kommen direkt von Google. Auch dabei geht die IP-Adresse an Google.</p>
+          </article>
+          <article class="rt-karte rt-weg">
+            <span class="rt-zeit rt-zeit--klick">Nur nach Klick</span>
+            <h3>YouTube-Video</h3>
+            <p>lädt erst, wenn du auf Abspielen tippst. Ohne Klick passiert nichts.</p>
+          </article>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="band band--ink bn rt" id="verantwortlicher">
+  <!-- 2. VERANTWORTLICHER ------------------------------------------------- -->
+  <section class="band band--ink rt-sektion" id="verantwortlicher" data-nav="Verantwortlicher" data-deco="gear,spark">
+    <span class="band__mark" aria-hidden="true">Wer</span>
     <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">Verantwortlicher</span></h2>
+      <header class="band__head reveal">
+        <span class="band__num">02</span>
+        <h2 class="band__title"><span class="hl">Wer</span></h2>
+        <p class="band__lead">Der Verantwortliche im Sinne der DSGVO.</p>
       </header>
-      <p>Bastian Klaus, Arnoldstein, Österreich. Erreichbar über den <a href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">MUDE-Discord-Server</a>. Weitere Angaben stehen im <a href="impressum.html">Impressum</a>.</p>
+
+      <div class="rt-stapel reveal">
+        <article class="rt-karte rt-profil">
+          <div class="rt-profil__bild" aria-hidden="true"><span>BK</span></div>
+          <div class="rt-profil__text">
+            <h3 class="rt-profil__name">Bastian Klaus</h3>
+            <p class="rt-profil__ort">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>
+              Arnoldstein, Österreich
+            </p>
+            <p class="rt-profil__zeile">Weitere Angaben stehen im <a href="impressum.html">Impressum</a>.</p>
+          </div>
+          <div class="rt-profil__kontakt">
+            <p class="rt-label">Kontakt</p>
+            <a class="rt-knopf" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a13.5 13.5 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-5 1.4C.5 9 0 13.3.3 17.6a19.9 19.9 0 0 0 6 3l1.2-1.7c-.7-.3-1.3-.6-1.9-1l.5-.3a14.2 14.2 0 0 0 12 0l.5.3c-.6.4-1.2.7-1.9 1l1.2 1.7a19.9 19.9 0 0 0 6-3c.4-5-.5-9.2-3.6-13.2zM8.1 15c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4S9.3 15 8.1 15zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+              Schreib uns auf Discord
+            </a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section class="band band--paper bn rt" id="hosting">
+  <!-- 3. DRITTANBIETER ---------------------------------------------------- -->
+  <section class="band band--paper rt-sektion" id="dritte" data-nav="Drittanbieter" data-deco="play,bubble">
+    <span class="band__mark" aria-hidden="true">Dritte</span>
     <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">Hosting bei GitHub</span></h2>
+      <header class="band__head reveal">
+        <span class="band__num">03</span>
+        <h2 class="band__title"><span class="hl">Dritte</span></h2>
+        <p class="band__lead">Wer beim Besuch etwas von dir sieht – und warum.</p>
       </header>
-      <p>Die Seite wird über <strong>GitHub Pages</strong> ausgeliefert (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, ein Unternehmen von Microsoft). Wenn du die Seite aufrufst, verarbeitet GitHub technisch notwendige Daten, vor allem deine <strong>IP-Adresse</strong>, Datum und Uhrzeit, die aufgerufene Seite sowie Browser- und Geräteinformationen. Wir sehen diese Daten nicht und werten sie nicht aus.</p>
-      <p><strong>Rechtsgrundlage:</strong> berechtigtes Interesse an einer sicheren und stabilen Bereitstellung der Seite (Art. 6 Abs. 1 lit. f DSGVO). <strong>USA:</strong> GitHub ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Mehr dazu in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+
+      <div class="qa-list reveal">
+        <details class="qa2" open>
+          <summary><span>Hosting bei GitHub</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Die Seite wird über <strong>GitHub Pages</strong> ausgeliefert (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, ein Unternehmen von Microsoft). Wenn du die Seite aufrufst, verarbeitet GitHub technisch notwendige Daten, vor allem deine <strong>IP-Adresse</strong>, Datum und Uhrzeit, die aufgerufene Seite sowie Browser- und Geräteinformationen. Wir sehen diese Daten nicht und werten sie nicht aus.</p>
+              <p><strong>Rechtsgrundlage:</strong> berechtigtes Interesse an einer sicheren und stabilen Bereitstellung der Seite (Art. 6 Abs. 1 lit. f DSGVO). <strong>USA:</strong> GitHub ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Mehr dazu in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>YouTube-Vorschaubilder</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Auf mehreren Seiten (zum Beispiel Startseite, Community, Für Creator, Info, MFU-App, Geschichte und Screensaver) zeigen wir Vorschaubilder von YouTube-Videos. Diese Bilder werden direkt von den Servern von YouTube (<code>i.ytimg.com</code>, Google) geladen. Dabei bekommt Google deine IP-Adresse und erfährt, dass du die Seite aufrufst.</p>
+              <p><strong>Rechtsgrundlage:</strong> berechtigtes Interesse an der Darstellung der Videos (Art. 6 Abs. 1 lit. f DSGVO). Google LLC ist nach dem EU-U.S. Data Privacy Framework zertifiziert.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>YouTube-Videos</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Ein Video startet erst, wenn du auf den Wiedergabeknopf tippst. Dann bindet die Seite den Player über <code>youtube-nocookie.com</code> ein und dein Browser verbindet sich mit YouTube; YouTube kann dabei Daten verarbeiten und Cookies setzen. Wenn du nicht klickst, wird kein Video geladen.</p>
+              <p><strong>Rechtsgrundlage:</strong> deine Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Mehr in der <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzerklärung von Google</a>.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Links, Discord und Kontakt</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Die Symbole im Footer (Discord, YouTube, Twitch, Instagram, TikTok, X) sind einfache Links. Erst wenn du darauf klickst, verlässt du MUDE; ab dann gilt die Datenschutzerklärung der jeweiligen Plattform.</p>
+              <p>Wenn du uns über Discord schreibst, sehen wir deinen Nutzernamen und deine Nachricht und nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Discord ist dabei ein eigener Verantwortlicher.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="qa2">
+          <summary><span>Speicher im Browser</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>Die Seite merkt sich in deinem Browser einzelne Einstellungen (zum Beispiel, ob die Social-Icons farbig oder schlicht gezeigt werden, und Einstellungen im Multiversum). Außerdem legt ein Service Worker Dateien zwischen, damit die Seite schneller lädt.</p>
+              <p>Das bleibt auf deinem Gerät, wird nicht an uns oder Dritte gesendet und enthält keine Angaben zu deiner Person. Du kannst es jederzeit in den Browser-Einstellungen löschen.</p>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
-  <section class="band band--ink bn rt" id="youtube">
+  <!-- 4. DEINE RECHTE ----------------------------------------------------- -->
+  <section class="band band--ink rt-sektion" id="rechte" data-nav="Deine Rechte" data-deco="key,spark">
+    <span class="band__mark" aria-hidden="true">Rechte</span>
     <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">YouTube</span></h2>
+      <header class="band__head reveal">
+        <span class="band__num">04</span>
+        <h2 class="band__title"><span class="hl">Rechte</span></h2>
+        <p class="band__lead">Was du von uns verlangen kannst.</p>
       </header>
-      <p><strong>Vorschaubilder:</strong> Auf mehreren Seiten (zum Beispiel Startseite, Community, Für Creator, Info, MFU-App, Geschichte und Screensaver) zeigen wir Vorschaubilder von YouTube-Videos. Diese Bilder werden direkt von den Servern von YouTube (<code>i.ytimg.com</code>, Google) geladen. Dabei bekommt Google deine IP-Adresse und erfährt, dass du die Seite aufrufst. Rechtsgrundlage: berechtigtes Interesse an der Darstellung der Videos (Art. 6 Abs. 1 lit. f DSGVO). Google LLC ist nach dem EU-U.S. Data Privacy Framework zertifiziert.</p>
-      <p><strong>Videos:</strong> Ein Video startet erst, wenn du auf den Wiedergabeknopf tippst. Dann bindet die Seite den Player über <code>youtube-nocookie.com</code> ein und dein Browser verbindet sich mit YouTube; YouTube kann dabei Daten verarbeiten und Cookies setzen. Rechtsgrundlage: deine Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO). Wenn du nicht klickst, wird kein Video geladen. Mehr in der <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzerklärung von Google</a>.</p>
-    </div>
-  </section>
 
-  <section class="band band--paper bn rt" id="links">
-    <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">Links, Discord und Kontakt</span></h2>
-      </header>
-      <p>Die Symbole im Footer (Discord, YouTube, Twitch, Instagram, TikTok, X) sind einfache Links. Erst wenn du darauf klickst, verlässt du MUDE; ab dann gilt die Datenschutzerklärung der jeweiligen Plattform.</p>
-      <p>Wenn du uns über Discord schreibst, sehen wir deinen Nutzernamen und deine Nachricht und nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Discord ist dabei ein eigener Verantwortlicher.</p>
-    </div>
-  </section>
+      <div class="rt-stapel reveal">
+        <ul class="rt-recht" aria-label="Deine Rechte">
+          <li>Auskunft</li>
+          <li>Berichtigung</li>
+          <li>Löschung</li>
+          <li>Einschränkung</li>
+          <li>Datenübertragbarkeit</li>
+          <li>Widerspruch</li>
+          <li>Widerruf einer Einwilligung</li>
+        </ul>
 
-  <section class="band band--ink bn rt" id="browser">
-    <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">Speicher im Browser</span></h2>
-      </header>
-      <p>Die Seite merkt sich in deinem Browser einzelne Einstellungen (zum Beispiel, ob die Social-Icons farbig oder schlicht gezeigt werden, und Einstellungen im Multiversum). Außerdem legt ein Service Worker Dateien zwischen, damit die Seite schneller lädt. Das bleibt auf deinem Gerät, wird nicht an uns oder Dritte gesendet und enthält keine Angaben zu deiner Person. Du kannst es jederzeit in den Browser-Einstellungen löschen.</p>
-    </div>
-  </section>
+        <article class="rt-karte rt-text">
+          <p>Da wir selbst keine Daten über Besucher speichern, laufen diese Rechte vor allem gegenüber GitHub, Google und den anderen oben genannten Anbietern.</p>
+          <p><strong>Beschwerde:</strong> Du kannst dich bei der österreichischen Aufsichtsbehörde beschweren: <a href="https://www.dsb.gv.at" target="_blank" rel="noopener">Datenschutzbehörde</a>, Barichgasse 40–42, 1030 Wien. Du kannst dich auch an die Aufsichtsbehörde an deinem Wohnort wenden.</p>
+        </article>
 
-  <section class="band band--paper bn rt" id="rechte">
-    <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">Deine Rechte</span></h2>
-      </header>
-      <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie darauf, eine Einwilligung jederzeit zu widerrufen. Da wir selbst keine Daten über Besucher speichern, laufen diese Rechte vor allem gegenüber GitHub, Google und den anderen oben genannten Anbietern.</p>
-      <p>Beschwerden kannst du bei der österreichischen Aufsichtsbehörde einreichen: <a href="https://www.dsb.gv.at" target="_blank" rel="noopener">Datenschutzbehörde</a>, Barichgasse 40–42, 1030 Wien. Du kannst dich auch an die Aufsichtsbehörde an deinem Wohnort wenden.</p>
-      <p class="rt-stand">Stand: Dezember 2026. Ändert sich etwas, zum Beispiel durch Statistik, Werbung oder Einnahmen, wird diese Erklärung ergänzt.</p>
+        <p class="info-note">
+          <span class="info-note__mark" aria-hidden="true">i</span>
+          <span><strong>Stand: Dezember 2026.</strong> Ändert sich etwas, zum Beispiel durch Statistik, Werbung oder Einnahmen, wird diese Erklärung ergänzt.</span>
+        </p>
+      </div>
     </div>
   </section>
 
@@ -221,5 +335,10 @@
 
   <script defer src="js/app.js"></script>
   <script defer src="js/main-v2.js"></script>
+  <script defer src="js/qa.js"></script>
+  <script defer src="js/section-nav.js"></script>
+  <script defer src="js/deco.js"></script>
+  <script defer src="js/icon-colors.js"></script>
+  <script defer src="js/cosmos-v3.js"></script>
 </body>
 </html>
