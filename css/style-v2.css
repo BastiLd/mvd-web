@@ -916,9 +916,13 @@ h1, h2, h3, h4 {
     background: #ffffff;
     color: #000000;
   }
+  /* Damit die Note lesbar bleibt, sitzt in der Mitte eine kleine schwarze
+     Fläche, die sich nicht füllt – der Verlauf bildet nur den Rand. */
   html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover {
-    background: linear-gradient(135deg, #25f4ee 0%, #25f4ee 38%, #fe2c55 62%, #fe2c55 100%);
-    color: #010101;
+    background:
+      radial-gradient(circle closest-side, #010101 0, #010101 66%, transparent 67%),
+      linear-gradient(135deg, #25f4ee 0%, #25f4ee 38%, #fe2c55 62%, #fe2c55 100%);
+    color: #fff;
   }
   html:not(.brand-icons) .social-icon[data-brand="instagram"]:hover {
     background: radial-gradient(circle at 30% 108%,
@@ -926,8 +930,15 @@ h1, h2, h3, h4 {
     background-size: 140% 140%;
     background-position: center;
   }
-  /* TikTok: im S/W-Hover nur die Note, in Schwarz auf dem Verlauf. */
-  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--main { fill: #010101; }
+  /* TikTok: auf der schwarzen Mitte wie im echten Logo – Cyan- und
+     Magenta-Ebene dahinter, weiße Note davor. */
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--cyan {
+    display: block; fill: #25f4ee; transform: translate(-1.1px, -1.1px);
+  }
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--magenta {
+    display: block; fill: #fe2c55; transform: translate(1.1px, 1.1px);
+  }
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--main { fill: #fff; }
 
   /* Farbmodus: Icon behält seine Markenfarbe, der alte weiße Hover-Ring
      weicht dem farbigen. */
