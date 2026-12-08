@@ -675,22 +675,25 @@ main {
   html:not(.brand-icons) .social-icon[data-brand="discord"]:hover  { background: #5865f2; }
   html:not(.brand-icons) .social-icon[data-brand="youtube"]:hover  { background: #ff0000; }
   html:not(.brand-icons) .social-icon[data-brand="twitch"]:hover   { background: #9146ff; }
-  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover   { background: #010101; }
-  html:not(.brand-icons) .social-icon[data-brand="x"]:hover        { background: #000000; }
+  /* X und TikTok sind schwarz – auf dem dunklen Footer wäre die Füllung
+     unsichtbar. Darum: X weiß mit schwarzem Zeichen, TikTok im Verlauf
+     aus Cyan und Magenta mit schwarzer Note. */
+  html:not(.brand-icons) .social-icon[data-brand="x"]:hover {
+    background: #ffffff;
+    color: #000000;
+  }
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover {
+    background: linear-gradient(135deg, #25f4ee 0%, #25f4ee 38%, #fe2c55 62%, #fe2c55 100%);
+    color: #010101;
+  }
   html:not(.brand-icons) .social-icon[data-brand="instagram"]:hover {
     background: radial-gradient(circle at 30% 108%,
         #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
     background-size: 140% 140%;
     background-position: center;
   }
-  /* TikTok: auch beim Hovern die Cyan-/Magenta-Ebenen und weiße Note. */
-  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--cyan {
-    display: block; fill: #25f4ee; transform: translate(-1.1px, -1.1px);
-  }
-  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--magenta {
-    display: block; fill: #fe2c55; transform: translate(1.1px, 1.1px);
-  }
-  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--main { fill: #fff; }
+  /* TikTok: im S/W-Hover nur die Note, in Schwarz auf dem Verlauf. */
+  html:not(.brand-icons) .social-icon[data-brand="tiktok"]:hover .tt--main { fill: #010101; }
 
   /* Farbmodus: Icon behält seine Markenfarbe, der alte weiße Hover-Ring
      weicht dem farbigen. */
