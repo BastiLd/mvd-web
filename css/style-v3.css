@@ -1064,6 +1064,46 @@ html:has(body.v3) { background: #04050c; }
 
 .v3.page-recht .band__inner { display: grid; gap: clamp(22px, 3vw, 34px); }
 
+/* Keine harten Kanten: Die Bänder sind durchsichtig, der feste Nebel der Seite
+   läuft ohne Bruch durch. Statt eckiger Flächen liegt hinter jedem Bereich ein
+   weicher Lichtschleier, der zu allen Rändern hin auf null ausläuft
+   (closest-side), damit ihn das Band nirgends sichtbar abschneidet. */
+.v3.page-recht .band,
+.v3.page-recht .band--ink,
+.v3.page-recht .band--paper { background: transparent; background-image: none; }
+.v3.page-recht .band::before { display: none; }
+
+.v3.page-recht .rt-sektion > .band__inner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12% -8%;
+  background: radial-gradient(closest-side, var(--rt-schleier, rgba(37, 99, 235, 0.2)), transparent);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.v3.page-recht .rt-sektion:nth-of-type(2n) { --rt-schleier: rgba(124, 58, 237, 0.2); }
+.v3.page-recht .rt-sektion:nth-of-type(3n) { --rt-schleier: rgba(226, 35, 26, 0.14); }
+
+/* Hero: sanfter roter Glanz hinter der Überschrift, ebenfalls ohne Kante */
+.v3.page-recht .hero { background: transparent; position: relative; }
+.v3.page-recht .hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  width: min(1100px, 120vw);
+  height: 520px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(226, 35, 26, 0.22), rgba(37, 99, 235, 0.1) 55%, transparent);
+  pointer-events: none;
+}
+.v3.page-recht .hero__inner { position: relative; z-index: 1; }
+/* Die Abdunkelung des Heros läuft nach unten ins Nichts aus statt an einer Linie zu enden */
+.v3.page-recht .hero { min-height: 74vh; min-height: 74svh; }
+.v3.page-recht .hero::after { background: linear-gradient(to bottom, rgba(4, 5, 12, 0.25), rgba(4, 5, 12, 0.3) 55%, transparent); }
+
 @media (min-width: 940px) {
   .v3.page-recht .band__inner {
     grid-template-columns: minmax(230px, 0.72fr) minmax(0, 1.9fr);
