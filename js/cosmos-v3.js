@@ -794,6 +794,21 @@
   });
 
   build();
+  // Die Leistungs-Zentrale hat eine Einstellung geändert (Dashboard, Server, Gerätegruppe): Bildrate, Glas, Pixeldichte und Menge nachziehen.
+  // Die Stufen des Reglers lassen den Hintergrund in Ruhe – ihn jedes Mal neu zu verteilen, würde man sehen.
+  if (L) {
+    var gemerkt = { fps: L.cfg.fpsHg, glas: glasAn, dpr: DPR, dens: L.dichte() };
+    L.onAenderung(function (l, grund) {
+      if (grund === "stufe" || grund === "akku") { return; }
+      if (L.cfg.fpsHg !== gemerkt.fps) { gemerkt.fps = L.cfg.fpsHg; hgTor = L.tor(gemerkt.fps); }
+      var neuGlas = L.neutral || L.cfg.glas !== false, d = L.dprHg(2), dn = L.dichte();
+      if (neuGlas !== gemerkt.glas || Math.abs(d - gemerkt.dpr) > 0.01 || Math.abs(dn - gemerkt.dens) > 0.04) {
+        glasAn = neuGlas; gemerkt.glas = neuGlas; gemerkt.dpr = d; gemerkt.dens = dn;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () { build(); if (reduced) { draw(0); } }, 120);
+      }
+    });
+  }
   if (isStart) {
     // Bilder erst laden, wenn die Schriften da sind (für die Namen auf den Karten)
     var go = function () { prepareCards(); };

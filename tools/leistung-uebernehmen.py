@@ -1,27 +1,36 @@
 # -*- coding: utf-8 -*-
-"""Trägt den „Standard für alle Besucher“ aus der Leistungs-Zentrale in js/leistung.js ein.
+"""Schreibt den „Standard für alle Besucher“ der Leistungs-Zentrale fest ins Projekt.
 
-Das Dashboard (leistung-zentrale-….html, Reiter „Einstellungen“ → „Standard für alle Besucher“)
-erzeugt einen Text wie
+Normalerweise veröffentlicht das Dashboard (leistung-zentrale-….html, Reiter „Einstellungen“) selbst:
+Es schreibt config/leistung-standard.json auf GitHub, jede Seite holt die Datei und übernimmt Änderungen sofort.
+Dieses Werkzeug ist der Weg von der Kommandozeile und hält den fest eingebauten Rückfall (Block SITE in
+js/leistung.js, gilt nur, solange die Datei nicht erreichbar ist) im Gleichschritt mit der Datei.
 
-  { "global": { "dpr": 2 }, "gruppen": { "handy": { "dichte": 0.4 } }, "seiten": {} }
+Der Text hat die Form
 
-Dieses Werkzeug prüft ihn (nur bekannte Einstellungen und Gruppen, passende Werte) und ersetzt damit
-den Block zwischen  /* SITE-EINSTELLUNGEN:START */  und  /* SITE-EINSTELLUNGEN:ENDE */  in js/leistung.js.
-Danach stehen die Werte für ALLE Besucher fest (nach höchstens zehn Minuten Zwischenspeicher).
+  { "stand": 1796747219027, "global": { "dpr": 2 }, "gruppen": { "handy": { "dichte": 0.4 } }, "seiten": {} }
+
+„stand“ ist der Zeitpunkt der letzten Änderung in Millisekunden; der NEUERE Stand gewinnt (fehlt er, gilt „jetzt“).
+Das Werkzeug prüft ihn (nur bekannte Einstellungen und Gruppen, passende Werte), schreibt config/leistung-standard.json
+und ersetzt den Block zwischen  /* SITE-EINSTELLUNGEN:START */  und  /* SITE-EINSTELLUNGEN:ENDE */  in js/leistung.js.
 
 Aufruf (im Ordner „MVD Web“):
-  python tools/leistung-uebernehmen.py entwurf.json
-  python tools/leistung-uebernehmen.py -          (liest von der Standardeingabe)
-  python tools/leistung-uebernehmen.py --leer     (setzt alles zurück: nur die eingebauten Werte)
+  python tools/leistung-uebernehmen.py entwurf.json   (Entwurf prüfen und eintragen: Datei UND Block)
+  python tools/leistung-uebernehmen.py -              (liest von der Standardeingabe)
+  python tools/leistung-uebernehmen.py --leer         (setzt alles zurück: nur die Werkseinstellungen)
+  python tools/leistung-uebernehmen.py --abgleichen   (übernimmt die vom Dashboard veröffentlichte Datei in den Block;
+                                                       nach „git pull“, wenn das Dashboard veröffentlicht hat)
 """
 import json
 import os
 import re
 import sys
+import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-JS = os.path.join(os.path.dirname(HIER), "js", "leistung.js")
+WURZEL = os.path.dirname(HIER)
+JS = os.path.join(WURZEL, "js", "leistung.js")
+DATEI = os.path.join(WURZEL, "config", "leistung-standard.json")
 GRUPPEN = {"handy", "tablet", "schwach", "pc", "stark"}
 
 
@@ -30,7 +39,7 @@ def felder(text):
     block = text[text.index("var FELDER = ["):text.index("var BASIS")]
     erg = {}
     for m in re.finditer(r'\{\s*k:\s*"(\w+)",[^}]*?typ:\s*"(zahl|wahl|schalter)"([^}]*)\}', block, re.S):
-        k, typ, rest = m.group(1), m.group(2), m.group(3)
+        k, typ = m.group(1), m.group(2)
         info = {"typ": typ}
         if typ == "zahl":
             lo = re.search(r"min:\s*([\d.]+)", m.group(0))
@@ -48,8 +57,10 @@ def pruefen(daten, erlaubt):
     if not isinstance(daten, dict):
         raise SystemExit("Der Entwurf muss ein Objekt mit global, gruppen und seiten sein.")
     for k in daten:
-        if k not in ("global", "gruppen", "seiten"):
+        if k not in ("stand", "global", "gruppen", "seiten"):
             raise SystemExit("Unbekannter Schlüssel auf oberster Ebene: " + k)
+    if "stand" in daten and (isinstance(daten["stand"], bool) or not isinstance(daten["stand"], (int, float)) or daten["stand"] < 0):
+        raise SystemExit("stand muss eine Zahl (Millisekunden) sein")
 
     def werte(o, wo):
         if not isinstance(o, dict):
@@ -81,21 +92,33 @@ def pruefen(daten, erlaubt):
         werte(o, "seiten." + s)
 
 
+def lesen(pfad):
+    with open(pfad, encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
     with open(JS, encoding="utf-8", newline="") as f:
         text = f.read()
-    if sys.argv[1] == "--leer":
+    arg = sys.argv[1]
+    if arg == "--leer":
         daten = {"global": {}, "gruppen": {}, "seiten": {}}
-    elif sys.argv[1] == "-":
+    elif arg == "--abgleichen":
+        if not os.path.exists(DATEI):
+            raise SystemExit("config/leistung-standard.json gibt es noch nicht – nichts abzugleichen.")
+        daten = lesen(DATEI)
+    elif arg == "-":
         daten = json.load(sys.stdin)
     else:
-        with open(sys.argv[1], encoding="utf-8-sig") as f:
-            daten = json.load(f)
+        daten = lesen(arg)
     pruefen(daten, felder(text))
-    sauber = {"global": daten.get("global") or {}, "gruppen": daten.get("gruppen") or {}, "seiten": daten.get("seiten") or {}}
+    stand = int(daten["stand"]) if daten.get("stand") else int(time.time() * 1000)
+    sauber = {"stand": stand, "global": daten.get("global") or {}, "gruppen": daten.get("gruppen") or {}, "seiten": daten.get("seiten") or {}}
+
+    # 1. der fest eingebaute Rückfall in js/leistung.js
     zeile = json.dumps(sauber, ensure_ascii=False, indent=2).replace("\n", "\n  ")
     neu = "/* SITE-EINSTELLUNGEN:START */\n  var SITE = " + zeile + ";\n  /* SITE-EINSTELLUNGEN:ENDE */"
     ende = "\r\n" if "\r\n" in text else "\n"
@@ -105,7 +128,14 @@ def main():
         raise SystemExit("Die Markierungen SITE-EINSTELLUNGEN:START/ENDE fehlen in js/leistung.js")
     with open(JS, "w", encoding="utf-8", newline="") as f:
         f.write(ergebnis)
-    print("js/leistung.js aktualisiert:", json.dumps(sauber, ensure_ascii=False))
+
+    # 2. die Konfigurationsdatei, die jede Seite holt (außer beim Abgleichen: dann ist sie die Quelle)
+    if arg != "--abgleichen":
+        os.makedirs(os.path.dirname(DATEI), exist_ok=True)
+        with open(DATEI, "w", encoding="utf-8", newline="") as f:
+            f.write(json.dumps(sauber, ensure_ascii=False, indent=2) + "\n")
+    print("js/leistung.js (Block SITE)" + ("" if arg == "--abgleichen" else " und config/leistung-standard.json") + " aktualisiert, Stand " + str(stand) + ":")
+    print(json.dumps(sauber, ensure_ascii=False))
 
 
 if __name__ == "__main__":

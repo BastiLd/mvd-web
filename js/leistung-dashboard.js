@@ -3,9 +3,11 @@
 
    Versteckte Seite, nur per Link. Alles läuft im Browser dieses Geräts:
    - Übersicht:     Gerät, Grafikkarte, Bildschirm-Frequenz, wirksame Einstellungen
-   - Einstellungen: alles je Gerätegruppe (Handy, Tablet, Schwacher PC, Standard-PC, Starker PC)
-                    oder für alle Geräte; „nur dieses Gerät“ gilt sofort, „Standard für alle
-                    Besucher“ ist ein Entwurf, den der Webmaster in js/leistung.js einträgt
+   - Einstellungen: Qualität je Gerätegruppe (Handy, Tablet, Schwacher PC, Standard-PC, Starker PC) mit einem
+                    Klick, dazu alle Einzelwerte. „Standard für alle Besucher“ gilt in diesem Browser sofort und
+                    wird über die GitHub-Schnittstelle in config/leistung-standard.json veröffentlicht (mit einem
+                    Zugang, den du einrichtest; das Token liegt nur verschlüsselt in diesem Browser); jede Seite
+                    holt die Datei und übernimmt Änderungen ohne Neuladen. „Nur dieses Gerät“ gilt nur hier.
    - Geräte-Vorschau: jede Seite in einem simulierten Gerät (Pixeldichte, Touch, langsamer
                     Prozessor, zusätzliche Grafiklast), mit Live-Werten
    - Tests:         Messlauf über alle Seiten und Geräteprofile, Grafik-Benchmark, Video-Spulen,
@@ -23,7 +25,7 @@
   }
 
   var GRUPPEN_IDS = ["handy", "tablet", "schwach", "pc", "stark"];
-  var LS_ENTWURF = "mude-leistung-entwurf", LS_DASH = "mude-leistung-dash";
+  var LS_DASH = "mude-leistung-dash";
 
   var SEITEN = [
     ["index.html", "Start"], ["creator-v3.html", "Creator"], ["community-v3.html", "Community"], ["geschichte-v3.html", "Geschichte"],
@@ -78,6 +80,12 @@
     c.push('<span class="lz-chip lz-chip--gold">Gruppe: ' + h(e.gruppeName) + "</span>");
     c.push('<span class="lz-chip">' + (e.hz ? e.hz + " Hz" : "Hz wird gemessen") + "</span>");
     c.push('<span class="lz-chip ' + (k === "schwach" ? "lz-chip--rot" : (k === "stark" ? "lz-chip--gruen" : "")) + '">' + (e.gpu ? h(kurzGpu(e.gpu)) : "Grafikkarte noch unbekannt") + "</span>");
+    var s = L.siteStatus(), p = pub.phase;
+    if (p === "sende") { c.push('<span class="lz-chip lz-chip--gold">Veröffentliche …</span>'); }
+    else if (p === "warte") { c.push('<span class="lz-chip lz-chip--gold">Wartet auf GitHub Pages</span>'); }
+    else if (p === "fehler" || p === "konflikt") { c.push('<span class="lz-chip lz-chip--rot">Veröffentlichen: Problem</span>'); }
+    else if (s.quelle === "entwurf") { c.push('<span class="lz-chip lz-chip--gold">Entwurf – nicht veröffentlicht</span>'); }
+    else { c.push('<span class="lz-chip lz-chip--gruen">Standard live ✔</span>'); }
     $("#lz-chips").innerHTML = c.join("");
   }
 
@@ -88,7 +96,7 @@
     if (!RENDER[name]) { name = "uebersicht"; }
     $$(".lz-tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === name ? "true" : "false"); });
     $$(".lz-tab").forEach(function (s) { s.hidden = s.id !== "tab-" + name; });
-    if (!gebaut[name] || name === "uebersicht" || name === "statistik") { RENDER[name](); gebaut[name] = true; }
+    if (!gebaut[name] || name === "uebersicht" || name === "statistik" || name === "einstellungen") { RENDER[name](); gebaut[name] = true; }
     if (window.location.hash.slice(1) !== name) { try { history.replaceState(null, "", "#" + name); } catch (e) { /* egal */ } }
   }
   $$(".lz-tabs button").forEach(function (b) { b.addEventListener("click", function () { zeigeTab(b.getAttribute("data-tab")); }); });
@@ -139,6 +147,11 @@
       ["Prozessor / Speicher", (e.kerne || "?") + " Kerne" + (e.ram ? ", mindestens " + e.ram + " GB Arbeitsspeicher" : "")],
       ["Bedienung", e.touch ? "Touch (grob)" : "Maus (fein)"],
       ["Stromversorgung", e.akku ? "Akku" : "Netz oder unbekannt"],
+      ["Standard für alle", (function () {
+        var s = L.siteStatus();
+        return (s.stand ? "Stand " + h(datum(s.stand)) : "Werkseinstellung") + ' <span class="lz-leise">(' + (s.quelle === "entwurf" ? "Entwurf – noch nicht veröffentlicht" : (s.quelle === "server" ? "vom Server" : "fest eingebaut")) +
+          (s.geholt ? ", zuletzt geprüft " + h(datum(s.geholt)) : "") + (s.fehler ? ", Abruf: " + h(s.fehler) : "") + ")</span>";
+      })()],
       ["Browser", '<span class="lz-leise">' + h(e.browser) + "</span>"]
     ];
     var eff = L.FELDER.map(function (f) {
@@ -179,33 +192,71 @@
   };
 
   /* ====================================================== 2. EINSTELLUNGEN */
-  var dash = lsGet(LS_DASH) || {};
-  var modus = dash.modus === "alle" ? "alle" : "lokal";
-  var entwurf = lsGet(LS_ENTWURF) || L.site();
-  entwurf.global = entwurf.global || {}; entwurf.gruppen = entwurf.gruppen || {}; entwurf.seiten = entwurf.seiten || {};
-  function dashSichern() { lsSet(LS_DASH, dash); }
-  function entwurfSichern() { lsSet(LS_ENTWURF, entwurf); }
+  // Zwei Ebenen: „Standard für alle Besucher“ (Voreinstellung; liegt in config/leistung-standard.json, jede Seite holt sie) und
+  // „nur dieses Gerät“. Was hier geändert wird, gilt sofort in allen Tabs dieses Browsers; für die Besucher wird die Datei
+  // über die GitHub-Schnittstelle geschrieben (mit dem Zugang, den du unten einrichtest) und ist nach dem Pages-Build live.
+  var GH = { repo: "BastiLd/mvd-web", branch: "main", pfad: "config/leistung-standard.json" };
+  var GH_API = "https://api.github.com/repos/" + GH.repo + "/contents/" + GH.pfad;
+  var LS_TOKEN = "mude-leistung-token", SS_TOKEN = "mude-leistung-token-sitzung";
 
-  function schicht() { return modus === "lokal" ? L.lokal() : entwurf; }
+  var dash = lsGet(LS_DASH) || {};
+  var modus = dash.modus === "lokal" ? "lokal" : "alle";      // Vorgabe: Standard für alle Besucher
+  if (dash.auto === undefined) { dash.auto = true; }
+  if (dash.merken === undefined) { dash.merken = true; }
+  function dashSichern() { lsSet(LS_DASH, dash); }
+
+  var GRUPPEN_INFO = {
+    handy: "Touch-Geräte mit schmalem Bildschirm (unter 540 Pixeln)",
+    tablet: "Touch-Geräte mit breitem Bildschirm",
+    schwach: "PC oder Laptop mit eingebauter oder alter Grafik, höchstens 4 Kernen oder 4 GB Arbeitsspeicher",
+    pc: "alle übrigen PCs und Laptops – auch beim ersten Besuch, solange die Grafikkarte noch unbekannt ist",
+    stark: "PC oder Laptop mit schneller Grafikkarte (z. B. RTX 2060 aufwärts, RX 6600 aufwärts, Apple M) und mindestens 8 Kernen"
+  };
+  var DETAIL_AUTO = { handy: "niedrig", tablet: "niedrig", schwach: "niedrig", pc: "mittel", stark: "hoch" };
+
+  function basis() { return modus === "lokal" ? L.lokal() : L.site(); }
   function lese(ebene, k) {
-    var s = schicht(), o = ebene === "global" ? s.global : (s.gruppen || {})[ebene.slice(7)];
+    var s = basis(), o = ebene === "global" ? s.global : (s.gruppen || {})[ebene.slice(7)];
     return o && o[k] !== undefined ? o[k] : undefined;
   }
-  function schreibe(ebene, k, wert) {
-    if (modus === "lokal") { L.lokalSetzen(ebene, k, wert === undefined ? null : wert); return; }
-    var o;
-    if (ebene === "global") { o = entwurf.global; }
-    else { var g = ebene.slice(7); o = entwurf.gruppen[g] = entwurf.gruppen[g] || {}; }
-    if (wert === undefined) { delete o[k]; } else { o[k] = wert; }
-    entwurfSichern();
-  }
+  // Was ein Gerät dieser Gruppe damit bekäme (im Modus „alle“: ohne die Einstellungen dieses Geräts)
   function effektiv(g, k) {
-    var site = modus === "alle" ? entwurf : L.site(), lok = L.lokal();
+    var site = L.site(), lok = L.lokal();
     var teile = [L.BASIS, L.GRUPPEN[g], site.global, (site.gruppen || {})[g]];
     if (modus === "lokal") { teile.push(lok.global, (lok.gruppen || {})[g]); }
     var v;
     teile.forEach(function (t) { if (t && t[k] !== undefined && t[k] !== null) { v = t[k]; } });
     return v;
+  }
+  function norm(g, k, v) { return (k === "detail" && v === "auto") ? DETAIL_AUTO[g] : v; }
+  function stufeVon(g) {
+    var felder = L.FELDER.filter(function (f) { return f.q; }), treffer = "";
+    Object.keys(L.PRESETS).some(function (id) {
+      var p = L.PRESETS[id].werte;
+      if (felder.every(function (f) { return norm(g, f.k, effektiv(g, f.k)) === norm(g, f.k, p[f.k]); })) { treffer = id; return true; }
+      return false;
+    });
+    return treffer;
+  }
+  function kurzWerte(g) {
+    var fps = effektiv(g, "fps");
+    return "Pixeldichte " + z(effektiv(g, "dpr"), 2) + " · Shader " + z(effektiv(g, "shader"), 2) + "× · Menge " + z(effektiv(g, "dichte"), 2) + "× · " +
+      (fps ? z(fps, 0) + " fps" : "Bildrate frei") + " · Detail " + norm(g, "detail", effektiv(g, "detail"));
+  }
+
+  var selbst = false;                  // wir ändern gerade selbst: nicht doppelt neu zeichnen
+  function aendern(fn) {
+    selbst = true;
+    try {
+      if (modus === "lokal") { var l = L.lokal(); fn(l); L.lokalErsetzen(l); }
+      else { var d = L.site(); fn(d); L.siteErsetzen(d); planen(); }
+    } finally { selbst = false; }
+  }
+  function setze(d, ebene, k, wert) {
+    var o;
+    if (ebene === "global") { d.global = d.global || {}; o = d.global; }
+    else { var g = ebene.slice(7); d.gruppen = d.gruppen || {}; o = d.gruppen[g] = d.gruppen[g] || {}; }
+    if (wert === undefined) { delete o[k]; } else { o[k] = wert; }
   }
 
   function eingabe(f, ebene, wert, erbt) {
@@ -222,7 +273,7 @@
     var ebenen = ["global"].concat(GRUPPEN_IDS.map(function (g) { return "gruppe:" + g; }));
     var kopf = "<tr><th>Einstellung</th>" + ebenen.map(function (e) {
       var name = e === "global" ? "Alle Geräte" : gruppenName(e.slice(7));
-      return "<th>" + h(name) + ' <button class="weg" data-leeren="' + e + '" title="Diese Spalte leeren">×</button></th>';
+      return "<th>" + h(name) + ' <button class="weg" data-leeren="' + e + '" title="Diese Spalte leeren (zurück auf die Werkseinstellung)">×</button></th>';
     }).join("") + "</tr>";
     var zeilen = [], bereich = "";
     L.FELDER.forEach(function (f) {
@@ -233,67 +284,356 @@
         var effText = e === "global" ? (w === undefined ? '<span class="erbe">je Gruppe</span>' : "") : (w === undefined ? '<span class="erbe">erbt: ' + h(erb) + "</span>" : '<span class="erbe">gilt hier</span>');
         return '<td class="zelle' + (w !== undefined ? " gesetzt" : "") + '">' + eingabe(f, e, w, erb) + effText + "</td>";
       }).join("");
-      zeilen.push('<tr><td class="name"><b>' + h(f.titel) + "</b><small>" + h(f.hilfe) + "</small></td>" + tds + "</tr>");
+      zeilen.push('<tr><td class="name"><b>' + h(f.titel) + "</b>" + (f.neu ? ' <span class="lz-neu" title="Wirkt erst nach dem Neuladen der Seite">↻</span>' : "") + "<small>" + h(f.hilfe) + "</small></td>" + tds + "</tr>");
     });
     return '<table class="lz-matrix"><thead>' + kopf + "</thead><tbody>" + zeilen.join("") + "</tbody></table>";
   }
 
-  function entwurfAnzeige() {
-    var text = JSON.stringify(entwurf, null, 2);
-    var live = JSON.stringify(L.site(), null, 2);
-    var unterschiede = [];
+  // Hat diese Gruppe (in der gerade bearbeiteten Ebene) eigene Werte, oder gelten die Werkseinstellungen?
+  function hatEigene(g) {
+    var s = basis(), n = function (o) { return o ? Object.keys(o).length : 0; };
+    return n(s.global) + n((s.gruppen || {})[g]) > 0;
+  }
+  function stufenKarten() {
+    return GRUPPEN_IDS.map(function (g) {
+      var id = stufeVon(g);
+      var opt = (id ? "" : '<option value="" selected disabled>' + (hatEigene(g) ? "Eigene Werte (siehe Tabelle unten)" : "Werkseinstellung") + "</option>") + Object.keys(L.PRESETS).map(function (p) {
+        return '<option value="' + p + '"' + (p === id ? " selected" : "") + ">" + h(L.PRESETS[p].name) + "</option>";
+      }).join("");
+      return '<div class="lz-gruppe' + (g === L.gruppe ? " lz-gruppe--hier" : "") + '"><h3>' + h(gruppenName(g)) + (g === L.gruppe ? ' <span class="lz-chip lz-chip--gold">dieses Gerät</span>' : "") + "</h3>" +
+        '<p class="lz-leise">' + h(GRUPPEN_INFO[g]) + '</p><select data-stufe="' + g + '" aria-label="Qualität für ' + h(gruppenName(g)) + '">' + opt + "</select>" +
+        '<p class="lz-kurz">' + h(kurzWerte(g)) + "</p></div>";
+    }).join("");
+  }
+
+  /* ---- Unterschiede und Commit-Text */
+  function diffListe(a, b) {
+    var res = [];
     ["global"].concat(GRUPPEN_IDS).forEach(function (g) {
-      var a = g === "global" ? entwurf.global : entwurf.gruppen[g], b = g === "global" ? L.site().global : (L.site().gruppen || {})[g];
-      a = a || {}; b = b || {};
-      var keys = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { keys[k] = 1; });
-      Object.keys(keys).forEach(function (k) {
-        if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) {
-          unterschiede.push((g === "global" ? "Alle Geräte" : gruppenName(g)) + " · " + k + ": live " + (b[k] === undefined ? "–" : JSON.stringify(b[k])) + " → Entwurf " + (a[k] === undefined ? "–" : JSON.stringify(a[k])));
+      var x = (g === "global" ? a.global : (a.gruppen || {})[g]) || {}, y = (g === "global" ? b.global : (b.gruppen || {})[g]) || {};
+      L.FELDER.forEach(function (f) {
+        if (JSON.stringify(x[f.k]) !== JSON.stringify(y[f.k])) {
+          res.push((g === "global" ? "Alle Geräte" : gruppenName(g)) + " · " + f.titel + ": " + (x[f.k] === undefined ? "Werkswert" : wertText(f, x[f.k])) + " → " + (y[f.k] === undefined ? "Werkswert" : wertText(f, y[f.k])));
         }
       });
     });
-    return { text: text, live: live, unterschiede: unterschiede };
+    return res;
+  }
+  function commitText(alt, neu) {
+    var d = diffListe(alt, neu);
+    return "Leistungs-Zentrale: Standard für alle Besucher " + (d.length ? "geändert (" + d.length + (d.length === 1 ? " Einstellung" : " Einstellungen") + ")" : "bestätigt") + " – veröffentlicht aus dem Dashboard" +
+      (d.length ? "\n\n" + d.slice(0, 14).map(function (x) { return "- " + x; }).join("\n") + (d.length > 14 ? "\n- … und " + (d.length - 14) + " weitere" : "") : "");
+  }
+
+  /* ---- Zugang (GitHub-Token, mit Passwort verschlüsselt im Browser) */
+  var tokenKlar = "";
+  try { tokenKlar = window.sessionStorage.getItem(SS_TOKEN) || ""; } catch (eS) { tokenKlar = ""; }
+  function b64(buf) { var s = "", a = new Uint8Array(buf), i; for (i = 0; i < a.length; i++) { s += String.fromCharCode(a[i]); } return window.btoa(s); }
+  function vonB64(s) { var b = window.atob(s), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) { a[i] = b.charCodeAt(i); } return a; }
+  function schluessel(pw, salz) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salz, iterations: 250000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function tokenVerschluesseln(token, pw) {
+    var salz = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return schluessel(pw, salz).then(function (key) {
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(token));
+    }).then(function (c) { return { v: 1, salz: b64(salz), iv: b64(iv), daten: b64(c) }; });
+  }
+  function tokenEntschluesseln(pw) {
+    var blob = lsGet(LS_TOKEN);
+    if (!blob) { return Promise.reject(new Error("Es ist noch kein Zugang eingerichtet.")); }
+    return schluessel(pw, vonB64(blob.salz)).then(function (key) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: vonB64(blob.iv) }, key, vonB64(blob.daten));
+    }).then(function (p) { return new TextDecoder().decode(p); }, function () { throw new Error("Falsches Passwort."); });
+  }
+  function sitzungMerken(token) {
+    try { if (token && dash.merken) { window.sessionStorage.setItem(SS_TOKEN, token); } else { window.sessionStorage.removeItem(SS_TOKEN); } } catch (e) { /* egal */ }
+  }
+  function zugangZustand() { return tokenKlar ? "bereit" : (lsGet(LS_TOKEN) ? "gesperrt" : "fehlt"); }
+
+  /* ---- GitHub-Schnittstelle */
+  function kodiere(text) { return window.btoa(unescape(encodeURIComponent(text))); }
+  function dekodiere(b) { return decodeURIComponent(escape(window.atob(String(b).replace(/\s/g, "")))); }
+  function fehlerText(status, j) {
+    var m = (j && j.message) ? String(j.message) : "";
+    if (status === 401) { return "GitHub lehnt den Zugang ab: Das Token ist ungültig, widerrufen oder abgelaufen. Richte den Zugang neu ein."; }
+    if (status === 403) { return /rate limit/i.test(m) ? "GitHub-Limit erreicht – bitte in ein paar Minuten noch einmal." : "Keine Schreibberechtigung: Das Token braucht für " + GH.repo + " die Berechtigung „Contents: Read and write“."; }
+    if (status === 404) { return "Repository oder Datei nicht gefunden – gehört das Token zum richtigen GitHub-Konto und hat es Zugriff auf " + GH.repo + "?"; }
+    if (status === 409) { return "Die Datei wurde gerade gleichzeitig geändert – bitte noch einmal veröffentlichen."; }
+    if (status === 422) { return "GitHub hat die Änderung abgelehnt: " + m; }
+    return "GitHub-Fehler " + status + (m ? ": " + m : "");
+  }
+  function ghFetch(methode, url, body) {
+    var kopf = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + tokenKlar, "X-GitHub-Api-Version": "2022-11-28" };
+    if (body) { kopf["Content-Type"] = "application/json"; }
+    return window.fetch(url, { method: methode, headers: kopf, body: body ? JSON.stringify(body) : undefined, cache: "no-store", credentials: "omit" }).then(function (r) {
+      if (r.ok || (r.status === 404 && methode === "GET" && url.indexOf("/contents/") > 0)) { return r; }
+      return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error(fehlerText(r.status, j)); e.status = r.status; throw e; });
+    }, function () { var e = new Error("Keine Verbindung zu GitHub (offline oder blockiert)."); e.status = 0; throw e; });
+  }
+
+  /* ---- Veröffentlichen */
+  var pub = { phase: "", text: "", commit: "", stand: 0, seit: 0, laeuft: false, nochmal: false, runde: 0, konflikt: null };
+  var planUhr = 0, tickUhr = 0;
+
+  function planen() {
+    if (pub.phase !== "sende") { pub.phase = ""; }
+    pub.runde++;                       // eine laufende Warte-Schleife auf einen älteren Stand endet damit
+    pubStatusZeichnen();
+    clearTimeout(planUhr);
+    if (dash.auto === false || modus !== "alle" || !tokenKlar) { return; }
+    planUhr = setTimeout(function () { veroeffentlichen(); }, 1500);
+  }
+
+  function veroeffentlichen(opt) {
+    opt = opt || {};
+    clearTimeout(planUhr);
+    if (!tokenKlar) { pub.phase = "fehler"; pub.text = "Der Zugang ist noch nicht freigeschaltet: unten das Passwort eingeben (oder den Zugang einrichten)."; pubStatusZeichnen(); return Promise.resolve(); }
+    if (pub.laeuft) { pub.nochmal = true; return Promise.resolve(); }
+    pub.laeuft = true; pub.phase = "sende"; pub.konflikt = null; pubStatusZeichnen();
+    var daten = L.site(), alt = L.siteServer() || L.siteFest();
+    var versuche = 0;
+
+    function einmal() {
+      versuche++;
+      return ghFetch("GET", GH_API + "?ref=" + GH.branch).then(function (r) {
+        if (r.status === 404) { return { sha: null, remote: null }; }
+        return r.json().then(function (j) {
+          var rem = null;
+          try { rem = JSON.parse(dekodiere(j.content)); } catch (e) { rem = null; }
+          return { sha: j.sha, remote: rem };
+        });
+      }).then(function (g) {
+        var remStand = (g.remote && g.remote.stand) || 0;
+        if (remStand > daten.stand) {
+          if (!opt.ueberschreiben) { var k = new Error("konflikt"); k.konflikt = g.remote; throw k; }
+          L.siteErsetzen(daten, remStand);                                // mein Stand wird neuer als der auf GitHub
+          daten = L.site();
+        }
+        var sauber = L.bereinigen(daten); sauber.stand = daten.stand;
+        var body = { message: commitText(alt, sauber), content: kodiere(JSON.stringify(sauber, null, 2) + "\n"), branch: GH.branch };
+        if (g.sha) { body.sha = g.sha; }
+        return ghFetch("PUT", GH_API, body).then(function (r) { return r.json(); }).then(function (j) { return { commit: j && j.commit && j.commit.sha ? j.commit.sha.slice(0, 7) : "", stand: sauber.stand }; });
+      }).catch(function (e) {
+        if (e && e.status === 409 && versuche < 2) { return einmal(); }
+        throw e;
+      });
+    }
+
+    return einmal().then(function (erg) {
+      pub.laeuft = false; pub.phase = "warte"; pub.commit = erg.commit; pub.stand = erg.stand; pub.seit = Date.now(); pub.text = "";
+      L.siteMarkieren(erg.stand);
+      pubStatusZeichnen(); kopfChips();
+      warteAufLive(pub.runde);
+      if (pub.nochmal) { pub.nochmal = false; veroeffentlichen(); }
+    }, function (e) {
+      pub.laeuft = false;
+      if (e && e.konflikt) { pub.phase = "konflikt"; pub.konflikt = e.konflikt; }
+      else {
+        pub.phase = "fehler"; pub.text = (e && e.message) || "Unbekannter Fehler.";
+        if (e && e.status === 401) {          // das Token taugt nicht mehr: gespeicherte Fassung löschen, damit der Zugang neu eingerichtet werden kann
+          tokenKlar = ""; sitzungMerken("");
+          try { window.localStorage.removeItem(LS_TOKEN); } catch (e401) { /* egal */ }
+          zugangZeichnen();
+        }
+      }
+      pubStatusZeichnen(); kopfChips();
+    });
+  }
+
+  // GitHub Pages braucht nach dem Speichern noch einen Moment, bis die Datei bei den Besuchern ankommt – so lange fragen wir nach
+  function warteAufLive(runde) {
+    function pruefen() {
+      if (pub.runde !== runde || pub.phase !== "warte") { return; }
+      L.siteHolen({ sofort: true, frisch: true }).then(function (r) {
+        if (pub.runde !== runde || pub.phase !== "warte") { return; }
+        if (r.ok && r.stand >= pub.stand) { pub.phase = "live"; pubStatusZeichnen(); kopfChips(); return; }
+        if (Date.now() - pub.seit > 15 * 60000) {
+          pub.phase = "fehler"; pub.text = "Auch nach 15 Minuten liefert GitHub Pages die neue Datei nicht aus. Prüfe auf github.com/" + GH.repo + " unter „Actions“, ob der Pages-Build läuft oder fehlgeschlagen ist.";
+          pubStatusZeichnen(); return;
+        }
+        setTimeout(pruefen, 8000);
+      });
+    }
+    setTimeout(pruefen, 6000);
+  }
+
+  function pubStatusZeichnen() {
+    var el = $("#pub-status");
+    clearInterval(tickUhr);
+    if (pub.phase === "warte") { tickUhr = setInterval(pubStatusZeichnen, 1000); }
+    if (!el) { return; }
+    var st = L.siteStatus(), art = "", txt = "", knoepfe = "";
+    if (pub.phase === "sende") { art = "gold"; txt = "<b>Veröffentliche …</b> (schreibt <code>" + h(GH.pfad) + "</code> bei GitHub)"; }
+    else if (pub.phase === "warte") {
+      art = "gold"; txt = "<b>Bei GitHub gespeichert</b> (Commit <code>" + h(pub.commit) + "</code>). GitHub Pages baut die Seite jetzt neu – das dauert meist 1 bis 3 Minuten (bisher " + Math.round((Date.now() - pub.seit) / 1000) + " s). Danach ist es für alle Besucher live. In diesem Browser gilt es schon jetzt.";
+    }
+    else if (pub.phase === "konflikt") {
+      art = "rot"; txt = "<b>Auf GitHub liegt ein neuerer Stand</b> (" + h(datum(pub.konflikt && pub.konflikt.stand)) + ") – jemand hat inzwischen von einem anderen Gerät veröffentlicht.";
+      knoepfe = '<button class="lz-knopf lz-knopf--rot" data-pub="ueberschreiben">Meinen Stand trotzdem veröffentlichen</button><button class="lz-knopf" data-pub="verwerfen">Den Stand von GitHub übernehmen</button>';
+    }
+    else if (pub.phase === "fehler") { art = "rot"; txt = "<b>Das hat nicht geklappt:</b> " + h(pub.text); knoepfe = '<button class="lz-knopf" data-pub="jetzt">Noch einmal versuchen</button>'; }
+    else if (st.quelle === "entwurf") {
+      art = "gold";
+      var z0 = zugangZustand();
+      txt = "<b>Noch nicht veröffentlicht.</b> Die Änderungen gelten bisher nur in diesem Browser (alle offenen Tabs, sofort). " +
+        (z0 === "bereit" ? (dash.auto === false ? "Automatisches Veröffentlichen ist aus – mit „Jetzt veröffentlichen“ geht es raus." : "Sie werden gleich automatisch veröffentlicht.") :
+          (z0 === "gesperrt" ? "Zum Veröffentlichen unten das Passwort eingeben." : "Zum Veröffentlichen unten einmalig den Zugang einrichten."));
+      knoepfe = (z0 === "bereit" ? '<button class="lz-knopf lz-knopf--gold" data-pub="jetzt">Jetzt veröffentlichen</button>' : "") + '<button class="lz-knopf" data-pub="verwerfen">Änderungen verwerfen</button>';
+    }
+    else {
+      art = "gruen";
+      txt = "<b>Live für alle Besucher.</b> Stand " + h(st.stand ? datum(st.stand) : "(Werkseinstellung)") + (pub.phase === "live" ? " – eben veröffentlicht und jetzt ausgeliefert ✔" : "") + ".";
+      if (zugangZustand() === "bereit") { knoepfe = '<button class="lz-knopf" data-pub="jetzt">Trotzdem noch einmal veröffentlichen</button>'; }
+    }
+    el.innerHTML = '<div class="lz-warnung' + (art === "rot" ? " lz-warnung--rot" : (art === "gruen" ? " lz-warnung--gruen" : "")) + '">' + txt + "</div>" + (knoepfe ? '<div class="lz-zeile">' + knoepfe + "</div>" : "");
+    $$("[data-pub]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var was = b.getAttribute("data-pub");
+        if (was === "jetzt") { veroeffentlichen(); }
+        else if (was === "ueberschreiben") { veroeffentlichen({ ueberschreiben: true }); }
+        else if (was === "verwerfen") {
+          L.siteVerwerfen().then(function () { pub.phase = ""; pub.runde++; toast("Zurück auf den veröffentlichten Stand."); RENDER.einstellungen(); kopfChips(); });
+        }
+      });
+    });
+  }
+
+  function zugangZeichnen() {
+    var el = $("#pub-zugang");
+    if (!el) { return; }
+    var z0 = zugangZustand(), html = "";
+    if (z0 === "bereit") {
+      html = '<div class="lz-zeile"><span class="lz-chip lz-chip--gruen">Zugang freigeschaltet</span><span class="lz-leise">gilt für diese Browser-Sitzung</span>' +
+        '<button class="lz-knopf" data-zg="sperren">Sperren</button><button class="lz-knopf" data-zg="entfernen">Zugang entfernen</button></div>';
+    } else if (z0 === "gesperrt") {
+      html = '<div class="lz-warnung">Der Zugang ist eingerichtet, aber gesperrt. Gib das Passwort ein, das du beim Einrichten gewählt hast.</div>' +
+        '<div class="lz-zeile"><input type="password" id="zg-pw" placeholder="Passwort" autocomplete="current-password" style="min-width:220px"><button class="lz-knopf lz-knopf--gold" data-zg="entsperren">Entsperren</button>' +
+        '<label><input type="checkbox" id="zg-merken"' + (dash.merken ? " checked" : "") + '> für diese Sitzung merken</label><button class="lz-knopf" data-zg="entfernen">Zugang entfernen</button></div>';
+    } else {
+      html = '<div class="lz-warnung">Damit Änderungen <b>automatisch für alle Besucher</b> veröffentlicht werden, braucht diese Seite einmalig einen Zugang zu GitHub (ein „Token“). Ohne Zugang gelten Änderungen nur in diesem Browser – du kannst sie dann auch als Text kopieren und mir schicken.</div>' +
+        '<details class="lz-anleitung"><summary>So richtest du den Zugang ein (2 Minuten)</summary><ol class="lz-liste">' +
+        '<li>Öffne <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a> (du musst bei GitHub angemeldet sein).</li>' +
+        '<li><b>Token name:</b> „MUDE Leistungs-Zentrale“. <b>Expiration:</b> z. B. 90 Tage (danach einfach ein neues erzeugen).</li>' +
+        '<li><b>Repository access:</b> „Only select repositories“ → <code>' + h(GH.repo) + '</code> auswählen. Nur dieses eine.</li>' +
+        '<li><b>Permissions → Repository permissions → Contents:</b> auf „Read and write“ stellen. Sonst nichts.</li>' +
+        '<li>„Generate token“ drücken, den angezeigten Text (beginnt mit <code>github_pat_</code>) kopieren – GitHub zeigt ihn nur dieses eine Mal – und unten einfügen.</li>' +
+        '<li>Ein <b>Passwort</b> ausdenken (nur für diese Seite). Damit wird das Token hier im Browser verschlüsselt gespeichert; ohne das Passwort ist es wertlos. Das Passwort kenne nur ich nicht – und merken musst du es dir.</li>' +
+        '</ol><p class="lz-leise">Das Token verlässt diesen Browser nur Richtung <code>api.github.com</code>. Es steht nirgends im Quelltext der Seite und ich (Claude) sehe es nie.</p></details>' +
+        '<div class="lz-zeile lz-zeile--spalte" style="max-width:520px"><input type="password" id="zg-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false">' +
+        '<input type="password" id="zg-pw" placeholder="Passwort zum Verschlüsseln (mindestens 6 Zeichen)" autocomplete="new-password">' +
+        '<label><input type="checkbox" id="zg-merken"' + (dash.merken ? " checked" : "") + '> für diese Browser-Sitzung merken (dann nicht bei jedem Neuladen das Passwort)</label>' +
+        '<div><button class="lz-knopf lz-knopf--gold" data-zg="einrichten">Prüfen und speichern</button></div><p id="zg-meldung" class="lz-leise"></p></div>';
+    }
+    el.innerHTML = html;
+    function meldung(t, rot) { var m = $("#zg-meldung"); if (m) { m.textContent = t; m.style.color = rot ? "#ff8a82" : ""; } else { toast(t); } }
+    $$("[data-zg]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var was = b.getAttribute("data-zg"), merken = $("#zg-merken");
+        if (merken) { dash.merken = merken.checked; dashSichern(); }
+        if (was === "sperren") { tokenKlar = ""; sitzungMerken(""); zugangZeichnen(); pubStatusZeichnen(); }
+        else if (was === "entfernen") {
+          if (!window.confirm("Den gespeicherten Zugang aus diesem Browser entfernen? (Das Token selbst bleibt bei GitHub gültig – dort kannst du es unter Settings → Developer settings widerrufen.)")) { return; }
+          try { window.localStorage.removeItem(LS_TOKEN); } catch (e) { /* egal */ }
+          tokenKlar = ""; sitzungMerken(""); zugangZeichnen(); pubStatusZeichnen();
+        }
+        else if (was === "entsperren") {
+          meldung("Entsperre …");
+          tokenEntschluesseln($("#zg-pw").value).then(function (t) {
+            tokenKlar = t; sitzungMerken(t); zugangZeichnen(); pubStatusZeichnen();
+            toast("Zugang freigeschaltet.");
+            if (L.siteStatus().quelle === "entwurf" && dash.auto !== false && modus === "alle") { planen(); }
+          }, function (e) { meldung(e.message, true); toast(e.message); });
+        }
+        else if (was === "einrichten") {
+          var token = $("#zg-token").value.trim(), pw = $("#zg-pw").value;
+          if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(token)) { meldung("Das sieht nicht wie ein GitHub-Token aus – es beginnt mit github_pat_.", true); return; }
+          if (pw.length < 6) { meldung("Das Passwort braucht mindestens 6 Zeichen.", true); return; }
+          meldung("Prüfe den Zugang bei GitHub …");
+          tokenKlar = token;
+          ghFetch("GET", "https://api.github.com/repos/" + GH.repo).then(function (r) { return r.json(); }).then(function (j) {
+            if (j && j.permissions && j.permissions.push === false) { throw new Error("Das Token darf in " + GH.repo + " nur lesen. Stelle unter „Repository permissions“ → Contents auf „Read and write“."); }
+            return tokenVerschluesseln(token, pw);
+          }).then(function (blob) {
+            lsSet(LS_TOKEN, blob); sitzungMerken(token);
+            zugangZeichnen(); pubStatusZeichnen();
+            toast("Zugang eingerichtet und verschlüsselt gespeichert.");
+            if (L.siteStatus().quelle === "entwurf" && dash.auto !== false && modus === "alle") { planen(); }
+          }).catch(function (e) { tokenKlar = ""; meldung(e.message || "Das hat nicht geklappt.", true); });
+        }
+      });
+    });
   }
 
   RENDER.einstellungen = function () {
-    var root = $("#tab-einstellungen"), keep = root.scrollTop;
-    var pre = Object.keys(L.PRESETS).map(function (k) { return '<button class="lz-knopf" data-preset="' + k + '">' + h(L.PRESETS[k].name) + "</button>"; }).join("");
-    var ent = entwurfAnzeige();
+    var root = $("#tab-einstellungen"), keep = window.scrollY;
+    var alleModus = modus === "alle";
+    var textJson = JSON.stringify(L.site(), null, 2);
+    var diff = diffListe(L.siteServer() || L.siteFest(), L.site());
+    var nurLokal = L.lokal();
+    var lokalAnz = Object.keys(nurLokal.global || {}).length + Object.keys(nurLokal.gruppen || {}).reduce(function (n, g) { return n + Object.keys(nurLokal.gruppen[g] || {}).length; }, 0);
     root.innerHTML =
-      '<div class="lz-raster"><div class="lz-karte lz-karte--breit"><h2>Einstellungen je Gerät und Gerätegruppe</h2>' +
-      "<p>Leer = erbt den Wert der Gruppe. <b>Alle Geräte</b> gilt für jede Gruppe (und überschreibt deren eingebaute Werte), eine Gruppen-Spalte gilt nur dort und gewinnt gegen „Alle Geräte“. " +
-      "Die Gruppe wird automatisch erkannt (Handy, Tablet, Schwacher PC, Standard-PC/Laptop, Starker PC/Laptop); in der Geräte-Vorschau lässt sich jede Gruppe ansehen.</p>" +
-      '<div class="lz-zeile"><label><input type="radio" name="modus" value="lokal"' + (modus === "lokal" ? " checked" : "") + '> <b>Nur dieses Gerät</b> (gilt sofort für alle Seiten in diesem Browser)</label>' +
-      '<label><input type="radio" name="modus" value="alle"' + (modus === "alle" ? " checked" : "") + '> <b>Standard für alle Besucher</b> (Entwurf – wird erst mit der Veröffentlichung wirksam)</label></div>' +
-      '<div class="lz-zeile"><span class="lz-leise">Voreinstellungen für „Alle Geräte“:</span>' + pre + '<button class="lz-knopf" data-alles-leeren="1">Alles zurücksetzen</button></div>' +
-      (modus === "alle" ? '<div class="lz-warnung">Du bearbeitest den <b>Entwurf für alle Besucher</b>. Die Zahlen darunter zeigen, was ein Gerät der Gruppe damit bekäme. Veröffentlichen: unten kopieren und mir schicken.</div>' :
-        '<div class="lz-warnung lz-warnung--gruen">Änderungen gelten <b>nur in diesem Browser</b> und sofort nach dem Neuladen der Seiten (Bildrate und Stufe sofort). Besucher sehen davon nichts.</div>') +
-      '<div class="lz-matrix-rahmen">' + matrixBauen() + "</div></div>" +
-      '<div class="lz-karte lz-karte--breit"><h2>Standard für alle Besucher veröffentlichen</h2>' +
-      '<p>Diese Seite liegt auf GitHub Pages und kann sich nicht selbst veröffentlichen. Der Entwurf (links) wird als Text erzeugt; ' +
-      "schick ihn mir im Chat mit „Übernimm die Leistungs-Einstellungen“ – dann trage ich ihn in <code>js/leistung.js</code> ein, prüfe ihn und veröffentliche ihn.</p>" +
-      '<div class="lz-raster"><div><h3>Entwurf</h3><textarea readonly id="e-text">' + h(ent.text) + '</textarea>' +
-      '<div class="lz-zeile"><button class="lz-knopf" id="e-kopieren">Kopieren</button><button class="lz-knopf" id="e-datei">Als Datei speichern</button><button class="lz-knopf" id="e-aus-live">Entwurf = jetzt live</button></div></div>' +
-      '<div><h3>Unterschiede zu dem, was jetzt live ist</h3>' + (ent.unterschiede.length ? '<ul class="lz-liste">' + ent.unterschiede.map(function (u) { return "<li>" + h(u) + "</li>"; }).join("") + "</ul>" : '<p class="lz-leise">Keine – Entwurf und Live-Stand sind gleich.</p>') +
-      '<h3>Jetzt live (SITE in js/leistung.js)</h3><textarea readonly style="min-height:90px">' + h(ent.live) + "</textarea></div></div></div></div>";
-    root.scrollTop = keep;
+      '<div class="lz-raster">' +
+      '<div class="lz-karte lz-karte--breit"><h2>Qualität je Gerätetyp</h2>' +
+      "<p>Jedes Gerät wird automatisch einer Gruppe zugeordnet (Handy, Tablet, Schwacher PC, Standard-PC, Starker PC). Hier wählst du für jede Gruppe die Qualität – die Seiten übernehmen sie <b>sofort</b>, auch wenn sie gerade offen sind. " +
+      "Der Regler im Hintergrund senkt die Qualität trotzdem, wenn ein Gerät nicht mitkommt.</p>" +
+      '<div class="lz-zeile"><label><input type="radio" name="modus" value="alle"' + (alleModus ? " checked" : "") + '> <b>Standard für alle Besucher</b></label>' +
+      '<label><input type="radio" name="modus" value="lokal"' + (!alleModus ? " checked" : "") + '> <b>Nur dieses Gerät</b> (' + (lokalAnz ? lokalAnz + " eigene Werte gesetzt" : "nichts gesetzt") + ")</label></div>" +
+      (alleModus ? "" : '<div class="lz-warnung lz-warnung--gruen">Du änderst nur <b>die Einstellungen dieses Browsers</b>. Besucher sehen davon nichts. Sie liegen über dem Standard für alle.</div>') +
+      '<div class="lz-gruppen">' + stufenKarten() + "</div>" +
+      '<div class="lz-zeile"><button class="lz-knopf" data-empfehlung="1" title="PC und starker PC auf Höchste Qualität, alles andere Werkseinstellung">Empfehlung: PCs höchste Qualität, Handy Werkswerte</button>' +
+      '<button class="lz-knopf" data-alles-leeren="1">Alles auf Werkseinstellung</button></div></div>' +
+
+      (alleModus ?
+        '<div class="lz-karte lz-karte--breit" id="pub"><h2>Veröffentlichung für alle Besucher</h2>' +
+        "<p>Deine Änderungen gelten in diesem Browser sofort. Für die Besucher werden sie in <code>" + h(GH.pfad) + "</code> geschrieben; jede Seite holt die Datei beim Öffnen und danach alle 90 Sekunden und übernimmt Neues, ohne neu zu laden.</p>" +
+        '<div id="pub-status"></div>' +
+        '<div class="lz-zeile"><label><input type="checkbox" id="pub-auto"' + (dash.auto === false ? "" : " checked") + '> Automatisch veröffentlichen, sobald ich etwas ändere</label></div>' +
+        '<div id="pub-zugang"></div>' +
+        '<h3>Unterschiede zu dem, was veröffentlicht ist</h3>' + (diff.length ? '<ul class="lz-liste">' + diff.map(function (u) { return "<li>" + h(u) + "</li>"; }).join("") + "</ul>" : '<p class="lz-leise">Keine – alles ist veröffentlicht.</p>') +
+        '<details><summary>Ohne Zugang: Text kopieren und mir schicken</summary><p class="lz-leise">Schick ihn mir im Chat mit „Übernimm die Leistungs-Einstellungen“; ich trage ihn mit <code>tools/leistung-uebernehmen.py</code> ein und veröffentliche ihn.</p>' +
+        '<textarea readonly id="e-text">' + h(textJson) + '</textarea><div class="lz-zeile"><button class="lz-knopf" id="e-kopieren">Kopieren</button><button class="lz-knopf" id="e-datei">Als Datei speichern</button></div></details></div>' : "") +
+
+      '<div class="lz-karte lz-karte--breit"><h2>Alle Einstellungen im Einzelnen</h2>' +
+      "<p>Leer = erbt den Wert der Gruppe. <b>Alle Geräte</b> gilt für jede Gruppe (und überschreibt deren Werkswerte), eine Gruppen-Spalte gilt nur dort und gewinnt gegen „Alle Geräte“. Mit <span class=\"lz-neu\">↻</span> markierte Einstellungen wirken erst nach dem Neuladen der Seite.</p>" +
+      '<div class="lz-matrix-rahmen">' + matrixBauen() + "</div></div></div>";
+    window.scrollTo(0, keep);
 
     $$("input[name=modus]", root).forEach(function (r) { r.addEventListener("change", function () { modus = r.value; dash.modus = modus; dashSichern(); RENDER.einstellungen(); }); });
-    $$("[data-preset]", root).forEach(function (b) {
-      b.addEventListener("click", function () {
-        var p = L.PRESETS[b.getAttribute("data-preset")].werte;
-        L.FELDER.forEach(function (f) { schreibe("global", f.k, p[f.k] !== undefined ? p[f.k] : undefined); });
-        toast("Voreinstellung „" + L.PRESETS[b.getAttribute("data-preset")].name + "“ in „Alle Geräte“ eingetragen.");
+    $$("[data-stufe]", root).forEach(function (s) {
+      s.addEventListener("change", function () {
+        var g = s.getAttribute("data-stufe"), id = s.value;
+        if (!id || !L.PRESETS[id]) { return; }
+        var p = L.PRESETS[id].werte;
+        aendern(function (d) { Object.keys(p).forEach(function (k) { setze(d, "gruppe:" + g, k, p[k]); }); });
+        toast(gruppenName(g) + ": " + L.PRESETS[id].name + (alleModus ? " – gilt hier sofort" : " – nur dieses Gerät"));
         RENDER.einstellungen();
       });
     });
+    $$("[data-empfehlung]", root).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = L.PRESETS.hoechste.werte;
+        aendern(function (d) {
+          d.global = {}; d.gruppen = {};
+          ["pc", "stark"].forEach(function (g) { Object.keys(p).forEach(function (k) { setze(d, "gruppe:" + g, k, p[k]); }); });
+        });
+        toast("Empfehlung eingetragen: PC und starker PC auf Höchste Qualität."); RENDER.einstellungen();
+      });
+    });
     $$("[data-leeren]", root).forEach(function (b) {
-      b.addEventListener("click", function () { var e = b.getAttribute("data-leeren"); L.FELDER.forEach(function (f) { schreibe(e, f.k, undefined); }); RENDER.einstellungen(); });
+      b.addEventListener("click", function () {
+        var e = b.getAttribute("data-leeren");
+        aendern(function (d) { L.FELDER.forEach(function (f) { setze(d, e, f.k, undefined); }); });
+        RENDER.einstellungen();
+      });
     });
     $$("[data-alles-leeren]", root).forEach(function (b) {
       b.addEventListener("click", function () {
-        if (modus === "lokal") { L.lokalLeeren(); } else { entwurf = { global: {}, gruppen: {}, seiten: {} }; entwurfSichern(); }
-        toast("Alles zurückgesetzt."); RENDER.einstellungen();
+        if (!window.confirm(alleModus ? "Alle Einstellungen für alle Besucher auf die Werkseinstellung zurücksetzen? (Der PC läuft dann wieder in „Mittel“.)" : "Alle Einstellungen dieses Geräts löschen?")) { return; }
+        aendern(function (d) { d.global = {}; d.gruppen = {}; d.seiten = alleModus ? {} : (d.seiten || {}); });
+        toast("Zurückgesetzt."); RENDER.einstellungen();
       });
     });
     $$("[data-k]", root).forEach(function (el) {
@@ -304,14 +644,21 @@
         else if (f.typ === "zahl") { wert = parseFloat(roh); if (!isFinite(wert)) { wert = undefined; } }
         else if (f.typ === "schalter") { wert = roh === "1"; }
         else { wert = roh; }
-        schreibe(el.getAttribute("data-ebene"), f.k, wert);
-        toast(modus === "lokal" ? "Gespeichert (nur dieses Gerät)." : "Entwurf gespeichert.");
+        aendern(function (d) { setze(d, el.getAttribute("data-ebene"), f.k, wert); });
+        toast(alleModus ? "Gilt sofort in diesem Browser." : "Gespeichert (nur dieses Gerät).");
         RENDER.einstellungen();
       });
     });
-    $("#e-kopieren").addEventListener("click", function () { kopieren(ent.text); });
-    $("#e-datei").addEventListener("click", function () { herunterladen("leistung-standard-entwurf.json", ent.text); });
-    $("#e-aus-live").addEventListener("click", function () { entwurf = L.site(); entwurf.global = entwurf.global || {}; entwurf.gruppen = entwurf.gruppen || {}; entwurf.seiten = entwurf.seiten || {}; entwurfSichern(); RENDER.einstellungen(); });
+    if (alleModus) {
+      var auto = $("#pub-auto");
+      auto.addEventListener("change", function () {
+        dash.auto = auto.checked; dashSichern();
+        if (auto.checked && L.siteStatus().quelle === "entwurf" && tokenKlar) { planen(); } else { pubStatusZeichnen(); }
+      });
+      $("#e-kopieren").addEventListener("click", function () { kopieren(textJson); });
+      $("#e-datei").addEventListener("click", function () { herunterladen("leistung-standard-entwurf.json", textJson); });
+      pubStatusZeichnen(); zugangZeichnen();
+    }
   };
 
   /* ==================================================== 3. GERÄTE-VORSCHAU */
@@ -814,6 +1161,14 @@
   var hash = window.location.hash.slice(1);
   zeigeTab(RENDER[hash] ? hash : "uebersicht");
   window.addEventListener("hashchange", function () { var n = window.location.hash.slice(1); if (RENDER[n]) { zeigeTab(n); } });
-  L.onAenderung(function () { kopfChips(); });
+  // Die Einstellungen haben sich geändert (anderer Tab, Server): Reiter nachziehen, außer man tippt gerade
+  L.onAenderung(function (l, grund) {
+    kopfChips();
+    if (grund === "einstellung" && !selbst && !$("#tab-einstellungen").hidden) {
+      var a = document.activeElement;
+      if (!(a && a.closest && a.closest("#tab-einstellungen") && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) { RENDER.einstellungen(); }
+    }
+  });
+  L.siteHolen({ sofort: true, frisch: true }).then(function () { kopfChips(); });
   window.LZ_DASHBOARD = { gpuBench: gpuBench, videoTest: videoTest, texturTest: texturTest, messeSeite: messeSeite, GERAETE: GERAETE, SEITEN: SEITEN };
 })();

@@ -19,9 +19,13 @@
      wieder flüssig, steigt sie langsam wieder.
    - Liest die Einstellungen aus Schichten (die späteren gewinnen):
        eingebaute Werte der Gerätegruppe
-       < Standard für alle Besucher (Block SITE unten, vom Dashboard)
+       < Standard für alle Besucher (config/leistung-standard.json, vom Dashboard veröffentlicht:
+         jede Seite holt sie beim Start und danach alle 90 Sekunden und wendet Änderungen SOFORT an;
+         als Rückfall fest eingebaut: Block SITE weiter unten)
        < Einstellungen DIESES Geräts (Dashboard, localStorage)
        < Adresszeile (?l-fps=30&l-dpr=1 …, ?l-gruppe=handy)
+     Ändert das Dashboard etwas, wirkt es in allen offenen Tabs dieses Browsers sofort (storage-Ereignis)
+     und bei den Besuchern, sobald GitHub Pages die neue Konfigurationsdatei ausliefert (meist 1–3 Minuten).
    - ?perf zeigt eine kleine Messanzeige (Klick = Bericht kopieren) und sammelt
      eine Statistik – nur im Browser dieses Geräts (localStorage).
    - ?sim={…} (vom Dashboard) spielt ein anderes Gerät vor: Pixeldichte, Kerne,
@@ -53,6 +57,7 @@
   var LS_STATS = "mude-leistung-stats";   // Verlauf der Messwerte (Statistik)
   var LS_GPU = "mude-leistung-gpu";       // zuletzt erkannte Grafikkarte
   var LS_HZ = "mude-leistung-hz";         // zuletzt gemessene Bildschirm-Frequenz
+  var LS_SITE = "mude-leistung-site";     // zuletzt gesehener Standard für alle Besucher (Stand vom Server oder Entwurf dieses Geräts)
 
   // Trailer-Aufnahme mit virtueller Uhr: nichts verändern
   var neutral = !!W.__vt;
@@ -78,44 +83,49 @@
   var seite = (W.location.pathname.split("/").pop() || "index.html").replace(/\.html.*$/, "") || "index";
 
   /* ------------------------------------------------------------ Einstellungen
-     Jedes Feld erscheint im Dashboard automatisch als Regler. */
+     Jedes Feld erscheint im Dashboard automatisch als Regler.
+       q:   gehört zur Qualitätsstufe (Voreinstellungen „Höchste Qualität“ bis „Minimal“)
+       neu: wirkt erst nach dem Neuladen der Seite (die Szene liest es nur beim Start) */
   var FELDER = [
-    { k: "fps", titel: "Bildrate (Deckel)", typ: "zahl", min: 0, max: 240, schritt: 5, einheit: "fps", bereich: "Takt",
-      hilfe: "Wie oft pro Sekunde Animationen höchstens gezeichnet werden. 0 = so oft wie der Bildschirm. Auf 144/165-Hz-Bildschirmen wird auf einen glatten Teiler gerundet (165 Hz: 55 oder 82 fps)." },
-    { k: "fpsHg", titel: "Bildrate Sternen-Hintergrund", typ: "zahl", min: 0, max: 120, schritt: 5, einheit: "fps", bereich: "Takt",
-      hilfe: "Der Sternen- und Glas-Hintergrund auf Start, Creator, Community, Info und MFU-App. Er bewegt sich langsam – 30 reichen." },
-    { k: "fpsRuhe", titel: "Bildrate bei Ruhe (Multiversum)", typ: "zahl", min: 0, max: 120, schritt: 5, einheit: "fps", bereich: "Takt",
+    { k: "fps", titel: "Bildrate (Deckel)", typ: "zahl", min: 0, max: 240, schritt: 5, einheit: "fps", bereich: "Takt", q: true,
+      hilfe: "Wie oft pro Sekunde Animationen höchstens gezeichnet werden. 0 = so oft wie der Bildschirm. Auf 144/165-Hz-Bildschirmen wird auf einen glatten Teiler gerundet (165 Hz: 55 oder 82 fps). Ganz frei (0) verdreifacht auf 165 Hz die Last – dann senkt der Regler die Schärfe, meist das Gegenteil des Gewünschten." },
+    { k: "fpsHg", titel: "Bildrate Sternen-Hintergrund", typ: "zahl", min: 0, max: 120, schritt: 5, einheit: "fps", bereich: "Takt", q: true,
+      hilfe: "Der Sternen- und Glas-Hintergrund auf Start, Creator, Community, Info und MFU-App. Er bewegt sich langsam – 30 reichen, mehr sieht man kaum." },
+    { k: "fpsRuhe", titel: "Bildrate bei Ruhe (Multiversum)", typ: "zahl", min: 0, max: 120, schritt: 5, einheit: "fps", bereich: "Takt", q: true,
       hilfe: "Gilt auf den Multiversum-Seiten, wenn man gerade nichts bedient (2,5 Sekunden ohne Maus, Tastatur oder Berührung)." },
     { k: "hz", titel: "Bildschirm-Frequenz (statt Messung)", typ: "zahl", min: 0, max: 360, schritt: 1, einheit: "Hz", bereich: "Takt",
       hilfe: "0 = automatisch messen. Nur eintragen, wenn die Messung falsch liegt." },
-    { k: "dpr", titel: "Pixeldichte (Maximum)", typ: "zahl", min: 0.75, max: 3, schritt: 0.25, einheit: "×", bereich: "Schärfe",
-      hilfe: "Wie fein 3D- und Shader-Szenen gerechnet werden. 1 = ein Pixel je Bildschirmpixel, 2 = vierfache Rechenlast." },
-    { k: "dprHg", titel: "Pixeldichte Hintergrund", typ: "zahl", min: 0.75, max: 3, schritt: 0.25, einheit: "×", bereich: "Schärfe",
+    { k: "dpr", titel: "Pixeldichte (Maximum)", typ: "zahl", min: 0.75, max: 3, schritt: 0.25, einheit: "×", bereich: "Schärfe", q: true,
+      hilfe: "Wie fein 3D- und Shader-Szenen gerechnet werden. 1 = ein Pixel je Bildschirmpixel, 2 = vierfache Rechenlast. Mehr als der Bildschirm selbst hat (Windows-Skalierung) gibt es nicht." },
+    { k: "dprHg", titel: "Pixeldichte Hintergrund", typ: "zahl", min: 0.75, max: 3, schritt: 0.25, einheit: "×", bereich: "Schärfe", q: true,
       hilfe: "Für den Sternen-Hintergrund (2D-Zeichenfläche)." },
-    { k: "msaa", titel: "Kantenglättung (3D-Szenen)", typ: "wahl", optionen: ["auto", "an", "aus"], bereich: "Schärfe",
-      hilfe: "Auto: nur bei geringer Pixeldichte auf PCs. Kostet viel Grafikleistung." },
-    { k: "shader", titel: "Auflösung der Shader-Szenen", typ: "zahl", min: 0.4, max: 1.5, schritt: 0.05, einheit: "×", bereich: "Schärfe",
-      hilfe: "Faktor auf die Auflösung von Schwarzem Loch, Planeten, Nebeln, Kristallwand." },
-    { k: "schein", titel: "Leuchtschein (Bloom)", typ: "schalter", bereich: "Schärfe", hilfe: "Weiche Überstrahlung heller Stellen in den Shader-Szenen." },
-    { k: "dichte", titel: "Menge an Sternen, Splittern, Staub", typ: "zahl", min: 0.2, max: 1.5, schritt: 0.1, einheit: "×", bereich: "Menge",
+    { k: "msaa", titel: "Kantenglättung (3D-Szenen)", typ: "wahl", optionen: ["auto", "an", "aus"], bereich: "Schärfe", q: true, neu: true,
+      hilfe: "Auto: nur bei geringer Pixeldichte auf PCs. Kostet viel Grafikleistung. Wirkt nach dem Neuladen der Seite." },
+    { k: "shader", titel: "Auflösung der Shader-Szenen", typ: "zahl", min: 0.4, max: 1.5, schritt: 0.05, einheit: "×", bereich: "Schärfe", q: true,
+      hilfe: "Faktor auf die Auflösung von Schwarzem Loch, Planeten, Nebeln, Kristallwand. Über 1 wird überabgetastet (schärfer, aber teuer); die Szenen senken sich bei Überlast von selbst." },
+    { k: "schein", titel: "Leuchtschein (Bloom)", typ: "schalter", bereich: "Schärfe", q: true, hilfe: "Weiche Überstrahlung heller Stellen in den Shader-Szenen." },
+    { k: "dichte", titel: "Menge an Sternen, Splittern, Staub", typ: "zahl", min: 0.2, max: 1.5, schritt: 0.1, einheit: "×", bereich: "Menge", q: true,
       hilfe: "Faktor auf Teilchenzahlen in allen Szenen." },
-    { k: "glas", titel: "Glasstücke und Raketen im Hintergrund", typ: "schalter", bereich: "Menge", hilfe: "Aus = nur Sterne." },
-    { k: "video", titel: "Yggdrasil-Flug (Multiversum-Eingang)", typ: "wahl", optionen: ["auto", "4k", "1080", "720"], bereich: "Medien",
-      hilfe: "Auto: 1080 auf PCs, Einzelbilder (720) auf Handy, Tablet und schwachen Geräten. 4K ruckelt beim Spulen." },
-    { k: "atlas", titel: "Welten-Bilder (Atlas)", typ: "wahl", optionen: ["auto", "gross", "mittel", "klein"], bereich: "Medien",
-      hilfe: "gross = 4032 Pixel (62 MB Grafikspeicher), mittel = 3024, klein = 2016." },
-    { k: "hero", titel: "Startseite: Titel-Zoom", typ: "wahl", optionen: ["bilder", "video", "standbild"], bereich: "Medien",
-      hilfe: "Bilder: Bildfolge, ruckelfrei. Video: das alte Mitspul-Video (8 MB, kann beim ersten Scrollen hängen)." },
+    { k: "glas", titel: "Glasstücke und Raketen im Hintergrund", typ: "schalter", bereich: "Menge", q: true, hilfe: "Aus = nur Sterne." },
+    { k: "detail", titel: "Detailstufe der 3D-Szenen", typ: "wahl", optionen: ["auto", "niedrig", "mittel", "hoch"], bereich: "Menge", q: true, neu: true,
+      hilfe: "Wie genau Schwarzes Loch, Planeten, Nebel und Kristallwand gerechnet werden (Lichtschritte, Scheibenebenen, Himmelsfoto). Auto: Handy, Tablet und schwacher PC niedrig, Standard-PC mittel, starker PC hoch. Wirkt nach dem Neuladen der Seite." },
+    { k: "video", titel: "Yggdrasil-Flug (Multiversum-Eingang)", typ: "wahl", optionen: ["auto", "4k", "1080", "720"], bereich: "Medien", q: true, neu: true,
+      hilfe: "Auto: 1080 auf PCs, Einzelbilder (720) auf Handy, Tablet und schwachen Geräten. 4K ruckelt beim Spulen (gemessen), deshalb ist es nur auf ausdrücklichen Wunsch. Wirkt nach dem Neuladen der Seite." },
+    { k: "atlas", titel: "Welten-Bilder (Atlas)", typ: "wahl", optionen: ["auto", "gross", "mittel", "klein"], bereich: "Medien", q: true, neu: true,
+      hilfe: "gross = 4032 Pixel (62 MB Grafikspeicher), mittel = 3024, klein = 2016. Wirkt nach dem Neuladen der Seite." },
+    { k: "hero", titel: "Startseite: Titel-Zoom", typ: "wahl", optionen: ["bilder", "video", "standbild"], bereich: "Medien", q: true, neu: true,
+      hilfe: "Bilder: Bildfolge, ruckelfrei. Video: das alte Mitspul-Video (8 MB, kann beim ersten Scrollen hängen). Wirkt nach dem Neuladen der Seite." },
     { k: "regler", titel: "Automatischer Qualitätsregler", typ: "schalter", bereich: "Sonstiges",
       hilfe: "Senkt die Qualität stufenweise, wenn die Bildrate einbricht." },
     { k: "akku", titel: "Auf Akku sparsamer", typ: "schalter", bereich: "Sonstiges", hilfe: "Im Akkubetrieb höchstens 30 fps und Pixeldichte 1,5." },
-    { k: "textpruefung", titel: "Textprüfung für alle Besucher", typ: "schalter", bereich: "Sonstiges",
-      hilfe: "Das Prüfwerkzeug der Inhaber. Aus: nur mit ?pruefen (wer schon Markierungen gemacht hat, behält es)." }
+    { k: "textpruefung", titel: "Textprüfung für alle Besucher", typ: "schalter", bereich: "Sonstiges", neu: true,
+      hilfe: "Das Prüfwerkzeug der Inhaber. Aus: nur mit ?pruefen (wer schon Markierungen gemacht hat, behält es). Wirkt nach dem Neuladen der Seite." }
   ];
 
-  var BASIS = { fps: 60, fpsHg: 30, fpsRuhe: 30, hz: 0, dpr: 1.5, dprHg: 1.25, msaa: "auto", shader: 1, schein: true, dichte: 1, glas: true,
+  var BASIS = { fps: 60, fpsHg: 30, fpsRuhe: 30, hz: 0, dpr: 1.5, dprHg: 1.25, msaa: "auto", shader: 1, schein: true, dichte: 1, glas: true, detail: "auto",
     video: "auto", atlas: "auto", hero: "bilder", regler: true, akku: true, textpruefung: false };
 
+  // Werkseinstellungen je Gerätegruppe (unterste Schicht). Der Standard für alle Besucher liegt darüber (config/leistung-standard.json).
   var GRUPPEN = {
     handy:   { name: "Handy", fps: 30, fpsHg: 24, fpsRuhe: 20, dpr: 1.5, dprHg: 1, msaa: "aus", shader: 0.7, schein: false, dichte: 0.6, video: "720", atlas: "klein" },
     tablet:  { name: "Tablet", fps: 60, fpsHg: 30, fpsRuhe: 24, dpr: 1.5, dprHg: 1.25, msaa: "aus", shader: 0.8, schein: true, dichte: 0.8, video: "720", atlas: "klein" },
@@ -124,10 +134,15 @@
     stark:   { name: "Starker PC / Laptop", fps: 60, fpsHg: 30, fpsRuhe: 30, dpr: 2, dprHg: 1.5, msaa: "auto", shader: 1.1, schein: true, dichte: 1, video: "auto", atlas: "gross" }
   };
 
+  // Qualitätsstufen: im Dashboard je Gerätegruppe mit einem Klick wählbar. „Höchste Qualität“ ist das Beste, das auch flüssig bleibt
+  // (Bildrate 60 statt frei, Yggdrasil-Flug in 1080 statt 4K – beides ruckelt sonst); „Anschlag“ dreht wirklich alles auf.
   var PRESETS = {
-    hoch: { name: "Höchste Qualität (zum Vergleichen)", werte: { fps: 60, fpsHg: 60, fpsRuhe: 60, dpr: 3, dprHg: 2, msaa: "an", shader: 1.5, schein: true, dichte: 1.5, glas: true, video: "4k", atlas: "gross", regler: false } },
-    ausgewogen: { name: "Ausgewogen (Standard)", werte: {} },
-    sparsam: { name: "Sparsam", werte: { fps: 30, fpsHg: 24, fpsRuhe: 20, dpr: 1, dprHg: 1, msaa: "aus", shader: 0.6, schein: false, dichte: 0.5, video: "720", atlas: "klein" } }
+    hoechste: { name: "Höchste Qualität", werte: { fps: 60, fpsHg: 60, fpsRuhe: 60, dpr: 3, dprHg: 2, msaa: "an", shader: 1.5, schein: true, dichte: 1.5, glas: true, detail: "hoch", video: "1080", atlas: "gross", hero: "bilder" } },
+    hoch: { name: "Hoch", werte: { fps: 60, fpsHg: 45, fpsRuhe: 45, dpr: 2, dprHg: 1.5, msaa: "auto", shader: 1.25, schein: true, dichte: 1.25, glas: true, detail: "hoch", video: "1080", atlas: "gross", hero: "bilder" } },
+    mittel: { name: "Mittel (Werkseinstellung Standard-PC)", werte: { fps: 60, fpsHg: 30, fpsRuhe: 30, dpr: 1.5, dprHg: 1.25, msaa: "auto", shader: 1, schein: true, dichte: 1, glas: true, detail: "auto", video: "auto", atlas: "gross", hero: "bilder" } },
+    niedrig: { name: "Niedrig (Werkseinstellung Handy)", werte: { fps: 30, fpsHg: 24, fpsRuhe: 20, dpr: 1.5, dprHg: 1, msaa: "aus", shader: 0.7, schein: false, dichte: 0.6, glas: true, detail: "niedrig", video: "720", atlas: "klein", hero: "bilder" } },
+    minimal: { name: "Minimal", werte: { fps: 30, fpsHg: 15, fpsRuhe: 15, dpr: 1, dprHg: 0.75, msaa: "aus", shader: 0.5, schein: false, dichte: 0.4, glas: false, detail: "niedrig", video: "720", atlas: "klein", hero: "standbild" } },
+    anschlag: { name: "Anschlag (alles am Maximum, auch 4K-Video – kann ruckeln)", werte: { fps: 0, fpsHg: 120, fpsRuhe: 120, dpr: 3, dprHg: 3, msaa: "an", shader: 1.5, schein: true, dichte: 1.5, glas: true, detail: "hoch", video: "4k", atlas: "gross", hero: "bilder" } }
   };
 
   // Stufen des Reglers: 0 = volle Qualität … 4 = Notbetrieb
@@ -139,10 +154,51 @@
     { dpr: 0.5, dichte: 0.3, shader: 0.45, schein: false, fps: 0.5 }
   ];
 
-  /* Standard für ALLE Besucher – das Dashboard erzeugt diesen Block, ich trage ihn ein.
-     Aufbau: { "global": {…}, "gruppen": { "handy": {…} }, "seiten": { "geschichte-v3": {…} } } */
+  /* Standard für ALLE Besucher – hier nur als fest eingebauter Rückfall (falls die Konfigurationsdatei nicht erreichbar ist).
+     Maßgeblich ist config/leistung-standard.json: Das Dashboard schreibt sie, jede Seite holt sie beim Start und danach alle
+     90 Sekunden. „stand“ ist der Zeitpunkt der letzten Änderung (Millisekunden); der NEUERE Stand gewinnt.
+     Aufbau: { "stand": 1796…, "global": {…}, "gruppen": { "handy": {…} }, "seiten": { "geschichte-v3": {…} } }
+     Diesen Block und die Datei erzeugt tools/leistung-uebernehmen.py gemeinsam. */
   /* SITE-EINSTELLUNGEN:START */
-  var SITE = { global: {}, gruppen: {}, seiten: {} };
+  var SITE = {
+    "stand": 1796747604555,
+    "global": {},
+    "gruppen": {
+      "pc": {
+        "fps": 60,
+        "fpsHg": 60,
+        "fpsRuhe": 60,
+        "dpr": 3,
+        "dprHg": 2,
+        "msaa": "an",
+        "shader": 1.5,
+        "schein": true,
+        "dichte": 1.5,
+        "glas": true,
+        "detail": "hoch",
+        "video": "1080",
+        "atlas": "gross",
+        "hero": "bilder"
+      },
+      "stark": {
+        "fps": 60,
+        "fpsHg": 60,
+        "fpsRuhe": 60,
+        "dpr": 3,
+        "dprHg": 2,
+        "msaa": "an",
+        "shader": 1.5,
+        "schein": true,
+        "dichte": 1.5,
+        "glas": true,
+        "detail": "hoch",
+        "video": "1080",
+        "atlas": "gross",
+        "hero": "bilder"
+      }
+    },
+    "seiten": {}
+  };
   /* SITE-EINSTELLUNGEN:ENDE */
 
   /* ------------------------------------------------------------- Simulation */
@@ -225,11 +281,161 @@
     return "pc";
   }
 
+  /* ------------------------------------------- Standard für alle Besucher (live) */
+  // Quelle: config/leistung-standard.json (schreibt das Dashboard). Die Datei trägt einen „stand“ (Zeitpunkt der letzten Änderung
+  // in Millisekunden); der NEUERE Stand gewinnt – egal ob fest eingebaut (SITE), zuletzt gesehen (localStorage) oder frisch geholt.
+  var HAT = Object.prototype.hasOwnProperty;
+
+  // Nur bekannte Einstellungen mit passenden Werten durchlassen (die Datei kommt aus dem Netz, die Adresszeile von Besuchern)
+  function wertePruefen(t) {
+    var r = {};
+    if (!t || typeof t !== "object") { return r; }
+    FELDER.forEach(function (f) {
+      var v = t[f.k];
+      if (v === undefined || v === null) { return; }
+      if (f.typ === "zahl") { if (typeof v === "number" && isFinite(v)) { r[f.k] = clamp(v, f.min, f.max); } }
+      else if (f.typ === "schalter") { if (typeof v === "boolean") { r[f.k] = v; } }
+      else if (f.optionen.indexOf(String(v)) >= 0) { r[f.k] = String(v); }
+    });
+    return r;
+  }
+  function leer(o) { for (var k in o) { if (HAT.call(o, k)) { return false; } } return true; }
+  function bereinigen(o) {
+    var r = { stand: 0, global: {}, gruppen: {}, seiten: {} }, k, w;
+    if (!o || typeof o !== "object") { return r; }
+    if (typeof o.stand === "number" && isFinite(o.stand) && o.stand > 0) { r.stand = Math.floor(o.stand); }
+    r.global = wertePruefen(o.global);
+    if (o.gruppen && typeof o.gruppen === "object") {
+      for (k in o.gruppen) { if (HAT.call(o.gruppen, k) && HAT.call(GRUPPEN, k)) { w = wertePruefen(o.gruppen[k]); if (!leer(w)) { r.gruppen[k] = w; } } }
+    }
+    if (o.seiten && typeof o.seiten === "object") {
+      for (k in o.seiten) { if (HAT.call(o.seiten, k) && /^[a-z0-9][a-z0-9._-]{0,59}$/i.test(k)) { w = wertePruefen(o.seiten[k]); if (!leer(w)) { r.seiten[k] = w; } } }
+    }
+    return r;
+  }
+  function lokalNormal(o) {
+    o = (o && typeof o === "object") ? o : {};
+    o.global = o.global || {}; o.gruppen = o.gruppen || {}; o.seiten = o.seiten || {};
+    return o;
+  }
+
+  // Wo liegt die Konfigurationsdatei? Neben js/ im Ordner config/ – vom eigenen Skript aus gerechnet, damit auch Unterpfade (Projektseite) stimmen.
+  var CONFIG_URL = "";
+  try {
+    var skript = D.currentScript && D.currentScript.src;
+    var cu = new URL(skript ? "../config/leistung-standard.json" : "config/leistung-standard.json", skript || W.location.href);
+    if (/^https?:$/.test(cu.protocol) && cu.origin === W.location.origin) { CONFIG_URL = cu.href; }
+  } catch (eUrl) { CONFIG_URL = ""; }
+
+  var site = bereinigen(SITE), siteQuelle = "fest", siteServer = null;     // siteQuelle: fest | server | entwurf (hier geändert, noch nicht veröffentlicht)
+  var siteInfo = { geholt: 0, fehler: "" }, holeZeit = 0, resizeUhr = 0;
+  (function () {
+    var c = lsGet(LS_SITE);
+    if (c && typeof c === "object") {
+      var n = bereinigen(c);
+      if (n.stand > site.stand) {
+        site = n;
+        siteQuelle = c.quelle === "entwurf" ? "entwurf" : "server";
+        if (siteQuelle === "server") { siteServer = kopie(site); }
+      }
+    }
+  })();
+  function siteCacheSchreiben() {
+    var o = kopie(site);
+    o.quelle = siteQuelle;
+    lsSet(LS_SITE, o);
+  }
+
+  // Was sich auf Zeichenflächen auswirkt: ändert es sich, bekommen alle Szenen ein „resize“ und lesen die Pixeldichte neu
+  function momentaufnahme() {
+    return [runden(dpr(2), 3), runden(dprHg(2), 3), runden(dichte(), 3), runden(shader(), 3)].join("|");
+  }
+  function reglerNeu() {
+    var t = STUFEN_Q[0];
+    q.stufe = 0; q.dpr = t.dpr; q.dichte = t.dichte; q.shader = t.shader; q.schein = t.schein; q.fps = t.fps;
+    schlecht = 0; gut = 0; halte = 8; letzteHebung = -1e9;
+  }
+  function resizeNachziehen() {
+    clearTimeout(resizeUhr);
+    resizeUhr = setTimeout(function () { try { W.dispatchEvent(new Event("resize")); } catch (e) { /* egal */ } }, 150);
+  }
+  // Eine Einstellung hat sich geändert (Server, Dashboard, anderer Tab, andere Gerätegruppe): neu mischen, Regler frisch starten,
+  // alle Szenen benachrichtigen. „vor“ ist momentaufnahme() von VOR der Änderung.
+  function wirken(grund, vor) {
+    mischen();
+    reglerNeu();
+    schrittNeu();
+    benachrichtigen(grund);
+    if (vor !== momentaufnahme()) { resizeNachziehen(); }
+  }
+
+  // Einen Stand übernehmen (vom Server, aus dem Dashboard, aus einem anderen Tab). erzwingen: auch wenn er nicht neuer ist.
+  // vonAussen: kam aus einem storage-Ereignis – nicht zurückschreiben (sonst schaukeln sich die Tabs gegenseitig hoch).
+  function siteAnwenden(neu, quelle, erzwingen, vonAussen) {
+    if (!neu) { return false; }
+    if (!erzwingen && !(neu.stand > site.stand)) {
+      // derselbe Stand vom Server: der Entwurf dieses Geräts ist inzwischen veröffentlicht
+      if (quelle === "server" && neu.stand === site.stand && siteQuelle !== "server") {
+        siteQuelle = "server"; siteServer = kopie(site);
+        if (!vonAussen) { siteCacheSchreiben(); }
+      }
+      return false;
+    }
+    var vor = momentaufnahme();
+    site = neu; siteQuelle = quelle;
+    if (quelle === "server") { siteServer = kopie(neu); }
+    if (!vonAussen) { siteCacheSchreiben(); }
+    wirken("einstellung", vor);
+    return true;
+  }
+
+  // Die Konfigurationsdatei holen. Ohne „frisch“ ändert sich die Adresse nur einmal pro Minute (der Zwischenspeicher von GitHub Pages
+  // darf also helfen); mit „frisch“ ist jede Anfrage einmalig (Dashboard: wartet auf die Veröffentlichung).
+  function siteHolen(opt) {
+    opt = opt || {};
+    if (neutral || !CONFIG_URL || !W.fetch) { return Promise.resolve({ ok: false, grund: "aus" }); }
+    var t = Date.now();
+    if (!opt.sofort && t - holeZeit < 20000) { return Promise.resolve({ ok: true, uebersprungen: true, stand: site.stand }); }
+    holeZeit = t;
+    return W.fetch(CONFIG_URL + "?t=" + (opt.frisch ? t : Math.floor(t / 60000)), { cache: "no-store", credentials: "omit" }).then(function (r) {
+      if (!r.ok) { throw new Error("HTTP " + r.status); }
+      return r.json();
+    }).then(function (j) {
+      var neu = bereinigen(j);
+      siteInfo.geholt = Date.now(); siteInfo.fehler = "";
+      siteServer = kopie(neu);
+      var geaendert = siteAnwenden(neu, "server", !!opt.ersetzen, false);
+      return { ok: true, stand: neu.stand, geaendert: geaendert };
+    }).catch(function (e) {
+      siteInfo.fehler = String((e && e.message) || e);
+      return { ok: false, grund: siteInfo.fehler };
+    });
+  }
+  function siteStarten() {
+    if (!CONFIG_URL || sim) { return; }       // simulierte Vorschauen im Dashboard holen nichts: das Dashboard selbst ist aktuell
+    siteHolen({});
+    setInterval(function () { if (!D.hidden) { siteHolen({}); } }, 90000);
+    D.addEventListener("visibilitychange", function () { if (!D.hidden) { siteHolen({}); } });
+    W.addEventListener("online", function () { siteHolen({ sofort: true }); });
+  }
+  // Andere Tabs desselben Browsers (das Dashboard!) haben etwas geändert: sofort übernehmen
+  function storageHoeren() {
+    W.addEventListener("storage", function (e) {
+      var c, vor;
+      if (e.key === LS_SITE && e.newValue) {
+        try { c = JSON.parse(e.newValue); } catch (x) { c = null; }
+        if (c && typeof c === "object") { siteAnwenden(bereinigen(c), c.quelle === "entwurf" ? "entwurf" : (c.quelle === "fest" ? "fest" : "server"), true, true); }
+      } else if (e.key === LS_LOKAL) {
+        vor = momentaufnahme();
+        try { c = e.newValue ? JSON.parse(e.newValue) : {}; } catch (x2) { c = {}; }
+        lokal = lokalNormal(c);
+        wirken("einstellung", vor);
+      }
+    });
+  }
+
   /* ------------------------------------------- Einstellungen zusammenstellen */
-  var lokal = lsGet(LS_LOKAL) || {};
-  lokal.global = lokal.global || {};
-  lokal.gruppen = lokal.gruppen || {};
-  lokal.seiten = lokal.seiten || {};
+  var lokal = lokalNormal(lsGet(LS_LOKAL));
 
   var urlWerte = {};
   FELDER.forEach(function (f) {
@@ -239,6 +445,7 @@
     else if (f.typ === "schalter") { urlWerte[f.k] = !(v === "0" || v === "aus" || v === "false"); }
     else { urlWerte[f.k] = v; }
   });
+  urlWerte = wertePruefen(urlWerte);
 
   var gruppe = neutral ? "pc" : gruppeErkennen();
   var cfg = {};
@@ -247,7 +454,7 @@
   var hz = 0, hzQuelle = "";
 
   function mischen() {
-    var teile = [BASIS, GRUPPEN[gruppe], SITE.global, (SITE.gruppen || {})[gruppe], (SITE.seiten || {})[seite],
+    var teile = [BASIS, GRUPPEN[gruppe], site.global, (site.gruppen || {})[gruppe], (site.seiten || {})[seite],
       lokal.global, lokal.gruppen[gruppe], lokal.seiten[seite], urlWerte];
     var k;
     for (k in cfg) { if (Object.prototype.hasOwnProperty.call(cfg, k)) { delete cfg[k]; } }
@@ -519,7 +726,8 @@
   function schein() { return neutral ? true : !!(cfg.schein && q.schein); }
   function stufe(rueckfall) {
     if (neutral) { return rueckfall; }
-    var s = { handy: 0, tablet: 0, schwach: 0, pc: 1, stark: 2 }[gruppe];
+    var s = { niedrig: 0, mittel: 1, hoch: 2 }[cfg.detail];                       // Einstellung „Detailstufe“ (auto = nach Gerätegruppe)
+    if (s === undefined) { s = { handy: 0, tablet: 0, schwach: 0, pc: 1, stark: 2 }[gruppe]; }
     if (s === undefined) { s = 1; }
     if (q.stufe >= 3) { s = Math.max(0, s - 1); }
     return s;
@@ -669,7 +877,7 @@
       // erst jetzt bekannt (erster Besuch): Gruppe neu bestimmen – spätere Einstellungen gelten sofort
       if (!neutral && !gruppeErzwungen()) {
         var neu = gruppeErkennen();
-        if (neu !== gruppe) { gruppe = neu; mischen(); schrittNeu(); benachrichtigen("gruppe"); }
+        if (neu !== gruppe) { var vor = momentaufnahme(); gruppe = neu; wirken("gruppe", vor); }
       }
     },
     // Ein WebGL-Kontext meldet, auf welcher Grafikkarte er wirklich läuft (für die Gruppen-Erkennung beim nächsten Besuch)
@@ -694,17 +902,46 @@
     // Einstellungen dieses Geräts
     lokal: function () { return kopie(lokal); },
     lokalSetzen: function (ebene, k, wert) {
+      var vor = momentaufnahme();
       var ziel = ebene === "global" ? lokal.global : (ebene.indexOf("gruppe:") === 0 ? (lokal.gruppen[ebene.slice(7)] = lokal.gruppen[ebene.slice(7)] || {}) : (lokal.seiten[ebene.slice(6)] = lokal.seiten[ebene.slice(6)] || {}));
       if (wert === null || wert === undefined) { delete ziel[k]; } else { ziel[k] = wert; }
       lsSet(LS_LOKAL, lokal);
-      mischen(); schrittNeu(); benachrichtigen("einstellung");
+      wirken("einstellung", vor);
     },
     lokalErsetzen: function (neu) {
-      lokal = neu || {}; lokal.global = lokal.global || {}; lokal.gruppen = lokal.gruppen || {}; lokal.seiten = lokal.seiten || {};
-      lsSet(LS_LOKAL, lokal); mischen(); schrittNeu(); benachrichtigen("einstellung");
+      var vor = momentaufnahme();
+      lokal = lokalNormal(neu);
+      lsSet(LS_LOKAL, lokal);
+      wirken("einstellung", vor);
     },
     lokalLeeren: function () { L.lokalErsetzen({}); },
-    site: function () { return kopie(SITE); },
+    // Standard für alle Besucher (config/leistung-standard.json)
+    site: function () { return kopie(site); },                       // was auf diesem Gerät gerade gilt (auch ein noch unveröffentlichter Entwurf)
+    siteFest: function () { return bereinigen(SITE); },              // der fest eingebaute Rückfall
+    siteServer: function () { return siteServer ? kopie(siteServer) : null; },   // zuletzt vom Server gesehen
+    siteStand: function () { return site.stand; },
+    siteStatus: function () { return { stand: site.stand, quelle: siteQuelle, geholt: siteInfo.geholt, fehler: siteInfo.fehler, url: CONFIG_URL, serverStand: siteServer ? siteServer.stand : 0 }; },
+    siteHolen: siteHolen,
+    bereinigen: bereinigen,
+    // Dashboard: Entwurf anwenden. Bekommt einen neuen Stand (jetzt, mindestens 1 ms später als der bisherige und als „mindest“)
+    // und gilt sofort in allen Tabs dieses Browsers.
+    siteErsetzen: function (neu, mindest) {
+      var n = bereinigen(neu);
+      n.stand = Math.max(Date.now(), site.stand + 1, (mindest || 0) + 1);
+      siteAnwenden(n, "entwurf", true, false);
+      return n.stand;
+    },
+    // Dashboard: der Stand ist veröffentlicht (liegt in config/leistung-standard.json)
+    siteMarkieren: function (stand) {
+      if (stand === site.stand && siteQuelle !== "server") { siteQuelle = "server"; siteServer = kopie(site); siteCacheSchreiben(); }
+    },
+    // Dashboard: Entwurf verwerfen – zurück auf das, was veröffentlicht ist (oder, ohne Netz, auf den eingebauten Rückfall)
+    siteVerwerfen: function () {
+      return siteHolen({ sofort: true, frisch: true, ersetzen: true }).then(function (r) {
+        if (!r.ok) { siteAnwenden(bereinigen(SITE), "fest", true, false); }
+        return r;
+      });
+    },
     // Statistik
     stats: statsLesen,
     testSpeichern: testSpeichern,
@@ -720,6 +957,8 @@
     if (raf0) { W.requestAnimationFrame = wrapRAF; W.cancelAnimationFrame = wrapCAF; }
     schrittNeu();
     hzStarten();
+    siteStarten();
+    storageHoeren();
     D.addEventListener("visibilitychange", function () { if (!D.hidden && hzQuelle !== "worker" && hzQuelle !== "manuell") { hzStarten(); } });
 
     if (N.getBattery) {

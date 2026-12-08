@@ -721,6 +721,10 @@
     neuUhr = window.setTimeout(function () { if (fahrt) { neuNoetig = true; } else if (welten.length) { bauen(); } }, 160);
     schmutzig = true;
   }
+  // Die Leistungs-Zentrale hat eine Einstellung geändert (Dashboard, Server, Regler): Pixeldichte nachziehen
+  if (LEI) {
+    LEI.onAenderung(function () { if (W && Math.abs(LEI.dpr(2) - dpr) > 0.01) { groesse(); } });
+  }
 
   /* ------------------------------------------------------------------ Zeichnen */
   var himmelBild = null, himmelWarte = 0;

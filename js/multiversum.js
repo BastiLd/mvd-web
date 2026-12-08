@@ -1624,6 +1624,15 @@
     if (GL && GL.aktiv) { GL.groesse(W, H); }
   }
 
+  // Die Leistungs-Zentrale hat eine Einstellung geändert (Dashboard, Server, Regler): Ruhe-Bildrate und Pixeldichte nachziehen
+  if (LEI) {
+    var ruheFps = LEI.cfg.fpsRuhe;
+    LEI.onAenderung(function () {
+      if (LEI.cfg.fpsRuhe !== ruheFps) { ruheFps = LEI.cfg.fpsRuhe; ruheTor = LEI.tor(ruheFps); }
+      if (W && Math.abs(LEI.dpr(2) - DPR) > 0.01) { resize(); }
+    });
+  }
+
   function toScreen(x, y) { return [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2]; }
   function toWorld(px, py) { return [(px - W / 2) / cam.z + cam.x, (py - H / 2) / cam.z + cam.y]; }
 
