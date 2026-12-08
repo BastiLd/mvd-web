@@ -1055,6 +1055,17 @@ html:has(body.v3) { background: #04050c; }
 .bn-text { margin: 1em 0 0; padding-left: 1.2em; line-height: 1.7; max-width: 80ch; }
 .bn-text code { font-size: 0.9em; color: var(--v3-ice-2); }
 
+/* Impressum und Datenschutz (08.12.2026): ruhiger Lesetext */
+.rt .band__inner { max-width: min(78ch, 100% - 2 * clamp(16px, 5vw, 34px)); margin-left: auto; margin-right: auto; }
+.rt p { margin: 0 0 1em; line-height: 1.7; }
+.rt .rt-stand { color: var(--v3-muted); font-size: 0.9rem; margin-top: 1.6em; }
+.rt code { font-size: 0.9em; color: var(--v3-ice-2); overflow-wrap: anywhere; }
+.rt-liste { margin: 1em 0 0; display: grid; gap: 1.1em; }
+.rt-liste dt { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--v3-muted); margin-bottom: 0.2em; }
+.rt-liste dd { margin: 0; line-height: 1.6; }
+.rt-liste > div { padding-bottom: 1em; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.rt-liste > div:last-child { border-bottom: 0; }
+
 /* Info-Seite: Creator zum Aufklappen (Profilbild + Name, Text erst beim Öffnen) */
 .v3 .team-klapp > summary { text-align: left; padding: 14px 52px 14px 16px; }
 .team-klapp__kopf { display: flex; align-items: center; gap: 16px; }
@@ -1075,7 +1086,7 @@ html:has(body.v3) { background: #04050c; }
 .v3 .footer__links {
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(4, auto);
+  grid-template-rows: repeat(6, auto); /* 17 Links: drei Spalten, damit nichts am Rand abgeschnitten wird */
   justify-content: start;
   column-gap: clamp(20px, 3vw, 44px);
 }
@@ -1086,7 +1097,7 @@ html:has(body.v3) { background: #04050c; }
 }
 @media (max-width: 640px) {
   .v3 .footer__inner { grid-template-columns: minmax(0, 1fr); }
-  .v3 .footer__links { grid-template-rows: repeat(8, auto); }
+  .v3 .footer__links { grid-template-rows: repeat(9, auto); }
 }
 
 /* ----------------------------------------------- Creator-Seite: Bereich „Allgemein“ (06.12.2026)
