@@ -45,6 +45,19 @@
 </head>
 <body class="v3 page-geschichte">
 
+  <!-- FILMSEQUENZ (js/geschichte-film.js): 35 Sekunden vor dem Spiegel, Vollbild, überspringbar.
+       Die kleine Zeile darunter entscheidet sofort, ob der Film von selbst startet – so blitzt die Seite
+       darunter nicht kurz auf. FERTIG = false würde ihn abschalten (dann nur noch mit ?film). -->
+  <div class="gfilm" id="gfilm" hidden role="dialog" aria-modal="true" aria-labelledby="gfilm-text">
+    <video class="gfilm__video" playsinline preload="auto"></video>
+    <p class="sr-only" id="gfilm-text">Filmsequenz, 35 Sekunden: Eine Gestalt im grünen Umhang steht am Rand eines Felsens im All. In ihrer Hand zündet grüne Energie, sie springt in ein grün leuchtendes Wurmloch. Der Flug führt durch Ringe aus Licht in ein grünes Rohr, durch einen Riss in der Wand hinaus in eine schwarz-weiße Leere und wieder hinein. Am Ende reißt ein weißer Riss auf; dahinter steht der Spiegel „Die Geschichte“ vor einem Schwarzen Loch.</p>
+    <div class="gfilm__lade" hidden aria-hidden="true"><span></span></div>
+    <button class="gfilm__ton" type="button" hidden>🔊 Ton an</button>
+    <button class="gfilm__weiter" type="button" hidden>Überspringen</button>
+  </div>
+  <button class="gfilm-nochmal" id="gfilm-nochmal" type="button" hidden>Filmsequenz erneut abspielen</button>
+  <script>(function(){var FERTIG=true,s=location.search,n=navigator.connection||{},ruhig=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,erzw=/[?&]film\b/.test(s),aus=/[?&]ohne-film\b/.test(s)||location.hash.length>1||ruhig||!!n.saveData,an=erzw||(FERTIG&&!aus);window.MUDE_FILM_AUTO={an:an,zeigen:FERTIG||erzw};if(an){document.documentElement.classList.add("gfilm-an");document.getElementById("gfilm").hidden=false;}})();</script>
+
   <!-- V3:KOPF:START -->
   <header class="topbar" id="topbar">
     <a class="topbar__brand" href="index.html" aria-label="MUDE – zur Startseite">
@@ -677,6 +690,7 @@
   <script defer src="js/creators.js"></script>
   <script defer src="js/welten-bilder.js"></script>
   <script defer src="js/geschichte-intro.js"></script>
+  <script defer src="js/geschichte-film.js"></script>
   <script defer src="js/countdown.js"></script>
 </body>
 </html>

@@ -857,3 +857,147 @@
   .g-entry__mark,
   .gt__toc-progress span { transition: none; }
 }
+
+/* ==========================================================================
+   FILMSEQUENZ vor dem Spiegel (js/geschichte-film.js)
+   Vollbild über allem (auch über der Kopfleiste). Am Ende wird die Fläche weiß
+   und blendet aus – darunter steht schon der Spiegel vor dem Schwarzen Loch.
+   ========================================================================== */
+.gfilm {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #000;
+  opacity: 1;
+  transition: opacity 0.9s ease;
+}
+.gfilm[hidden] { display: none; }
+.gfilm--weiss { background: #fff; }
+.gfilm--weiss .gfilm__video { opacity: 0; }
+.gfilm--aus { opacity: 0; pointer-events: none; }
+.gfilm__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+html.gfilm-an, html.gfilm-an body { overflow: hidden; }
+
+.gfilm__weiter,
+.gfilm__ton,
+.gfilm-nochmal {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(4, 5, 12, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.gfilm__weiter[hidden], .gfilm__ton[hidden], .gfilm-nochmal[hidden], .gfilm__lade[hidden] { display: none; }
+.gfilm__weiter {
+  position: absolute;
+  right: clamp(12px, 3vw, 26px);
+  bottom: calc(clamp(12px, 3vw, 22px) + env(safe-area-inset-bottom, 0px));
+}
+/* „Ton an“: gut sichtbar unten in der Mitte */
+.gfilm__ton {
+  position: absolute;
+  left: 50%;
+  bottom: calc(clamp(18px, 6vh, 56px) + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  min-height: 48px;
+  padding: 12px 24px;
+  background: rgba(12, 122, 58, 0.92);
+  box-shadow: 0 0 0 1px rgba(183, 255, 211, 0.6), 0 8px 34px rgba(93, 252, 155, 0.45);
+  font-size: 0.95rem;
+  animation: gfilmTon 1.6s ease-in-out infinite;
+}
+@keyframes gfilmTon { 50% { box-shadow: 0 0 0 1px rgba(183, 255, 211, 0.9), 0 8px 44px rgba(93, 252, 155, 0.8); } }
+.gfilm__weiter:focus-visible, .gfilm__ton:focus-visible, .gfilm-nochmal:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (hover: hover) {
+  .gfilm__weiter:hover, .gfilm-nochmal:hover { background: var(--red); }
+}
+/* dünner Ladebalken, falls das Video nach 2,5 s noch nicht weit genug geladen ist */
+.gfilm__lade {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+.gfilm__lade span {
+  position: absolute;
+  top: 0; bottom: 0; left: -30%;
+  width: 30%;
+  background: #5dfc9b;
+  animation: gfilmLade 1.1s linear infinite;
+}
+@keyframes gfilmLade { to { left: 100%; } }
+
+/* „Filmsequenz erneut abspielen“: fest rechts unten auf der ganzen Seite.
+   Was dort schon sitzt, schiebt den Knopf nach oben (--gfilm-unten):
+   in der Zeitleiste der Schalter für die Icon-Farben, beim Textprüfen dessen Leiste. */
+html { --gfilm-unten: 0px; }
+html:not(.gx-active) { --gfilm-unten: 58px; }
+html:has(.tp-leiste) { --gfilm-unten: 62px; }
+.gfilm-nochmal {
+  position: fixed;
+  right: clamp(12px, 3vw, 26px);
+  bottom: calc(clamp(12px, 3vw, 22px) + var(--gfilm-unten) + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+}
+.app-mode .gfilm-nochmal { bottom: calc(var(--appbar) + 12px + var(--gfilm-unten)); }   /* Web-App: über der Leiste unten */
+/* … der Knopf „Intro überspringen“ sitzt dann im Spiegel-Teil direkt darüber
+   (nur wo er unten steht – auf dem Handy liegt er oben, siehe weiter oben) */
+@media (min-width: 641px) {
+  .gfilm-da .gx__skip { bottom: calc(clamp(12px, 3vw, 22px) + var(--gfilm-unten) + 50px); }
+}
+.app-mode.gfilm-da .gx__skip { bottom: calc(var(--appbar) + 12px + var(--gfilm-unten) + 50px); }
+
+/* Shot 9 – läuft auf der Seite: ein grüner Lichtstreif (Doom) zischt am Spiegel vorbei ins Loch … */
+.gx__stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  z-index: 3;
+  width: 36vmin;
+  height: 5px;
+  margin: -2px 0 0 -36vmin;
+  border-radius: 5px;
+  background: linear-gradient(90deg, transparent, #5dfc9b 62%, #eafff2);
+  filter: drop-shadow(0 0 10px #5dfc9b) drop-shadow(0 0 28px #1fd070);
+  transform-origin: 100% 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.gfilm-auftritt .gx__stage::after { animation: gfilmStreif 1.2s cubic-bezier(0.5, 0, 0.9, 0.45) 0.3s 1 both; }
+@keyframes gfilmStreif {
+  0% { opacity: 0; transform: translate(-72vw, 40vh) rotate(-27deg) scale(1.7); }
+  10% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 0) rotate(-27deg) scale(0.02); }
+}
+/* … dann blenden die Texte nacheinander ein */
+.gfilm-auftritt .gx__kicker { animation: gfilmText 0.8s ease 1.2s 1 both; }
+.gfilm-auftritt .gx__title { animation: gfilmText 0.9s ease 1.7s 1 both; }
+.gfilm-auftritt .gx__lockup { animation: gfilmText 0.8s ease 2.3s 1 both; }
+.gfilm-auftritt .gx__hint { animation: gfilmText 0.8s ease 3.1s 1 both; }
+@keyframes gfilmText {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gfilm-auftritt .gx__stage::after,
+  .gfilm-auftritt .gx__kicker, .gfilm-auftritt .gx__title, .gfilm-auftritt .gx__lockup, .gfilm-auftritt .gx__hint { animation: none; }
+}
