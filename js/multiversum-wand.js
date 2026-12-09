@@ -37,7 +37,10 @@
 
    Wo die Splitter liegen, kommt von der Karte (die Richtung von MUDE aus);
    die Bilder kommen aus js/welten-bilder.js.
-   Zum Prüfen: MUDE_WAND.riss(0…1), .zoom(f), .hinein(nr), .zustand().
+   Seit 09.12.2026 liegt davor der Yggdrasil-Scrollflug (js/yggdrasil-intro.js): Er endet
+   im Licht und blendet in die ganze Wand über; ganz am Anfang weiter hochscrollen
+   holt den Baum zurück.
+   Zum Prüfen: MUDE_WAND.riss(0…1), .zoom(f), .hinein(nr), .zustand(), .sperre(an), .amAnfang().
    ========================================================================== */
 
 // Ton auf der Karte: derselbe wie überall – das tiefe Weltraum-Brummen (standardmäßig aus)
@@ -1353,12 +1356,15 @@
   /* ------------------------------------------------------------------ Schleife */
   // Die Karte dahinter ruht, solange die Wand zu sehen ist (sie darf erst ihren Himmel starten)
   window.setTimeout(function () { if (sichtbar && mv.halt) { mv.halt(true); } }, 1500);
+  var gesperrt = false;
   function bild(now) {
     if (!sichtbar) { return; }
     window.requestAnimationFrame(bild);
     var dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016;
     last = now;
     zeit += dt;
+    // Solange der Yggdrasil-Eingang davor liegt, ruht die Wand (sie zeichnet nur, wenn sich ihre Größe ändert)
+    if (gesperrt) { if (schmutzig) { schmutzig = false; zeichne(); } return; }
     if (splitter) { splitterSchritt(dt); return; }        // Zersplittern / Zusammensetzen läuft
     // Filter oder „Bezirke anzeigen“ geändert: die Splitter falten sich um
     if (mv.wandStand && mv.wandStand() !== stand && !fahrt) { umbauen(); }
@@ -1380,6 +1386,9 @@
   window.requestAnimationFrame(bild);
 
   window.MUDE_WAND = {
+    // für den Yggdrasil-Eingang (js/yggdrasil-intro.js): Wand ruhen lassen; steht sie ganz am Anfang (keine Risse, nicht gezoomt)?
+    sperre: function (an) { gesperrt = !!an; schmutzig = true; last = 0; return gesperrt; },
+    amAnfang: function () { return sichtbar && !gesperrt && !fahrt && !splitter && rissZiel <= 0.001 && riss < 0.02 && cam.s <= sFit * 1.0005; },
     riss: function (x) { rissZiel = riss = clamp(+x || 0, 0, 1); el.classList.toggle("mvw--risse", riss > 0.03); schmutzig = true; return riss; },
     zoom: function (f) { zoomUm(W / 2, H / 2, f); return +(cam.s / sFit).toFixed(3); },
     hinein: function (nr, anteil) { hinein(byNr[nr], null, anteil); return !!byNr[nr]; },

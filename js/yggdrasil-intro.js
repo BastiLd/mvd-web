@@ -38,13 +38,23 @@
 
    Der Eingang fällt weg bei „Bewegung reduzieren“, mit #… in der Adresse
    (Sprung zu einer Welt), beim Zurückblättern im Verlauf und mit ?ohne-intro.
-   ?intro erzwingt ihn. Zum Prüfen: MUDE_YGG.zu(0…1), .zerspringen(), .zurueck(), .zustand().
+   ?intro erzwingt ihn.
+   VOR DER COMICWAND (multiversum.html, seit 09.12.2026) zerspringt nichts: Der Flug
+   endet im Licht (.ygg__licht wächst auf den letzten 12 % des Wegs), dann blendet
+   alles in 0,6 s in die ganze Wand über. Solange der Baum zu sehen ist, ruht die
+   Wand (MUDE_WAND.sperre). Steht die Wand ganz am Anfang und man scrollt weiter
+   hoch, kommt der Baum zurück. Zum Prüfen: MUDE_YGG.zu(0…1), .zerspringen(), .zurueck(), .zustand().
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  if (!document.body || !document.body.classList.contains("page-mv-spiegel")) { return; }
+  if (!document.body) { return; }
+  // WAND = vor der Comicwand (multiversum.html): kein Zerspringen, der Flug endet im Licht
+  var WAND = document.body.classList.contains("page-mv-wand");
+  if (!WAND && !document.body.classList.contains("page-mv-spiegel")) { return; }
+  var W = WAND ? window.MUDE_WAND : null;
+  if (WAND && !(W && W.sperre)) { return; }
 
   var TAU = Math.PI * 2;
   var N = 113;                       // Einzelbilder der Handy-Stufe (jedes dritte Bild des Clips)
@@ -80,7 +90,7 @@
 
   /* ------------------------------------------------------------------ Aufbau */
   var el = document.createElement("div");
-  el.className = "ygg";
+  el.className = WAND ? "ygg ygg--wand" : "ygg";
   el.setAttribute("role", "region");
   el.setAttribute("aria-label", "Eingang ins Multiversum: Yggdrasil, der Weltenbaum");
   el.innerHTML =
@@ -94,6 +104,14 @@
       ", um in den Weltenbaum zu fliegen</span><span class=\"ygg__pfeil\" aria-hidden=\"true\"></span></p>" +
     '<button class="ygg__weiter" type="button">Intro überspringen</button>' +
     '<p class="ygg__ki">KI-Bild und KI-Flug</p>';
+  var licht = null;
+  if (WAND) {
+    licht = document.createElement("div");
+    licht.className = "ygg__licht";
+    licht.setAttribute("aria-hidden", "true");
+    el.insertBefore(licht, el.querySelector(".ygg__text"));
+    W.sperre(true);
+  }
   document.body.appendChild(el);
   document.documentElement.classList.add("ygg-an");
 
@@ -257,7 +275,7 @@
   }
 
   function schub(d) {
-    if (!aktiv || bruch || zeit < sperreBis) { return; }
+    if (!aktiv || bruch || endet || zeit < sperreBis) { return; }
     autoRueck = false;
     ziel = clamp(ziel + d, 0, 1);
     if (d < 0) { autoFlug = false; }
@@ -324,7 +342,18 @@
   }
 
   var bruch = null;
+  // Vor der Comicwand: ins Licht, dann in die Wand überblenden
+  var endet = false;
+  function lichtEnde(schnell) {
+    if (endet || !aktiv) { return; }
+    endet = true;
+    if (!schnell) { licht.style.opacity = "1"; }
+    W.sperre(false);
+    el.classList.add("ygg--blendet");
+    window.setTimeout(ende, 620);
+  }
   function zerspringen(schnell) {
+    if (WAND) { lichtEnde(schnell); return; }
     if (bruch || !aktiv) { return; }
     if (!cw) { groesse(); }
     zeichneFlug(true);
@@ -447,7 +476,7 @@
   var gangHalt = false;
   window.setTimeout(function () {
     var mv = window.MUDE_MV;
-    if (aktiv && !bruch && mv && mv.halt) { mv.halt(true); gangHalt = true; }
+    if (!WAND && aktiv && !bruch && mv && mv.halt) { mv.halt(true); gangHalt = true; }
   }, 1800);
   function weiterLaufen() {
     var mv = window.MUDE_MV;
@@ -466,7 +495,7 @@
     document.documentElement.classList.remove("ygg-an");
     el.hidden = true;          // bleibt da (mit Video und Bildern), damit man zurück kann
     randZaehler = 0;
-    var mvc = document.getElementById("mv-canvas");
+    var mvc = WAND ? document.querySelector(".mvw__bild") : document.getElementById("mv-canvas");
     if (mvc && mvc.focus) { try { mvc.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
     try { window.dispatchEvent(new CustomEvent("mude:ygg-ende")); } catch (e) { /* alter Browser */ }
   }
@@ -523,7 +552,9 @@
      Im Gang: Steht man ganz am Anfang (Kamera am hinteren Ende, z ≥ 3,95) und
      scrollt weiter zurück, zählt das mit. Ist genug zusammengekommen, kommt der Baum. */
   var randZaehler = 0, randZeit = 0, randY = null;
+  var FLAECHE = WAND ? ".mvw__bild" : "#mv-canvas";
   function amAnfang() {
+    if (WAND) { return !aktiv && W.amAnfang(); }
     var mv = window.MUDE_MV, s = mv && mv.spiegel;
     if (aktiv || !s || !s.zustand || document.body.classList.contains("mv-gang-zu")) { return false; }
     var z = s.zustand();
@@ -537,13 +568,13 @@
     if (randZaehler >= 1) { randZaehler = 0; rueckkehr(); }
   }
   window.addEventListener("wheel", function (e) {
-    if (aktiv || e.deltaY >= 0 || e.ctrlKey || !e.target.closest || !e.target.closest("#mv-canvas")) { return; }
+    if (aktiv || e.deltaY >= 0 || e.ctrlKey || !e.target.closest || !e.target.closest(FLAECHE)) { return; }
     if (!amAnfang()) { randZaehler = 0; return; }
     var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
     randSchub(-dy / 700);
   }, { passive: true });
   window.addEventListener("touchstart", function (e) {
-    randY = (!aktiv && e.touches.length === 1 && e.target.closest && e.target.closest("#mv-canvas")) ? e.touches[0].clientY : null;
+    randY = (!aktiv && e.touches.length === 1 && e.target.closest && e.target.closest(FLAECHE)) ? e.touches[0].clientY : null;
   }, { passive: true });
   window.addEventListener("touchmove", function (e) {
     if (aktiv || randY === null || e.touches.length !== 1) { return; }
@@ -562,7 +593,17 @@
     groesse();
     anmelden();
     sperreBis = zeit + 1.4;
-    if (bruch && bruch.bild.width === cw && bruch.bild.height === ch) {
+    if (WAND) {
+      // das Licht blendet wieder ein, dann fliegt man von selbst rückwärts hinaus
+      endet = false;
+      p = ziel = 0.97;
+      autoRueck = true;
+      schmutzig = true;
+      licht.style.opacity = "1";
+      void el.offsetWidth;
+      el.classList.remove("ygg--blendet");
+      W.sperre(true);
+    } else if (bruch && bruch.bild.width === cw && bruch.bild.height === ch) {
       // die Scherben fliegen wieder zusammen (der Bruch läuft rückwärts)
       bruch.rueck = true;
       bruch.t = 1;
@@ -597,6 +638,7 @@
     last = now;
     zeit += dt;
     if (bruch) { zeichneBruch(dt); return; }
+    if (endet) { return; }
     if (autoFlug) { ziel = Math.min(1, ziel + dt * 0.08); }        // ein Klick: der ganze Flug in gut 12 Sekunden
     if (autoRueck) { ziel = Math.max(0, ziel - dt * 0.2); if (!ziel) { autoRueck = false; } }   // rückwärts hinaus in 5 Sekunden
     var vorher = p;
@@ -607,6 +649,7 @@
     // das Standbild atmet, darum zeichnen wir am Anfang immer; später nur, wenn sich etwas tut
     if (modus === "video") { videoFolgen(); }
     if (schmutzig || p !== vorher || p < 0.05) { zeichneFlug(false); schmutzig = false; }
+    if (licht) { licht.style.opacity = sstep(0.88, 0.995, p).toFixed(3); }
   }
   groesse();
   window.requestAnimationFrame(bild);
@@ -617,7 +660,7 @@
     ueberspringen: function () { zerspringen(true); },
     zurueck: function () { rueckkehr(); },
     zustand: function () {
-      return { stufe: stufe, modus: modus, p: p, ziel: ziel, aktiv: aktiv, bruch: bruch ? bruch.t : null, rueck: autoRueck, geladen: bilder.filter(Boolean).length,
+      return { stufe: stufe, modus: modus, p: p, ziel: ziel, aktiv: aktiv, wand: WAND, endet: endet, bruch: bruch ? bruch.t : null, rueck: autoRueck, geladen: bilder.filter(Boolean).length,
         video: video ? { da: videoDa, t: +video.currentTime.toFixed(3), dauer: dauer, sucht: sucht, bereit: video.readyState, spult: video.seeking } : null };
     }
   };
