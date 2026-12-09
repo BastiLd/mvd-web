@@ -65,3 +65,16 @@ Bearbeiten erlaubt; keiner ist Content-ID-markiert) – alle geschnitten, teils 
 | Elektro-Funke | Electric Spark (Virtual_Vibes) | Riss in der Wand | https://pixabay.com/sound-effects/film-special-effects-electric-spark-404229/ |
 
 Die genauen Zeiten und Lautstärken stehen in `mude/Film-Doomsday/skripte/ton.py` (sie hängen an den Zeitmarken aus `plan.py`).
+
+## Dateien (Stand 09.12.2026)
+
+| Datei | Format | Größe | wer bekommt sie |
+|---|---|---|---|
+| doom-2160.mp4 | 3840 × 2160, AV1 10 bit, AAC | 33,7 MB | große Bildschirme (≥ 2700 echte Pixel breit), wenn der Browser AV1 flüssig abspielt |
+| doom-1440.mp4 | 2560 × 1440, AV1 10 bit, AAC | 22,1 MB | ab 2000 echte Pixel breit, ebenso nur mit AV1 |
+| doom-1080.mp4 | 1920 × 1080, H.264 High, AAC | 37,7 MB | alle anderen (sicherer Rückfall, auch Safari) |
+| doom-handy.mp4 | 720 × 1280 (9 : 16), H.264, AAC | 17,9 MB | Handy hochkant |
+| doom-poster.avif, doom-poster-handy.avif | erstes Bild | 95 / 61 KB | solange das Video lädt |
+
+Gerendert in 4K (Blender EEVEE, Wurmloch als eigener Shader), Ton für die Seite 10 dB leiser als die
+Originalmischung (−24,9 LUFS).

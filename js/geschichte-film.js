@@ -26,7 +26,7 @@
    Videos in assets/film/ (welche Fassung läuft, entscheidet quelle() weiter unten):
      doom-1080.mp4   H.264 – spielt überall, der sichere Fall
      doom-handy.mp4  hochkant (9 : 16) fürs Handy
-     doom-1440.mp4, doom-2160.mp4   AV1 für große Bildschirme (nur wenn in GROSS eingetragen)
+     doom-1440.mp4, doom-2160.mp4   AV1 10 bit für große Bildschirme (stehen in GROSS)
      doom-poster.avif, doom-poster-handy.avif   das erste Bild, solange das Video lädt
    Eigene Fan-Animation (Blender), kein Marvel-Material. Ton: eigene Klänge + freie
    Effekte, siehe assets/film/QUELLEN.md.
@@ -61,7 +61,7 @@
      Die großen AV1-Fassungen laufen nur, wenn ALLES stimmt: Die Fassung steht in GROSS, das Bild ist wirklich so
      viele Pixel breit, das Gerät gehört nicht zu Handy/Tablet/schwach (js/leistung.js), und der Browser sagt über
      navigator.mediaCapabilities, dass er dieses AV1 flüssig abspielt. Sonst (und ohne Auskunft): doom-1080. */
-  var GROSS = [];                       // [2160, 1440], sobald die 4K-Fassungen im Ordner liegen
+  var GROSS = [2160, 1440];             // AV1-Fassungen in assets/film/ (leer lassen = nur doom-1080)
   var AV1 = 'video/mp4; codecs="av01.0.12M.10"';
   var MASSE = { 2160: [3840, 2160], 1440: [2560, 1440] };
   var av1Ok = {};
@@ -234,8 +234,8 @@
 
   function los() { if (document.hidden) { wartet = true; } else { start(false); } }
   if (AUTO.an) {
-    // höchstens 0,3 s auf die Auskunft warten, ob die große Fassung flüssig läuft (nur wenn es eine gibt)
-    if (av1Frage) { Promise.race([av1Frage, new Promise(function (res) { window.setTimeout(res, 300); })]).then(los, los); } else { los(); }
+    // höchstens 0,8 s auf die Auskunft warten, ob die große Fassung flüssig läuft (nur wenn es eine gibt)
+    if (av1Frage) { Promise.race([av1Frage, new Promise(function (res) { window.setTimeout(res, 800); })]).then(los, los); } else { los(); }
   } else if (AUTO.zeigen && nochmal) {
     nochmal.textContent = "Filmsequenz abspielen";
     nochmal.hidden = false;
