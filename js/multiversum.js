@@ -1996,7 +1996,9 @@
     // Wolken-Lagen, bei denen in Blickrichtung viel Nebel steht (in der Vorschau des Skills
     // ausgesucht – bei manchen anderen bliebe der Himmel fast leer)
     var GUTE_SAAT = [6, 43, 36, 10, 25, 31, 28, 5, 8, 21, 51, 26, 14, 34, 15, 27, 4, 35, 48, 30];
-    var ist = { saat: GRUND.uSaat || 7, ton: 0, blende: 1 };
+    // Doomsday-Look (Dezember): der Himmel der Übersicht wird grün (Farbton um -95° gedreht: Blau → Grün, Violett → Türkis)
+    var DOOM_TON = document.documentElement.classList.contains("doomsday") ? -95 : 0;
+    var ist = { saat: GRUND.uSaat || 7, ton: DOOM_TON, blende: 1 };
     WS.webgl(himmelEl, {
       name: "mv-kosmos",
       maxKante: 1100,
@@ -2004,7 +2006,7 @@
       bild: function (h, z) {
         var D = openD;
         var zielSaat = D ? GUTE_SAAT[Art.hash(D.obj.seed || 1, 77) % GUTE_SAAT.length] : (GRUND.uSaat || 7);
-        var zielTon = D ? clamp((((D.hue - 228) % 360) + 540) % 360 - 180, -180, 180) * 0.35 : 0;
+        var zielTon = D ? clamp((((D.hue - 228) % 360) + 540) % 360 - 180, -180, 180) * 0.35 : DOOM_TON;
         // andere Wolken: kurz abblenden, umschalten, wieder aufblenden (beim Spiegelbruch sofort – die Scherben verdecken es)
         if (zielSaat !== ist.saat) {
           ist.blende = Math.max(0, ist.blende - z.dt * 4);

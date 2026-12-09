@@ -575,7 +575,9 @@
     z.mx = z.seite * rr(0.25, 0.6);
     z.my = rr(-0.15, 0.12);
     z.roll = rr(-0.14, 0.14) * (steil ? 0.5 : 1);
-    if (rnd() < 0.45) {                         // Glut wie im Vorbild: gleißender Kern, gelbe bis rote Ringe
+    if (document.documentElement.classList.contains("doomsday")) {   // Doomsday-Look (Dezember): das Schwarze Loch in Doom-Grün
+      w.uTemp = 0; w.uColA = [0.03, 1.0, 0.30]; w.uColB = [0.60, 1.0, 0.62]; w.uDisc = rr(2.8, 3.6); w.uDoppler = rr(0.7, 1);
+    } else if (rnd() < 0.45) {                         // Glut wie im Vorbild: gleißender Kern, gelbe bis rote Ringe
       w.uTemp = rr(3000, 3700); w.uDisc = rr(13, 18); w.uDoppler = 0.2;
     } else {                                    // zwei kräftige Farben, eine Seite heller (Doppler)
       var p = pick(SCHEIBEN);

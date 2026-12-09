@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Doomsday-Look (Dezember) – gilt nur, wenn <html class="doomsday"> gesetzt ist.
+
+   Gesetzt wird die Klasse von einer kleinen Zeile im <head> jeder V3-Seite
+   (kommt aus tools/v3-chrome.py): vom 1. bis 31. Dezember (Ortszeit), ab
+   1. Jänner ist alles automatisch wieder weg.
+   Zum Testen: ?doomsday=an  bzw.  ?doomsday=aus  (gilt, bis der Tab zu ist).
+
+   Was sich ändert: die V3-Farben werden grün (Eisblau → Doom-Grün, Violett →
+   tiefes Grün, rote Knöpfe → grün), der Nebel hinter der Seite wird grün, dazu
+   ein Netz grün glühender Risse hinter dem Inhalt (js/doomsday.js) und ein
+   kurzer Glitch auf Überschriften. Das MUDE-Logo bleibt rot.
+   ========================================================================== */
+
+html.doomsday:has(body.v3) { background: #030906; }
+
+html.doomsday .v3 {
+  --v3-ink: #030906;
+  --v3-deep: #06130c;
+  --v3-ice: #5dfc9b;
+  --v3-ice-2: #b7ffd3;
+  --v3-glass: rgba(93, 252, 155, 0.16);
+  --v3-violet: #0f7a43;
+  --v3-muted: #a9c4b4;
+  /* Rot wird Grün (weißer Text darauf: Kontrast 5,4 : 1). Das Logo bekommt sein Rot unten zurück. */
+  --red: #0c7a3a;
+  --red-dark: #095c2c;
+  --doom: #5dfc9b;
+  --doom-silber: #c9d3cf;
+}
+
+/* Nebel hinter allem: dunkle Grüntöne statt Blau/Violett/Rot */
+html.doomsday .v3::before {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(16, 150, 84, 0.26) 0%, transparent 46%),
+    radial-gradient(ellipse at 88% 30%, rgba(8, 94, 60, 0.3) 0%, transparent 44%),
+    radial-gradient(ellipse at 30% 92%, rgba(93, 252, 155, 0.1) 0%, transparent 42%),
+    radial-gradient(ellipse at 75% 85%, rgba(20, 120, 96, 0.16) 0%, transparent 40%),
+    var(--v3-ink);
+}
+
+/* ---- Das MUDE-Logo bleibt rot (Kopfleiste und Fußzeile). Die Kästen in Überschriften werden grün. ---- */
+html.doomsday .v3 .topbar__brand .hl,
+html.doomsday .v3 .footer__brand .hl { background: #e2231a; color: #fff; box-shadow: 0 0 26px rgba(226, 35, 26, 0.45); }
+html.doomsday .v3 .hl { box-shadow: 0 0 26px rgba(40, 220, 130, 0.4); }
+
+/* ---- Knöpfe und Leuchten: grün statt rot ---- */
+html.doomsday .v3 .btn--red,
+html.doomsday .v3 .rt-knopf--rot { box-shadow: 0 10px 30px rgba(22, 200, 110, 0.35), inset 0 0 0 1px rgba(201, 211, 207, 0.28); }
+html.doomsday .v3 .btn--red:hover,
+html.doomsday .v3 .rt-knopf--rot:hover { box-shadow: 0 10px 36px rgba(93, 252, 155, 0.5), inset 0 0 0 1px rgba(201, 211, 207, 0.5); }
+
+/* Rot als Textfarbe auf dunklem Grund wäre als dunkles Grün unlesbar → helles Doom-Grün */
+html.doomsday .v3 .topbar__nav a:not(.btn):hover,
+html.doomsday .v3 .menu__version { color: var(--doom) !important; }
+html.doomsday .v3 .topbar { border-bottom-color: rgba(93, 252, 155, 0.35); }
+html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
+
+/* ---- Risse: feste Ebene hinter dem Inhalt (SVG aus js/doomsday.js) ---- */
+.doom-risse {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.8;
+  animation: doomPuls 7s ease-in-out infinite;
+}
+.doom-risse path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.doom-risse .dr-schein { stroke: rgba(60, 235, 140, 0.16); stroke-width: 7px; }
+.doom-risse .dr-glut { stroke: rgba(93, 252, 155, 0.42); stroke-width: 2.6px; }
+.doom-risse .dr-kern { stroke: rgba(214, 255, 232, 0.9); stroke-width: 1.2px; }
+.doom-risse .dr-fein { stroke: rgba(150, 255, 196, 0.5); stroke-width: 1px; }
+/* Blitz: ein heller Strich läuft einmal einen Riss entlang */
+.doom-risse .dr-blitz {
+  stroke: #eafff2;
+  stroke-width: 2.4px;
+  stroke-dasharray: 14 86;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px #5dfc9b);
+}
+.doom-risse .dr-blitz.ist-an { animation: doomBlitz 0.7s ease-out 1; }
+
+@keyframes doomPuls {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 0.95; }
+}
+@keyframes doomBlitz {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { stroke-dashoffset: -14; opacity: 0; }
+}
+
+/* ---- Überschriften: einmal ein kurzer Glitch beim Hereinscrollen ---- */
+.doom-glitch { animation: doomGlitch 0.22s steps(1, end) 1; }
+@keyframes doomGlitch {
+  0% { text-shadow: 3px 0 0 rgba(93, 252, 155, 0.9), -3px 0 0 rgba(255, 60, 200, 0.8); transform: translateX(1px); }
+  25% { text-shadow: -4px 1px 0 rgba(93, 252, 155, 0.9), 4px -1px 0 rgba(255, 60, 200, 0.8); transform: translateX(-2px) skewX(-2deg); }
+  50% { text-shadow: 2px -1px 0 rgba(93, 252, 155, 0.9), -2px 1px 0 rgba(255, 60, 200, 0.7); transform: translateX(2px); }
+  75% { text-shadow: -2px 0 0 rgba(93, 252, 155, 0.8), 2px 0 0 rgba(255, 60, 200, 0.6); transform: none; }
+  100% { text-shadow: inherit; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doom-risse { animation: none; opacity: 0.75; }
+  .doom-glitch { animation: none; }
+  .doom-risse .dr-blitz { display: none; }
+}
+
+/* Handy: etwas zarter, damit der Text ruhig bleibt */
+@media (max-width: 700px) {
+  .doom-risse { opacity: 0.6; }
+  .doom-risse .dr-schein { stroke-width: 5px; }
+}
+
+/* ---- Auch diese Logos bleiben rot: das MUDE-Schild auf dem Community-Planeten ---- */
+html.doomsday .v3 .cm-planet span { background: #e2231a; }
+
+/* ---- Feste Rottöne in den Seiten-Stilen, die sonst aus dem grünen Bild fallen ---- */
+html.doomsday .v3 .mv-btn--home,
+html.doomsday .v3 .mv-drawer__btn--info,
+html.doomsday .v3 .mt-karte { background: rgba(12, 122, 58, 0.92); }
+html.doomsday .v3 .mt-tab[aria-selected="true"] { background: linear-gradient(90deg, #0c7a3a, #095c2c); }

@@ -148,6 +148,7 @@ def kopf(page, cur, v1, v2, ind):
         f'{ind}  </ul>',
         f'{ind}</nav>',
         f'{ind}<script defer src="js/menue-gruppen.js"></script>',
+        f'{ind}<script defer src="js/doomsday.js"></script>',
     ])
 
 
@@ -200,6 +201,32 @@ def fuss(page, cur, v1, v2, ind):
     ])
 
 
+# Doomsday-Look (Dezember): Diese Zeilen stehen im <head> gleich nach js/leistung.js. Die kleine
+# Inline-Zeile setzt <html class="doomsday"> sehr früh (1.–31. Dezember, Test: ?doomsday=an|aus,
+# gilt bis der Tab zu ist), damit der normale Look nicht kurz aufblitzt. Farben: css/doomsday.css,
+# Risse/Blitze/Glitch: js/doomsday.js (wird im Kopf-Block geladen).
+DOOM_START, DOOM_END = "<!-- V3:DOOM:START -->", "<!-- V3:DOOM:END -->"
+DOOM = "\n".join([
+    DOOM_START,
+    '<script>(function(){var q=/[?&]doomsday=(an|aus)\\b/.exec(location.search),s=null;'
+    'try{if(q){sessionStorage.setItem("mude-doomsday",q[1]);}s=sessionStorage.getItem("mude-doomsday");}catch(e){s=q&&q[1];}'
+    'if(s?s==="an":new Date().getMonth()===11){document.documentElement.classList.add("doomsday");}})();</script>',
+    '<link rel="stylesheet" href="css/doomsday.css">',
+    DOOM_END,
+])
+LEISTUNG_TAG = '<script src="js/leistung.js"></script>'
+
+
+def doom(text):
+    """Setzt den Doomsday-Block in den <head> (ersetzt einen vorhandenen)."""
+    pat = re.compile(re.escape(DOOM_START) + r".*?" + re.escape(DOOM_END), re.S)
+    if pat.search(text):
+        return pat.sub(lambda m: DOOM, text, count=1), True
+    if LEISTUNG_TAG in text:
+        return text.replace(LEISTUNG_TAG, LEISTUNG_TAG + "\n" + DOOM, 1), True
+    return text, False
+
+
 def fill(text, name, builder):
     start, end = f"<!-- V3:{name}:START -->", f"<!-- V3:{name}:END -->"
     pat = re.compile(r"(?P<ind>[ \t]*)" + re.escape(start) + r".*?" + re.escape(end), re.S)
@@ -222,6 +249,9 @@ def main():
         text = raw.replace("\r\n", "\n")
         text, a = fill(text, "KOPF", lambda ind: kopf(page, cur, v1, v2, ind))
         text, b = fill(text, "FUSS", lambda ind: fuss(page, cur, v1, v2, ind))
+        text, c = doom(text)
+        if not c:
+            print(f"Kein js/leistung.js im <head> von {page} – Doomsday-Block fehlt", file=sys.stderr)
         if not (a or b):
             print(f"Keine V3-Markierungen in {page}", file=sys.stderr)
             continue

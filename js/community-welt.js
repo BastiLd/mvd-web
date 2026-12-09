@@ -50,7 +50,9 @@
       uSonne: 0.3, uSonneH: 0.35, uSonneHell: 0.6,
       uWolken: 0.68, uDrehung: 0.035, uStadt: 1.1,
       uSaat: 4, uExposure: 1.5, uRinge: 0, uGas: 0, uLogoAn: 0,
-      uMond: [0, 0, 0, 0], uMond2: [0, 0, 0, 0]
+      uMond: [0, 0, 0, 0], uMond2: [0, 0, 0, 0],
+      // Doomsday-Look (Dezember): die Lufthülle leuchtet grün statt blau
+      uLuft: document.documentElement.classList.contains("doomsday") ? [0.22, 1.0, 0.48] : [0.3, 0.55, 1]
     },
     bild: function (h) { h.kamera(kamera, BRENNWEITE); },
     wennBereit: function () { orbit.classList.add("cm-orbit--welt"); },

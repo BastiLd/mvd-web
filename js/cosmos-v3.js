@@ -64,6 +64,41 @@
     { face: "255,205,110", edge: "255,236,190", side: "255,220,150" }   // Gold
   ];
 
+  // Doomsday-Look (Dezember, <html class="doomsday">, siehe js/doomsday.js): das Glas wird grün und silbern,
+  // und einige Stücke zeigen Bilder der Welten – Bruchstücke des Multiversums.
+  var DOOM = document.documentElement.classList.contains("doomsday");
+  var DOOM_KANTE = { face: "93,252,155", edge: "200,255,224", side: "120,255,178" };
+  if (DOOM) {
+    TINTS = [
+      DOOM_KANTE, DOOM_KANTE,
+      { face: "40,190,110", edge: "170,255,205", side: "70,220,140" },    // tiefes Grün
+      { face: "150,235,200", edge: "220,255,240", side: "180,245,215" },  // blasses Grün
+      { face: "190,202,198", edge: "236,242,240", side: "205,214,211" }   // Silber
+    ];
+  }
+  var DOOM_WELTEN = ["erde-616", "erde-199999", "erde-10005", "erde-1610", "erde-838", "erde-96283", "erde-928", "erde-811",
+    "erde-2149", "erde-712", "erde-982", "erde-65", "erde-90214", "erde-807128", "erde-11", "erde-12", "erde-13", "erde-1048"];
+  var doomBilder = {};
+  function doomWelten() {
+    if (!DOOM || !glasAn) { return; }
+    var klein = W < 700 || (L && (L.gruppe === "handy" || L.gruppe === "schwach"));
+    var anzahl = klein ? 4 : (rich ? 14 : 10);
+    var namen = DOOM_WELTEN.slice().sort(function () { return Math.random() - 0.5; });
+    // die mittelgroßen Stücke nehmen (die ganz großen bleiben reines Glas)
+    var stuecke = glass.filter(function (g) { return g.size < 70; }).sort(function (a, b) { return b.size - a.size; }).slice(0, anzahl);
+    stuecke.forEach(function (g, i) {
+      var name = namen[i % namen.length];
+      g.size = klein ? rnd(34, 52) : rnd(46, 88);
+      g.th = Math.max(2, g.size * 0.07);
+      g.tint = DOOM_KANTE;
+      g.vrx *= 0.45; g.vry *= 0.45;      // langsam drehen
+      g.d = rnd(0.35, 0.8);
+      if (doomBilder[name]) { g.img = doomBilder[name]; return; }
+      loadImg("assets/welten/klein/" + name + ".webp", function (im) { if (im) { doomBilder[name] = im; g.img = im; } });
+    });
+    glass.sort(function (p, q) { return p.d - q.d; });
+  }
+
   function shape(kind) {
     var pts = [], i;
     if (kind === "pane") {
@@ -463,6 +498,7 @@
     var bigN = glasAn ? Math.max(dens >= 0.5 ? 1 : 0, Math.round((rich ? Math.max(3, Math.round(W / 380)) : Math.max(1, Math.round(W / 800))) * dens)) : 0;
     for (var b = 0; b < bigN; b++) { glass.push(makeGlass(true)); }
     glass.sort(function (p, q) { return p.d - q.d; });
+    doomWelten();
 
     if (isStart && cardsLaunched) { cards = []; launchCards(true); }
   }

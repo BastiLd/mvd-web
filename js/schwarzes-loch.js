@@ -52,7 +52,15 @@
     { at: 0.67, a: [0.46, 0.110, 1.00], b: [0.78, 0.62, 1.00], sky: [0.030, 0.016, 0.070], gasA: [0.14, 0.16, 0.52], gasB: [0.70, 0.26, 0.70] },
     { at: 1.00, a: [0.030, 0.19, 1.00], b: [0.50, 0.74, 1.00], sky: [0.006, 0.018, 0.060], gasA: [0.08, 0.28, 0.58], gasB: [0.60, 0.30, 0.72] }
   ];
+  // Doomsday-Look (Dezember, <html class="doomsday">): oben Doom-Grün statt Rot, unten bleibt es blau
+  var DOOM = document.documentElement.classList.contains("doomsday");
+  if (DOOM) {
+    FARBEN[0] = { at: 0.00, a: [0.03, 1.00, 0.30], b: [0.60, 1.00, 0.62], sky: [0.008, 0.050, 0.022], gasA: [0.08, 0.34, 0.18], gasB: [0.30, 0.85, 0.42] };
+    FARBEN[1] = { at: 0.34, a: [0.02, 0.95, 0.52], b: [0.55, 1.00, 0.78], sky: [0.008, 0.046, 0.034], gasA: [0.08, 0.32, 0.26], gasB: [0.26, 0.80, 0.56] };
+    FARBEN[2] = { at: 0.67, a: [0.02, 0.62, 0.90], b: [0.50, 0.90, 1.00], sky: [0.006, 0.030, 0.054], gasA: [0.08, 0.30, 0.44], gasB: [0.34, 0.60, 0.72] };
+  }
   var BLAU = FARBEN[FARBEN.length - 1];
+  var INTRO_FARBE = DOOM ? FARBEN[0] : BLAU;   // das Loch im Intro: sonst blau, im Dezember grün
 
   /* ------------------------------------------------------------ Stellwerte
      Für beide Einsätze gleich; was sich je Bild ändert, steht weiter unten. */
@@ -182,7 +190,7 @@
           renderOrder: -2,   // nach den Sternen des Intros (-3), vor allem anderen
           uniforms: blau
         });
-        if (h) { setzeFarben(h, BLAU); h.zeige(0); }
+        if (h) { setzeFarben(h, INTRO_FARBE); h.zeige(0); }
       },
 
       layout: function (w, hh) {
