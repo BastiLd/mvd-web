@@ -24,6 +24,13 @@
   "use strict";
 
   var root = document.documentElement;
+  // Gespeicherte Wahl (Schalter auf der Startseite, js/doom-schalter.js) auch dann beachten, wenn der Browser
+  // noch eine ältere Fassung der Seite im Zwischenspeicher hat, deren Kopfzeile sie nicht kennt
+  try {
+    var wahl = sessionStorage.getItem("mude-doomsday") || localStorage.getItem("mude-doomsday-wahl");
+    if (wahl === "aus") { root.classList.remove("doomsday"); }
+    if (wahl === "an") { root.classList.add("doomsday"); }
+  } catch (e) { /* ohne Speicher: wie die Kopfzeile es gesetzt hat */ }
   if (!root.classList.contains("doomsday") || !document.body || !document.body.classList.contains("v3")) { return; }
 
   var NS = "http://www.w3.org/2000/svg";

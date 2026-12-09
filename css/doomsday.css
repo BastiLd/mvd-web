@@ -141,7 +141,7 @@ html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
 }
 
 /* ---- Überschriften: einmal ein kurzer Glitch beim Hereinscrollen ---- */
-.doom-glitch { animation: doomGlitch 0.22s steps(1, end) 1; }
+.doomsday .doom-glitch { animation: doomGlitch 0.22s steps(1, end) 1; }
 @keyframes doomGlitch {
   0% { text-shadow: 3px 0 0 rgba(93, 252, 155, 0.9), -3px 0 0 rgba(255, 60, 200, 0.8); transform: translateX(1px); }
   25% { text-shadow: -4px 1px 0 rgba(93, 252, 155, 0.9), 4px -1px 0 rgba(255, 60, 200, 0.8); transform: translateX(-2px) skewX(-2deg); }
@@ -205,3 +205,6 @@ html.doomsday .v3 .mt-tab[aria-selected="true"] { background: linear-gradient(90
 @media (max-width: 780px) { .doom-schalter { padding: 9px 13px; font-size: 0.66rem; letter-spacing: 0.05em; } }
 /* Handy: unten liegt der Countdown – der Knopf sitzt oben links unter der Kopfleiste */
 @media (max-width: 640px) { .doom-schalter { bottom: auto; top: calc(var(--topbar-h, 64px) + 10px); } .app-mode .doom-schalter { bottom: auto; } }
+
+/* Sofort-Umschalten (js/doom-schalter.js): ohne die Klasse sind die Risse weg */
+html:not(.doomsday) .doom-risse { display: none; }
