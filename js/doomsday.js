@@ -10,11 +10,12 @@
      Zwei bis drei Einschläge an den Rändern; von dort laufen Spalte nach außen
      (am Einschlag breit, zur Spitze haarfein, innen dunkel mit glühenden Rändern),
      dazu Scherben-Felder, Querrisse, Haarrisse, Splitter und Staub.
-   - lässt alle 15–30 s einen kurzen grünen Lichtpuls einen Riss entlanglaufen
-     (nicht auf Handys und schwachen Geräten).
+   - hält das Bruchbild in Bewegung: Lichtpakete strömen durch die Spalte, die Glut atmet,
+     neue Haarrisse reißen auf und verlöschen; alle 8–18 s läuft ein kräftiger Lichtpuls
+     einen Riss entlang (Handys und schwache Geräte: sparsamer, ohne den großen Puls).
    - gibt Überschriften (h1/h2) beim Hereinscrollen einmal einen 0,2-s-Glitch.
 
-   Bei „Bewegung reduzieren“ steht das Netz still, ohne Blitz und Glitch.
+   Bei „Bewegung reduzieren“ steht das Bruchbild still, ohne Strömen, Puls und Glitch.
    Die Welt-Splitter im Hintergrund macht js/cosmos-v3.js selbst (fragt dieselbe Klasse ab).
    Zum Prüfen: MUDE_DOOMSDAY.blitz(), .neu(), .zustand().
    ========================================================================== */
@@ -48,6 +49,7 @@
   //   · um jeden Einschlag: ein zersplitterter Krater, Scherben-Felder zwischen den Rissen (jede Platte
   //     einen Hauch anders getönt), Querrisse wie Ringe im gesprungenen Glas, abgeplatzte Splitter, Staub
   //   · ein feiner Rausch-Filter macht alle Kanten rau wie Bruchstein (nicht auf Handys/schwachen Geräten)
+  //   · und es LEBT: Energie strömt durch die Spalte, die Glut atmet, neue Haarrisse reißen auf (siehe bauen(), Punkt 3)
   // Ein gezackter Riss von (x, y) in Richtung w; gibt die Punkte zurück
   function riss(x, y, w, laenge) {
     var pts = [[x, y]], weg = 0;
@@ -153,9 +155,10 @@
     return N;
   }
 
-  var svg = null, blitzPfad = null, hauptPfade = [], bauNr = 0;
+  var svg = null, leben = null, blitzPfad = null, hauptPfade = [], bauNr = 0;
   function bauen() {
     if (svg && svg.parentNode) { svg.parentNode.removeChild(svg); }
+    if (leben && leben.parentNode) { leben.parentNode.removeChild(leben); }
     var n = netz(), id = "dr" + (++bauNr);
     hauptPfade = n.mitte;
     svg = document.createElementNS(NS, "svg");
@@ -197,13 +200,44 @@
     p(n.staub.join(""), "dr-staub", bruch);
     p(n.ader.join(""), "dr-glut", bruch);
     p(n.ader.join(""), "dr-kern", bruch);
-    // 3. der Lichtpuls, der ab und zu einen Riss entlangläuft
-    blitzPfad = p(n.mitte[0] || "M0 0", "dr-blitz");
-    blitzPfad.setAttribute("pathLength", "100");
+    // 3. LEBEN: alles, was sich bewegt, liegt in einer zweiten, einfachen Ebene darüber. So muss der Browser das
+    //    aufwendige Bruchbild (mit Filtern) nur einmal zeichnen und bewegt nur ein paar dünne Linien.
+    //    · Energie strömt als helle Lichtpakete vom Einschlag durch jeden Spalt nach außen
+    //    · die Glut in den Spalten atmet (jeder Spalt in seinem eigenen Takt)
+    //    · immer wieder reißt irgendwo ein neuer Haarriss auf, glüht nach und verlischt
+    //    · ab und zu läuft ein kräftiger Lichtpuls einen Riss entlang (blitz())
+    leben = document.createElementNS(NS, "svg");
+    leben.setAttribute("class", "doom-risse doom-risse--leben" + (klein ? " ist-klein" : ""));
+    leben.setAttribute("viewBox", "0 0 " + VB_W + " " + VB_H);
+    leben.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    leben.setAttribute("aria-hidden", "true");
+    function lp(d, klasse, dauer, versatz) {
+      var e = el("path", { d: d, "class": klasse, pathLength: "100" }, leben);
+      if (dauer) { e.style.animationDuration = dauer.toFixed(2) + "s"; e.style.animationDelay = (-versatz).toFixed(2) + "s"; }
+      return e;
+    }
+    if (!ruhig) {
+      n.mitte.forEach(function (d, i) {
+        if (klein && i % 2) { return; }                       // Handy: nur jeder zweite Spalt
+        var tempo = rnd(3.2, 7.5), ab = rnd(0, tempo);
+        lp(n.ader[i], "dr-puls", rnd(3.5, 7), rnd(0, 7));
+        if (!klein) { lp(d, "dr-strom-schein", tempo, ab); }      // der Schein läuft genau mit dem Lichtpaket mit
+        lp(d, "dr-strom", tempo, ab);
+        if (!klein && i % 2 === 0) { var t2 = rnd(4.5, 9); lp(d, "dr-strom dr-strom--klein", t2, rnd(0, t2)); }
+      });
+      // neue Haarrisse: gehen von zufälligen Stellen der Spalte aus
+      var punkte = n.mitte.join("").split("M").join("L").split("L").filter(Boolean).map(function (x) { var k = x.split(" "); return [parseFloat(k[0]), parseFloat(k[1])]; });
+      for (var w = 0; w < (klein ? 4 : 11) && punkte.length; w++) {
+        var q = punkte[Math.floor(Math.random() * punkte.length)], dauer = rnd(11, 24);
+        lp(pfad(riss(q[0], q[1], rnd(0, 6.283), rnd(50, 170))), "dr-wachs", dauer, rnd(0, dauer));
+      }
+    }
+    blitzPfad = lp(n.mitte[0] || "M0 0", "dr-blitz");
     blitzPfad.addEventListener("animationend", function () { blitzPfad.classList.remove("ist-an"); });
     // hinter dem Inhalt, aber über dem Sternen-Canvas (das als erstes Kind im body liegt)
     var cosmos = document.querySelector(".cosmos-v3");
     document.body.insertBefore(svg, cosmos ? cosmos.nextSibling : document.body.firstChild);
+    document.body.insertBefore(leben, svg.nextSibling);
   }
   bauen();
   // Gerät gedreht: neu zeichnen, damit das Bruchbild wieder zum Bildschirm passt
@@ -219,7 +253,7 @@
   }
   if (!ruhig && !klein) {
     (function warte() {
-      window.setTimeout(function () { if (!document.hidden) { blitz(); } warte(); }, rnd(15000, 30000));
+      window.setTimeout(function () { if (!document.hidden) { blitz(); } warte(); }, rnd(8000, 18000));
     })();
   }
 

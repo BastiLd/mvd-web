@@ -89,16 +89,45 @@ html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
 /* die Glut im Spalt: breiter grüner Schein, darin eine fast weiße Ader */
 .doom-risse .dr-glut { stroke: rgba(93, 252, 155, 0.5); stroke-width: 2.6px; }
 .doom-risse .dr-kern { stroke: rgba(224, 255, 238, 0.92); stroke-width: 0.9px; }
+/* ---- Leben: die zweite Ebene (nur dünne Linien, die sich bewegen) ---- */
+.doom-risse--leben { opacity: 1; }
+.doom-risse--leben path { vector-effect: none; }
+/* Lichtpakete strömen vom Einschlag durch den Spalt nach außen (Strich = 5 % der Länge, läuft endlos durch) */
+.doom-risse .dr-strom,
+.doom-risse .dr-strom-schein { stroke-dasharray: 5 95; animation: doomStrom 5s linear infinite; }
+.doom-risse .dr-strom { stroke: rgba(232, 255, 243, 0.92); stroke-width: 1.7px; }
+.doom-risse .dr-strom--klein { stroke-dasharray: 2 98; stroke: rgba(170, 255, 208, 0.8); stroke-width: 1.2px; }
+.doom-risse .dr-strom-schein { stroke: rgba(93, 252, 155, 0.36); stroke-width: 6px; }
+/* die Glut im Spalt atmet */
+.doom-risse .dr-puls { stroke: rgba(93, 252, 155, 0.6); stroke-width: 3.2px; opacity: 0; animation: doomAtem 5s ease-in-out infinite; }
+/* ein neuer Haarriss reißt auf, glüht nach, verlischt */
+.doom-risse .dr-wachs {
+  stroke: rgba(205, 255, 228, 0.85);
+  stroke-width: 1.1px;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: doomWachs 16s ease-out infinite;
+}
 /* Lichtpuls: ein heller Strich läuft einmal einen Riss entlang */
 .doom-risse .dr-blitz {
   stroke: #eafff2;
-  stroke-width: 2.4px;
+  stroke-width: 2.6px;
   stroke-dasharray: 14 86;
   stroke-dashoffset: 100;
   opacity: 0;
   filter: drop-shadow(0 0 6px #5dfc9b);
 }
 .doom-risse .dr-blitz.ist-an { animation: doomBlitz 0.7s ease-out 1; }
+@keyframes doomStrom { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes doomAtem { 0%, 100% { opacity: 0; } 50% { opacity: 0.85; } }
+@keyframes doomWachs {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  2% { opacity: 1; }
+  9% { stroke-dashoffset: 0; opacity: 1; }
+  55% { stroke-dashoffset: 0; opacity: 0.7; }
+  75%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
 
 @keyframes doomPuls {
   0%, 100% { opacity: 0.5; }
@@ -125,6 +154,7 @@ html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
   .doom-risse .dr-licht { animation: none; opacity: 0.75; }
   .doom-glitch { animation: none; }
   .doom-risse .dr-blitz { display: none; }
+  .doom-risse--leben { display: none; }
 }
 
 /* Handy: etwas zarter, damit der Text ruhig bleibt */
