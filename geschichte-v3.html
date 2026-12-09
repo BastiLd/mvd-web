@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#04050c">
 <script src="js/leistung.js"></script>
 <!-- V3:DOOM:START -->
-<script>(function(){var q=/[?&]doomsday=(an|aus)\b/.exec(location.search),s=null;try{if(q){sessionStorage.setItem("mude-doomsday",q[1]);}s=sessionStorage.getItem("mude-doomsday");}catch(e){s=q&&q[1];}if(s?s==="an":new Date().getMonth()===11){document.documentElement.classList.add("doomsday");}})();</script>
+<script>(function(){var q=/[?&]doomsday=(an|aus)\b/.exec(location.search),s=null;try{if(q){sessionStorage.setItem("mude-doomsday",q[1]);}s=sessionStorage.getItem("mude-doomsday")||localStorage.getItem("mude-doomsday-wahl");}catch(e){s=q&&q[1];}if(s?s==="an":new Date().getMonth()===11){document.documentElement.classList.add("doomsday");}})();</script>
 <link rel="stylesheet" href="css/doomsday.css">
 <!-- V3:DOOM:END -->
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -53,6 +53,7 @@
     <p class="sr-only" id="gfilm-text">Filmsequenz, 35 Sekunden: Eine Gestalt im grünen Umhang steht am Rand eines Felsens im All. In ihrer Hand zündet grüne Energie, sie springt in ein grün leuchtendes Wurmloch. Der Flug führt durch Ringe aus Licht in ein grünes Rohr, durch einen Riss in der Wand hinaus in eine schwarz-weiße Leere und wieder hinein. Am Ende reißt ein weißer Riss auf; dahinter steht der Spiegel „Die Geschichte“ vor einem Schwarzen Loch.</p>
     <div class="gfilm__lade" hidden aria-hidden="true"><span></span></div>
     <button class="gfilm__ton" type="button" hidden>🔊 Ton an</button>
+    <button class="gfilm__stumm" type="button" hidden aria-pressed="false">🔇 Ton aus</button>
     <button class="gfilm__weiter" type="button" hidden>Überspringen</button>
   </div>
   <button class="gfilm-nochmal" id="gfilm-nochmal" type="button" hidden>Filmsequenz erneut abspielen</button>

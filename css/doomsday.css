@@ -171,3 +171,37 @@ html.doomsday .v3 .mv-btn--home,
 html.doomsday .v3 .mv-drawer__btn--info,
 html.doomsday .v3 .mt-karte { background: rgba(12, 122, 58, 0.92); }
 html.doomsday .v3 .mt-tab[aria-selected="true"] { background: linear-gradient(90deg, #0c7a3a, #095c2c); }
+
+/* ---- Schalter Doomsday-Look ↔ normale Version (nur Startseite, js/doom-schalter.js) ----
+   links unten, direkt über dem Icon-Schalter; ohne Klasse .doomsday sieht er normal aus */
+.doom-schalter {
+  position: fixed;
+  left: clamp(12px, 3vw, 26px);
+  bottom: calc(clamp(12px, 3vw, 26px) + 56px);
+  z-index: 76;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 2px solid #0b0f0c;
+  border-radius: 3px;
+  background: #fff;
+  color: #0b0f0c;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #0b0f0c;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.doom-schalter__punkt { width: 10px; height: 10px; border-radius: 50%; background: #e2231a; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15); }
+.doom-schalter.ist-an .doom-schalter__punkt { background: #2bd46a; box-shadow: 0 0 8px #2bd46a; }
+@media (hover: hover) { .doom-schalter:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #0b0f0c; } }
+.doom-schalter:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0b0f0c; }
+.doom-schalter:focus-visible { outline: 3px solid #2bd46a; outline-offset: 3px; }
+.app-mode .doom-schalter { bottom: calc(var(--appbar) + 12px + 56px); }
+@media (max-width: 780px) { .doom-schalter { padding: 9px 13px; font-size: 0.66rem; letter-spacing: 0.05em; } }
+/* Handy: unten liegt der Countdown – der Knopf sitzt oben links unter der Kopfleiste */
+@media (max-width: 640px) { .doom-schalter { bottom: auto; top: calc(var(--topbar-h, 64px) + 10px); } .app-mode .doom-schalter { bottom: auto; } }

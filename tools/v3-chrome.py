@@ -203,13 +203,14 @@ def fuss(page, cur, v1, v2, ind):
 
 # Doomsday-Look (Dezember): Diese Zeilen stehen im <head> gleich nach js/leistung.js. Die kleine
 # Inline-Zeile setzt <html class="doomsday"> sehr früh (1.–31. Dezember, Test: ?doomsday=an|aus,
-# gilt bis der Tab zu ist), damit der normale Look nicht kurz aufblitzt. Farben: css/doomsday.css,
+# gilt bis der Tab zu ist; dauerhaft über den Schalter auf der Startseite: js/doom-schalter.js,
+# localStorage „mude-doomsday-wahl“ = an|aus), damit der normale Look nicht kurz aufblitzt. Farben: css/doomsday.css,
 # Risse/Blitze/Glitch: js/doomsday.js (wird im Kopf-Block geladen).
 DOOM_START, DOOM_END = "<!-- V3:DOOM:START -->", "<!-- V3:DOOM:END -->"
 DOOM = "\n".join([
     DOOM_START,
     '<script>(function(){var q=/[?&]doomsday=(an|aus)\\b/.exec(location.search),s=null;'
-    'try{if(q){sessionStorage.setItem("mude-doomsday",q[1]);}s=sessionStorage.getItem("mude-doomsday");}catch(e){s=q&&q[1];}'
+    'try{if(q){sessionStorage.setItem("mude-doomsday",q[1]);}s=sessionStorage.getItem("mude-doomsday")||localStorage.getItem("mude-doomsday-wahl");}catch(e){s=q&&q[1];}'
     'if(s?s==="an":new Date().getMonth()===11){document.documentElement.classList.add("doomsday");}})();</script>',
     '<link rel="stylesheet" href="css/doomsday.css">',
     DOOM_END,

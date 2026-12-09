@@ -887,6 +887,7 @@ html.gfilm-an, html.gfilm-an body { overflow: hidden; }
 
 .gfilm__weiter,
 .gfilm__ton,
+.gfilm__stumm,
 .gfilm-nochmal {
   min-height: 40px;
   padding: 9px 16px;
@@ -903,12 +904,20 @@ html.gfilm-an, html.gfilm-an body { overflow: hidden; }
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
-.gfilm__weiter[hidden], .gfilm__ton[hidden], .gfilm-nochmal[hidden], .gfilm__lade[hidden] { display: none; }
+.gfilm__weiter[hidden], .gfilm__ton[hidden], .gfilm__stumm[hidden], .gfilm-nochmal[hidden], .gfilm__lade[hidden] { display: none; }
 .gfilm__weiter {
   position: absolute;
   right: clamp(12px, 3vw, 26px);
   bottom: calc(clamp(12px, 3vw, 22px) + env(safe-area-inset-bottom, 0px));
 }
+/* „Ton aus / Ton an“: immer da, links unten */
+.gfilm__stumm {
+  position: absolute;
+  left: clamp(12px, 3vw, 26px);
+  bottom: calc(clamp(12px, 3vw, 22px) + env(safe-area-inset-bottom, 0px));
+}
+@media (hover: hover) { .gfilm__stumm:hover { background: var(--red); } }
+.gfilm__stumm:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* „Ton an“: gut sichtbar unten in der Mitte */
 .gfilm__ton {
   position: absolute;

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#04050c">
 <script src="js/leistung.js"></script>
 <!-- V3:DOOM:START -->
-<script>(function(){var q=/[?&]doomsday=(an|aus)\b/.exec(location.search),s=null;try{if(q){sessionStorage.setItem("mude-doomsday",q[1]);}s=sessionStorage.getItem("mude-doomsday");}catch(e){s=q&&q[1];}if(s?s==="an":new Date().getMonth()===11){document.documentElement.classList.add("doomsday");}})();</script>
+<script>(function(){var q=/[?&]doomsday=(an|aus)\b/.exec(location.search),s=null;try{if(q){sessionStorage.setItem("mude-doomsday",q[1]);}s=sessionStorage.getItem("mude-doomsday")||localStorage.getItem("mude-doomsday-wahl");}catch(e){s=q&&q[1];}if(s?s==="an":new Date().getMonth()===11){document.documentElement.classList.add("doomsday");}})();</script>
 <link rel="stylesheet" href="css/doomsday.css">
 <!-- V3:DOOM:END -->
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">

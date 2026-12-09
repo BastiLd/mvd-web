@@ -42,6 +42,14 @@
   var video = el.querySelector("video");
   var knopfWeiter = el.querySelector(".gfilm__weiter");
   var knopfTon = el.querySelector(".gfilm__ton");
+  var knopfStumm = el.querySelector(".gfilm__stumm");      // immer da: Ton aus/an (die Wahl bleibt gespeichert)
+  var STUMM_KEY = "mude-film-stumm";
+  function stummGewaehlt() { try { return localStorage.getItem(STUMM_KEY) === "1"; } catch (e) { return false; } }
+  function zeigeStumm() {
+    if (!knopfStumm) { return; }
+    knopfStumm.textContent = video.muted ? "🔊 Ton an" : "🔇 Ton aus";
+    knopfStumm.setAttribute("aria-pressed", video.muted ? "true" : "false");
+  }
   var lade = el.querySelector(".gfilm__lade");
   var nochmal = document.getElementById("gfilm-nochmal");
   var stage = document.getElementById("gx-stage");
@@ -104,6 +112,7 @@
     el.hidden = false;
     el.classList.remove("gfilm--aus", "gfilm--weiss");
     knopfWeiter.hidden = true; knopfTon.hidden = true; lade.hidden = true;
+    if (knopfStumm) { knopfStumm.hidden = true; }
     if (nochmal) { nochmal.hidden = true; }
     var q = quelle();
     if (geladen !== q) {
@@ -113,8 +122,10 @@
     }
     try { video.currentTime = 0; } catch (e) { /* noch nicht geladen */ }
     video.volume = 1;
-    video.muted = false;
+    video.muted = stummGewaehlt();
+    zeigeStumm();
     spiel();
+    spaeter(function () { if (laeuft && knopfStumm) { knopfStumm.hidden = false; } }, 300);
     spaeter(function () { if (laeuft) { knopfWeiter.hidden = false; try { knopfWeiter.focus({ preventScroll: true }); } catch (e) { /* egal */ } } }, 800);
     spaeter(function () { if (laeuft && video.readyState < 3) { lade.hidden = false; } }, 2500);
     takt();
@@ -127,6 +138,7 @@
       // Ton ohne Klick verboten: stumm weiter, gut sichtbar „Ton an“
       video.muted = true;
       knopfTon.hidden = false;
+      zeigeStumm();
       var p2 = video.play();
       if (p2 && p2.catch) {
         p2.catch(function (e2) {
@@ -172,6 +184,7 @@
     aufraeumen();
     window.scrollTo(0, 0);
     knopfWeiter.hidden = true; knopfTon.hidden = true; lade.hidden = true;
+    if (knopfStumm) { knopfStumm.hidden = true; }
     if (!uebersprungen) { el.classList.add("gfilm--weiss"); }
     void el.offsetWidth;
     el.classList.add("gfilm--aus");
@@ -198,7 +211,19 @@
   }
 
   knopfWeiter.addEventListener("click", function () { ende(true); });
-  knopfTon.addEventListener("click", function () { video.muted = false; video.volume = 1; knopfTon.hidden = true; });
+  knopfTon.addEventListener("click", function () {
+    video.muted = false; video.volume = 1; knopfTon.hidden = true;
+    try { localStorage.removeItem(STUMM_KEY); } catch (e) { /* egal */ }
+    zeigeStumm();
+  });
+  if (knopfStumm) {
+    knopfStumm.addEventListener("click", function () {
+      video.muted = !video.muted;
+      if (!video.muted) { video.volume = 1; knopfTon.hidden = true; if (video.paused && laeuft) { spiel(); } }
+      try { if (video.muted) { localStorage.setItem(STUMM_KEY, "1"); } else { localStorage.removeItem(STUMM_KEY); } } catch (e) { /* egal */ }
+      zeigeStumm();
+    });
+  }
   if (nochmal) {
     nochmal.addEventListener("click", function () {
       stumm();
