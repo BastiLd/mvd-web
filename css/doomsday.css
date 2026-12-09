@@ -56,7 +56,9 @@ html.doomsday .v3 .menu__version { color: var(--doom) !important; }
 html.doomsday .v3 .topbar { border-bottom-color: rgba(93, 252, 155, 0.35); }
 html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
 
-/* ---- Risse: feste Ebene hinter dem Inhalt (SVG aus js/doomsday.js) ---- */
+/* ---- Risse: feste Ebene hinter dem Inhalt (SVG aus js/doomsday.js) ----
+   Aufbau von unten nach oben: Licht (pulsiert) · Scherben-Felder · Schatten · Spalt (dunkel, Rand glüht) ·
+   Lichtkante · Haarrisse · Splitter · Staub · Glutader · Lichtpuls */
 .doom-risse {
   position: fixed;
   inset: 0;
@@ -64,15 +66,30 @@ html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.8;
-  animation: doomPuls 7s ease-in-out infinite;
+  opacity: 0.86;
 }
 .doom-risse path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.doom-risse .dr-schein { stroke: rgba(60, 235, 140, 0.16); stroke-width: 7px; }
-.doom-risse .dr-glut { stroke: rgba(93, 252, 155, 0.42); stroke-width: 2.6px; }
-.doom-risse .dr-kern { stroke: rgba(214, 255, 232, 0.9); stroke-width: 1.2px; }
-.doom-risse .dr-fein { stroke: rgba(150, 255, 196, 0.5); stroke-width: 1px; }
-/* Blitz: ein heller Strich läuft einmal einen Riss entlang */
+.doom-risse .dr-licht { animation: doomPuls 7s ease-in-out infinite; }
+.doom-risse .dr-schein { stroke: rgba(60, 235, 140, 0.5); stroke-width: 9px; }
+/* Scherben-Felder: jede Platte einen Hauch anders getönt – so wirkt die Fläche gebrochen, nicht nur bemalt */
+.doom-risse .dr-platte { stroke: none; }
+.doom-risse .dr-platte-0 { fill: rgba(93, 252, 155, 0.035); }
+.doom-risse .dr-platte-1 { fill: rgba(0, 0, 0, 0.2); }
+.doom-risse .dr-platte-2 { fill: rgba(150, 255, 200, 0.06); }
+/* der Spalt: innen dunkel (Tiefe), die Ränder glühen; daneben Schatten und Lichtkante (Relief) */
+.doom-risse .dr-schatten { stroke: rgba(0, 0, 0, 0.6); stroke-width: 3.5px; transform: translate(1.6px, 2.2px); }
+.doom-risse .dr-spalt { fill: #010604; stroke: rgba(93, 252, 155, 0.78); stroke-width: 1.15px; stroke-linejoin: miter; }
+.doom-risse .dr-kante { stroke: rgba(226, 255, 240, 0.5); stroke-width: 0.7px; transform: translate(-0.8px, -1px); }
+.doom-risse .dr-fein { stroke-width: 0.9px; }
+.doom-risse .dr-fein-0 { stroke: rgba(170, 255, 208, 0.62); }
+.doom-risse .dr-fein-1 { stroke: rgba(130, 240, 180, 0.4); stroke-width: 0.75px; }
+.doom-risse .dr-fein-2 { stroke: rgba(110, 220, 165, 0.24); stroke-width: 0.6px; }
+.doom-risse .dr-splitter { fill: rgba(93, 252, 155, 0.09); stroke: rgba(190, 255, 220, 0.5); stroke-width: 0.6px; stroke-linejoin: miter; }
+.doom-risse .dr-staub { fill: rgba(170, 255, 210, 0.42); stroke: none; }
+/* die Glut im Spalt: breiter grüner Schein, darin eine fast weiße Ader */
+.doom-risse .dr-glut { stroke: rgba(93, 252, 155, 0.5); stroke-width: 2.6px; }
+.doom-risse .dr-kern { stroke: rgba(224, 255, 238, 0.92); stroke-width: 0.9px; }
+/* Lichtpuls: ein heller Strich läuft einmal einen Riss entlang */
 .doom-risse .dr-blitz {
   stroke: #eafff2;
   stroke-width: 2.4px;
@@ -84,8 +101,8 @@ html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
 .doom-risse .dr-blitz.ist-an { animation: doomBlitz 0.7s ease-out 1; }
 
 @keyframes doomPuls {
-  0%, 100% { opacity: 0.62; }
-  50% { opacity: 0.95; }
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }
 @keyframes doomBlitz {
   0% { stroke-dashoffset: 100; opacity: 0; }
@@ -105,15 +122,15 @@ html.doomsday .v3 .footer { border-top-color: rgba(201, 211, 207, 0.4); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .doom-risse { animation: none; opacity: 0.75; }
+  .doom-risse .dr-licht { animation: none; opacity: 0.75; }
   .doom-glitch { animation: none; }
   .doom-risse .dr-blitz { display: none; }
 }
 
 /* Handy: etwas zarter, damit der Text ruhig bleibt */
 @media (max-width: 700px) {
-  .doom-risse { opacity: 0.6; }
-  .doom-risse .dr-schein { stroke-width: 5px; }
+  .doom-risse { opacity: 0.62; }
+  .doom-risse .dr-schein { stroke-width: 6px; }
 }
 
 /* ---- Auch diese Logos bleiben rot: das MUDE-Schild auf dem Community-Planeten ---- */

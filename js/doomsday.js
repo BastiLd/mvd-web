@@ -5,11 +5,12 @@
    aus tools/v3-chrome.py: 1.–31. Dezember, Test mit ?doomsday=an|aus).
    Die Farben macht css/doomsday.css. Dieses Skript:
 
-   - zeichnet bei jedem Besuch ein neues Netz aus Rissen als SVG – eine feste
-     Ebene HINTER dem Inhalt (nie über Text), gestochen scharf auf jedem Bildschirm.
-     Zwei bis drei Einschläge an den Rändern, von dort laufen gezackte Risse
-     nach außen, dazwischen kurze Querrisse.
-   - lässt alle 15–30 s einen kurzen grünen Blitz einen Riss entlanglaufen
+   - zeichnet bei jedem Besuch ein neues Bruchbild als SVG – eine feste Ebene
+     HINTER dem Inhalt (nie über Text), gestochen scharf auf jedem Bildschirm.
+     Zwei bis drei Einschläge an den Rändern; von dort laufen Spalte nach außen
+     (am Einschlag breit, zur Spitze haarfein, innen dunkel mit glühenden Rändern),
+     dazu Scherben-Felder, Querrisse, Haarrisse, Splitter und Staub.
+   - lässt alle 15–30 s einen kurzen grünen Lichtpuls einen Riss entlanglaufen
      (nicht auf Handys und schwachen Geräten).
    - gibt Überschriften (h1/h2) beim Hereinscrollen einmal einen 0,2-s-Glitch.
 
@@ -28,16 +29,31 @@
   var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var L = window.MUDE_LEISTUNG;
   var klein = window.innerWidth < 700 || (L && (L.gruppe === "handy" || L.gruppe === "schwach"));
+  // Zeichenfläche: im Querformat 1600 × 900; im Hochformat (Handy) schmal und hoch – sonst lägen die Einschläge
+  // außerhalb des sichtbaren Ausschnitts und man sähe kaum etwas vom Bruchbild
   var VB_W = 1600, VB_H = 900;
+  function flaeche() {
+    var hoch = window.innerHeight > window.innerWidth * 1.15;
+    VB_W = hoch ? 800 : 1600;
+    VB_H = hoch ? Math.round(800 * Math.min(2.4, window.innerHeight / Math.max(1, window.innerWidth))) : 900;
+  }
+  flaeche();
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   /* ------------------------------------------------------------------ Risse */
+  // Fassung 2 (Dezember 2026): keine bloßen Striche mehr, sondern gebrochene Fläche –
+  //   · jeder Hauptriss ist ein SPALT: am Einschlag breit, nach außen haarfein, mit unruhigen Rändern;
+  //     innen dunkel (Tiefe), die Ränder glühen, in der Mitte läuft eine helle Glutader
+  //   · eine Lichtkante und ein Schatten daneben lassen die Platten leicht versetzt wirken (Relief)
+  //   · um jeden Einschlag: ein zersplitterter Krater, Scherben-Felder zwischen den Rissen (jede Platte
+  //     einen Hauch anders getönt), Querrisse wie Ringe im gesprungenen Glas, abgeplatzte Splitter, Staub
+  //   · ein feiner Rausch-Filter macht alle Kanten rau wie Bruchstein (nicht auf Handys/schwachen Geräten)
   // Ein gezackter Riss von (x, y) in Richtung w; gibt die Punkte zurück
   function riss(x, y, w, laenge) {
     var pts = [[x, y]], weg = 0;
     while (weg < laenge) {
-      var s = rnd(26, 70);
-      w += rnd(-0.42, 0.42);
+      var s = rnd(16, 56);
+      w += rnd(-0.38, 0.38) + (Math.random() < 0.16 ? rnd(-0.95, 0.95) : 0);     // ab und zu ein scharfer Knick
       x += Math.cos(w) * s; y += Math.sin(w) * s;
       weg += s;
       pts.push([x, y]);
@@ -45,11 +61,28 @@
     }
     return pts;
   }
-  function pfad(pts) {
-    return pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
+  function pfad(pts, zu) {
+    return pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("") + (zu ? "Z" : "");
+  }
+  // Aus der Mittellinie einen Spalt machen: Breite b0 am Anfang, läuft zur Spitze aus; beide Ränder unruhig
+  function spalt(pts, b0) {
+    var L = [], R = [], n = pts.length;
+    for (var i = 0; i < n; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
+      var nx = -dy / l, ny = dx / l, u = i / (n - 1);
+      var br = i === n - 1 ? 0 : b0 * 0.5 * Math.pow(1 - u, 0.8) + 0.35;
+      var jl = br * rnd(0.5, 1.5), jr = br * rnd(0.5, 1.5);
+      L.push([pts[i][0] + nx * jl, pts[i][1] + ny * jl]);
+      R.push([pts[i][0] - nx * jr, pts[i][1] - ny * jr]);
+    }
+    return { flaeche: pfad(L.concat(R.slice().reverse()), true), licht: pfad(L), schatten: pfad(R) };
+  }
+  function kreis(x, y, r) {
+    return "M" + (x - r).toFixed(1) + " " + y.toFixed(1) + "a" + r.toFixed(1) + " " + r.toFixed(1) + " 0 1 0 " + (2 * r).toFixed(1) + " 0a" + r.toFixed(1) + " " + r.toFixed(1) + " 0 1 0 " + (-2 * r).toFixed(1) + " 0";
   }
   function netz() {
-    var haupt = [], fein = [];
+    var N = { mitte: [], flaeche: [], licht: [], schatten: [], ader: [], fein: [[], [], []], platten: [[], [], []], splitter: [], krater: [], staub: [], orte: [] };
     // Einschläge: an den Rändern, damit die Mitte (der Text) ruhiger bleibt
     var orte = [
       [rnd(0.02, 0.2), rnd(0.08, 0.4)], [rnd(0.8, 0.98), rnd(0.12, 0.5)],
@@ -60,53 +93,112 @@
     orte.forEach(function (o) {
       var ox = o[0] * VB_W, oy = o[1] * VB_H, n = klein ? 5 : 7 + Math.floor(Math.random() * 3);
       var start = Math.random() * 6.283, speichen = [];
+      N.orte.push([ox, oy]);
       for (var i = 0; i < n; i++) {
         var w = start + i / n * 6.283 + rnd(-0.3, 0.3);
         var pts = riss(ox, oy, w, rnd(220, klein ? 520 : 760));
         speichen.push(pts);
-        haupt.push(pfad(pts));
-        // Abzweigung
-        if (pts.length > 4 && Math.random() < 0.7) {
+        var sp = spalt(pts, rnd(5, klein ? 9 : 13));
+        N.mitte.push(pfad(pts)); N.flaeche.push(sp.flaeche); N.licht.push(sp.licht); N.schatten.push(sp.schatten);
+        N.ader.push(pfad(pts.slice(0, Math.max(2, Math.round(pts.length * rnd(0.4, 0.7))))));     // die Glut reicht nicht bis in die Spitze
+        // Abzweigungen: ein, zwei dünnere Spalte, davon wieder Haarrisse
+        for (var z = 0; z < 2; z++) {
+          if (pts.length < 5 || Math.random() > 0.7) { continue; }
           var k = 2 + Math.floor(Math.random() * (pts.length - 3));
-          fein.push(pfad(riss(pts[k][0], pts[k][1], w + rnd(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), rnd(90, 260))));
+          var ast = riss(pts[k][0], pts[k][1], w + rnd(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), rnd(90, 260));
+          var sa = spalt(ast, rnd(2, 4.5));
+          N.flaeche.push(sa.flaeche); N.licht.push(sa.licht);
+          if (ast.length > 3) { N.fein[1].push(pfad(riss(ast[2][0], ast[2][1], rnd(0, 6.283), rnd(30, 110)))); }
+        }
+        // Haarrisse und abgeplatzte Splitter entlang des Spalts (zum Einschlag hin dichter)
+        for (var q = 1; q < pts.length - 1; q++) {
+          var nah = 1 - q / pts.length;
+          if (Math.random() < 0.3 + 0.5 * nah) {
+            N.fein[q % 3].push(pfad(riss(pts[q][0], pts[q][1], w + rnd(0.6, 2.5) * (Math.random() < 0.5 ? -1 : 1), rnd(14, 70 * (0.4 + nah)))));
+          }
+          if (!klein && Math.random() < 0.22 + 0.3 * nah) {
+            var sw = w + (Math.random() < 0.5 ? 1.57 : -1.57) + rnd(-0.5, 0.5), sd = rnd(5, 18), g = rnd(3, 11) * (0.5 + nah);
+            var sx = pts[q][0] + Math.cos(sw) * sd, sy = pts[q][1] + Math.sin(sw) * sd, e0 = rnd(0, 6.283);
+            N.splitter.push(pfad([0, 2.1, 4.2].map(function (e) { var r_ = g * rnd(0.55, 1.2); return [sx + Math.cos(e0 + e + rnd(-0.4, 0.4)) * r_, sy + Math.sin(e0 + e + rnd(-0.4, 0.4)) * r_]; }), true));
+          }
+          if (Math.random() < 0.8) { N.staub.push(kreis(pts[q][0] + rnd(-26, 26), pts[q][1] + rnd(-26, 26), rnd(0.5, 1.7))); }
         }
       }
-      // Querrisse zwischen benachbarten Speichen (wie Ringe im gesprungenen Glas)
+      // Querrisse zwischen benachbarten Speichen (wie Ringe im gesprungenen Glas) und die Scherben-Felder dazwischen
       for (var j = 0; j < speichen.length; j++) {
         var a = speichen[j], b = speichen[(j + 1) % speichen.length];
-        for (var r = 1; r < Math.min(a.length, b.length, 5); r += 1 + Math.floor(Math.random() * 2)) {
-          if (Math.random() < 0.45) { continue; }
-          var mx = (a[r][0] + b[r][0]) / 2 + rnd(-14, 14), my = (a[r][1] + b[r][1]) / 2 + rnd(-14, 14);
-          fein.push(pfad([a[r], [mx, my], b[r]]));
+        var tief = Math.min(a.length, b.length, 6), letzter = 0;
+        for (var r = 1; r < tief; r++) {
+          if (Math.random() < 0.3) { continue; }
+          var mx = (a[r][0] + b[r][0]) / 2 + rnd(-16, 16), my = (a[r][1] + b[r][1]) / 2 + rnd(-16, 16);
+          N.fein[r < 3 ? 0 : 1].push(pfad([a[r], [mx, my], b[r]]));
+          // die Platte zwischen diesem Ring und dem vorigen: einen Hauch heller oder dunkler als die Nachbarn
+          var platte = a.slice(letzter, r + 1).concat([[mx, my]], b.slice(letzter, r + 1).reverse());
+          N.platten[Math.floor(Math.random() * 3)].push(pfad(platte, true));
+          letzter = r;
         }
       }
+      // der Krater: ein zersplitterter Stern mit ein paar losen Brocken
+      var kr = [], zk = 9 + Math.floor(Math.random() * 5), k0 = Math.random() * 6.283;
+      for (var c = 0; c < zk * 2; c++) {
+        var rad = c % 2 ? rnd(5, 10) : rnd(12, klein ? 22 : 30);
+        kr.push([ox + Math.cos(k0 + c / (zk * 2) * 6.283) * rad, oy + Math.sin(k0 + c / (zk * 2) * 6.283) * rad]);
+      }
+      N.krater.push(pfad(kr, true));
+      for (var t = 0; t < (klein ? 5 : 12); t++) {
+        var tw = rnd(0, 6.283), td = rnd(22, 70), tg = rnd(2.5, 8), tx = ox + Math.cos(tw) * td, ty = oy + Math.sin(tw) * td, t0 = rnd(0, 6.283);
+        N.splitter.push(pfad([0, 1.6, 3.1, 4.7].map(function (e) { var r_ = tg * rnd(0.5, 1.2); return [tx + Math.cos(t0 + e) * r_, ty + Math.sin(t0 + e) * r_]; }), true));
+      }
     });
-    return { haupt: haupt, fein: fein };
+    return N;
   }
 
-  var svg = null, blitzPfad = null, hauptPfade = [];
+  var svg = null, blitzPfad = null, hauptPfade = [], bauNr = 0;
   function bauen() {
     if (svg && svg.parentNode) { svg.parentNode.removeChild(svg); }
-    var n = netz();
-    hauptPfade = n.haupt;
+    var n = netz(), id = "dr" + (++bauNr);
+    hauptPfade = n.mitte;
     svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "doom-risse");
+    svg.setAttribute("class", "doom-risse" + (klein ? " ist-klein" : ""));
     svg.setAttribute("viewBox", "0 0 " + VB_W + " " + VB_H);
     svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
     svg.setAttribute("aria-hidden", "true");
-    function p(d, klasse) {
-      var e = document.createElementNS(NS, "path");
-      e.setAttribute("d", d);
-      e.setAttribute("class", klasse);
-      svg.appendChild(e);
+    function el(name, attr, eltern) {
+      var e = document.createElementNS(NS, name);
+      for (var k in attr) { e.setAttribute(k, attr[k]); }
+      (eltern || svg).appendChild(e);
       return e;
     }
-    var alle = n.haupt.join("");
-    p(alle, "dr-schein");
-    p(alle, "dr-glut");
-    p(n.fein.join(""), "dr-fein");
-    p(alle, "dr-kern");
-    blitzPfad = p(n.haupt[0] || "M0 0", "dr-blitz");
+    function p(d, klasse, eltern) { return el("path", { d: d || "M0 0", "class": klasse }, eltern); }
+    var defs = el("defs", {});
+    // weiches Leuchten und raue Kanten (ein fester Filter – die Ebene steht still, er wird nur einmal gerechnet)
+    el("feGaussianBlur", { stdDeviation: klein ? "5" : "7" }, el("filter", { id: id + "w", x: "-10%", y: "-10%", width: "120%", height: "120%" }, defs));
+    if (!klein) {
+      var fr = el("filter", { id: id + "r", x: "-2%", y: "-2%", width: "104%", height: "104%" }, defs);
+      el("feTurbulence", { type: "fractalNoise", baseFrequency: "0.11", numOctaves: "2", seed: String(Math.floor(rnd(1, 99))), result: "n" }, fr);
+      el("feDisplacementMap", { "in": "SourceGraphic", in2: "n", scale: "3.2", xChannelSelector: "R", yChannelSelector: "G" }, fr);
+    }
+    var gl = el("radialGradient", { id: id + "g" }, defs);
+    el("stop", { offset: "0", "stop-color": "#7dffb4", "stop-opacity": "0.55" }, gl);
+    el("stop", { offset: "0.35", "stop-color": "#2edc85", "stop-opacity": "0.18" }, gl);
+    el("stop", { offset: "1", "stop-color": "#2edc85", "stop-opacity": "0" }, gl);
+    // 1. Licht (pulsiert): Schein um die Einschläge und entlang der Spalte
+    var licht = el("g", { "class": "dr-licht" });
+    n.orte.forEach(function (o) { el("circle", { cx: o[0].toFixed(0), cy: o[1].toFixed(0), r: klein ? "150" : "230", fill: "url(#" + id + "g)" }, licht); });
+    p(n.mitte.join(""), "dr-schein", el("g", { filter: "url(#" + id + "w)" }, licht));
+    // 2. die gebrochene Fläche (steht still)
+    var bruch = el("g", klein ? {} : { filter: "url(#" + id + "r)" });
+    for (var i = 0; i < 3; i++) { p(n.platten[i].join(""), "dr-platte dr-platte-" + i, bruch); }
+    p(n.schatten.join(""), "dr-schatten", bruch);
+    p(n.flaeche.join("") + n.krater.join(""), "dr-spalt", bruch);
+    p(n.licht.join(""), "dr-kante", bruch);
+    for (var f = 0; f < 3; f++) { p(n.fein[f].join(""), "dr-fein dr-fein-" + f, bruch); }
+    p(n.splitter.join(""), "dr-splitter", bruch);
+    p(n.staub.join(""), "dr-staub", bruch);
+    p(n.ader.join(""), "dr-glut", bruch);
+    p(n.ader.join(""), "dr-kern", bruch);
+    // 3. der Lichtpuls, der ab und zu einen Riss entlangläuft
+    blitzPfad = p(n.mitte[0] || "M0 0", "dr-blitz");
     blitzPfad.setAttribute("pathLength", "100");
     blitzPfad.addEventListener("animationend", function () { blitzPfad.classList.remove("ist-an"); });
     // hinter dem Inhalt, aber über dem Sternen-Canvas (das als erstes Kind im body liegt)
@@ -114,6 +206,8 @@
     document.body.insertBefore(svg, cosmos ? cosmos.nextSibling : document.body.firstChild);
   }
   bauen();
+  // Gerät gedreht: neu zeichnen, damit das Bruchbild wieder zum Bildschirm passt
+  window.addEventListener("orientationchange", function () { window.setTimeout(function () { flaeche(); bauen(); }, 350); });
 
   /* ------------------------------------------------------------------ Blitz */
   function blitz() {
