@@ -87,7 +87,7 @@ js/geschichte2.js         Geschichte 2: Erde, Splitter-Zeitleiste, Steuerung (do
 js/screensaver.js         Screensaver: Szenen und Regisseur (reines WebGL, Übergänge, Messung)
 js/screensaver-szenen.js  die Shader der Screensaver-Bilder (automatisch gebaut)
 js/webgl-huelle.js        Hülle des Skills weltraum-shader (Leuchtschein, Himmelsfoto, Geräte-Stufe)
-js/geburtstag.js          Countdown zum 31. August (nur in der Woche davor sichtbar)
+js/countdown.js           Countdowns: Doomsday (Startseite, bis zum Kinostart 16.12.2026) und MUDE-Geburtstag (Woche vor dem 31. August)
 js/comic-art.js           malt Comic-Bilder aus einer Zahl (Splitter, Karte) – unendlich viele
 js/story-data.js          die Geschichte als Daten für die Karte (automatisch erzeugt)
 js/multiversum.js         das Multiversum: Inhalt, Kamera, Suche, Filter, Fenster – für Karte UND Spiegelwand
@@ -319,10 +319,18 @@ die Vorgeschichte aus dem `<template id="g2-vorgeschichte">` in der Seite.
 `js/scroll-fly.js` einbinden und Elementen `data-fly="left|right|up|down|zoom|flip"` geben
 (optional `data-fly-delay="1"`). Mehr braucht es nicht.
 
-## Geburtstags-Countdown
+## Countdowns
 
-`js/geburtstag.js` zeigt nur vom 24. bis 31. August etwas an. Zum Ausprobieren
-`?geburtstag=2027-08-27T18:30` an die Adresse hängen.
+`js/countdown.js` enthält zwei Countdowns in einer Datei (gleiche Bauweise, zwei Einstellungen oben in der Datei):
+
+- **Doomsday** (nur Startseite, groß unter dem Logo, grün): vom 1. Dezember 2026 bis zum Kinostart am 16.12.2026,
+  danach bis 31.12. „Jetzt im Kino“. Den Termin ändert man bei `DOOMSDAY.ziel`.
+- **MUDE-Geburtstag** (31. August, rot/gold): erscheint eine Woche vorher (ab 24. August). Auf der Startseite groß
+  unter dem Logo, auf allen anderen Seiten als schmale Leiste oben, die man schließen kann.
+
+Zum Ausprobieren an die Adresse hängen: `?countdown-vorschau` (Geburtstag „in 2 Tagen“),
+`?countdown-vorschau=kino` („Jetzt im Kino“) oder `?geburtstag=2027-08-27T18:30` (die Seite tut so, als wäre es
+dieser Zeitpunkt).
 
 ## Bilder mit eingebranntem Namen
 
