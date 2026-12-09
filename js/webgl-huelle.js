@@ -86,6 +86,16 @@
     { schritte: 230, k: 0.075, lagen: 3, massstab: 0.70, maxKante: 1340 }
   ];
 
+  // SCHÄRFE (09.12.2026): Auf Computern (Gerätegruppen „pc“ und „stark“ der Leistungs-Zentrale) werden die Shader in
+  // echten Gerätepixeln gerechnet (bis Pixelverhältnis 2) statt in einem verkleinerten Zwischenbild – das war das
+  // „Pixelige“. Handys, Tablets und schwache PCs bleiben bei den Werten aus STUFEN. Wird ein Bild zu teuer
+  // (über 20 ms), regelt die Hülle wie bisher von selbst herunter. Zum Vergleichen: ?l-voll=0 schaltet es ab.
+  W.vollScharf = W.vollScharf || function () {
+    var Lz = window.MUDE_LEISTUNG;
+    if (!Lz || /[?&]l-voll=0\b/.test(window.location.search)) { return false; }
+    return Lz.gruppe === "pc" || Lz.gruppe === "stark";      // gilt auch für Aufnahmen (dort ist die Gruppe fest „pc“)
+  };
+
   // "#define"-Zeilen vor die Quelle setzen (die Szenen fragen mit #ifndef danach).
   // Namen mit SCHRITTE, LAGEN oder ANZAHL werden ganze Zahlen, alles andere Kommazahlen.
   W.mitStufen = function (quelle, stufen) {
@@ -159,6 +169,39 @@
       "  vec3 licht = (a * a * .45 + b * b * .33 + d * d * .22) * 4.2 * uStaerke;",
       "  gl_FragColor = vec4(1. - (1. - c.rgb) * exp(-licht), c.a) * uZeige;",
       "}"
+    ].join("\n"),
+    // Wie „misch“, aber das Szenenbild ist KLEINER als die Zeichenfläche und wird scharf hochgerechnet:
+    // bikubisch (Catmull-Rom, mit 9 statt 16 Abrufen) und danach leicht nachgeschärft – begrenzt auf die
+    // Helligkeiten der Nachbarschaft, damit keine hellen Säume entstehen. uPx = 1 / Größe des Szenenbilds.
+    scharf: [
+      "uniform sampler2D uT; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3;",
+      "uniform float uStaerke; uniform float uZeige; uniform vec2 uPx; uniform float uScharf; varying vec2 vUv;",
+      "vec3 kubisch(vec2 uv){",
+      "  vec2 p = uv / uPx - .5;",
+      "  vec2 f = fract(p), i = floor(p) + .5;",
+      "  vec2 w0 = f * (-.5 + f * (1. - .5 * f));",
+      "  vec2 w1 = 1. + f * f * (-2.5 + 1.5 * f);",
+      "  vec2 w2 = f * (.5 + f * (2. - 1.5 * f));",
+      "  vec2 w3 = f * f * (-.5 + .5 * f);",
+      "  vec2 w12 = w1 + w2;",
+      "  vec2 t0 = (i - 1.) * uPx, t3 = (i + 2.) * uPx, t12 = (i + w2 / w12) * uPx;",
+      "  vec3 c = (texture2D(uT, vec2(t0.x, t0.y)).rgb * w0.x + texture2D(uT, vec2(t12.x, t0.y)).rgb * w12.x + texture2D(uT, vec2(t3.x, t0.y)).rgb * w3.x) * w0.y",
+      "         + (texture2D(uT, vec2(t0.x, t12.y)).rgb * w0.x + texture2D(uT, vec2(t12.x, t12.y)).rgb * w12.x + texture2D(uT, vec2(t3.x, t12.y)).rgb * w3.x) * w12.y",
+      "         + (texture2D(uT, vec2(t0.x, t3.y)).rgb * w0.x + texture2D(uT, vec2(t12.x, t3.y)).rgb * w12.x + texture2D(uT, vec2(t3.x, t3.y)).rgb * w3.x) * w3.y;",
+      "  return c;",
+      "}",
+      "void main(){",
+      "  vec3 c = kubisch(vUv);",
+      "  vec3 n1 = texture2D(uT, vUv + uPx * vec2(-.75, -.75)).rgb, n2 = texture2D(uT, vUv + uPx * vec2(.75, -.75)).rgb;",
+      "  vec3 n3 = texture2D(uT, vUv + uPx * vec2(-.75, .75)).rgb, n4 = texture2D(uT, vUv + uPx * vec2(.75, .75)).rgb;",
+      "  vec3 m0 = texture2D(uT, vUv).rgb;",
+      "  vec3 mi = min(m0, min(min(n1, n2), min(n3, n4))), ma = max(m0, max(max(n1, n2), max(n3, n4)));",
+      "  vec3 weich = (n1 + n2 + n3 + n4) * .25;",
+      "  c = clamp(c + (c - weich) * uScharf, mi * .92, ma * 1.06 + .01);     // die Spanne der Nachbarschaft, mit etwas Luft: Sternpunkte bleiben hell",
+      "  vec3 a = texture2D(uB1, vUv).rgb, b = texture2D(uB2, vUv).rgb, d = texture2D(uB3, vUv).rgb;",
+      "  vec3 licht = (a * a * .45 + b * b * .33 + d * d * .22) * 4.2 * uStaerke;",
+      "  gl_FragColor = vec4(1. - (1. - c) * exp(-licht), 1.) * uZeige;",
+      "}"
     ].join("\n")
   };
 
@@ -188,7 +231,7 @@
       for (var i = 0; i < n; i++) { var info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
       return { p: p, u: u };
     }
-    var P = { hell: prog(G.hell), runter: prog(G.runter), blur: prog(G.blur), misch: prog(G.misch) };
+    var P = { hell: prog(G.hell), runter: prog(G.runter), blur: prog(G.blur), misch: prog(G.misch), scharf: prog(G.scharf) };
     if (!P.hell || !P.runter || !P.blur || !P.misch) { return null; }
 
     function ziel(w, h) {
@@ -217,9 +260,10 @@
         A.push(ziel(zw, zh)); B.push(ziel(zw, zh));
       }
     }
+    var ausW = 0, ausH = 0;      // Größe der Zeichenfläche, wenn sie größer ist als das Szenenbild (sonst 0)
     function lauf(pr, quelle, nach, setz) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, nach ? nach.f : null);
-      gl.viewport(0, 0, nach ? nach.w : bw, nach ? nach.h : bh);
+      gl.viewport(0, 0, nach ? nach.w : (ausW || bw), nach ? nach.h : (ausH || bh));
       gl.useProgram(pr.p);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, quelle.t);
@@ -234,25 +278,38 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, S.f);
         gl.viewport(0, 0, w, h);
       },
-      // Danach: Schein rechnen und alles zusammen auf das Canvas bringen
-      beende: function (staerke, schwelle) {
-        lauf(P.hell, S, A[0], function (u) { gl.uniform2f(u.uPx, 1 / bw, 1 / bh); gl.uniform1f(u.uSchwelle, schwelle); });
-        for (var i = 0; i < 3; i++) {
-          (function (a, b) {
-            lauf(P.blur, a, b, function (u) { gl.uniform2f(u.uDir, 1 / a.w, 0); });
-            lauf(P.blur, b, a, function (u) { gl.uniform2f(u.uDir, 0, 1 / a.h); });
-          })(A[i], B[i]);
-          if (i < 2) { (function (a) { lauf(P.runter, a, A[i + 1], function (u) { gl.uniform2f(u.uPx, 1 / a.w, 1 / a.h); }); })(A[i]); }
+      // Danach: Schein rechnen und alles zusammen auf das Canvas bringen.
+      // breite/hoehe (optional) = Größe des Canvas, wenn es GRÖSSER ist als das Szenenbild: dann wird scharf
+      // hochgerechnet (siehe scheinGlsl.scharf). staerke 0 = ohne Schein, nur hochrechnen.
+      kannScharf: !!P.scharf,
+      beende: function (staerke, schwelle, breite, hoehe) {
+        var hoch = !!P.scharf && breite > 0 && hoehe > 0 && (breite > bw * 1.02 || hoehe > bh * 1.02);
+        if (staerke > 0.001) {
+          lauf(P.hell, S, A[0], function (u) { gl.uniform2f(u.uPx, 1 / bw, 1 / bh); gl.uniform1f(u.uSchwelle, schwelle); });
+          for (var i = 0; i < 3; i++) {
+            (function (a, b) {
+              lauf(P.blur, a, b, function (u) { gl.uniform2f(u.uDir, 1 / a.w, 0); });
+              lauf(P.blur, b, a, function (u) { gl.uniform2f(u.uDir, 0, 1 / a.h); });
+            })(A[i], B[i]);
+            if (i < 2) { (function (a) { lauf(P.runter, a, A[i + 1], function (u) { gl.uniform2f(u.uPx, 1 / a.w, 1 / a.h); }); })(A[i]); }
+          }
         }
-        lauf(P.misch, S, null, function (u) {
+        ausW = breite > 0 ? breite : 0; ausH = hoehe > 0 ? hoehe : 0;
+        lauf(hoch ? P.scharf : P.misch, S, null, function (u) {
           for (var j = 0; j < 3; j++) {
             gl.activeTexture(gl.TEXTURE1 + j);
             gl.bindTexture(gl.TEXTURE_2D, A[j].t);
             gl.uniform1i(u["uB" + (j + 1)], j + 1);
           }
-          gl.uniform1f(u.uStaerke, staerke);
+          gl.uniform1f(u.uStaerke, staerke > 0.001 ? staerke : 0);
           gl.uniform1f(u.uZeige, 1);
+          if (hoch) {
+            gl.uniform2f(u.uPx, 1 / bw, 1 / bh);
+            // je stärker vergrößert wird, desto mehr nachschärfen (1,2-fach: 0,35 … 2-fach und mehr: 0,8)
+            gl.uniform1f(u.uScharf, Math.max(0.35, Math.min(0.8, 0.35 + (breite / bw - 1.2) * 0.56)));
+          }
         });
+        ausW = ausH = 0;
       },
       frei: function () { weg(S); A.forEach(weg); B.forEach(weg); S = null; A = []; B = []; bw = bh = 0; }
     };
@@ -318,6 +375,13 @@
     var Lz = window.MUDE_LEISTUNG;
     var basisMass = opt.massstab || q.massstab, basisKante = opt.maxKante || q.maxKante;
     var sf = Lz ? Lz.shader() : 1;
+    var voll = W.vollScharf() && !opt.klein;
+    if (voll) {
+      // volle Schärfe: so viele Pixel wie der Bildschirm hat (das Canvas misst in CSS-Pixeln, darum × Pixelverhältnis)
+      basisMass = Math.min(window.devicePixelRatio || 1, 2);
+      basisKante = 4096;
+      sf = Math.min(1, sf);
+    }
     var maxMassstab = basisMass * sf;
     var minMassstab = (opt.minMassstab || 0.26) * Math.min(1, sf);
     var maxKante = basisKante * sf;
@@ -362,9 +426,10 @@
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
     var U = {}, werte = {};
-    var massstab = maxMassstab, Wd = 0, Hd = 0, brennweite = 2;
+    // Volle Schärfe startet vorsichtig (drei Viertel) und springt nach der ersten Messung auf das, was die Grafikkarte schafft
+    var massstab = voll ? Math.min(maxMassstab, 0.75 * sf) : maxMassstab, Wd = 0, Hd = 0, brennweite = 2;
     var zeit = 0, last = 0, dirty = true, visible = false, running = false, lost = false, gestoppt = false;
-    var probeT = 1.5, skip = false, px = new Uint8Array(4);
+    var probeT = voll ? 1.7 : 1.5, proben = 0, skip = false, px = new Uint8Array(4);
     var halbeRate = opt.halbeRate != null ? opt.halbeRate : W.stufe() < 2;
     var sch = opt.schein != null ? (typeof opt.schein === "number" ? [opt.schein, 0.55] : opt.schein) : (vorg.schein || [0, 0.55]);
     var scheinWunsch = sch;
@@ -389,6 +454,11 @@
       schein: function (staerke, schwelle) { sch = [staerke, schwelle != null ? schwelle : sch[1]]; scheinWunsch = sch; dirty = true; },
       neu: function () { dirty = true; start(); },
       massstab: function () { return massstab; },
+      // Für Prüfungen: [Breite, Höhe] des gerechneten Bilds und der Fläche auf dem Bildschirm (Geräte-Pixel)
+      pixel: function () {
+        var r = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+        return [Wd, Hd, Math.round(r.width * d), Math.round(r.height * d), canvas.width, canvas.height];
+      },
       stopp: function () { gestoppt = true; }
     };
 
@@ -398,10 +468,21 @@
     werte.uShow = 1;
     var kam = vorg.kamera || [10, 0.2, 0.6, 2];
 
+    // Volle Schärfe: Das Canvas hat so viele Pixel wie der Bildschirm (bis Pixelverhältnis 2). Die Szene wird in ein
+    // Zwischenbild gerechnet, so groß wie die Grafikkarte es schafft (Wd × Hd, geregelt), und beim letzten Durchgang
+    // scharf auf das Canvas hochgerechnet. Ohne volle Schärfe wie früher: Canvas = Szenenbild, der Browser zieht es groß.
+    var Wa = 0, Ha = 0;          // Größe des Canvas (nur bei voller Schärfe von Wd × Hd verschieden)
     function resize() {
       var cw = canvas.clientWidth || window.innerWidth, ch = canvas.clientHeight || window.innerHeight;
       var k = Math.min(massstab, maxKante / Math.max(cw, ch));
       var w = Math.max(64, Math.round(cw * k)), hh = Math.max(64, Math.round(ch * k));
+      if (voll) {
+        var ka = Math.min(basisMass, 4096 / Math.max(cw, ch));
+        var wa = Math.max(64, Math.round(cw * ka)), ha = Math.max(64, Math.round(ch * ka));
+        if (wa !== Wa || ha !== Ha) { Wa = wa; Ha = ha; canvas.width = wa; canvas.height = ha; }
+        Wd = Math.min(w, wa); Hd = Math.min(hh, ha);
+        return;
+      }
       if (w === Wd && hh === Hd) { return; }
       Wd = w; Hd = hh;
       canvas.width = w;
@@ -413,14 +494,22 @@
       h.kamera(W.kamera(kam[0], kam[1], kam[2], 0), kam[3]);     // Vorgabe; opt.bild darf alles überschreiben
       if (opt.bild) { opt.bild(h, { zeit: zeit, dt: dt, breite: Wd, hoehe: Hd, seite: Wd / Hd, ruhig: reduced }); }
       werte.uRes = [Wd, Hd];
-      werte.uTime = zeit;
+      werte.uTime = zeit * (opt.tempo || 1);      // tempo: die Uhr im Shader läuft schneller (Scheibe, Planeten)
       werte.uPix = 2 / Math.max(1, Hd) / brennweite;
       if (himmelGeladen && himmelDa < 1) {                       // Foto weich über den errechneten Himmel blenden
         himmelDa = reduced ? 1 : Math.min(1, himmelDa + dt / 1.2);
       }
       werte.uHimmelDa = himmelDa * himmelDa * (3 - 2 * himmelDa);
-      var mitSchein = sch[0] > 0.001;
-      if (mitSchein && !schein) { schein = W.schein(gl); if (!schein) { sch = [0, sch[1]]; mitSchein = false; } }
+      var mitSchein = sch[0] > 0.001 || voll;       // volle Schärfe braucht das Zwischenbild immer (zum Hochrechnen)
+      if (mitSchein && !schein) {
+        schein = W.schein(gl);
+        if (!schein || (voll && !schein.kannScharf)) {
+          // kein Zwischenbild möglich: wie früher direkt aufs Canvas (das dann so groß ist wie das Szenenbild)
+          if (!schein) { sch = [0, sch[1]]; }
+          if (voll) { voll = false; Wd = Hd = 0; massstab = Math.min(massstab, 1); maxMassstab = Math.min(maxMassstab, 1); resize(); }
+          mitSchein = sch[0] > 0.001 && !!schein;
+        }
+      }
       if (mitSchein) { schein.beginne(Wd, Hd); }
       else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, Wd, Hd); }
       gl.useProgram(prog);
@@ -440,7 +529,7 @@
         else { gl.uniform4fv(u, v); }
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (mitSchein) { schein.beende(sch[0], sch[1]); }
+      if (mitSchein) { schein.beende(sch[0], sch[1], voll ? Wa : 0, voll ? Ha : 0); }
       if (!h.bereit) {
         h.bereit = true;
         if (einblenden) {
@@ -471,7 +560,18 @@
         draw(dt);
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
         h.kosten = performance.now() - t0;
-        if (h.kosten > ziel[1] && massstab > minMassstab) { massstab = Math.max(minMassstab, massstab * 0.8); dirty = true; }
+        if (voll) {
+          // Volle Schärfe: nicht in kleinen Schritten tasten, sondern gleich auf die Auflösung gehen, die ein Bild in rund
+          // 12 ms schafft (die Rechenzeit wächst mit der Zahl der Pixel, also mit dem Quadrat des Maßstabs).
+          // Zwischen 8 und 20 ms bleibt alles, wie es ist. Die ersten Messungen kommen dichter hintereinander.
+          if (h.kosten > ziel[1] || (h.kosten < 8 && massstab < maxMassstab)) {
+            var f = Math.max(0.6, Math.min(1.5, Math.sqrt(12 / Math.max(1.5, h.kosten))));
+            var neu = Math.max(minMassstab, Math.min(maxMassstab, massstab * f));
+            if (Math.abs(neu - massstab) > 0.015) { massstab = neu; dirty = true; }
+          }
+          if (++proben < 4) { probeT = 1.5; }
+        }
+        else if (h.kosten > ziel[1] && massstab > minMassstab) { massstab = Math.max(minMassstab, massstab * 0.8); dirty = true; }
         else if (h.kosten < ziel[0] && massstab < maxMassstab) { massstab = Math.min(maxMassstab, massstab * 1.12); dirty = true; }
         return;
       }
@@ -560,16 +660,18 @@
     // Der Regler (js/leistung.js) hat die Stufe gewechselt oder eine Einstellung ist neu: Auflösung und Leuchtschein anpassen
     if (Lz) {
       Lz.onAenderung(function () {
-        sf = Lz.shader();
+        sf = voll ? Math.min(1, Lz.shader()) : Lz.shader();
         maxMassstab = basisMass * sf;
         maxKante = basisKante * sf;
         minMassstab = (opt.minMassstab || 0.26) * Math.min(1, sf);
         if (massstab > maxMassstab) { massstab = maxMassstab; }
+        proben = 0;                                  // neu einmessen
         sch = Lz.schein() ? scheinWunsch : [0, scheinWunsch[1]];
         dirty = true;
         start();
       });
     }
+    (W.alle = W.alle || []).push(h);       // alle laufenden Hüllen (für das Schärfe-Prüfskript)
     return h;
   };
 })(window.WeltraumShader = window.WeltraumShader || {});

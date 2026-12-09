@@ -219,6 +219,25 @@
     }
     return bilder[id];
   }
+  // SCHÄRFE (09.12.2026): Ist ein Splitter auf dem Bildschirm größer als das kleine Bild (384 px), wird das große
+  // (768 bzw. 1024 px, assets/welten/<datei>.webp) nachgeladen – sonst würde es beim Hineinzoomen 3- bis 6-fach vergrößert.
+  var grosse = {}, grosseOffen = 0, grosseAus = /[?&]l-voll=0\b/.test(window.location.search);   // ?l-voll=0: zum Vergleichen wie früher
+  function bildGross(id) {
+    if (grosseAus) { return null; }
+    var g = grosse[id];
+    if (g) { return g.complete && g.naturalWidth ? g : null; }
+    if (grosseOffen >= 4) { return null; }            // höchstens vier gleichzeitig laden
+    var B = window.MUDE_WELTBILDER, b = B && B.fuer ? B.fuer(id) : null;
+    if (!b) { return null; }
+    var im = new Image();
+    im.decoding = "async";
+    grosseOffen++;
+    im.onload = function () { grosseOffen--; schmutzig = true; };
+    im.onerror = function () { grosseOffen--; };
+    im.src = "assets/welten/" + b.datei + ".webp";
+    grosse[id] = im;
+    return null;
+  }
   function mvRng(saat) { var s = saat >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
   /* ------------------------------------------------------------------ Freier Platz auf dem Bildschirm
@@ -818,6 +837,8 @@
       ctx.globalAlpha = a;
       var im = c.bild, w = x1 - x0, h = y1 - y0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
       if (im && im.complete && im.naturalWidth) {
+        // größer als das kleine Bild hergibt? Dann das große nehmen (lädt beim ersten Mal nach)
+        if (Math.max(w, h) * (canvas.width / Math.max(1, W)) > im.naturalWidth * 1.15 && c.welt.bild) { im = bildGross(c.welt.bild) || im; }
         var s2 = Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.04;
         ctx.drawImage(im, mx - im.naturalWidth * s2 / 2, my - im.naturalHeight * s2 / 2, im.naturalWidth * s2, im.naturalHeight * s2);
       } else {

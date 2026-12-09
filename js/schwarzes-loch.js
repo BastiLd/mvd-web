@@ -14,8 +14,8 @@
         Schwarzes Loch (Andockstelle window.MVDIntroHook von
         js/geschichte-intro.js).
      2. ZEITLEISTE – hinter den Einträgen steht ein großes Schwarzes Loch,
-        das oben rot leuchtet und bis ganz unten blau wird. Drei Planeten
-        kreisen darum.
+        das oben rot leuchtet (im Dezember: Doom-Grün) und bis ganz unten
+        blau wird. Drei Planeten kreisen darum, Gasschlieren fallen hinein.
 
    Der Shader selbst steht in js/mude-loch.shader.js (gebaut aus
    tools/shader/mude-loch.glsl, dort steht auch der Bau-Befehl). Das
@@ -79,8 +79,12 @@
     uFotoN: 0.6,       // Neigung der Milchstraße gegen die Scheibe
     uNebel: W.stufe() > 0 ? 0.9 : 0   // farbige Gaswolken; auf schwachen Geräten aus
   };
-  var SCHEIN_ZEITLEISTE = [0.55, 0.6];   // Leuchtschein: Stärke, ab welcher Helligkeit – hinter Text eher wenig
+  var SCHEIN_ZEITLEISTE = [0.7, 0.52];   // Leuchtschein: Stärke, ab welcher Helligkeit
   var SCHEIN_INTRO = [0.85, 0.55];
+  // Zeitleiste „krasser“ (Dezember 2026): heller, heißer Lichtring, mehr Sterne; die Scheibe dreht sichtbar (TEMPO),
+  // ab und zu fallen Gasschlieren hinein (uSchliere). Die Textkarten davor sind aus Glas (css: .bh-glas).
+  var ZEITLEISTE = { uDisc: 3.2, uGlut: 0.34, uExposure: 1.5, uStars: 1.8, uSchliere: 1.6 };
+  var TEMPO = 2.4;
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -115,6 +119,12 @@
     var canvas = document.getElementById("gt-hole");
     if (!sec || !canvas) { return; }
 
+    var werteZeitleiste = {};
+    Object.keys(FEST).forEach(function (n) { werteZeitleiste[n] = FEST[n]; });
+    Object.keys(ZEITLEISTE).forEach(function (n) { werteZeitleiste[n] = ZEITLEISTE[n]; });
+    var Lz = window.MUDE_LEISTUNG;
+    var glas = !!Lz && (Lz.gruppe === "pc" || Lz.gruppe === "stark");   // Glas mit Unschärfe nur auf Computern
+
     var s = 0, sTarget = 0, erstes = true;
     function readScroll() {
       var r = sec.getBoundingClientRect();
@@ -128,7 +138,8 @@
       schein: SCHEIN_ZEITLEISTE,
       sichtbarIn: sec,        // das Canvas selbst ist bis zum ersten Bild ausgeblendet
       einblenden: false,      // das Einblenden macht wennBereit (siehe unten)
-      uniforms: FEST,
+      uniforms: werteZeitleiste,
+      tempo: TEMPO,
       bild: function (h, z) {
         readScroll();
         if (erstes || z.ruhig) { s = sTarget; erstes = false; }      // "Bewegung reduzieren": ohne Nachziehen
@@ -136,15 +147,19 @@
 
         // Oben schaut man flach über die Scheibe (wie in Interstellar), unten
         // steht man höher und näher – dort sieht man in den Wirbel hinein.
-        var dist = lerp(32, 27, s);
-        var incl = lerp(0.085, 0.42, sstep(0, 1, s));
-        var az = 0.6 + z.zeit * 0.011 + s * 1.5;
+        // Die Kamera umkreist das Loch langsam von selbst und beim Scrollen deutlich (insgesamt gut 85°).
+        var breit = z.seite > 1.2;
+        var dist = lerp(30, 24, s);
+        var incl = lerp(0.14, 0.42, sstep(0, 1, s));        // Neigung 8° → 24°
+        var az = 0.6 + z.zeit * 0.02 + s * 1.5;
         var roll = lerp(-0.26, 0.16, s);
-        var half = Math.min(z.seite * 0.95, 1.75);          // so breit darf die Scheibe im Bild sein
+        // Groß: Die Scheibe ragt über den Bildschirm hinaus; Schatten und Lichtring füllen gut zwei Drittel der Höhe.
+        // Auf breiten Bildschirmen sitzt das Loch rechts der Mitte – dort ragt es neben den Textkarten heraus.
+        var half = breit ? Math.min(z.seite * 1.18, 2.15) : 1.15;
         var focal = half / (13.5 / dist);
-        h.kamera(W.kamera(dist, incl, az, roll), focal, [z.seite > 1.2 ? 0.12 * z.seite : 0, 0.04]);
+        h.kamera(W.kamera(dist, incl, az, roll), focal, [breit ? 0.4 * z.seite : 0, breit ? 0.04 : 0.1]);
         setzeFarben(h, farbe(s));
-        h.setze("uHaze", 0.5);
+        h.setze("uHaze", 0.62);
         // Der Himmel dreht sich mit dem Scrollen mit: etwa in der Mitte der Zeitleiste steht die
         // helle Mitte der Milchstraße hinter dem Loch und wird als Bogen um den Schatten gezogen.
         h.setze("uFotoW", -1.9);
@@ -153,12 +168,13 @@
         // Erst jetzt den alten Sternenhintergrund gegen das Loch tauschen – und weich einblenden.
         canvas.style.opacity = "0";
         root.classList.add("bh-on");
+        if (glas) { root.classList.add("bh-glas"); }
         window.requestAnimationFrame(function () {
           canvas.style.transition = "opacity 1.4s ease";
           canvas.style.opacity = "1";
         });
       },
-      wennAus: function () { root.classList.remove("bh-on"); }
+      wennAus: function () { root.classList.remove("bh-on"); root.classList.remove("bh-glas"); }
     });
   }
 

@@ -395,7 +395,7 @@
   background:
     linear-gradient(to bottom, var(--gx-ink) 0, rgba(4, 5, 12, 0) min(70vh, 560px)),
     linear-gradient(to top, var(--gx-ink) 0, rgba(4, 5, 12, 0) 260px),
-    rgba(4, 5, 12, 0.16);
+    rgba(4, 5, 12, 0.06);
 }
 
 .gt__head {
@@ -585,7 +585,22 @@
    man soll es hinter dem Text leuchten sehen. */
 .bh-on .g-entry {
   background:
-    linear-gradient(155deg, rgba(16, 24, 58, 0.5) 0%, rgba(6, 9, 22, 0.7) 55%, rgba(4, 6, 14, 0.76) 100%);
+    linear-gradient(155deg, rgba(14, 21, 52, 0.62) 0%, rgba(6, 9, 22, 0.74) 55%, rgba(4, 6, 14, 0.8) 100%);
+}
+
+/* Glas (Dezember 2026, „Schwarzes Loch krasser“): Auf Computern sind die Karten und das Inhaltsverzeichnis
+   dunkles Milchglas – das Loch scheint weich durch, der Text bleibt gut lesbar (dunkler Grund knapp 70 %, Unschärfe;
+   gemessen: Kontrast Text zu Grund im Mittel über 7 : 1, an den hellsten Stellen über 5 : 1).
+   Die Klasse setzt js/schwarzes-loch.js, sobald das Loch läuft; Handys behalten die Karten von oben. */
+.bh-glas .g-entry {
+  background: linear-gradient(155deg, rgba(10, 15, 38, 0.64) 0%, rgba(5, 8, 20, 0.68) 55%, rgba(4, 6, 14, 0.72) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+}
+.bh-glas .gt__toc-panel {
+  background: rgba(5, 8, 20, 0.6);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
 }
 
 /* Glassplitter-Ecke oben rechts */

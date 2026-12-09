@@ -139,6 +139,13 @@
     var stufen = W.stufenFuer(quelle, opt.stufen);
     // Leistungs-Zentrale (js/leistung.js): Faktor auf die Auflösung (Einstellung „shader“, Regler-Stufe) und Leuchtschein an/aus
     var Lz = window.MUDE_LEISTUNG, sf = Lz ? Lz.shader() : 1;
+    // SCHÄRFE (09.12.2026, siehe js/webgl-huelle.js → W.vollScharf): auf Computern in voller Auflösung rechnen.
+    // groesse() bekommt hier schon Geräte-Pixel, darum ist der Maßstab 1 (begrenzt auf Pixelverhältnis 2).
+    var voll = W.vollScharf && W.vollScharf() && !opt.klein;
+    if (voll) {
+      sf = Math.min(1, sf);
+      opt = Object.assign({}, opt, { massstab: Math.min(1, 2 / (window.devicePixelRatio || 1)), maxKante: 4096 });
+    }
     var maxMassstab = (opt.massstab || q.massstab) * sf;
     var minAnteil = opt.minAnteil || 0.4;        // unter diesen Anteil von maxMassstab regelt die Hülle nicht
     var maxKante = (opt.maxKante || q.maxKante) * sf;
@@ -228,7 +235,7 @@
     flaeche.visible = false;
     if (scene) { scene.add(flaeche); }
 
-    var rw = 0, rh = 0, lw = 0, lh = 0, anteil = 1, probeT = 1, px = new Uint8Array(4), brennweite = 2, zeit = 0;
+    var rw = 0, rh = 0, lw = 0, lh = 0, anteil = voll ? 0.75 : 1, probeT = 1, proben = 0, px = new Uint8Array(4), brennweite = 2, zeit = 0;
     var gewollt = 1, ein = 0;
 
     function lauf(material, quellTex, nach) {
@@ -267,6 +274,8 @@
         h.setze("uRes", [nw, nh]);
         h.setze("uPix", 2 / nh / brennweite);
       },
+      // Für Prüfungen: [Breite, Höhe] des gerechneten Zwischenbilds und der Zeichenfläche (Geräte-Pixel)
+      pixel: function () { return [rw, rh, lw, lh]; },
       // 0…1 ein- und ausblenden (zusätzlich blendet die Fläche nach dem Übersetzen von selbst weich ein)
       zeige: function (a) { gewollt = a; },
       // Leuchtschein zur Laufzeit ändern (0 = aus)
@@ -295,7 +304,16 @@
           probeT = 0;
           renderer.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
           h.kosten = performance.now() - t0;
-          if (h.kosten > ziel[1] && anteil > minAnteil) { anteil = Math.max(minAnteil, anteil * 0.8); h.groesse(lw, lh); }
+          if (voll) {
+            // volle Schärfe (wie in js/webgl-huelle.js): gleich auf die Auflösung springen, die ein Bild in rund 11 ms schafft
+            if (h.kosten > ziel[1] || (h.kosten < 7 && anteil < 1)) {
+              var f = Math.max(0.6, Math.min(1.5, Math.sqrt(11 / Math.max(1.5, h.kosten))));
+              var neu = Math.max(minAnteil, Math.min(1, anteil * f));
+              if (Math.abs(neu - anteil) > 0.015) { anteil = neu; h.groesse(lw, lh); }
+            }
+            if (++proben < 4) { probeT = 1; }
+          }
+          else if (h.kosten > ziel[1] && anteil > minAnteil) { anteil = Math.max(minAnteil, anteil * 0.8); h.groesse(lw, lh); }
           else if (h.kosten < ziel[0] && anteil < 1) { anteil = Math.min(1, anteil * 1.12); h.groesse(lw, lh); }
         }
         flaecheMat.uniforms.uStaerke.value = sch[0];
@@ -361,6 +379,7 @@
     }
     if (renderer.compileAsync) { renderer.compileAsync(innen, innenKam).then(fertig, fertig); }
     else { fertig(); }
+    (W.alle = W.alle || []).push(h);       // alle laufenden Hüllen (für das Schärfe-Prüfskript)
     return h;
   };
 })(window.WeltraumShader = window.WeltraumShader || {});

@@ -58,6 +58,7 @@ uniform float uFoto;      // @regler 0 3 1 Himmelsfoto (0 = errechneter Himmel)
 uniform float uFotoN;     // @regler -1.6 1.6 0.6 Foto: Neigung
 uniform float uFotoW;     // @regler -3.14 3.14 -2.4 Foto: Drehung
 uniform float uFuelle;    // @regler 0 1 0.4 Foto: Sternfülle (0 = nur die hellsten, 1 = alle, körnig)
+uniform float uSchliere;  // @regler 0 3 0 Gasschlieren, die ins Loch fallen (0 = aus)
 
 // foto = was himmelbildRuhig() in dieser Richtung liefert (in main() geholt, außerhalb aller Zweige).
 // Solange das Foto lädt oder keins da ist (uHimmelDa = 0), gilt der errechnete Himmel.
@@ -77,6 +78,27 @@ vec3 himmel(vec3 d, vec3 foto, float nah){
     c = c * (1. - g.a * min(uNebel, 1.)) + g.rgb * uNebel;
   }
   return c;
+}
+
+// Gasschlieren, die ins Loch fallen: zwei helle Fetzen laufen auf einer Spirale von außen nach innen – erst langsam,
+// dann immer schneller (alle 13 s beginnt eine neue, um eine halbe Runde versetzt). Der Kopf ist am hellsten, der
+// Schweif liegt weiter außen und hängt zurück (innen läuft das Gas schneller um). Drehsinn wie die Scheibe.
+float schlieren(vec3 hp, float zeit){
+  float r = length(hp.xz), w = atan(hp.z, hp.x);
+  float s = 0.;
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float lauf = zeit / 13. + fk * .5;
+    float ph = fract(lauf);                                        // 0 = außen, 1 = im Loch
+    float rs = mix(RAUS * .97, RIN * .92, ph * ph);                // Abstand des Kopfs
+    float ws = fk * 2.4 + floor(lauf) * 1.7 + 7. * ph * ph;        // Winkel des Kopfs
+    float dw = mod(ws - w, 6.2831853);                             // so weit liegt dieser Punkt HINTER dem Kopf
+    float schweif = exp(-dw * 1.5) * smoothstep(0., .07, dw);
+    float rr = rs + dw * .6 * (1. - ph * .7);                      // der Schweif zieht sich nach außen
+    float quer = (r - rr) / (.2 + .32 * (1. - ph));
+    s += schweif * exp(-quer * quer) * sin(3.14159 * ph) * (1. + 1.6 * ph);
+  }
+  return s;
 }
 
 void main(){
@@ -124,7 +146,12 @@ void main(){
       col += T * fDunst * dunst((p + np) * .5) * sl * uHaze;
       col += T * fRing * lichtring(p, v) * sl * min(uDisc, 3.) * .032;   // nicht mit einer sehr hellen Scheibe mitwachsen lassen
 
-      if (uPlanets > .5 && r > 12.) {       // die Bahnen liegen außerhalb von r = 15 – näher am Loch nicht prüfen
+      // Planeten: nur dort prüfen, wo überhaupt einer in Reichweite dieses Wegstücks liegt (spart je Schritt drei
+      // Kugelschnitte und drei Lufthüllen – das war rund ein Viertel der Rechenzeit). Die Bahnen liegen zwischen
+      // r = 16,5 und 23,5; der größte Planet misst mit Lufthülle 1,0.
+      float pNah = sl + 1.1;
+      vec3 pd0 = p - P0.xyz, pd1 = p - P1.xyz, pd2 = p - P2.xyz;
+      if (uPlanets > .5 && r > 12. && r < 27.5 && (dot(pd0, pd0) < pNah * pNah || dot(pd1, pd1) < pNah * pNah || dot(pd2, pd2) < pNah * pNah)) {
         float t0 = planetTreffer(p, sd, sl, P0), t1 = planetTreffer(p, sd, sl, P1), t2 = planetTreffer(p, sd, sl, P2);
         if (t0 > 0. || t1 > 0. || t2 > 0.) {
           float tt = t0;
@@ -142,6 +169,7 @@ void main(){
       if (uDisc > .001 && p.y * np.y < 0.) {      // Helligkeit 0 = gar keine Scheibe (sonst deckte sie unsichtbar den Himmel ab)
         vec3 hp = mix(p, np, p.y / (p.y - np.y));
         vec4 d = scheibeDick(hp, sd, uTime, RIN, RAUS, uColA, uColB, uTemp, uDisc, uDicke);
+        if (uSchliere > .001) { d.rgb += schlieren(hp, uTime) * uSchliere * mix(uColB, vec3(1.), .35); }
         d.rgb *= 1. / (1. + max(nKreuz - 1., 0.) * 1.6);
         nKreuz += 1.;
         col += T * d.rgb;
