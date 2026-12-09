@@ -114,7 +114,7 @@
     bar.appendChild(btn("community-v3.html", "community", "Community"));
     bar.appendChild(btn("geschichte-v3.html", "geschichte", "Geschichte"));
     bar.appendChild(eye);
-    bar.appendChild(btn("multiversum-spiegel.html", "multiversum", "Multiversum"));
+    bar.appendChild(btn("multiversum.html", "multiversum", "Multiversum"));
     bar.appendChild(more);
     document.body.appendChild(bar);
 

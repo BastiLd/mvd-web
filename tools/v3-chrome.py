@@ -28,14 +28,12 @@ NAV = [
     ("Die Idee", "#top", "start"),
     ("Für Creator", "creator-v3.html", "creator"),
     ("Community", "community-v3.html", "community"),
-    ("Gruppe", "Geschichte", [
-        ("Geschichte", "geschichte-v3.html", "geschichte"),
-        ("Geschichte 2", "geschichte2-v3.html", "geschichte2"),
-    ]),
-    # "Multiversum" ist die Spiegelwand; die frühere Karte bleibt daneben erreichbar
+    # Geschichte 2 (geschichte2-v3.html) und der Spiegel-Gang (multiversum-spiegel.html)
+    # sind seit 09.12.2026 nirgends mehr verlinkt, bleiben aber unter ihrer Adresse erreichbar.
+    ("Geschichte", "geschichte-v3.html", "geschichte"),
+    # "Multiversum" ist die Comicwand (multiversum.html)
     ("Gruppe", "Multiversum", [
-        ("Multiversum", "multiversum-spiegel.html", "multiversum"),
-        ("Multiversum Karte", "multiversum.html", "multiversum-karte"),
+        ("Multiversum", "multiversum.html", "multiversum"),
         ("Multiversum-Tabelle", "multiversum-tabelle.html", "multiversum-tabelle"),
     ]),
     ("MFU-App", "mfu-app.html", "app"),
@@ -50,8 +48,8 @@ SEITEN = {
     "info-v3.html": ("info", "info.html", "info-v2.html"),
     "geschichte-v3.html": ("geschichte", "geschichte.html", "geschichte-v2.html"),
     "geschichte2-v3.html": ("geschichte2", "geschichte.html", "geschichte-v2.html"),
-    "multiversum-spiegel.html": ("multiversum", "v1.html", "v2.html"),
-    "multiversum.html": ("multiversum-karte", "v1.html", "v2.html"),
+    "multiversum-spiegel.html": ("multiversum-spiegel", "v1.html", "v2.html"),
+    "multiversum.html": ("multiversum", "v1.html", "v2.html"),
     "multiversum-tabelle.html": ("multiversum-tabelle", "v1.html", "v2.html"),
     "mfu-app.html": ("app", "v1.html", "v2.html"),
     "screensaver.html": ("screensaver", "v1.html", "v2.html"),
@@ -91,7 +89,7 @@ def href(target, page):
 
 
 def kopf(page, cur, v1, v2, ind):
-    """Oben: Aufklapp-Punkte für Geschichte und Multiversum; V1/V2 und der
+    """Oben: Aufklapp-Punkt für Multiversum; V1/V2 und der
     Screensaver stehen nur noch im Footer."""
     nav = []
     menu = []
@@ -163,11 +161,11 @@ def fuss(page, cur, v1, v2, ind):
             icons.append(f'{ind}      <span class="social-icon social-icon--soon" data-brand="{brand}" title="{title}">{svg}</span>')
     # Reihenfolge wie im Menü: Screensaver ganz oben, die Startseite heißt „Die Idee“.
     # Im Footer stehen die Links in Spalten zu je vier nebeneinander (CSS: .v3 .footer__links),
-    # die erste Spalte endet also bei „Community“.
+    # die erste Spalte endet also bei „Community“, die zweite bei „MFU-App“.
     links = [("Screensaver", "screensaver.html"),
              ("Die Idee", "index.html"), ("Für Creator", "creator-v3.html"), ("Community", "community-v3.html"),
-             ("Geschichte", "geschichte-v3.html"), ("Geschichte 2", "geschichte2-v3.html"),
-             ("Multiversum", "multiversum-spiegel.html"), ("Multiversum Karte", "multiversum.html"),
+             ("Geschichte", "geschichte-v3.html"),
+             ("Multiversum", "multiversum.html"),
              ("Multiversum-Tabelle", "multiversum-tabelle.html"),
              ("MFU-App", "mfu-app.html"), ("Info", "info-v3.html"),
              ("Bildnachweise", "bildnachweise.html"),

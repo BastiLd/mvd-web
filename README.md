@@ -22,9 +22,9 @@ creator-v3.html      Creator-Seite V3
 community-v3.html    Community-Seite V3 (Discord, Bots, Kanäle) mit Scroll-Flug
 info-v3.html         Info-Seite V3
 geschichte-v3.html   Geschichte V3: zerbrechender Spiegel + ganze Geschichte als Zeitleiste
-geschichte2-v3.html  Geschichte 2: Spiegel, Flug zur MUDE-Erde, Einträge als Splitter zum Erkunden
-multiversum-spiegel.html  Multiversum (V3, im Menü „Multiversum“): die Spiegelwand – Kristallfacetten, die zerbrechen
-multiversum.html     Multiversum Karte (V3): unendliche Karte mit Geschichte, Creatorn, Welten und Suche
+geschichte2-v3.html  Geschichte 2: Spiegel, Flug zur MUDE-Erde, Einträge als Splitter zum Erkunden (seit 09.12.2026 nirgends mehr verlinkt, Adresse bleibt)
+multiversum-spiegel.html  der frühere Spiegel-Gang: Kristallfacetten, die zerbrechen (seit 09.12.2026 nirgends mehr verlinkt, Adresse bleibt)
+multiversum.html     Multiversum (V3, im Menü „Multiversum“): unendliche Karte mit Geschichte, Creatorn, Welten und Suche
 mfu-app.html         MFU-App: Logo, 3D-Handy mit Trailer, weitere Videos (der Text ist noch Platzhalter)
 screensaver.html     Screensaver: endlose Reise mit Vollbild
 v1.html            Startseite V1
@@ -341,8 +341,8 @@ und denselben gespeicherten Entdeckungen:
 
 | Seite | im Menü | was man sieht |
 | --- | --- | --- |
-| `multiversum-spiegel.html` | **Multiversum** | die Spiegelwand (WebGL): Kristallfacetten, die beim Hineinzoomen zerbrechen |
-| `multiversum.html` | **Multiversum Karte** | die Karte (Canvas, keine Bibliothek) |
+| `multiversum-spiegel.html` | – (nicht mehr verlinkt) | die Spiegelwand (WebGL): Kristallfacetten, die beim Hineinzoomen zerbrechen |
+| `multiversum.html` | **Multiversum** | die Karte (Canvas, keine Bibliothek) |
 
 Beide Seiten laden `js/multiversum.js`. Auf der Spiegelwand liegt darunter die
 WebGL-Schicht `js/multiversum-spiegel.js`; ohne WebGL zeigt die Seite ruhig die Karte
