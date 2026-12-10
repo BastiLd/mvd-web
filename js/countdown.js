@@ -93,6 +93,8 @@
     ".cd__da{margin:2px 0;font:400 clamp(2rem,7vw,4rem)/1.05 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--cd-a);text-shadow:0 0 22px var(--cd-glut)}" +
     ".cd__unter{margin:2px 0 0;font:600 .86rem/1.3 Barlow,Arial,sans-serif;color:rgba(255,255,255,.86)}" +
     ".cd-halter{display:flex;justify-content:center;width:100%}" +
+    // Doomsday-Countdown nur im Doomsday-Look; in der „normalen Version“ (Schalter auf der Startseite) ist er weg, sofort und ohne Neuladen
+    "html:not(.doomsday) .cd--doom{display:none!important}" +
     // schmale Leiste auf den anderen Seiten
     ".cd--leiste{position:fixed;left:50%;top:calc(var(--topbar-h,64px) + 10px);z-index:60;flex-direction:row;gap:14px;margin:0;padding:8px 10px 8px 18px;border-radius:999px;" +
     "max-width:calc(100vw - 20px);transform:translateX(-50%);animation:cdLeiste .6s cubic-bezier(.2,.9,.2,1.2) both}" +

@@ -46,7 +46,7 @@
 <body class="v3 page-geschichte">
 
   <!-- FILMSEQUENZ (js/geschichte-film.js): 35 Sekunden vor dem Spiegel, Vollbild, überspringbar.
-       Die kleine Zeile darunter entscheidet sofort, ob der Film von selbst startet – so blitzt die Seite
+       Die kleine Zeile darunter entscheidet sofort, ob der Film von selbst startet (nur im Doomsday-Look, in der normalen Version gibt es ihn nicht) – so blitzt die Seite
        darunter nicht kurz auf. FERTIG = false würde ihn abschalten (dann nur noch mit ?film). -->
   <div class="gfilm" id="gfilm" hidden role="dialog" aria-modal="true" aria-labelledby="gfilm-text">
     <video class="gfilm__video" playsinline preload="auto"></video>
@@ -57,7 +57,7 @@
     <button class="gfilm__weiter" type="button" hidden>Überspringen</button>
   </div>
   <button class="gfilm-nochmal" id="gfilm-nochmal" type="button" hidden>Filmsequenz erneut abspielen</button>
-  <script>(function(){var FERTIG=true,s=location.search,n=navigator.connection||{},ruhig=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,erzw=/[?&]film\b/.test(s),aus=/[?&]ohne-film\b/.test(s)||location.hash.length>1||ruhig||!!n.saveData,an=erzw||(FERTIG&&!aus);window.MUDE_FILM_AUTO={an:an,zeigen:FERTIG||erzw};if(an){document.documentElement.classList.add("gfilm-an");document.getElementById("gfilm").hidden=false;}})();</script>
+  <script>(function(){var FERTIG=true,s=location.search,n=navigator.connection||{},ruhig=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,erzw=/[?&]film\b/.test(s),aus=/[?&]ohne-film\b/.test(s)||location.hash.length>1||ruhig||!!n.saveData,dd=document.documentElement.classList.contains("doomsday"),an=erzw||(FERTIG&&dd&&!aus);window.MUDE_FILM_AUTO={an:an,zeigen:(FERTIG&&dd)||erzw};if(an){document.documentElement.classList.add("gfilm-an");document.getElementById("gfilm").hidden=false;}})();</script>
 
   <!-- V3:KOPF:START -->
   <header class="topbar" id="topbar">
