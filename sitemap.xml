@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap für Suchmaschinen: nur die Seiten von Design V3 aus Menü und Fußzeile.
+     Absichtlich NICHT drin: V1/V2-Seiten, versteckte Seiten (noindex) und Vorschlagsseiten.
+     Neue öffentliche Seite? Hier eintragen. In der Google Search Console einreichen als
+     https://bastild.github.io/mvd-web/sitemap.xml -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://bastild.github.io/mvd-web/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/creator-v3.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/community-v3.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/geschichte-v3.html</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/multiversum.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/multiversum-tabelle.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/mfu-app.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/info-v3.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/screensaver.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/bildnachweise.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/impressum.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://bastild.github.io/mvd-web/datenschutz.html</loc><lastmod>2026-12-09</lastmod></url>
+</urlset>
