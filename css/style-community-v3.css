@@ -561,16 +561,6 @@ a.cm-link::after {
   height: 100%;
 }
 
-.cm-anflug__ki {
-  position: absolute;
-  right: clamp(12px, 3vw, 24px);
-  bottom: 15%;
-  margin: 0;
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
-  pointer-events: none;
-}
-
 html:not(.js) .cm-anflug { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
