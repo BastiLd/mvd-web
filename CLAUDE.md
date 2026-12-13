@@ -88,3 +88,19 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Der Computer, auf dem ich arbeite, zeigt UTC (1 Stunde hinter Deutschland im Winter). Uhrzeiten dem Nutzer immer
   in **deutscher Zeit** nennen (UTC + 1 Stunde im Winter, + 2 im Sommer).
 
+## Verlässliche Quellen (wichtig!)
+- Fakten auf der Webseite (Erdennummern, Folgen, Figuren, Daten) brauchen eine **verlässliche Quelle** (z. B. Wikipedia,
+  offizielle Seiten). KI-Antworten (z. B. von Google) sind **keine** Quelle, nur ein Hinweis zum Nachprüfen.
+- Was ich nicht belegen kann, schreibe ich **nicht** hin und erfinde keine Folgen oder Dialoge. Es wird als
+  „unbestätigt" markiert oder bleibt leer. Der Nutzer will lieber eine Lücke als einen Fehler.
+- Keine Erde doppelt anlegen: vorher immer mit allen vorhandenen Nummern und Namen vergleichen.
+- Bei neuen Erden gehören dazu: Nummer, Name, wer dort lebt, in welchem Film oder welcher Serie (Folge/Staffel/Zeitraum),
+  erster Auftritt und eine kurze Beschreibung.
+
+## Bearbeitungs-Seite „MUDE Weltenbearbeitung"
+- Private Seite bei Claude (Artifact, speichert von selbst). Aussehen wie das Programm „Weltbilder": links die Liste
+  der Welten, rechts die Bearbeitung (Bilder, Angaben). Reiter: Erden, Planeten, Reiche, Orte, Wesen.
+- Bilder lassen sich per Strg+V, Ziehen, Link oder Datei hinzufügen und sind einzeln „für die Webseite freigegeben".
+- Änderungen gehen erst auf die Webseite, wenn der Nutzer „Übernehmen" sagt und vorher JETZT/NACHHER bestätigt hat.
+- Zugriff für Basti: der Nutzer gibt ihm den Link frei (er braucht ein Claude-Konto). Sicherung: Excel/JSON im Projekt.
+
