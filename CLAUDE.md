@@ -71,3 +71,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Webseite live."** schreiben (erst nach dem Merge, ca. 1 Minute später, und nur wenn ich es wirklich geprüft habe).
 - Änderungen immer im **normalen Design und im Doomsday-Design (Dezember, grün)** prüfen und zeigen.
 
+## Immer Fragen stellen (wichtig!)
+- Bei **jeder** Sache stelle ich dem Nutzer mindestens eine kurze Frage (Ja/Nein), bevor ich weitermache.
+- Jede Antwort endet mit einer Frage. Texte bleiben dabei **kurz** (siehe „Kurz schreiben").
+
