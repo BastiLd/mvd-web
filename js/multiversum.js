@@ -1252,7 +1252,7 @@
       if (rings.indexOf(rF) < 0) { rings.push(rF); }
       add(umlauf({ id: D.id + ":platz", type: "join", kat: "mude", ik: "mude", r: G * 0.055, seed: 77 + n,
         name: D.kind === "creator" ? "Platz für dich" : "Bald: Community-Welten",
-        platz: D.kind === "creator" ? "" : "Hier entstehen bald die ersten Community-Welten. Jede neue Welt macht diese Schublade ein Stück größer." },
+        platz: D.kind === "creator" ? "" : "Hier entstehen bald die ersten Community-Welten. Jede neue Welt macht dieses Universum ein Stück größer." },
         D, rF, -Math.PI / 2 + n * 2.399963 + BESUCH, null, 60 + n * 25));
     }
 
@@ -2583,14 +2583,14 @@
       } else {
         h += para(D.kind === "creator" ? "Um diesen Stern kreisen die Creator von MUDE – jeder mit seiner eigenen Welt."
           : (D.kind === "community" ? "Um diesen Stern werden die Welten der Community kreisen."
-          : "Jede Schublade hat ihre Sonne in der Mitte. Für dieses Universum nennt Marvel keine eigene Sonne – sie steht hier als Mittelpunkt."));
+          : "Jedes Universum hat seine Sonne in der Mitte. Für dieses Universum nennt Marvel keine eigene Sonne – sie steht hier als Mittelpunkt."));
       }
       return h;
     }
     if (o.type === "sonder") {
       h += kicker("Sonderort · " + D.line1) + title(o.name) +
         para("In diesem Universum nicht belegt: Weder Lexikon noch Marvel Database zeigen hier eine " + o.name + ". " +
-          "Jede Schublade hält ihr trotzdem denselben Platz frei – so sieht man auf einen Blick, wo es sie gibt.");
+          "Jedes Universum hält ihr trotzdem denselben Platz frei – so sieht man auf einen Blick, wo es sie gibt.");
       var where = drawers.filter(function (x) { return x.obj.real && (x.obj.real.sonder || []).indexOf(o.sonder.key) >= 0; });
       if (where.length) {
         h += '<p class="mv-panel__actions">' + where.map(function (x, i) { return goBtn(x.obj, "Zu " + x.line1, i ? "ghost" : "red"); }).join("") + "</p>";
@@ -2598,9 +2598,9 @@
       return h;
     }
     // die Schublade selbst (Creator, Community)
-    h += kicker("Schublade") + title(D.line1) + '<p class="mv-panel__sub">' + esc(D.line2) + "</p>";
-    h += para(D.kind === "creator" ? "Hier hat jeder Creator von MUDE seine eigene Welt. Mit jedem neuen wird die Schublade voller – und größer."
-      : "Hier entstehen die Welten der Community. Noch ist die Schublade klein – sie wächst mit jeder neuen Welt.");
+    h += kicker("Universum") + title(D.line1) + '<p class="mv-panel__sub">' + esc(D.line2) + "</p>";
+    h += para(D.kind === "creator" ? "Hier hat jeder Creator von MUDE seine eigene Welt. Mit jedem neuen wird das Universum voller – und größer."
+      : "Hier entstehen die Welten der Community. Noch ist das Universum klein – es wächst mit jeder neuen Welt.");
     h += '<p class="mv-panel__actions"><a class="btn btn--red" href="creator-v3.html">Für Creator</a>' +
       '<a class="btn btn--discord" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">Zum MUDE-Discord</a></p>';
     return h;
@@ -4833,7 +4833,7 @@
     drawers.forEach(function (D) {
       var o = D.obj;
       if (D.kind === "mude") { add(o, "Erde-31081939", "Marvel Universe DE · MUDE · Ursprung", "start mitte home mude mvd ursprung 31081939"); return; }
-      if (D.kind === "creator" || D.kind === "community") { add(o, D.line1 + "-Schublade", D.line2, "mude schublade"); return; }
+      if (D.kind === "creator" || D.kind === "community") { add(o, D.line1 + "-Universum", D.line2, "mude universum schublade"); return; }
       if (D.kind === "eigen") { add(o, D.line1, D.line2 + " · nur bei MUDE", (o.words || "") + " erde " + o.special); return; }
       add(o, D.line1, D.line2 + " · " + distText(o), searchKey(o));
     });
@@ -4855,10 +4855,10 @@
     });
     fixed.forEach(function (o) {
       if (!o.weg && (o.type === "monument" || o.type === "edge" || o.type === "ship")) {
-        add(o, o.name, o.type === "edge" ? "ganz weit draußen im Zufallsraum" : "in der MUDE-Schublade", (o.label || "") + " " + (o.text || ""));
+        add(o, o.name, o.type === "edge" ? "ganz weit draußen im Zufallsraum" : "im MUDE-Universum", (o.label || "") + " " + (o.text || ""));
       }
     });
-    if (mudeDelta) { add(mudeDelta, mudeDelta.name, "MUDE-Sternenkarte · Planet in der MUDE-Schublade", "delta 38 e mude sternenkarte"); }
+    if (mudeDelta) { add(mudeDelta, mudeDelta.name, "MUDE-Sternenkarte · Planet im MUDE-Universum", "delta 38 e mude sternenkarte"); }
     return list;
   }
 
@@ -5330,7 +5330,7 @@
     } else {
       h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
         '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
-        (D.kind === "creator" || D.kind === "community" ? "Über diese Schublade" : "Alles über diese Welt") + "</button></p>";
+        (D.kind === "creator" || D.kind === "community" ? "Über dieses Universum" : "Alles über diese Welt") + "</button></p>";
     }
     // am Handy steckt das meiste im Aufklapp-Bereich – so bleibt die Schublade selbst zu sehen
     var phone = W <= 640;
@@ -5411,10 +5411,10 @@
   function renderInnen() {
     var box = $("mv-filter-innen"), bar = $("mv-schalter"), titel = $("mv-filter-titel");
     if (filterBox) { filterBox.classList.toggle("is-innen", !!openD); }
-    if (titel) { titel.textContent = openD ? "In dieser Schublade" : "Welten filtern"; }
+    if (titel) { titel.textContent = openD ? "In diesem Universum" : "Welten filtern"; }
     if (bar) {
       bar.innerHTML = openD ? innenSwitch("zeigen", "Besonderes zeigen", innenFilter(openD).zeigen, "Hebt hervor, was es nur hier gibt, was zerstört ist und welche Sonderorte belegt sind") +
-        innenSwitch("nur", "Nur Besonderes", innenFilter(openD).nur, "Blendet alles andere in dieser Schublade aus")
+        innenSwitch("nur", "Nur Besonderes", innenFilter(openD).nur, "Blendet alles andere in diesem Universum aus")
         : SWITCHES.map(switchHtml).join("") + ansichtHtml();
       if (!openD) { refreshSwitches(); }
     }
@@ -5446,7 +5446,7 @@
         }).join("") + "</div>";
       });
     }
-    h += '<p class="mv-filter__quick"><button class="mv-quick" type="button" data-innen="reset">In dieser Schublade alles zeigen</button></p>';
+    h += '<p class="mv-filter__quick"><button class="mv-quick" type="button" data-innen="reset">In diesem Universum alles zeigen</button></p>';
     box.innerHTML = h;
   }
   function innenKlick(el) {
@@ -5821,7 +5821,7 @@
       txt = rest < 1 ? "Angekommen: " + typeLabel(fly.ziel) : "noch " + fmt(rest) + " Lj bis " + typeLabel(fly.ziel);
     } else if (openD) {
       var si = openD === DM ? currentStoryIndex() : -1;
-      txt = si >= 0 ? "Zeitfaden · " + storyNodes[si].data.dateLabel : "Schublade · " + openD.line1 + " · " + openD.line2;
+      txt = si >= 0 ? "Zeitfaden · " + storyNodes[si].data.dateLabel : "Universum · " + openD.line1 + " · " + openD.line2;
     } else if (focus && openness > 0.05) {
       txt = focus.line1 + " · " + focus.line2;
     } else if (Math.hypot(cam.x, cam.y) < RB) {
@@ -6025,7 +6025,7 @@
   if (SPIEGEL && !(GL && GL.aktiv)) { document.body.classList.add("mv-ohne-gl"); }
   if (SPIEGEL && !SPIEGEL_GANG) {
     var ersatz = document.querySelector(".mv-ersatz");
-    if (ersatz) { ersatz.textContent = "Der Spiegel-Gang wird gerade gebaut – bis dahin siehst du hier die neue Karte mit denselben Schubladen."; }
+    if (ersatz) { ersatz.textContent = "Der Spiegel-Gang wird gerade gebaut – bis dahin siehst du hier die neue Karte mit denselben Universen."; }
   }
   API.spiegel = GL;   // zum Nachsehen in der Konsole: MUDE_MV.spiegel.zustand()
 
