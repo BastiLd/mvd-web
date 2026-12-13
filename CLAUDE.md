@@ -75,8 +75,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Webseite live."** schreiben (erst nach dem Merge, ca. 1 Minute später, und nur wenn ich es wirklich geprüft habe).
 - **Normales Design und Doomsday-Design (Dezember, grün) haben immer denselben Text.** Doomsday ändert nur Farben und
   Aussehen. Eine Änderung gilt deshalb **automatisch für beide**, außer der Nutzer sagt ausdrücklich „nur Doomsday" oder
-  „nur die normale Version". Dem Nutzer schicke ich als Vorschau **nur das Bild der normalen Version**. Prüfen tue ich
-  trotzdem beide, damit nichts kaputtgeht.
+  „nur die normale Version". Vorschaubilder schicke ich dem Nutzer seit dem 14.12. **für beide Versionen (normal UND Doomsday)**, außer er sagt
+  etwas anderes. Bei Multiversum-Bildern immer die **ganze Seite** (mit dem Kasten rechts), nicht nur Ausschnitte.
 
 ## Immer Fragen stellen (wichtig!)
 - Bei **jeder** Sache stelle ich dem Nutzer mindestens eine kurze Frage (Ja/Nein), bevor ich weitermache.
