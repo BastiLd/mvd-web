@@ -50,3 +50,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   und vorher** – der Nutzer hat keine Ahnung und kann es nicht merken.
 - Ich schlage **einen** durchdachten Vorschlag vor, nicht mehrere ungeprüfte. Keine Vorschläge „ins Blaue".
 - Ich suche vorher selbst alle betroffenen Stellen im Projekt, statt den Nutzer Lücken finden zu lassen.
+
+## Bilder (wichtig!)
+- Bei jeder Textänderung **ein Bild**: links VORHER, rechts NACHHER, in einem Bild.
+- **Geänderte Stellen auf dem Bild rot markieren** (roter Rahmen), bei jeder Änderung, jedes Mal.
+- Dazu nur ganz wenig Text.
