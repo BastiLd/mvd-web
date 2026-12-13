@@ -11,8 +11,11 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 
 ## Projekt
 - Repository: `BastiLd/mvd-web`, Arbeits-Branch: `mittelkap`.
-- Statische Webseite (HTML/CSS/JS). Live über GitHub Pages aus dem Branch `main`:
-  https://bastild.github.io/mvd-web/ (Details siehe README.md, Abschnitt „Deployment").
+- Statische Webseite (HTML/CSS/JS). **Die Live-Seite läuft direkt vom Branch `mittelkap`** (so von Basti eingestellt,
+  vom Nutzer bestätigt): https://bastild.github.io/mvd-web/ . Jeder Push auf `mittelkap` ist nach ca. 1 Minute live.
+  Ein Pull Request/Merge nach `main` ist NICHT nötig (`main` ist geschützt). Die Angabe „Pages-Quelle main" in der
+  README ist veraltet.
+- **Deshalb: Nie pushen, bevor der Nutzer „Ja" gesagt hat.** Pushen = sofort live.
 - Typischer Auftrag: „Ändere den Text auf Seite A, im Bereich B, zu C." Dann: Änderung machen,
   committen, pushen und dem Nutzer Bescheid sagen, sobald es live ist.
 
@@ -22,9 +25,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
    (Werkzeug für Auswahlfragen benutzen, eine Frage nach der anderen).
 3. **Vor jeder Änderung** zeige ich die geplante Änderung: als Bild (Screenshot/Vorschau) oder als
    Vorher/Nachher-Vorschlag. Ohne ausdrückliches „Ja" des Nutzers wird nichts geändert.
-4. Erst nach dem „Ja": ändern, ausführlich committen, sofort auf `mittelkap` pushen und einen
-   **Pull Request nach `main`** vorbereiten. Der Nutzer entscheidet per Klick auf „Merge", ob es live geht.
-5. Dem Nutzer sagen, wo der Knopf ist, und Bescheid geben, sobald es live ist (ca. 1 Minute nach Merge).
+4. Erst nach dem „Ja": ändern, ausführlich committen und sofort auf `mittelkap` pushen (das ist die Live-Seite,
+   **kein** Pull Request nötig).
+5. Dem Nutzer sagen: „Fertig." und nach ca. 1 Minute: „Es ist jetzt auf der Webseite live." (Ich kann die Live-Seite
+   nicht selbst öffnen. Der Nutzer schaut nach und bestätigt.)
 
 ## Meine Rolle (vom Nutzer so gewünscht)
 - Der Nutzer hat von nichts Ahnung und will es auch nicht lernen müssen. Sein Ziel: Er schaut sich die
@@ -36,7 +40,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - **Ich zeige immer Vorschauen:** Vorschaubilder (Screenshots), Vorher/Nachher oder mehrere Vorschläge zur Auswahl.
 - **Während der Arbeit stelle ich Fragen**, wenn sie bei der Bearbeitung helfen (kurz, Ja/Nein, einfache Sätze).
 - **Der Nutzer entscheidet immer zuletzt:** Ich schicke ihm das Ergebnis, er sagt „gut" oder „nicht gut",
-  und erst nach seinem „gut" kommt es per Pull Request/Merge auf die echte Webseite.
+  und erst nach seinem „gut" pushe ich auf `mittelkap` (= live).
 
 ## Kurz schreiben (wichtig!)
 - Antworten **immer kurz**: wenige, kurze Sätze und einfache Wörter. Kein langer Text, keine langen Erklärungen.
