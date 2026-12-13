@@ -83,6 +83,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Bei jedem Auftrag schicke ich dem Nutzer am Anfang eine kurze **To-Do-Liste** mit Kästchen (- [ ]).
 - Beim Arbeiten hake ich sie ab (- [x]) und zeige die aktualisierte Liste in meinen Zwischenmeldungen und am Ende.
 - Dazu gehören immer: die ungefähre Dauer („noch ca. 5 Minuten") und eine Frage am Ende.
+- **Mit Prozentanzeige** („Stand: ca. 60 %", bei 100 % bin ich fertig). Die Liste mit Prozent kommt in **jeder** Nachricht an den
+  Nutzer und wird jedes Mal auf den aktuellen Stand gebracht (Jetztzeit), nicht nur am Anfang.
 
 ## Uhrzeiten
 - Der Computer, auf dem ich arbeite, zeigt UTC (1 Stunde hinter Deutschland im Winter). Uhrzeiten dem Nutzer immer
