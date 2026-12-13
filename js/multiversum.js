@@ -2015,7 +2015,8 @@
         ist.ton += (zielTon - ist.ton) * Math.min(1, z.dt * 2.5);
         h.setze("uSaat", ist.saat);
         FARBEN.forEach(function (n) { if (GRUND[n]) { h.setze(n, farbeDrehen(GRUND[n], ist.ton)); } });
-        h.setze("uExposure", (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
+        // im Inneren eines Universums: kein farbiger Himmel, nur schwarzes Weltall mit Sternen
+        h.setze("uExposure", openD ? 0 : (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
         var az = 0.4 + clamp(cam.x * 0.000025, -4, 4), ho = 0.12 - clamp(cam.y * 0.00002, -0.55, 0.55);
         var br = 1.35 * (1 + 0.1 * clamp(Math.log(cam.z / 0.05), -2, 4.5));
         h.kamera(WS.kamera(1, ho, az, 0), br);
@@ -2629,6 +2630,21 @@
     return h;
   }
 
+  // Standardbilder (assets/koerper): Sonne, Planeten und Mond sehen in jedem Universum gleich aus.
+  // Sie stehen nur dort, wo kein eigenes Welt-Bild da ist (die MUDE-Erde behält ihr Bild).
+  var KOERPER_BILDER = {
+    sonne: "Eine leuchtende Sonne mit Flecken und Flammen", merkur: "Der Planet Merkur, grau und von Kratern übersät",
+    venus: "Die Venus in dichten gelblichen Wolken", erde: "Die Erde, blau mit Wolken, vor dem Weltall",
+    mond: "Der Mond, grau mit Kratern", mars: "Der rote Planet Mars", jupiter: "Der Gasriese Jupiter mit seinen Wolkenbändern",
+    saturn: "Der Gasriese Saturn mit seinen Ringen", uranus: "Der blaugrüne Eisriese Uranus", neptun: "Der tiefblaue Eisriese Neptun"
+  };
+  function koerperBildHtml(o) {
+    var key = o.type === "stern" ? "sonne" : (o.mond ? "mond" : (o.erde ? "erde" : (o.sol ? o.sol.key : "")));
+    if (!KOERPER_BILDER[key]) { return ""; }
+    return '<figure class="mv-panel__bild"><img src="assets/koerper/' + key + '.webp" alt="' + esc(KOERPER_BILDER[key]) + '" width="640" height="400" decoding="async">' +
+      "<figcaption>Standardbild · in jedem Universum gleich</figcaption></figure>";
+  }
+
   // Hat die Welt ein Bild (js/welten-bilder.js), steht es oben im Fenster
   function bildDerWeltHtml(o) {
     var W = window.MUDE_WELTBILDER;
@@ -2637,7 +2653,7 @@
     if (o.type === "core") { b = W.fuer("universum-31081939"); }
     else if (o.real && (!o.sol || o.erde) && !o.sonder) { b = W.fuer(o.real.id); }
     else if (o.id === "delta-38-e") { b = W.fuer(o.id); }   // MittelKaps MUDE-Planet
-    if (!b) { return ""; }
+    if (!b) { return koerperBildHtml(o); }
     // Echtes Foto: Fotograf und Lizenz mit Link zur Quelle (die Lizenzen
     // verlangen die Nennung). KI-Bild: so gekennzeichnet.
     var unter = "KI-Bild · so könnte es in dieser Welt aussehen";
@@ -3202,12 +3218,12 @@
       for (var cx = x0; cx <= x1; cx++) {
         for (var cy = y0; cy <= y1; cy++) {
           var r = Art.rng(Art.hash(cx, cy, L.seed));
-          for (var k = 0; k < L.n; k++) {
+          for (var k = 0; k < L.n * (openD ? 6 : 1); k++) {
             var sx = cx * cell + r() * cell - ox + W / 2;
             var sy = cy * cell + r() * cell - oy + H / 2;
             var b = r();
             var tw = reduced ? 1 : 0.65 + 0.35 * Math.sin(time * (0.6 + b * 2) + b * 40);
-            ctx.globalAlpha = L.a * tw * (0.4 + b * 0.6);
+            ctx.globalAlpha = Math.min(1, L.a * (openD ? 1.5 : 1)) * tw * (0.4 + b * 0.6);
             ctx.fillStyle = b > 0.93 ? "#fde68a" : (b > 0.75 ? "#bae6fd" : (b > 0.7 ? "#fca5a5" : "#ffffff"));
             var s = L.size * (b > 0.9 ? 1.8 : 1);
             ctx.fillRect(sx, sy, s, s);
@@ -3258,6 +3274,7 @@
   }
 
   function drawNebulaBg(n) {
+    if (openD) { return; }   // im Inneren eines Universums: kein bunter Nebel, nur schwarzes Weltall
     var p = toScreen(n.x, n.y);
     var r = n.r * cam.z;
     if (p[0] + r < 0 || p[0] - r > W || p[1] + r < 0 || p[1] - r > H) { return; }
@@ -3795,6 +3812,7 @@
     },
 
     nebula: function (o, x, y, R, isHover) {
+      if (openD) { return; }
       ctx.globalCompositeOperation = "lighter";
       o.blobs.forEach(function (b) { glow(x + b.x * R, y + b.y * R, R * b.s, hueRgb(b.h, 85, 55), 0.16); });
       ctx.globalCompositeOperation = "source-over";
@@ -4506,6 +4524,7 @@
   function outsideRB(x, y, pad) { return Math.hypot(x, y) > RB + (pad || 0); }
 
   function drawRandomSpace(dt) {
+    if (openD) { return; }
     var z = cam.z;
     var galA = 1 - sstep(0.07, 0.14, z);
     var objA = sstep(0.055, 0.11, z);
@@ -4528,10 +4547,10 @@
     function ok(o) { return outsideRB(o.x, o.y, 400); }
     if (!dotMode) {
       ctx.globalAlpha = objA;
-      secs.forEach(function (s) { if (s.neb && ok(s.neb)) { drawNebulaBg(s.neb); } });
+      if (!openD) { secs.forEach(function (s) { if (s.neb && ok(s.neb)) { drawNebulaBg(s.neb); } }); }
       secs.forEach(function (s) { if (s.belt && ok(s.belt)) { drawBelt(s.belt); } });
       ctx.globalAlpha = 1;
-      secs.forEach(function (s) { s.objs.forEach(function (o) { if (o.type === "nebula" && ok(o)) { drawObj(o, objA, dt); } }); });
+      if (!openD) { secs.forEach(function (s) { s.objs.forEach(function (o) { if (o.type === "nebula" && ok(o)) { drawObj(o, objA, dt); } }); }); }
       secs.forEach(function (s) { s.objs.forEach(function (o) { if (o.type !== "nebula" && ok(o)) { drawObj(o, objA, dt); } }); });
     } else {
       ctx.globalCompositeOperation = "lighter";
@@ -4755,7 +4774,7 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    if (gl || himmelAn) {
+    if ((gl || himmelAn) && !openD) {
       ctx.clearRect(0, 0, W, H);       // darunter liegt der Weltraum (WebGL)
     } else {
       ctx.fillStyle = "#03040b";
