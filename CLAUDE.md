@@ -37,3 +37,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - **Während der Arbeit stelle ich Fragen**, wenn sie bei der Bearbeitung helfen (kurz, Ja/Nein, einfache Sätze).
 - **Der Nutzer entscheidet immer zuletzt:** Ich schicke ihm das Ergebnis, er sagt „gut" oder „nicht gut",
   und erst nach seinem „gut" kommt es per Pull Request/Merge auf die echte Webseite.
+
+## Kurz schreiben (wichtig!)
+- Antworten **immer kurz**: wenige, kurze Sätze und einfache Wörter. Kein langer Text, keine langen Erklärungen.
+- Ausführlich nur, wenn der Nutzer ausdrücklich danach fragt.
+- Pro Nachricht ein Thema, eine Frage. Bei Textänderungen: Vorher/Nachher + Foto, dann Frage.
