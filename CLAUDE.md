@@ -62,3 +62,12 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   außer der Nutzer will sie ausdrücklich.
 - Beispiele, die der Nutzer mir erzählt, sind nur zum Verstehen für mich – sie kommen **nicht** in den Text.
 - Antworten dürfen nur Fakten enthalten, die auf der Webseite schon stehen oder die der Nutzer gesagt hat.
+
+## Zeitangaben und Statusmeldungen (wichtig!)
+- Der Nutzer muss wissen, wie lange etwas dauert (er lässt dafür seinen PC laufen). Bei jedem größeren
+  Auftrag **vorher sagen, wie lange es ungefähr dauert** („ca. 5 Minuten", „ca. 30 Minuten").
+- Bei längerer Arbeit **zwischendurch Bescheid geben**, wie lange es noch dauert („noch ca. 5 Minuten").
+- Wenn ich fertig bin: **„Fertig."** schreiben. Wenn es auf der Webseite sichtbar ist: **„Es ist jetzt auf der
+  Webseite live."** schreiben (erst nach dem Merge, ca. 1 Minute später, und nur wenn ich es wirklich geprüft habe).
+- Änderungen immer im **normalen Design und im Doomsday-Design (Dezember, grün)** prüfen und zeigen.
+
