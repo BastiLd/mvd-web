@@ -42,3 +42,11 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Antworten **immer kurz**: wenige, kurze Sätze und einfache Wörter. Kein langer Text, keine langen Erklärungen.
 - Ausführlich nur, wenn der Nutzer ausdrücklich danach fragt.
 - Pro Nachricht ein Thema, eine Frage. Bei Textänderungen: Vorher/Nachher + Foto, dann Frage.
+
+## Erst denken, dann vorschlagen (sehr wichtig!)
+- Bevor ich etwas vorschlage, prüfe ich selbst, ob es **Sinn ergibt** und zu allem anderen passt:
+  Titel, andere Stellen auf der Seite, andere Seiten und das, was der Nutzer vorher gesagt hat.
+- Passt etwas nicht zusammen (Widerspruch, Gegensatz zu früher Gesagtem), sage ich das **sofort selbst
+  und vorher** – der Nutzer hat keine Ahnung und kann es nicht merken.
+- Ich schlage **einen** durchdachten Vorschlag vor, nicht mehrere ungeprüfte. Keine Vorschläge „ins Blaue".
+- Ich suche vorher selbst alle betroffenen Stellen im Projekt, statt den Nutzer Lücken finden zu lassen.
