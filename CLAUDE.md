@@ -55,3 +55,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Bei jeder Textänderung **ein Bild**: links JETZT (so ist es aktuell), rechts NACHHER, in einem Bild.
 - **Geänderte Stellen auf dem Bild rot markieren** (roter Rahmen), bei jeder Änderung, jedes Mal.
 - Dazu nur ganz wenig Text.
+
+## Texte auf der Webseite: allgemein halten (wichtig!)
+- In Fragen und Antworten (FAQ) auf der Webseite **allgemein** schreiben, **keine einzelnen Details** und
+  keine Einzelbeispiele (z. B. keine Giveaways, keine bestimmten Namen, keine Aufzählungen von Einzelheiten),
+  außer der Nutzer will sie ausdrücklich.
+- Beispiele, die der Nutzer mir erzählt, sind nur zum Verstehen für mich – sie kommen **nicht** in den Text.
+- Antworten dürfen nur Fakten enthalten, die auf der Webseite schon stehen oder die der Nutzer gesagt hat.
