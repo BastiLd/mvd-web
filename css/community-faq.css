@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Community-Seite: Fragen & Antworten (Bereiche „Mitmachen" und „Gut zu wissen")
+   Sieht aus wie die Fragen auf der Creator-Seite (Frage mittig in Großbuchstaben,
+   rotes Plus, Antwort linksbündig), ist aber auf die Community-Seite
+   zugeschnitten und gilt NUR innerhalb von .cmq. So ändert sich am Rest der
+   Seite nichts. Nutzt das normale <details>-Element, braucht kein JavaScript.
+   ========================================================================== */
+
+.cmq .cmq__head {
+  text-align: center;
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+.cmq .cmq__lead {
+  max-width: 62ch;
+  margin: 0.4em auto 0;
+  color: var(--v3-muted);
+}
+
+.cmq .cmq__list {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.cmq .cmq__item {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background 0.18s ease;
+}
+
+.cmq .cmq__item:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+
+.cmq .cmq__item > summary {
+  position: relative;
+  display: block;
+  padding: 22px 52px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.92rem, 1.7vw, 1.02rem);
+  letter-spacing: 0.055em;
+  line-height: 1.5;
+  text-align: center;
+  text-transform: uppercase;
+  transition: color 0.18s ease;
+}
+
+.cmq .cmq__item > summary::-webkit-details-marker { display: none; }
+.cmq .cmq__item > summary::marker { content: ""; }
+
+/* Plus, das beim Öffnen zum Minus wird. */
+.cmq .cmq__item > summary::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin-top: -7px;
+  background:
+    linear-gradient(var(--red), var(--red)) center/100% 3px no-repeat,
+    linear-gradient(var(--red), var(--red)) center/3px 100% no-repeat;
+  transition: background-size 0.22s ease;
+}
+
+.cmq .cmq__item[open] > summary::after { background-size: 100% 3px, 3px 0; }
+.cmq .cmq__item[open] > summary { color: var(--red); }
+
+@media (hover: hover) {
+  .cmq .cmq__item:hover { background: rgba(255, 255, 255, 0.05); }
+  .cmq .cmq__item > summary:hover { color: var(--red); }
+}
+
+.cmq .cmq__item > summary:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -3px;
+}
+
+.cmq .cmq__answer {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 2px 4px 26px;
+  text-align: left;
+}
+
+.cmq .cmq__answer p { margin: 0 0 0.9em; }
+.cmq .cmq__answer > :last-child { margin-bottom: 0; }
+.cmq .cmq__answer a { color: var(--v3-gold); }
