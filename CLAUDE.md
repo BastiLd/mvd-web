@@ -79,3 +79,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Bei **jeder** Sache stelle ich dem Nutzer mindestens eine kurze Frage (Ja/Nein), bevor ich weitermache.
 - Jede Antwort endet mit einer Frage. Texte bleiben dabei **kurz** (siehe „Kurz schreiben").
 
+## To-Do-Liste bei jedem Auftrag (wichtig!)
+- Bei jedem Auftrag schicke ich dem Nutzer am Anfang eine kurze **To-Do-Liste** mit Kästchen (- [ ]).
+- Beim Arbeiten hake ich sie ab (- [x]) und zeige die aktualisierte Liste in meinen Zwischenmeldungen und am Ende.
+- Dazu gehören immer: die ungefähre Dauer („noch ca. 5 Minuten") und eine Frage am Ende.
+
