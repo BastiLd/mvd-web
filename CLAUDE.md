@@ -84,3 +84,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Beim Arbeiten hake ich sie ab (- [x]) und zeige die aktualisierte Liste in meinen Zwischenmeldungen und am Ende.
 - Dazu gehören immer: die ungefähre Dauer („noch ca. 5 Minuten") und eine Frage am Ende.
 
+## Uhrzeiten
+- Der Computer, auf dem ich arbeite, zeigt UTC (1 Stunde hinter Deutschland im Winter). Uhrzeiten dem Nutzer immer
+  in **deutscher Zeit** nennen (UTC + 1 Stunde im Winter, + 2 im Sommer).
+
