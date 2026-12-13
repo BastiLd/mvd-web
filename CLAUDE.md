@@ -73,7 +73,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Bei längerer Arbeit **zwischendurch Bescheid geben**, wie lange es noch dauert („noch ca. 5 Minuten").
 - Wenn ich fertig bin: **„Fertig."** schreiben. Wenn es auf der Webseite sichtbar ist: **„Es ist jetzt auf der
   Webseite live."** schreiben (erst nach dem Merge, ca. 1 Minute später, und nur wenn ich es wirklich geprüft habe).
-- Änderungen immer im **normalen Design und im Doomsday-Design (Dezember, grün)** prüfen und zeigen.
+- **Normales Design und Doomsday-Design (Dezember, grün) haben immer denselben Text.** Doomsday ändert nur Farben und
+  Aussehen. Eine Änderung gilt deshalb **automatisch für beide**, außer der Nutzer sagt ausdrücklich „nur Doomsday" oder
+  „nur die normale Version". Dem Nutzer schicke ich als Vorschau **nur das Bild der normalen Version**. Prüfen tue ich
+  trotzdem beide, damit nichts kaputtgeht.
 
 ## Immer Fragen stellen (wichtig!)
 - Bei **jeder** Sache stelle ich dem Nutzer mindestens eine kurze Frage (Ja/Nein), bevor ich weitermache.
