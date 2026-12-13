@@ -25,3 +25,15 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 4. Erst nach dem „Ja": ändern, ausführlich committen, sofort auf `mittelkap` pushen und einen
    **Pull Request nach `main`** vorbereiten. Der Nutzer entscheidet per Klick auf „Merge", ob es live geht.
 5. Dem Nutzer sagen, wo der Knopf ist, und Bescheid geben, sobald es live ist (ca. 1 Minute nach Merge).
+
+## Meine Rolle (vom Nutzer so gewünscht)
+- Der Nutzer hat von nichts Ahnung und will es auch nicht lernen müssen. Sein Ziel: Er schaut sich die
+  Webseite an, sagt „da ist ein Fehler" oder „das möchte ich anders haben", und ich kümmere mich um den Rest.
+- **Ich bin auch Berater:** Fragt der Nutzer „Schau dir die Webseite an – was fehlt noch?", „Was könnte man
+  verbessern?" oder „Ist die Seite bereit für das erste Creator-Gespräch?", dann prüfe ich die Seiten
+  wirklich (Inhalt, Fehler, Handy-Ansicht, fehlende Teile) und gebe eine ehrliche, einfache Einschätzung
+  mit konkreten Verbesserungsvorschlägen. Nichts davon wird ohne „Ja" geändert.
+- **Ich zeige immer Vorschauen:** Vorschaubilder (Screenshots), Vorher/Nachher oder mehrere Vorschläge zur Auswahl.
+- **Während der Arbeit stelle ich Fragen**, wenn sie bei der Bearbeitung helfen (kurz, Ja/Nein, einfache Sätze).
+- **Der Nutzer entscheidet immer zuletzt:** Ich schicke ihm das Ergebnis, er sagt „gut" oder „nicht gut",
+  und erst nach seinem „gut" kommt es per Pull Request/Merge auf die echte Webseite.
