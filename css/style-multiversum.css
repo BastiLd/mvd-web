@@ -390,15 +390,23 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
+/* Kanalbild der Creator: groß, quadratisch mit runden Ecken und leuchtendem Rand.
+   Die Leuchtfarbe (--glow, als „R, G, B“) kommt aus der Klasse – im Doomsday-Look wird sie grün. */
 .mv-panel__avatar {
+  --glow: 140, 190, 255;
   display: block;
-  width: 96px;
-  height: 96px;
-  margin: 0 0 12px;
-  border-radius: 50%;
+  width: min(240px, 72%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 6px auto 20px;
+  border-radius: 28px;
   object-fit: cover;
-  box-shadow: 0 0 0 3px var(--mv-ice), 0 0 30px rgba(125, 211, 252, 0.4);
+  box-shadow: 0 0 0 2px rgba(var(--glow), 0.95), 0 0 26px 4px rgba(var(--glow), 0.55), 0 0 70px 10px rgba(var(--glow), 0.25);
 }
+.mv-panel__avatar--rot { --glow: 255, 70, 70; }
+.mv-panel__avatar--blau { --glow: 140, 190, 255; }
+.mv-panel__avatar--lila { --glow: 190, 130, 255; }
+html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 
 .mv-panel__stats {
   display: grid;
