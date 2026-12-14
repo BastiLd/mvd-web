@@ -151,3 +151,24 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Erledigt am 14.12.2026: 63 Videospiel-Welten eingetragen. Nächster Schritt: Texte der Webseite 1:1 in die
   Bearbeitungs-Seite übernehmen, danach Film/Serie (129), Spider-Welten, Comics.
 
+## Regeln für Erdennummern und Markierungen (Nutzer, 14.12.2026) – gelten für ALLE Welten, auch für künftige
+- **Jede Welt muss eine Erdennummer haben** („Erde-12345" im Titel). Ich will keine Welt ohne Nummer sehen. Wenn ich keine
+  belegte Nummer finde: nichts erfinden, in dieser Reihenfolge handeln: (1) in der Fandom-Liste suchen, (2) im Chat suchen,
+  (3) dem Nutzer die Welt nennen und fragen. Leere „Neuer Eintrag"-Welten nicht einfach löschen, erst fragen.
+- **Markierungen in der Liste** (Feld `beleg`):
+  - `belegt` = „✓ offiziell" (grün): nur wenn Marvel die Nummer wirklich bestätigt hat und ich es selbst belegen kann
+    (Film, Serie, Spiel, Wikipedia). Dann steht **kein** „Fandom" dabei.
+  - `fandom` = „⚠ inoffiziell" **und** „● Fandom" (zuerst inoffiziell, dann Fandom): Nummer steht nur in der Fandom-Liste
+    (Marvel Database) oder ich bin nicht sicher. Fandom ist von hier gesperrt (HTTP 403); „offiziell" kann ich nur
+    mit einer eigenen Quelle vergeben. Google-KI-Antworten zählen nicht als Beleg.
+  - `inoffiziell` = „⚠ inoffiziell": Lückenfüller (TRN = vorläufige Nummer).
+- **Nie doppelt:** Im Titel steht nie zusätzlich „(inoffiziell)" in Klammern. Die rote/gelbe Markierung reicht.
+- Jede Nummer wird vor dem Eintragen mit der Fandom-Liste (Datei mit allen ~4087 Nummern) verglichen: Passt der Name zur
+  Nummer? Stimmt etwas nicht, dem Nutzer Bescheid sagen und nichts ändern.
+- Wird eine TRN-Nummer später offiziell vergeben (z. B. USM 2099 = Erde-15321), Titel auf die offizielle Nummer ändern und
+  in `notiz` „Früher als Erde-TRNxxx geführt" vermerken.
+- Neue Welten kommen immer mit denselben Regeln rein (auch bei mehr als 3000 Welten): Erdennummer im Titel, Markierung,
+  deutsche Kurzbeschreibung nur aus belegten Angaben, `neu:true`, `nurHier:true`, Bilder erst später gemeinsam.
+- Stand 14.12.2026: 15 Nummern nachgetragen (6× Ultimate Spider-Man: 15321, 84799, 51356, 19165, 32224, 41596; 6× sicher:
+  704509, 62533, 835, 19859, 11080, 41001; 3× unsicher: 15343, 19119, 8313). Noch ohne Nummer: etwa 16 Sammel-Einträge und
+  8 leere „Neuer Eintrag"-Welten (Nutzer fragen).
