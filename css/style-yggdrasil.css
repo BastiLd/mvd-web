@@ -130,21 +130,10 @@
 @media (hover: hover) { .ygg__weiter:hover { background: var(--red); } }
 .ygg__weiter:focus-visible { outline: 2px solid #b8ffd9; outline-offset: 2px; }
 
-.ygg__ki {
-  position: absolute;
-  left: clamp(12px, 3vw, 22px);
-  bottom: clamp(14px, 3vw, 24px);
-  margin: 0;
-  font-family: var(--font-read);
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
-  pointer-events: none;
-}
 
 .ygg--bricht .ygg__text,
 .ygg--bricht .ygg__hinweis,
-.ygg--bricht .ygg__weiter,
-.ygg--bricht .ygg__ki {
+.ygg--bricht .ygg__weiter {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;

@@ -102,8 +102,7 @@
     "</div>" +
     '<p class="ygg__hinweis"><span>' + (grob ? "Wische nach oben" : "Scrolle") +
       ", um in den Weltenbaum zu fliegen</span><span class=\"ygg__pfeil\" aria-hidden=\"true\"></span></p>" +
-    '<button class="ygg__weiter" type="button">Intro überspringen</button>' +
-    '<p class="ygg__ki">KI-Bild und KI-Flug</p>';
+    '<button class="ygg__weiter" type="button">Intro überspringen</button>';
   var licht = null;
   if (WAND) {
     licht = document.createElement("div");
