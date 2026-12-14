@@ -120,3 +120,24 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - **Reihenfolge der Daten:** js/multiversum-daten.js wird aus content/multiversum-lexikon.md gebaut
   (`python3 tools/build-multiversum-daten.py`). Nie die .js von Hand ändern.
 
+## Das große Ziel: das Marvel-Multiversum für die Hosentasche (Stand 14.12.2026, wörtlich vom Nutzer gewünscht)
+- Der Nutzer will **die beste Liste**, keinen „Rotz". Jeder Mensch soll sich beim Ansehen eines Universums keine Fragen
+  mehr stellen und sich darauf verlassen können, dass **alles stimmt** (Erdennummer, Name, Beschreibung).
+- Alle Welten der Fandom-Liste (ca. 4.087) kommen nach und nach in die Bearbeitungs-Seite. Reihenfolge: **Videospiele
+  zuerst**, dann Film/Serie, dann Spider-Welten, dann Comics (Kurzeinträge). Nach jeder Gruppe Bescheid sagen.
+- **Quelle „laut Fandom-Liste" NICHT als Text auf die Webseite schreiben** (wirkt, als stünde es offiziell dort).
+  Stattdessen bekommt jede Welt, die nur durch die Fandom-Liste belegt ist, eine **eigene Markierung** (roter Balken mit
+  Kreis, wie bei „inoffiziell", aber mit der Beschriftung „Fandom"). Offiziell bestätigte Welten tragen keine Markierung.
+  Beispiel: Erde-20803 (Iron Man VR) hieß früher TRN 1635 und hat inzwischen eine offizielle Nummer.
+- Marvel Database/Fandom sind von hier aus gesperrt (HTTP 403). Ob eine Nummer „offiziell" ist, kann ich nur an der
+  Kopfzeile der Fandom-Liste ablesen („nummeriert in offiziellen Marvel-Veröffentlichungen oder im Handbuch-Anhang").
+  Das dem Nutzer ehrlich sagen und nichts als „offiziell" ausgeben, was ich nicht belegen kann.
+- Die Details der Webseite (Einwohner, Beschreibung, Orte …) sollen auch in der Bearbeitungs-Seite stehen. Immer
+  vorher sagen, was ich hinzufüge, und fragen. Nichts ändern, was dem Nutzer später nicht auffällt.
+- **Bilder-Merkliste (zuletzt umsetzen):** Marvel-Snap-Bild gehört zu Erde-383 (liegt jetzt im Sammel-Eintrag
+  „weitere Spiele ohne bekannte Nummer"); bei Erde-138 zeigt ein Bild eine Frau statt Hobie (prüfen); kein Hauptbild bei
+  Erde-26496, Erde-42, USM Kid Arachnid, USM Spider-Girl; Gruppenbilder in Einzelfiguren ausschneiden, Hauptuniversum
+  behält das Gruppenbild. Restliche 111 Nebenbilder der Uploads noch ansehen.
+- **Jede Nachricht** enthält: To-Do-Liste mit Häkchen, **eine** Fortschrittsanzeige in Prozent (immer steigend, als
+  Balken, z. B. `▓▓▓▓░░░░░░ 40 %`) und eine **Restzeit** („noch ca. 3 Minuten"), dazu alle Details, was geändert wurde.
+
