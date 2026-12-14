@@ -2658,15 +2658,10 @@
     else if (o.real && (!o.sol || o.erde) && !o.sonder) { b = W.fuer(o.real.id); }
     else if (o.id === "delta-38-e") { b = W.fuer(o.id); }   // MittelKaps MUDE-Planet
     if (!b) { return koerperBildHtml(o); }
-    // Echtes Foto: Fotograf und Lizenz mit Link zur Quelle (die Lizenzen
-    // verlangen die Nennung). KI-Bild: so gekennzeichnet.
-    var unter = "KI-Bild · so könnte es in dieser Welt aussehen";
-    if (b.foto) {
-      unter = "Foto: " + esc(b.foto.autor) + " · " +
-        (b.foto.seite ? '<a href="' + esc(b.foto.seite) + '" target="_blank" rel="noopener">' + esc(b.foto.lizenz) + "</a>" : esc(b.foto.lizenz));
-    }
+    // Keine Zeile mehr unter dem Bild (Wunsch 14.12.): Fotograf und Lizenz der
+    // echten Fotos stehen vollständig auf der Seite Bildnachweise.
     return '<figure class="mv-panel__bild"><img src="' + W.datei(b) + '" alt="' + esc(b.alt) + '" width="1024" height="1024" decoding="async">' +
-      "<figcaption>" + unter + "</figcaption></figure>";
+      "</figure>";
   }
 
   function panelHtml(o) {
