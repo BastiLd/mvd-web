@@ -210,14 +210,14 @@
         text: "Eine Platin-Trophäe auf Umlaufbahn. Trophäen sammeln gehört bei MittelKap7 einfach dazu." }] },
     { id: "c-basti", name: "Basti", role: "CEO & COO · Technik", x: -510, y: 380, hue: 212, letter: "B", glow: "blau",
       img: "https://yt3.googleusercontent.com/T2GiSzhbPc80UMSvljs_IEe2fE6wS23jhAXBuRzv0R_NPqcy6CxyfCwIGHPer48sc6u960RJ3yc=s240-c-k-c0x00ffffff-no-rj",
-      handle: "@LightningDart", url: "https://www.youtube.com/@LightningDart",
+      handle: "@LightningDart", url: "https://www.youtube.com/@LightningDart", discord: "https://discord.gg/ZT2H9cEvN",
       bio: "Die Wurzel, die trägt. Basti baut und pflegt alles Technische – Websites, Discord-Bots, Struktur – und ist bei jeder Entscheidung dabei.",
       sats: [{ name: "Jarvis", icon: "bot", hue: 195, orbit: 1.8, speed: 0.5,
           text: "Jarvis, einer der Discord-Bots von MUDE. Meldet sich mit: „Alle Systeme bereit.“" },
         { name: "Ultron", icon: "bot", hue: 0, orbit: 2.4, speed: -0.33,
           text: "Ultron, der zweite Discord-Bot. Behauptet, nur ein harmloser Bot zu sein. Ehrlich." }] },
     { id: "c-montrigor", name: "Montrigor", role: "Der Funke", x: -1010, y: 10, hue: 275, letter: "M", glow: "lila",
-      img: "assets/images/montrigor-avatar.jpg", handle: "@Montrigor", url: "https://www.youtube.com/@Montrigor",
+      img: "assets/images/montrigor-avatar.jpg", handle: "@Montrigor", url: "https://www.youtube.com/@Montrigor", discord: "https://discord.gg/UKaGJmpPn",
       bio: "Die Wurzel, an der der Gedanke entstand. In Montrigors Marvel-Community kam zum ersten Mal die Idee auf, dass Creator gemeinsam mehr erreichen. Montrigor gehört nicht zu MUDE – aber ohne diese Community gäbe es MUDE nicht.",
       sats: [{ name: "MFU-App", icon: "app", hue: 280, orbit: 1.9, speed: 0.38,
         text: "Ein kleines App-Symbol auf Umlaufbahn: die Marvel-Fan-Universe-App, über die alles angefangen hat." }] }
@@ -2635,14 +2635,18 @@
   var KOERPER_BILDER = {
     sonne: "Eine leuchtende Sonne mit Flecken und Flammen", merkur: "Der Planet Merkur, grau und von Kratern übersät",
     venus: "Die Venus in dichten gelblichen Wolken", erde: "Die Erde, blau mit Wolken, vor dem Weltall",
+    trophaee: "Eine silberne Platin-Trophäe vor dem Sternenhimmel", jarvis: "Ein leuchtendes blaues Auge, Symbol des Bots Jarvis",
+    ultron: "Ein roter Roboterkopf mit leuchtenden Augen, Symbol des Bots Ultron",
     mond: "Der Mond, grau mit Kratern", mars: "Der rote Planet Mars", jupiter: "Der Gasriese Jupiter mit seinen Wolkenbändern",
     saturn: "Der Gasriese Saturn mit seinen Ringen", uranus: "Der blaugrüne Eisriese Uranus", neptun: "Der tiefblaue Eisriese Neptun"
   };
   function koerperBildHtml(o) {
     var key = o.type === "stern" ? "sonne" : (o.mond ? "mond" : (o.erde ? "erde" : (o.sol ? o.sol.key : "")));
+    // die Satelliten der Creator: Platin-Trophäe (MittelKap7), Jarvis und Ultron (Basti)
+    if (o.type === "satellite") { key = o.name === "Platin-Trophäe" ? "trophaee" : (o.name === "Jarvis" ? "jarvis" : (o.name === "Ultron" ? "ultron" : "")); }
     if (!KOERPER_BILDER[key]) { return ""; }
     return '<figure class="mv-panel__bild"><img src="assets/koerper/' + key + '.webp" alt="' + esc(KOERPER_BILDER[key]) + '" width="640" height="400" decoding="async">' +
-      "<figcaption>Standardbild · in jedem Universum gleich</figcaption></figure>";
+      "</figure>";
   }
 
   // Hat die Welt ein Bild (js/welten-bilder.js), steht es oben im Fenster
