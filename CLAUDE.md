@@ -140,4 +140,14 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   behält das Gruppenbild. Restliche 111 Nebenbilder der Uploads noch ansehen.
 - **Jede Nachricht** enthält: To-Do-Liste mit Häkchen, **eine** Fortschrittsanzeige in Prozent (immer steigend, als
   Balken, z. B. `▓▓▓▓░░░░░░ 40 %`) und eine **Restzeit** („noch ca. 3 Minuten"), dazu alle Details, was geändert wurde.
+- **Restzeit:** nur Minuten („noch ca. 25 Min."). Stunden nur, wenn es 1 Stunde oder mehr ist. Keine Sekunden.
+  Eine gesendete Chat-Nachricht lässt sich nicht animieren oder herunterzählen. Dafür gibt es oben in der
+  Bearbeitungs-Seite einen Live-Balken (Prozent, Liste, Restzeit). Er liest das Dokument `steuerung/fortschritt`
+  in der Artifact-Datenbank (Felder: aufgabe, prozent, ende, fertig, aus, todo[{t,ok}]). Beim Arbeiten dort nachführen.
+- Der Nutzer will so wenige „Zulassen"-Abfragen wie möglich: große Schreibvorgänge bündeln (bis 50 Einträge pro Aufruf).
+  Er kann oben neben dem Eingabefeld den Modus „Auto" wählen, falls angeboten.
+- Neue Welten aus der Fandom-Liste landen mit `beleg:"fandom"`, `neu:true`, `nurHier:true` (bleiben vorerst nur in der
+  Bearbeitungs-Seite). Bilder werden bei neuen Welten erst am Schluss gemeinsam mit dem Nutzer zugeordnet.
+- Erledigt am 14.12.2026: 63 Videospiel-Welten eingetragen. Nächster Schritt: Texte der Webseite 1:1 in die
+  Bearbeitungs-Seite übernehmen, danach Film/Serie (129), Spider-Welten, Comics.
 
