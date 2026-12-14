@@ -109,3 +109,14 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Änderungen gehen erst auf die Webseite, wenn der Nutzer „Übernehmen" sagt und vorher JETZT/NACHHER bestätigt hat.
 - Zugriff für Basti: der Nutzer gibt ihm den Link frei (er braucht ein Claude-Konto). Sicherung: Excel/JSON im Projekt.
 
+## Offene Aufgaben (Stand 14.12.2026, der Nutzer will daran erinnert werden)
+- **Zerstörte Welten:** Bei 19 zerstörten Welten fehlt der Grund (Erde-5682, 9904, 715, 8410, 10071, 11326,
+  13034, 13133, 16853, 21050, 23291, 26111, 47920, 61311, 7712, 91233, 17040, 31393, 33489). Bei Wikipedia suchen,
+  Quelle nennen, dem Nutzer pro Welt zeigen, erst nach seinem Ja eintragen. Dazu Sonderfälle (zwei Sonnen,
+  keine Sonne, kaputte Sonne) nur eintragen, wenn belegt.
+- **Videospiele:** Marvel's Avengers (Erde-38264) und Marvel's Guardians of the Galaxy (Erde-21178) haben jetzt
+  ihre Orte. Alle anderen Spiele (Erde-8xxx bis 5xxxx, Abschnitt „Videospiele“) noch durchgehen: welche Planeten
+  und Orte kommen vor, was passiert dort, welche Mission und welches Kapitel (nur mit Quelle, z. B. Wikipedia).
+- **Reihenfolge der Daten:** js/multiversum-daten.js wird aus content/multiversum-lexikon.md gebaut
+  (`python3 tools/build-multiversum-daten.py`). Nie die .js von Hand ändern.
+
