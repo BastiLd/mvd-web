@@ -960,7 +960,7 @@
     }
     // Nummer und Name auf den Splittern, die groß genug sind
     umriss.forEach(function (c) {
-      if (c.px < 84 || c.a < 0.5) { return; }
+      if (c.px < 66 || c.a < 0.5) { return; }   // auch kleine Splitter bekommen Nummer (und Namen) – nur die winzigsten nicht
       var cx = sx(c.sx), cy = sy(c.sy) + Math.min(c.px * 0.22, 70);
       var fs = clamp(c.px * 0.11, 11, 26);
       ctx.save();
@@ -974,13 +974,19 @@
       ctx.strokeText(c.welt.name, cx, cy);
       ctx.fillStyle = c.welt.kind === "mude" ? "#fca5a5" : "hsl(" + c.welt.hue + ",95%,84%)";
       ctx.fillText(c.welt.name, cx, cy);
-      if (c.px > 150 && c.welt.unter) {
+      if (c.px > 96 && c.welt.unter) {
         var fs2 = clamp(fs * 0.62, 10, 16);
         ctx.font = "600 " + fs2 + "px " + schriftLese;
         ctx.lineWidth = Math.max(2.5, fs2 * 0.3);
-        ctx.strokeText(c.welt.unter, cx, cy + fs * 0.95);
+        // Name unter der Nummer; auf kleinen Splittern mit „…“ gekürzt, damit er nicht in die Nachbarn läuft
+        var unter = c.welt.unter, breit = c.px * 1.25;
+        if (ctx.measureText(unter).width > breit) {
+          while (unter.length > 4 && ctx.measureText(unter + "…").width > breit) { unter = unter.slice(0, -1); }
+          unter = unter.replace(/[\s(–-]+$/, "") + "…";
+        }
+        ctx.strokeText(unter, cx, cy + fs * 0.95);
         ctx.fillStyle = "#fff";
-        ctx.fillText(c.welt.unter, cx, cy + fs * 0.95);
+        ctx.fillText(unter, cx, cy + fs * 0.95);
       }
       ctx.restore();
     });
