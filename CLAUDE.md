@@ -172,3 +172,9 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Stand 14.12.2026: 15 Nummern nachgetragen (6× Ultimate Spider-Man: 15321, 84799, 51356, 19165, 32224, 41596; 6× sicher:
   704509, 62533, 835, 19859, 11080, 41001; 3× unsicher: 15343, 19119, 8313). Noch ohne Nummer: etwa 16 Sammel-Einträge und
   8 leere „Neuer Eintrag"-Welten (Nutzer fragen).
+- **Jede Welt trägt eine Markierung** (Feld `beleg`): offiziell, inoffiziell oder inoffiziell + Fandom. Keine Welt darf ohne
+  Markierung bleiben. Stand 14.12.2026: 372 Welten, alle markiert (19 offiziell, 242+78 Fandom, 33 inoffiziell). Auch die alten
+  Welten, deren Nummer in der Fandom-Liste steht, tragen „Fandom", solange ich sie nicht selbst belegen kann. Der Nutzer kann
+  sie einzeln auf „offiziell" hochstufen.
+- Die Filter oben (Neu, Offiziell, Inoffiziell, Fandom …) zeigen eine kurze farbige Erklärung, was die Markierung bedeutet.
+
