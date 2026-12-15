@@ -178,3 +178,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   sie einzeln auf „offiziell" hochstufen.
 - Die Filter oben (Neu, Offiziell, Inoffiziell, Fandom …) zeigen eine kurze farbige Erklärung, was die Markierung bedeutet.
 
+## Noch mehr Fragen (Nutzer, 15.12.2026)
+- Mehr Fragen ist besser als keine. Bei Übersetzungen und bei Entscheidungen lieber öfter kurz nachfragen (Ja/Nein).
+- Bei Übersetzungen auf Deutsch: Figuren-, Team-, Film-, Serien- und Spielnamen bleiben meist Englisch, wenn sie auf Deutsch schlecht klingen. Vorher kurze Liste der geänderten Sätze zeigen (abgekürzt).
+
