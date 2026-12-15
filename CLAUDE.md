@@ -182,3 +182,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Mehr Fragen ist besser als keine. Bei Übersetzungen und bei Entscheidungen lieber öfter kurz nachfragen (Ja/Nein).
 - Bei Übersetzungen auf Deutsch: Figuren-, Team-, Film-, Serien- und Spielnamen bleiben meist Englisch, wenn sie auf Deutsch schlecht klingen. Vorher kurze Liste der geänderten Sätze zeigen (abgekürzt).
 
+## Fertig-Meldung und Live-Meldung (Nutzer, 15.12.2026)
+- Jede größere Aufgabe hat eine Prozentanzeige (auf der Bearbeitungs-Seite oben und in der Nachricht). Bei 100 % bin ich fertig.
+- Wenn ich fertig bin, sage ich ausdrücklich: „Ich bin fertig."
+- Wenn etwas auf der echten Webseite live gegangen ist, sage ich ausdrücklich: „Es ist live."
+- Titel und Namen, nach denen man im Internet suchen kann (Hefttitel, Filme, Spiele), bleiben im Original (Englisch). Erklärende Sätze sind Deutsch. „Universe" und „Multiverse" bleiben Englisch.
+- Alle Welten (Filme, MCU, Serien, Videospiele, Spider-Verse und weitere) bekommen dieselbe Behandlung wie „Der ultimative Spider-Man": Vorgeschichte, Folgen, Besonderheit. Fähigkeiten nur bei Figuren, die herausstechen.
+
