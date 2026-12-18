@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/style-mfu-app.css">
+<link rel="stylesheet" href="css/community-faq.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -102,16 +103,23 @@
       <p class="s3-soon">Noch nicht offiziell bestätigt · Entwurf</p>
     </header>
 
-    <section class="mfu-warum" aria-labelledby="mfu-warum-titel">
-      <div class="mfu-warum__kasten">
-        <h2 id="mfu-warum-titel">Warum gibt es diese Seite?</h2>
-        <p>
-          Das Ziel: ein komplettes Marvel-Universum in einer Hosentasche, mit der MFU-App inklusive.
-          Dafür sollen sich das Projekt (Marvel Universe DE) und die App (Marvel Fan Universe App) gegenseitig stärken: Beide machen Werbung
-          füreinander, jeder führt neue Leute zum anderen, und wenn das eine mal ruhig ist, trägt das
-          andere weiter. So wird das Ganze stärker, als jeder Teil allein. Das Ganze kennen die meisten
-          unter dem Namen <b class="mfu-warum__wort">Cross-Promotion</b>.
-        </p>
+    <section class="mfu-warum cmq" aria-label="Warum gibt es diese Seite?">
+      <!-- Die Frage ist aufklappbar, im selben Design wie die Fragen auf der Community-, Creator- und Info-Seite (css/community-faq.css, js/qa.js). -->
+      <div class="qa-list">
+        <details class="qa2">
+          <summary><span>Warum gibt es diese Seite?</span></summary>
+          <div class="qa2__answer">
+            <div class="qa2__inner">
+              <p>
+                Das Ziel: ein komplettes Marvel-Universum in einer Hosentasche, mit der MFU-App inklusive.
+                Dafür sollen sich das Projekt (Marvel Universe DE) und die App (Marvel Fan Universe App) gegenseitig stärken: Beide machen Werbung
+                füreinander, jeder führt neue Leute zum anderen, und wenn das eine mal ruhig ist, trägt das
+                andere weiter. So wird das Ganze stärker, als jeder Teil allein. Das Ganze kennen die meisten
+                unter dem Namen <b class="mfu-warum__wort">Cross-Promotion</b>.
+              </p>
+            </div>
+          </div>
+        </details>
       </div>
       <!-- Zwei Bilder: Doomsday-Design bleibt grün, die normale Version bekommt blaue Akzente (Umschaltung per CSS). -->
       <picture class="mfu-warum__pic mfu-warum__pic--doom">
@@ -295,6 +303,7 @@
   <script defer src="js/main-v2.js"></script>
   <script defer src="js/icon-colors.js"></script>
   <script defer src="js/cosmos-v3.js"></script>
+  <script defer src="js/qa.js"></script>
   <script defer src="js/mfu-app.js"></script>
   <script defer src="js/countdown.js"></script>
 </body>
