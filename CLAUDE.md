@@ -75,8 +75,13 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Webseite live."** schreiben (erst nach dem Merge, ca. 1 Minute später, und nur wenn ich es wirklich geprüft habe).
 - **Normales Design und Doomsday-Design (Dezember, grün) haben immer denselben Text.** Doomsday ändert nur Farben und
   Aussehen. Eine Änderung gilt deshalb **automatisch für beide**, außer der Nutzer sagt ausdrücklich „nur Doomsday" oder
-  „nur die normale Version". Vorschaubilder schicke ich dem Nutzer seit dem 14.12. **für beide Versionen (normal UND Doomsday)**, außer er sagt
-  etwas anderes. Bei Multiversum-Bildern immer die **ganze Seite** (mit dem Kasten rechts), nicht nur Ausschnitte.
+  „nur die normale Version".
+- **Vorschaubilder (Nutzer, 18.12.2026): immer nur die normale Version (Standardversion, „Version 1"), nicht Doomsday**,
+  außer der Nutzer verlangt ausdrücklich Doomsday. Bei Multiversum-Bildern immer die **ganze Seite** (mit dem Kasten rechts),
+  nicht nur Ausschnitte.
+- **Doomsday bleibt unverändert**, wenn der Nutzer nur etwas für die normale Version sagt (z. B. „Grün raus bei normal").
+  Ein Bild, das nur in einer Version anders aussehen soll, bekommt dann zwei Dateien, die per CSS (`html.doomsday`) umgeschaltet
+  werden (Beispiel: MFU-Seite, `mfu-projekt-app.jpg` = Doomsday grün, `mfu-projekt-app-normal.jpg` = normal blau).
 
 ## Immer Fragen stellen (wichtig!)
 - Bei **jeder** Sache stelle ich dem Nutzer mindestens eine kurze Frage (Ja/Nein), bevor ich weitermache.
