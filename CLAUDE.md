@@ -194,3 +194,13 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Titel und Namen, nach denen man im Internet suchen kann (Hefttitel, Filme, Spiele), bleiben im Original (Englisch). Erklärende Sätze sind Deutsch. „Universe" und „Multiverse" bleiben Englisch.
 - Alle Welten (Filme, MCU, Serien, Videospiele, Spider-Verse und weitere) bekommen dieselbe Behandlung wie „Der ultimative Spider-Man": Vorgeschichte, Folgen, Besonderheit. Fähigkeiten nur bei Figuren, die herausstechen.
 
+
+## Texte dürfen nicht nach KI klingen (Nutzer, 18.12.2026)
+- In allen Texten, die ich für die Webseite oder die Bearbeitungs-Seite schreibe (Beschreibung, Warum steht das hier, Notiz, Quelle, Schöpfer, Datum),
+  darf **nichts** stehen, was verrät, dass eine KI sie geschrieben oder geprüft hat. Keine Sätze wie „habe ich nicht gefunden",
+  „nicht geprüft", „noch zu prüfen", „Angabe aus deinem Text", „laut Nutzer", „von der Google-KI", „Quellen widersprechen sich",
+  kein „ich" und kein „du" im Text.
+- Was ich nicht belegen kann, lasse ich im Text weg oder schreibe es neutral („Es heißt, …", „laut Marvel-Welten-Liste").
+  Meine Unsicherheiten sage ich dem Nutzer **im Chat**, nicht im Text.
+- Quellen stehen nur im Feld „Quelle" (Name der Seite oder Link), ohne Bemerkungen über meine Prüfung.
+- Der Text wirkt wie von einer Redaktion geschrieben: sachlich, ruhig, einfache Wörter.
