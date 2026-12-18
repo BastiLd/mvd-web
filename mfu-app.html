@@ -87,7 +87,7 @@
   <!-- V3:KOPF:END -->
 
   <main class="mfu">
-    <!-- Der Text im Kopf ist ein Platzhalter: Was hier stehen soll, wird noch besprochen. -->
+    <!-- Der Text im Kopf und der Kasten „Warum gibt es diese Seite?“ sind ein Entwurf (noch nicht offiziell bestätigt). -->
     <header class="mfu-kopf">
       <picture>
         <source srcset="img/mfu-logo.webp" type="image/webp">
@@ -96,11 +96,43 @@
       <p class="s3-kicker">Eigener Bereich</p>
       <h1 class="v3-title app-title">Die <span class="hl">MFU-App</span></h1>
       <p class="app-lead">
-        Die App bekommt hier ihren eigenen Platz. Was genau auf dieser Seite stehen wird,
-        wird gerade noch besprochen.
+        Hier steht die Idee: Was die MFU-App sein und geben könnte. Sie ist nicht offiziell
+        angekündigt, und es ist offen, ob sie erscheint.
       </p>
-      <p class="s3-soon">Inhalt folgt</p>
+      <p class="s3-soon">Noch nicht offiziell bestätigt · Entwurf</p>
     </header>
+
+    <section class="mfu-warum" aria-labelledby="mfu-warum-titel">
+      <div class="mfu-warum__kasten">
+        <h2 id="mfu-warum-titel">Warum gibt es diese Seite?</h2>
+        <p>
+          Das Ziel: ein komplettes Marvel-Universum in der Hosentasche, mit der MFU-App inklusive.
+          Dafür sollen sich das Projekt und die App gegenseitig stärken: Beide machen Werbung
+          füreinander, jeder führt neue Leute zum anderen, und wenn das eine mal ruhig ist, trägt das
+          andere weiter. So wird das Ganze stärker, als jeder Teil allein. Das Ganze kennen die meisten
+          unter dem Namen <b class="mfu-warum__wort">Cross-Promotion</b>.
+        </p>
+      </div>
+      <picture>
+        <source srcset="assets/images/mfu-projekt-app.webp" type="image/webp">
+        <img class="mfu-warum__bild" src="assets/images/mfu-projekt-app.jpg" width="1600" height="900" loading="lazy"
+             alt="Zusammen sind sie stärker: marveluniverse.de und die MFU-App machen Werbung füreinander (Cross-Promotion). Das Ziel: ein komplettes Marvel-Universum in der Hosentasche, mit der App inklusive.">
+      </picture>
+      <ul class="mfu-ideen">
+        <li><h3><span aria-hidden="true">📺</span> Alles in der richtigen Reihenfolge</h3>
+          <p>Filme und Serien des Marvel-Universums in der Reihenfolge zum Schauen, zum Abhaken.</p></li>
+        <li><h3><span aria-hidden="true">🦸</span> Alle Charaktere</h3>
+          <p>Ein Charaktere-Tab. Zu jedem Charakter: Fähigkeiten und alle Auftritte in Filmen, Serien, Videospielen und mehr.</p></li>
+        <li><h3><span aria-hidden="true">🔒</span> Mit oder ohne Spoiler</h3>
+          <p>Vor dem Schauen ein kurzer Text ohne Spoiler. Nach dem Schauen ein Text mit allem.</p></li>
+        <li><h3><span aria-hidden="true">▶️</span> Direkt zum Anschauen</h3>
+          <p>Ein Tipp führt zur Serie auf Disney+ oder zum Trailer auf YouTube.</p></li>
+        <li><h3><span aria-hidden="true">🏆</span> Erfolge und Profil</h3>
+          <p>Für gesehene Filme und Serien gibt es Erfolge im Profil, dazu limitierte Extras zum Freischalten.</p></li>
+        <li><h3><span aria-hidden="true">📚</span> Mehr als Filme</h3>
+          <p>Auch Gaming, LEGO und Comics. Ziel: ein komplettes Marvel-Lexikon in der Hosentasche.</p></li>
+      </ul>
+    </section>
 
     <!-- Das Handy als 3D-Objekt. Play: es dreht sich gerade, im Display läuft das Video (js/mfu-app.js). -->
     <section class="mfu-stage" id="mfu-stage" aria-label="Die MFU-App im Video">
