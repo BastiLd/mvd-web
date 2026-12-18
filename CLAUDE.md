@@ -204,3 +204,13 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Meine Unsicherheiten sage ich dem Nutzer **im Chat**, nicht im Text.
 - Quellen stehen nur im Feld „Quelle" (Name der Seite oder Link), ohne Bemerkungen über meine Prüfung.
 - Der Text wirkt wie von einer Redaktion geschrieben: sachlich, ruhig, einfache Wörter.
+
+## Tabs „Wusstest du?" und „Zeitabweichungen" ordnen sich selbst (Nutzer, 18.12.2026)
+- Beide Tabs auf der Bearbeitungs-Seite haben oben Unterknöpfe („Zeigen: Alle · Loki · Endgame · TVA · Videospiele", bei „Wusstest du?" die Marken)
+  und in der Liste Überschriften in Reihenfolge (zum Beispiel „Loki · Staffel 1", dann „Loki · Staffel 2", innerhalb nach Folge).
+- Die Einordnung wird im Code aus den Daten berechnet (Funktionen `katU`, `serieInfo`, `spielName`, Tabelle `MARKEN`). Neue Welten
+  (zum Beispiel ein weiteres Loki, eine neue Folge, ein weiteres Spiel) landen **automatisch** an der richtigen Stelle.
+- Kommt eine **neue Marke** in „Wusstest du?", die nicht in der Tabelle `MARKEN` steht, erscheint sie unter „Weitere". Dann muss ich die Tabelle
+  im Code ergänzen und sagen, dass ich es getan habe.
+- Neue Welten für diese Tabs bekommen im Feld `art` den Wert `wusstest` (Wusstest du?) oder `zeitabw` (Zeitabweichungen). „Echte Spiele" = `echt`
+  (steht zusätzlich in allen Gruppen).
