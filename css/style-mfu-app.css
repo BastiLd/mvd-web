@@ -103,10 +103,6 @@
 }
 .mfu-warum__kasten p { margin: 0; font-size: 1.06rem; line-height: 1.6; }
 .mfu-warum__wort { white-space: nowrap; }
-.mfu-warum__pic { display: block; }
-.mfu-warum__pic--normal { display: none; }
-html:not(.doomsday) .mfu-warum__pic--doom { display: none; }
-html:not(.doomsday) .mfu-warum__pic--normal { display: block; }
 .mfu-warum__bild {
   display: block;
   width: 100%;
