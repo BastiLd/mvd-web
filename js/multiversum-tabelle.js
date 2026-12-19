@@ -177,7 +177,7 @@
       detailHtml: function (w, key) {
         var lang = w.text.length > 420, auf = !!mehr[key];
         var absaetze = w.text.split(/\n\s*\n/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
-        var h = "<dt>Beschreibung</dt><dd><div class=\"mt-text" + (lang && !auf ? " is-klein" : "") + "\">" + absaetze + "</div>" +
+        var h = "<dt class=\"mt-beschr\">Beschreibung</dt><dd class=\"mt-beschr\"><div class=\"mt-text" + (lang && !auf ? " is-klein" : "") + "\">" + absaetze + "</div>" +
           (lang ? '<button type="button" class="mt-mehr" data-mehr="' + esc(key) + '">' + (auf ? "weniger anzeigen" : "mehr anzeigen") + "</button>" : "") + "</dd>";
         [["Bezug zu Marvel", w.warum], ["Schöpfer", w.schoepfer], ["Erstes Erscheinen", w.datum], ["Medium", w.medium],
          [w.abz ? "Abzweigung von" : "", w.zu], ["Quelle", w.quelle]].forEach(function (r) {
@@ -245,7 +245,8 @@
         } else {
         var det = aktiv.details(x).filter(function (r) { return r[1]; });
         h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl>' + det.map(function (r) {
-          return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(de(r[1])) + "</dd>";
+          var kl = r[0] === "Beschreibung" ? ' class="mt-beschr"' : "";
+          return "<dt" + kl + ">" + esc(r[0]) + "</dt><dd" + kl + ">" + esc(de(r[1])) + "</dd>";
         }).join("") + (det.length ? "" : "<dd>Keine weiteren Angaben.</dd>") + "</dl></td></tr>";
         }
       }

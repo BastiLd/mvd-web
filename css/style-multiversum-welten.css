@@ -67,3 +67,7 @@
 
 /* Spalte „Offiziell“ bleibt einzeilig, damit alle Zeilen gleich hoch sind */
 .mt-nowrap { white-space: nowrap; }
+
+/* Strich unter der Beschreibung, damit sie sich von den anderen Angaben abgrenzt */
+.mt-details dt.mt-beschr, .mt-details dd.mt-beschr { padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid rgba(125, 211, 252, 0.35); }
+.mt-details dt.mt-beschr { margin-right: -16px; padding-right: 16px; }
