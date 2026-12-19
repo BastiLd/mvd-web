@@ -36,6 +36,7 @@ GRUPPEN = {
     "Videospiele": ["Videospiele", ""], "Weitere Medien": ["Weitere Medien", ""], "MUDE & Creator": ["MUDE", "eigenes Projekt"],
 }
 INTERN = re.compile(r"Fandom-Liste|Nummer laut|ins Deutsche|übersetzt|Marvel Database|Marvel-Welten-Liste|nicht geprüft|noch zu prüfen", re.I)
+KARTE = {"3131M"}  # eigene MUDE-Welten, die auf der 3D-Karte einen Punkt haben
 STANDARD = re.compile(r"^Comic-Welt\. Erster Auftritt: .*\.$")
 
 
@@ -82,6 +83,10 @@ for z in zeilen:
         zaehler["Hinweis im Text"] += 1
         print("Hinweis im Text:", w.get("titel"), file=sys.stderr)
         continue
+    if w.get("gruppe") == "MUDE & Creator":
+        e["b"] = ""  # eigene Welt: weder "offiziell" noch "Fandom"
+    if m.group(1) in KARTE:
+        e["k"] = 1
     e["j"] = jahr(e["d"])
     aus.append({k: v for k, v in e.items() if v not in ("", None)})
 
