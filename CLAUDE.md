@@ -263,3 +263,9 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Glassplitter (Geschichte-Intro, Startseite, Bildschirmschoner) nehmen die **mittlere Fassung** (`W.mittel(b)`, 768 px, `assets/welten/mittel/`, gebaut von `tools/build-welten-atlas.py`) und zeigen das Bild
   GANZ (dunkler Rand). Spiegelwand: Bilder aus `b/` und nicht quadratische Bilder werden ganz gezeigt (kleiner, nicht abgeschnitten).
 
+## Bearbeitungs-Seite: wer hat das Update gemacht (Nutzer, 19.12.2026)
+- Jeder Eintrag in `verlauf.json` hat das Feld `w` = Name dessen, der das Update beauftragt hat (der Nutzer = „MittelKap“, Basti = „Basti“; bei einem anderen Namen diesen eintragen, im Zweifel nachfragen).
+  Die Fußzeile heißt „Update N · Datum Uhr · von NAME · 📜 Verlauf“, im Verlauf steht bei jedem Update „von NAME“. Alle bisherigen Updates (1–81) stammen von MittelKap.
+- Die Update-Nummer N ist die `seq` des Artifacts (jede Veröffentlichung und jede `declare_capabilities` zählt). Nr. 79 war nur die Freischaltung für Nutzerprofile (ohne sichtbare Änderung).
+- Neu seit Update 80: Knöpfe „🔗 Teilen“, „👥 Nutzerprofile“, „{ } JSON“; Betrachter (nur Ansehen) sehen oben „👁 Nur ansehen“ und können nichts ändern. Teilen/Rechte vergibt der Nutzer in Claude selbst.
+
