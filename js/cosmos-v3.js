@@ -273,6 +273,15 @@
     c.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
   }
 
+  // Weltbilder: das ganze Bild, nichts abgeschnitten (dunkler Rand, wenn das Seitenverhältnis nicht passt)
+  function containDraw(c, im, w, h) {
+    var s = Math.min(w / im.naturalWidth, h / im.naturalHeight);
+    var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    c.fillStyle = "#05060c";
+    c.fillRect(0, 0, w, h);
+    c.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  }
+
   function labelBar(c, w, h, name, sub) {
     var g = c.createLinearGradient(0, h * 0.5, 0, h);
     g.addColorStop(0, "rgba(4,5,12,0)");
@@ -370,9 +379,9 @@
     for (var f = 0; f < fillN; f++) {
       if (welten.length && f % 3 !== 2) {
         (function (b) {
-          jobs.push({ src: WB.klein ? WB.klein(b) : WB.datei(b), creator: false, make: function (im) {
+          jobs.push({ src: WB.mittel ? WB.mittel(b) : (WB.klein ? WB.klein(b) : WB.datei(b)), creator: false, make: function (im) {
             return makeCardCanvas(function (x, w, h) {
-              coverDraw(x, im, w, h);
+              containDraw(x, im, w, h);
               labelBar(x, w, h, WB.titel(b), "MULTIVERSUM");
             });
           } });

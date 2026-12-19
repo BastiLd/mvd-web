@@ -263,6 +263,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   (`MUDE_WAND.risse() >= 0.95`) bzw. man im Spiegel-Gang drin ist, ist die genannte Welt ausgewählt (Karte links, „Hineinfliegen“). Angeklickt/hineingeflogen wird dann vom Nutzer.
 - **Bilder immer ganz zeigen (Nutzer, 19.12.2026):** Nichts abschneiden (keine Köpfe!). Bilder aus der Weltenbearbeitung: Bild bis 1600 px, Qualität 90 (nie vergrößert); kleine Fassung 384 x 384 mit dunklem Rand;
   im Atlas und auf der Spiegelwand nicht quadratische Bilder mit Rand statt Ausschnitt; in Info-Fenster, Schublade und Tabelle `object-fit: contain`.
+- Glassplitter (Geschichte-Intro, Startseite, Bildschirmschoner) nehmen die **mittlere Fassung** (`W.mittel(b)`, 768 px, `assets/welten/mittel/`, gebaut von `tools/build-welten-atlas.py`) und zeigen das Bild
+  GANZ (dunkler Rand). Spiegelwand: Bilder aus `b/` und nicht quadratische Bilder werden ganz gezeigt (kleiner, nicht abgeschnitten).
 
 ## Multiversum-Umbau (Nutzer, 19.12.2026)
 - **Bilder:** Hat eine Welt Bilder aus der Weltenbearbeitung (`js/welten-bilder-mehr.js`, dieselben wie in der Tabelle), werden NUR diese gezeigt.
