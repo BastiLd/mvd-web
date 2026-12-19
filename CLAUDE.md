@@ -268,4 +268,6 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Die Fußzeile heißt „Update N · Datum Uhr · von NAME · 📜 Verlauf“ (NAME für den Nutzer: MittelKap7), im Verlauf steht bei jedem Update „von NAME“. Alle bisherigen Updates (1–82) stammen von MittelKap7.
 - Die Update-Nummer N ist die `seq` des Artifacts (jede Veröffentlichung und jede `declare_capabilities` zählt). Nr. 79 war nur die Freischaltung für Nutzerprofile (ohne sichtbare Änderung).
 - Neu seit Update 80: Knöpfe „🔗 Teilen“, „👥 Nutzerprofile“, „{ } JSON“; Betrachter (nur Ansehen) sehen oben „👁 Nur ansehen“ und können nichts ändern. Teilen/Rechte vergibt der Nutzer in Claude selbst.
+- **Update-Liste ohne Lücken (Nutzer, 19.12.2026):** Die Nummern gehen lückenlos von 1 bis zum neuesten Update. Vor jeder Veröffentlichung prüfen, dass `verlauf.json` jede Nummer 1…N genau einmal hat
+  (jede Veröffentlichung UND jede `declare_capabilities` erhöht die Nummer; auch dafür einen Eintrag schreiben). Fehlt doch eine, zeigt die Seite sie als „(ohne eigenen Eintrag)“.
 
