@@ -1415,6 +1415,8 @@
   window.MUDE_WAND = {
     // für den Yggdrasil-Eingang (js/yggdrasil-intro.js): Wand ruhen lassen; steht sie ganz am Anfang (keine Risse, nicht gezoomt)?
     sperre: function (an) { gesperrt = !!an; schmutzig = true; last = 0; return gesperrt; },
+    // wie weit die Risse gelaufen sind (0 … 1); 1 auch, wenn die Wand gar nicht mehr zu sehen ist (für Adressen wie #erde=616)
+    risse: function () { return sichtbar ? riss : 1; },
     amAnfang: function () { return sichtbar && !gesperrt && !fahrt && !splitter && rissZiel <= 0.001 && riss < 0.02 && cam.s <= sFit * 1.0005; },
     riss: function (x) { rissZiel = riss = clamp(+x || 0, 0, 1); el.classList.toggle("mvw--risse", riss > 0.03); schmutzig = true; return riss; },
     zoom: function (f) { zoomUm(W / 2, H / 2, f); return +(cam.s / sFit).toFixed(3); },

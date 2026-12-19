@@ -6204,10 +6204,26 @@
   var hashErde = /(?:^|&)erde=([^&]+)/.exec(hash);
   if (hashErde) {
     var DH = drawerByKey(decodeURIComponent(hashErde[1]));
-    if (DH) {
+    if (DH && GL && GL.gang && GL.aktiv) {
+      // Spiegel-Gang: Die Schublade geht nicht schon über dem Eingang auf. Erst wenn man in den Gang hineingegangen ist und die
+      // Spiegel sieht, ist die genannte Welt ausgewählt (Karte links mit „Hineinfliegen“) – angeklickt wird sie dann selbst.
+      var warte = window.setInterval(function () {
+        if (openD || selD) { window.clearInterval(warte); return; }
+        if (GL.abschnitt && GL.abschnitt() !== "Eingang") { window.clearInterval(warte); selD = DH; renderDrawerCard(); }
+      }, 400);
+      window.setTimeout(function () { window.clearInterval(warte); }, 15 * 60 * 1000);
+    } else if (DH && WAND) {
+      // Spiegelwand: Die Schublade geht nicht schon über dem Titelbild auf. Erst wenn die Risse gelaufen sind und man die Spiegel sieht,
+      // ist die genannte Welt ausgewählt (Karte links mit „Hineinfliegen“) – angeklickt wird sie dann selbst.
+      var wartW = window.setInterval(function () {
+        if (openD || selD) { window.clearInterval(wartW); return; }
+        var Wd = window.MUDE_WAND;
+        if (Wd && Wd.risse && Wd.risse() >= 0.95) { window.clearInterval(wartW); selD = DH; renderDrawerCard(); }
+      }, 400);
+      window.setTimeout(function () { window.clearInterval(wartW); }, 15 * 60 * 1000);
+    } else if (DH) {
       showAnyway(DH, DH.obj);
       zeigeSchublade(DH);
-      if (GL && GL.gang && GL.aktiv) { GL.setzeSchublade(DH); updateFocus(); }
     }
   } else if (hash && hash.indexOf("=") < 0) {
     var target = storyNodes.filter(function (n) { return n.id === hash; })[0];

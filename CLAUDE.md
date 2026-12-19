@@ -256,4 +256,6 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - **Karte: Schublade und Info-Fenster (Nutzer, 19.12.2026):** Die Schublade links einer Welt ist größer (470 px) und enthält die ganze Beschreibung der Welt (früher rechts unter
   „Alles über diese Welt“; den Knopf gibt es nur noch bei Creator/Community). Das rechte Fenster zeigt nur noch angeklickte Körper. Klickt man die Erde eines Universums,
   steht dort in jedem Universum dasselbe Erdbild mit kurzem Text (nicht mehr die Beschreibung der Welt).
+- **Adresse mit Welt (z. B. multiversum.html#erde=38264, auch der „Karte“-Knopf der Tabelle):** Die Schublade geht NICHT schon über dem Titelbild auf. Erst wenn die Risse der Spiegelwand gelaufen sind
+  (`MUDE_WAND.risse() >= 0.95`) bzw. man im Spiegel-Gang drin ist, ist die genannte Welt ausgewählt (Karte links, „Hineinfliegen“). Angeklickt/hineingeflogen wird dann vom Nutzer.
 
