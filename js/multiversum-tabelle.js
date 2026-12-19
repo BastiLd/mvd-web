@@ -47,7 +47,7 @@
   /* ---- Reiter: Spalten [Überschrift, Wert-Funktion, Sortier-Funktion?] und Details ---- */
   var REITER = [
     {
-      id: "erden", name: "Erden", liste: function () {
+      id: "erden", name: "Erden", bildKey: bildKeyErde, liste: function () {
         var l = D.universen.slice();
         if (D.mude && D.mude.mude) {
           var m = D.mude.mude;
@@ -163,7 +163,7 @@
   var mehr = {};
   function weltReiter(id, name, art, hinweis) {
     return {
-      id: id, name: name, startSort: -1, ordner: function (w) { return w.ordner; }, hinweis: hinweis,
+      id: id, name: name, startSort: -1, bildKey: bildKeyWelt, ordner: function (w) { return w.ordner; }, hinweis: hinweis,
       liste: function () { return WELTEN.filter(function (w) { return w.art === art; }); },
       gruppe: function (w) { return w.kat; },
       spalten: [
@@ -194,6 +194,80 @@
     weltReiter("zeitabw", "Zeitabweichungen", "zeitabw", "Zeitlinien aus Loki, TVA und Endgame sowie Abzweigungen der Videospiel-Welten – nach Serie und Spiel geordnet."),
     weltReiter("echt", "Echte Spiele", "echt", "Spiele, die man in echt am Tisch spielt: Brett-, Karten- und Rollenspiele.")
   );
+
+
+  /* ---- Bilder der Welten (js/welten-bilder.js): kleines Bild in der Zeile (wechselt), alle Bilder beim Aufklappen ---- */
+  var WB = window.MUDE_WELTBILDER, bilderCache = {}, REDUZIERT = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function bilderFuer(id) {
+    if (!WB || !id) { return []; }
+    if (!bilderCache[id]) {
+      var l = WB.liste.filter(function (b) { return b.id === id; });
+      l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
+      bilderCache[id] = l;
+    }
+    return bilderCache[id];
+  }
+  function bildKeyErde(u) { return u.mude ? "universum-31081939" : (u.nr ? "erde-" + u.nr : ""); }
+  function bildKeyWelt(w) { return "erde-" + String(w.id).replace(/^Erde-/, ""); }
+  function bildAlt(b) { return b.alt || ""; }
+  function thumbHtml(key) {
+    var l = bilderFuer(key);
+    if (!l.length) { return ""; }
+    return '<img class="mt-bild' + (l.length > 1 ? " mt-wechsel" : "") + '" src="' + esc(WB.klein(l[0])) + '" alt="' + esc(bildAlt(l[0])) + '" width="46" height="46" loading="lazy" data-k="' + esc(key) + '" data-i="0">';
+  }
+  function galerieHtml(key) {
+    var l = bilderFuer(key);
+    if (!l.length) { return ""; }
+    return '<dt class="mt-galerie-dt">Bilder</dt><dd class="mt-galerie-dd"><div class="mt-galerie">' + l.map(function (b, i) {
+      return '<button type="button" class="mt-gbild" data-gk="' + esc(key) + '" data-gi="' + i + '" aria-label="Bild ' + (i + 1) + ' von ' + l.length + ' groß anzeigen"><img src="' + esc(WB.klein(b)) +
+        '" alt="' + esc(bildAlt(b)) + '" loading="lazy"></button>';
+    }).join("") + "</div></dd>";
+  }
+  var licht = null, lichtKey = "", lichtI = 0;
+  function lichtZeigen() {
+    var l = bilderFuer(lichtKey), b = l[lichtI];
+    if (!b) { return; }
+    var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
+    licht.querySelector("img").src = WB.datei(b);
+    licht.querySelector("img").alt = bildAlt(b);
+    licht.querySelector(".mt-licht__cap").textContent = (lichtI + 1) + " / " + l.length + (cap ? " · " + cap : "");
+    licht.querySelector(".mt-licht__vor").hidden = licht.querySelector(".mt-licht__zur").hidden = l.length < 2;
+  }
+  function lichtOeffnen(key, i) {
+    if (!licht) {
+      licht = document.createElement("div");
+      licht.className = "mt-licht";
+      licht.hidden = true;
+      licht.setAttribute("role", "dialog");
+      licht.setAttribute("aria-label", "Bild groß");
+      licht.innerHTML = '<button type="button" class="mt-licht__zu" aria-label="Schließen">×</button><button type="button" class="mt-licht__zur" aria-label="Voriges Bild">‹</button>' +
+        '<figure><img alt=""><figcaption class="mt-licht__cap"></figcaption></figure><button type="button" class="mt-licht__vor" aria-label="Nächstes Bild">›</button>';
+      document.body.appendChild(licht);
+      licht.addEventListener("click", function (e) {
+        var n = bilderFuer(lichtKey).length;
+        if (e.target.closest(".mt-licht__vor")) { lichtI = (lichtI + 1) % n; lichtZeigen(); }
+        else if (e.target.closest(".mt-licht__zur")) { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }
+        else if (!e.target.closest("img") || e.target.closest(".mt-licht__zu")) { licht.hidden = true; }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (licht.hidden) { return; }
+        var n = bilderFuer(lichtKey).length;
+        if (e.key === "Escape") { licht.hidden = true; }
+        else if (e.key === "ArrowRight") { lichtI = (lichtI + 1) % n; lichtZeigen(); }
+        else if (e.key === "ArrowLeft") { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }
+      });
+    }
+    lichtKey = key; lichtI = i; licht.hidden = false; lichtZeigen();
+  }
+  if (!REDUZIERT) {
+    window.setInterval(function () {
+      document.querySelectorAll("img.mt-wechsel").forEach(function (im, n) {
+        var l = bilderFuer(im.getAttribute("data-k")), i = (+im.getAttribute("data-i") + 1) % l.length;
+        im.style.opacity = "0";
+        window.setTimeout(function () { im.src = WB.klein(l[i]); im.alt = bildAlt(l[i]); im.setAttribute("data-i", i); im.style.opacity = "1"; }, 250);
+      });
+    }, 3500);
+  }
 
   var aktiv = REITER[0], sortIdx = 0, sortAuf = true, offen = {};
 
@@ -238,13 +312,16 @@
         h += '<tr class="mt-kopfzeile"><td colspan="' + aktiv.spalten.length + '"><span class="mt-kopf-text">' + esc(x.ordner) + " <small>" + n + "</small></span></td></tr>";
       }
       h += '<tr class="mt-zeile' + (offen[key] ? " is-offen" : "") + '" data-key="' + esc(key) + '" tabindex="0">' +
-        aktiv.spalten.map(function (s) { return "<td>" + de(s[1](x)) + "</td>"; }).join("") + "</tr>";
+        aktiv.spalten.map(function (s, ci) {
+          var inh = de(s[1](x)), th = (ci === 1 && aktiv.bildKey) ? thumbHtml(aktiv.bildKey(x)) : "";
+          return "<td>" + (th ? '<span class="mt-mit-bild">' + th + "<span>" + inh + "</span></span>" : inh) + "</td>";
+        }).join("") + "</tr>";
       if (offen[key]) {
         if (aktiv.detailHtml) {
-          h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl class="mt-dl-text">' + aktiv.detailHtml(x, key) + "</dl></td></tr>";
+          h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl class="mt-dl-text">' + (aktiv.bildKey ? galerieHtml(aktiv.bildKey(x)) : "") + aktiv.detailHtml(x, key) + "</dl></td></tr>";
         } else {
         var det = aktiv.details(x).filter(function (r) { return r[1]; });
-        h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl>' + det.map(function (r) {
+        h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl>' + (aktiv.bildKey ? galerieHtml(aktiv.bildKey(x)) : "") + det.map(function (r) {
           var kl = r[0] === "Beschreibung" ? ' class="mt-beschr"' : "";
           return "<dt" + kl + ">" + esc(r[0]) + "</dt><dd" + kl + ">" + esc(de(r[1])) + "</dd>";
         }).join("") + (det.length ? "" : "<dd>Keine weiteren Angaben.</dd>") + "</dl></td></tr>";
@@ -275,6 +352,8 @@
       return;
     }
     if (e.target.closest("a")) { return; }
+    var gb = e.target.closest("[data-gk]");
+    if (gb) { lichtOeffnen(gb.getAttribute("data-gk"), +gb.getAttribute("data-gi")); return; }
     var mb = e.target.closest("[data-mehr]");
     if (mb) { var mk = mb.getAttribute("data-mehr"); mehr[mk] = !mehr[mk]; zeichne(); return; }
     var z = e.target.closest(".mt-zeile");

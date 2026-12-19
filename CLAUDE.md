@@ -236,3 +236,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Keine Spaß- oder Zufallsnummern wie 404 oder 0815 (die bleiben nur auf der Karte). Nie selbst weitere Nummern „finden“ und eintragen.
 - Folge-Fragen am Ende einer Antwort sind Vorschläge, keine Aufträge.
 
+## Bilder in der Multiversum-Tabelle (Nutzer, 19.12.2026)
+- Die Tabelle zeigt die Bilder aus `js/welten-bilder.js` (gleiche Quelle wie Karte und Info-Fenster): neben dem Namen ein kleines Bild, das bei
+  mehreren Bildern alle 3,5 Sekunden wechselt; aufgeklappt stehen alle Bilder der Welt nebeneinander, ein Klick öffnet sie groß (Pfeile, Esc).
+- Neue Bilder aus der Bearbeitungs-Seite kommen erst auf die Webseite, wenn der Nutzer „Übernehmen“ sagt. Ablauf: Welt für Welt mit dem Nutzer
+  durchgehen (Bilder nummeriert zeigen), seine Nummern in der Bearbeitungs-Seite mit „Für die Webseite freigeben“ + „Hauptbild“ (erste Nummer) haken,
+  NICHT direkt auf die Webseite stellen.
+
