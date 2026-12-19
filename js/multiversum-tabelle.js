@@ -32,7 +32,7 @@
   var MEHR = window.MUDE_ERDEN_MEHR || { gruppen: {}, erden: [] };
   var mehrErden = MEHR.erden.map(function (e) {
     return {
-      erde: "Erde-" + e.n, nr: e.n, id: "mehr-" + e.n, untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
+      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
       schoepfer: e.s, datum: e.d, jahr: e.j, status: e.st, helden: e.h, ereignisse: e.ev, orte: e.o, alt: e.a, extra: e.x, beschreibung: e.bs,
       grad: e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : "", karte: !!e.k
     };
@@ -72,7 +72,7 @@
       ],
       details: function (u) {
         var m = erstFanwert(u);
-        return [["Beschreibung", u.beschreibung], ["Ganzer Name", u.name], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Datum", u.datum], ["Status (Text)", u.status],
+        return [["Beschreibung", u.beschreibung], ["Ganzer Name", u.name], ["Abzweigung von", u.zu], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Datum", u.datum], ["Status (Text)", u.status],
           ["Bekannte Helden", u.helden], ["Wichtige Ereignisse", u.ereignisse], ["Planeten / Orte", u.orte], ["Alte / andere Namen", u.alt],
           ["Unlogisch, weil", u.unlogisch], ["Extra", u.extra], ["Welt (Fanwert)", m && m.welt], ["Sonne (Fanwert)", m && m.sonne], ["Monde (Fanwert)", m && m.monde],
           ["MittelKap schreibt", m && m.text]];

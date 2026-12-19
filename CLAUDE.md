@@ -219,7 +219,9 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Die Tabelle (multiversum-tabelle.html) sieht aus wie vorher, zeigt aber zusätzlich alle Welten der Weltenbearbeitung mit Erdennummer.
   Sie stehen in `js/multiversum-erden-mehr.js` (automatisch erzeugt, nie von Hand ändern). Neu erzeugen: Welten aus der Bearbeitungs-Seite
   (Sammlung `welten`, alle Seiten) als JSON-Datei sichern und `python3 tools/export-welten-fuer-tabelle.py <datei.json>` starten.
-- Draußen bleiben: Welten ohne Erdennummer, die Welten der Reiter „Wusstest du?“ (art=wusstest) und „Zeitabweichungen“ (art=zeitabw), Nummern, die schon im Lexikon stehen.
+- Welten ohne Erdennummer (einzelne Spider-Verse-Welten, Delta-38 E) stehen mit ihrem Titel in der Spalte „Erde“, wenn sie nicht schon unter dem Namen im Lexikon stehen.
+  „Erde 15321“ (mit Leerzeichen) zählt als Nummer. Der Nutzer will ALLE Welten der Bearbeitungs-Seite auf der Webseite (19.12.2026).
+- Draußen bleiben: die Welten der Reiter „Wusstest du?“ (art=wusstest) und „Zeitabweichungen“ (art=zeitabw), Nummern, die schon im Lexikon stehen.
   „Echte Spiele“ (art=echt) sind in der Erden-Liste UND im eigenen Reiter. Die 3D-Karte und `js/multiversum-daten.js` bleiben unberührt; neue Welten haben deshalb keinen „Karte“-Knopf.
 - Die Reiter „Wusstest du?“, „Zeitabweichungen“ und „Echte Spiele“ stehen in `js/multiversum-welten.js` (erzeugt mit `python3 tools/export-welten-reiter.py <datei.json>`,
   dieselbe Datei wie oben). Sie ordnen sich selbst (Marke, Serie/Staffel, Spiel); neue Marken in der Tabelle MARKEN des Werkzeugs ergänzen.

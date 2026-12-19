@@ -12,8 +12,9 @@ Aufruf:
 "welten" in der Bearbeitungs-Seite sie liefert, alle Seiten zusammengefügt).
 
 Regeln:
-- Nur Welten mit einer Erdennummer im Titel ("Erde-12345", auch "Erde-1610B" oder "Erde-TRN1089").
-  Sammel-Einträge ohne Nummer bleiben draußen.
+- Welten mit einer Erdennummer im Titel ("Erde-12345" oder "Erde 12345", auch "Erde-1610B" oder "Erde-TRN1089").
+- Welten ohne Nummer (Sammel-Einträge, einzelne Spider-Verse-Welten ...) kommen mit ihrem Titel in die Spalte "Erde",
+  wenn sie nicht schon unter demselben Namen in js/multiversum-daten.js stehen (wie die schon vorhandenen Sammel-Einträge).
 - Welten, deren Nummer schon in js/multiversum-daten.js steht, werden nicht doppelt aufgenommen.
 - Welten der Reiter "Wusstest du?" (art=wusstest) und "Zeitabweichungen" (art=zeitabw) bleiben draußen,
   solange die Tabelle diese Reiter nicht hat. "Echte Spiele" (art=echt) sind dabei.
@@ -54,29 +55,44 @@ def jahr(text):
 text = (ROOT / "js" / "multiversum-daten.js").read_text(encoding="utf-8")
 daten = json.loads(text[text.index("=") + 1:].rstrip().rstrip(";"))
 vorhanden = {"31081939"}
+namen = set()
+
+
+def norm(t):
+    return re.sub(r"[^a-z0-9]", "", str(t or "").lower())
+
+
 for u in daten["universen"]:
     vorhanden.add(str(u.get("nr")))
     vorhanden.update(str(n) for n in (u.get("nrs") or []))
+    for k in ("erde", "untertitel", "name", "titel"):
+        namen.add(norm(u.get(k)))
+alle = {z["id"]: z["data"] for z in json.loads(QUELLE.read_text(encoding="utf-8"))}
 
 zeilen = json.loads(QUELLE.read_text(encoding="utf-8"))
 aus = []
-zaehler = {"Reiter": 0, "ohne Nummer": 0, "schon da": 0, "Hinweis im Text": 0}
+zaehler = {"Reiter": 0, "ohne Nummer": 0, "schon da": 0, "schon da (ohne Nummer)": 0, "Hinweis im Text": 0}
 for z in zeilen:
     w = z["data"]
     if w.get("art") in AUSSEN:
         zaehler["Reiter"] += 1
         continue
-    m = re.match(r"^Erde-([0-9A-Za-z]+)$", str(w.get("titel") or ""))
+    m = re.match(r"^Erde[- ]([0-9A-Za-z]+)$", str(w.get("titel") or ""))
     if not m:
+        if norm(w.get("titel")) in namen or norm(w.get("name")) in namen or str(w.get("titel")).startswith("Erde-"):
+            zaehler["schon da (ohne Nummer)"] += 1
+            continue
         zaehler["ohne Nummer"] += 1
-        continue
-    if m.group(1) in vorhanden:
+    elif m.group(1) in vorhanden:
         zaehler["schon da"] += 1
         continue
-    e = {"n": m.group(1), "na": sauber(w.get("name")), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
+    e = {"n": m.group(1) if m else "", "ti": "" if m else str(w.get("titel") or ""), "na": sauber(w.get("name")), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
          "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),
          "d": sauber(w.get("datum")), "st": sauber(w.get("status")), "h": sauber(w.get("helden")), "ev": sauber(w.get("ereignisse")),
          "o": sauber(w.get("orte")), "a": sauber(w.get("alt")), "x": sauber(w.get("extra")), "bs": sauber(w.get("beschreibung"))}
+    p = alle.get(w.get("gehoertZu") or "")
+    if p:
+        e["z"] = (str(p.get("titel") or "") + " · " + str(p.get("name") or "")).strip(" ·")
     if STANDARD.match(e["bs"]):
         e["bs"] = ""  # steht schon als "Erstauftritt" da
     if any(INTERN.search(v) for v in e.values()):
@@ -85,12 +101,12 @@ for z in zeilen:
         continue
     if w.get("gruppe") == "MUDE & Creator":
         e["b"] = ""  # eigene Welt: weder "offiziell" noch "Fandom"
-    if m.group(1) in KARTE:
+    if m and m.group(1) in KARTE:
         e["k"] = 1
     e["j"] = jahr(e["d"])
     aus.append({k: v for k, v in e.items() if v not in ("", None)})
 
-aus.sort(key=lambda e: (0, int(e["n"])) if e["n"].isdigit() else (1, e["n"]))
+aus.sort(key=lambda e: (0, int(e["n"])) if e.get("n", "").isdigit() else ((1, e["n"]) if e.get("n") else (2, e.get("ti", ""))))
 ZIEL.write_text("/* Automatisch erzeugt von tools/export-welten-fuer-tabelle.py aus der Weltenbearbeitung. Nicht von Hand ändern. */\n"
                 "window.MUDE_ERDEN_MEHR={gruppen:" + json.dumps(GRUPPEN, ensure_ascii=False, separators=(",", ":")) +
                 ",erden:" + json.dumps(aus, ensure_ascii=False, separators=(",", ":")) + "};\n", encoding="utf-8")
