@@ -286,3 +286,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Gizmodo-Cameo-Liste) plus Noir, Spider-Ham und Der ultimative Spider-Man (Erde-12041, Wunsch – kommt in den Filmen nicht vor).
 - **Mausrad:** Standard umgedreht (hoch = hinein) auf der ganzen Multiversum-Seite; Knopf `#mv-rad` unten rechts schaltet um (`window.MUDE_RAD`).
 - In einem Universum sieht man nur dieses Universum (die alte Galaxien-Karte bleibt im Code, wird auf multiversum.html nicht gezeichnet).
+
+## Ja/Nein-Fragen (Nutzer, 19.12.2026)
+- Fragt der Nutzer eine Ja/Nein-Frage, antworte ich zuerst nur mit „Ja.“ oder „Nein.“ – ohne langen Text. Die Begründung schreibe ich nur, wenn er „Warum?“ fragt.
+
