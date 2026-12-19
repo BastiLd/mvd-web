@@ -244,3 +244,9 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   NICHT direkt auf die Webseite stellen.
 - Auch im Info-Fenster der 3D-Karte (Welt-Seite, „Alles über diese Welt“) wechselt das Bild bei Welten mit mehreren Bildern alle 4 Sekunden; ein Tipp zeigt alle Bilder groß (Pfeile, Esc).
   Quelle ist `W.alle(id)` in js/welten-bilder.js.
+- ALLE Bilder der Bearbeitungs-Seite stehen jetzt auf der Webseite (Nutzer, 19.12.2026: „alles auf die Webseite, so wie auf der Bearbeitungsseite“): `js/welten-bilder-mehr.js`
+  + `assets/welten/b/` + `assets/welten/klein/b/`, erzeugt mit `python3 tools/baue-weltbilder-mehr.py <welten.json> <bilder-ordner> <thumbs-ordner>`.
+  `W.alle(id)` in js/welten-bilder.js stellt sie zusammen (Hauptbild zuerst, dann die Bilder der Webseite, dann die übrigen). Spiegel-Gang/Atlas bleiben unberührt.
+  Ältere Bilder (nur Dateiname) gibt es hier nur als 240-px-Vorschau; scharfe Originale hat nur der Nutzer. Die Bilder haben keine Lizenzprüfung (Filmplakate, Spiel-Cover):
+  dem Nutzer ist das gesagt worden.
+

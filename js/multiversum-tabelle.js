@@ -32,7 +32,7 @@
   var MEHR = window.MUDE_ERDEN_MEHR || { gruppen: {}, erden: [] };
   var mehrErden = MEHR.erden.map(function (e) {
     return {
-      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, bk: e.n ? "" : String(e.ti || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
+      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, bk: e.n ? "" : (e.i || String(e.ti || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")), untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
       schoepfer: e.s, datum: e.d, jahr: e.j, status: e.st, helden: e.h, ereignisse: e.ev, orte: e.o, alt: e.a, extra: e.x, beschreibung: e.bs,
       grad: e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : "", karte: !!e.k
     };
@@ -201,9 +201,7 @@
   function bilderFuer(id) {
     if (!WB || !id) { return []; }
     if (!bilderCache[id]) {
-      var l = WB.liste.filter(function (b) { return b.id === id; });
-      l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
-      bilderCache[id] = l;
+      bilderCache[id] = WB.alle ? WB.alle(id) : WB.liste.filter(function (b) { return b.id === id; });
     }
     return bilderCache[id];
   }

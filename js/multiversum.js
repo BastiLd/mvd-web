@@ -2657,7 +2657,7 @@
     if (o.type === "core") { bid = "universum-31081939"; }
     else if (o.real && (!o.sol || o.erde) && !o.sonder) { bid = o.real.id; }
     else if (o.id === "delta-38-e") { bid = o.id; }   // MittelKaps MUDE-Planet
-    if (bid) { b = W.fuer(bid); }
+    if (bid) { b = (W.alle && W.alle(bid)[0]) || W.fuer(bid); }
     if (!b) { return koerperBildHtml(o); }
     // Keine Zeile mehr unter dem Bild (Wunsch 14.12.): Fotograf und Lizenz der
     // echten Fotos stehen vollständig auf der Seite Bildnachweise.

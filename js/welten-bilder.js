@@ -446,9 +446,12 @@ window.MUDE_WELTBILDER = {
   W.fuer = function (id) { return (id && nachId[id]) || null; };
   // Alle Bilder einer Welt, das Hauptbild zuerst (für die Bilderfolge im Info-Fenster)
   W.alle = function (id) {
+    var M = window.MUDE_WELTBILDER_MEHR || [];
     var l = W.liste.filter(function (b) { return b.id === id; });
     l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
-    return l;
+    // Bilder aus der Weltenbearbeitung (js/welten-bilder-mehr.js): das Hauptbild vorn, die übrigen hinter den Bildern der Webseite
+    var m = M.filter(function (e) { return e.id === id || e.k === id; });
+    return m.filter(function (e) { return e.haupt; }).concat(l, m.filter(function (e) { return !e.haupt; }));
   };
   W.datei = function (b) { return W.ordner + b.datei + ".webp"; };
   // Kleine Fassung (384 px) für die Glassplitter – lädt viel schneller

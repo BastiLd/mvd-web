@@ -90,6 +90,8 @@ for z in zeilen:
          "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),
          "d": sauber(w.get("datum")), "st": sauber(w.get("status")), "h": sauber(w.get("helden")), "ev": sauber(w.get("ereignisse")),
          "o": sauber(w.get("orte")), "a": sauber(w.get("alt")), "x": sauber(w.get("extra")), "bs": sauber(w.get("beschreibung"))}
+    if not m:
+        e["i"] = z["id"]  # Kennung der Welt (für ihr Bild)
     p = alle.get(w.get("gehoertZu") or "")
     if p:
         e["z"] = (str(p.get("titel") or "") + " · " + str(p.get("name") or "")).strip(" ·")
