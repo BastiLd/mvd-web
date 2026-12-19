@@ -222,12 +222,32 @@
     }).join("") + "</div></dd>";
   }
   var licht = null, lichtKey = "", lichtI = 0;
+  // Pfeile und × als SVG – genau in der Mitte der runden Knöpfe (Schriftzeichen sitzen je nach Schrift zu tief)
+  function lichtIcon(pfad, gr) {
+    return '<svg viewBox="0 0 24 24" width="' + gr + '" height="' + gr + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + pfad + '"/></svg>';
+  }
+  // Groß, aber kleine Bilder höchstens 2,5-fach vergrößern (sonst nur noch Matsch)
+  function lichtDeckeln() {
+    var im = licht.querySelector("img"), nw = im.naturalWidth, nh = im.naturalHeight;
+    im.style.maxWidth = im.style.maxHeight = "";
+    if (!nw || !nh) { return; }
+    var bw = im.clientWidth, bh = im.clientHeight;
+    if (bw && bh && Math.min(bw / nw, bh / nh) > 2.5) {
+      im.style.maxWidth = Math.round(nw * 2.5) + "px";
+      im.style.maxHeight = Math.round(nh * 2.5) + "px";
+    }
+  }
   function lichtZeigen() {
     var l = bilderFuer(lichtKey), b = l[lichtI];
     if (!b) { return; }
     var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
-    licht.querySelector("img").src = WB.datei(b);
-    licht.querySelector("img").alt = bildAlt(b);
+    var im = licht.querySelector("img");
+    im.style.maxWidth = im.style.maxHeight = "";
+    im.onload = lichtDeckeln;
+    im.src = WB.datei(b);
+    im.alt = bildAlt(b);
+    if (im.complete) { lichtDeckeln(); }
     licht.querySelector(".mt-licht__cap").textContent = (lichtI + 1) + " / " + l.length + (cap ? " · " + cap : "");
     licht.querySelector(".mt-licht__vor").hidden = licht.querySelector(".mt-licht__zur").hidden = l.length < 2;
   }
@@ -238,9 +258,12 @@
       licht.hidden = true;
       licht.setAttribute("role", "dialog");
       licht.setAttribute("aria-label", "Bild groß");
-      licht.innerHTML = '<button type="button" class="mt-licht__zu" aria-label="Schließen">×</button><button type="button" class="mt-licht__zur" aria-label="Voriges Bild">‹</button>' +
-        '<figure><img alt=""><figcaption class="mt-licht__cap"></figcaption></figure><button type="button" class="mt-licht__vor" aria-label="Nächstes Bild">›</button>';
+      licht.innerHTML = '<button type="button" class="mt-licht__zu" aria-label="Schließen">' + lichtIcon("M6 6l12 12M18 6L6 18", 22) + "</button>" +
+        '<button type="button" class="mt-licht__zur" aria-label="Voriges Bild">' + lichtIcon("M15.5 5l-7 7 7 7", 26) + "</button>" +
+        '<figure><img alt=""><figcaption class="mt-licht__cap"></figcaption></figure>' +
+        '<button type="button" class="mt-licht__vor" aria-label="Nächstes Bild">' + lichtIcon("M8.5 5l7 7-7 7", 26) + "</button>";
       document.body.appendChild(licht);
+      window.addEventListener("resize", function () { if (!licht.hidden) { lichtDeckeln(); } });
       licht.addEventListener("click", function (e) {
         var n = bilderFuer(lichtKey).length;
         if (e.target.closest(".mt-licht__vor")) { lichtI = (lichtI + 1) % n; lichtZeigen(); }
