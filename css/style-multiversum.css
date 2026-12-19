@@ -292,7 +292,8 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
+  object-fit: contain;   /* das ganze Bild, nichts abgeschnitten */
+  background: #05060c;
   animation: mvBildAuf 0.6s ease both;
 }
 
@@ -1544,6 +1545,6 @@ html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 .mv-drawer__bild img { aspect-ratio: 16 / 9; }
 
 /* Die Schublade ist jetzt größer und enthält die ganze Beschreibung der Welt (früher im rechten Fenster) */
-.mv-drawer__bild img { aspect-ratio: 16 / 10; }
+.mv-drawer__bild img { aspect-ratio: 16 / 10; object-fit: contain; background: #05060c; }
 .mv-drawer__info { margin: 4px 0 12px; }
 .mv-drawer__info .mv-panel__stats, .mv-drawer__info .mv-tab { font-size: 0.9rem; }

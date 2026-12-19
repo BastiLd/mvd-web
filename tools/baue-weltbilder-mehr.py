@@ -10,8 +10,8 @@ Aufruf:
   <thumbs-ordner>  Ordner mit thumbs0.json … thumbs3.json (kleine Fassungen der älteren Bilder, nur nach Dateiname)
 
 Schreibt:
-  assets/welten/b/<welt>-<n>.webp          Bild, längste Seite höchstens 1024 px
-  assets/welten/klein/b/<welt>-<n>.webp    kleine Fassung, längste Seite höchstens 384 px
+  assets/welten/b/<welt>-<n>.webp          Bild, längste Seite höchstens 1600 px (nie vergrößert), Qualität 90
+  assets/welten/klein/b/<welt>-<n>.webp    kleine Fassung 384 x 384, ganzes Bild mit dunklem Rand
   js/welten-bilder-mehr.js                 window.MUDE_WELTBILDER_MEHR (Liste; js/welten-bilder.js hängt sie an W.alle(id))
 
 Regeln: nur genau gleiche Bilder (gleiche Prüfsumme) und Bilder, die einem schon vorhandenen Webseitenbild der Welt
@@ -27,7 +27,7 @@ import os
 import re
 import sys
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WELTEN, BILDER, THUMBS = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -106,8 +106,9 @@ for z in sorted(rows, key=lambda r: r["id"]):
         ok.append((im, b, quelle))
     for n, (im, b, quelle) in enumerate(ok, 1):
         name = "%s-%d" % (z["id"], n)
-        skaliert(im, 1024).save(os.path.join(ZIEL, "b", name + ".webp"), "WEBP", quality=82, method=6)
-        skaliert(im, 384).save(os.path.join(ZIEL, "klein", "b", name + ".webp"), "WEBP", quality=78, method=6)
+        skaliert(im, 1600).save(os.path.join(ZIEL, "b", name + ".webp"), "WEBP", quality=90, method=6)
+        # kleine Fassung: quadratisch, das ganze Bild mit dunklem Rand (nichts wird abgeschnitten, z. B. keine Köpfe)
+        ImageOps.pad(skaliert(im, 384), (384, 384), Image.LANCZOS, color=(5, 6, 12)).save(os.path.join(ZIEL, "klein", "b", name + ".webp"), "WEBP", quality=85, method=6)
         e = {"id": z["id"], "datei": "b/" + name, "alt": str(w.get("name") or w.get("titel") or z["id"])}
         m = re.match(r"^Erde[- ]([0-9A-Za-z]+)$", str(w.get("titel") or ""))
         if m and "erde-" + m.group(1) != z["id"]:

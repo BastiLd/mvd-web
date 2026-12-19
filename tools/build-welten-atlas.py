@@ -82,7 +82,7 @@ def bauen(dateien, spalten, feld, ziel):
     for i, name in enumerate(dateien):
         bild = Image.open(os.path.join(ORDNER, name + ".webp")).convert("RGB")
         if bild.width != bild.height:
-            bild = ImageOps.fit(bild, (feld, feld), Image.LANCZOS)   # Plakate usw.: Mitte ausschneiden statt quetschen
+            bild = ImageOps.pad(bild, (feld, feld), Image.LANCZOS, color=(5, 6, 12))   # Plakate usw.: ganz zeigen, dunkler Rand
         else:
             bild = bild.resize((feld, feld), Image.LANCZOS)
         atlas.paste(bild, ((i % spalten) * feld, (i // spalten) * feld))

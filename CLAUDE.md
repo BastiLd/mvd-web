@@ -258,4 +258,6 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   steht dort in jedem Universum dasselbe Erdbild mit kurzem Text (nicht mehr die Beschreibung der Welt).
 - **Adresse mit Welt (z. B. multiversum.html#erde=38264, auch der „Karte“-Knopf der Tabelle):** Die Schublade geht NICHT schon über dem Titelbild auf. Erst wenn die Risse der Spiegelwand gelaufen sind
   (`MUDE_WAND.risse() >= 0.95`) bzw. man im Spiegel-Gang drin ist, ist die genannte Welt ausgewählt (Karte links, „Hineinfliegen“). Angeklickt/hineingeflogen wird dann vom Nutzer.
+- **Bilder immer ganz zeigen (Nutzer, 19.12.2026):** Nichts abschneiden (keine Köpfe!). Bilder aus der Weltenbearbeitung: Bild bis 1600 px, Qualität 90 (nie vergrößert); kleine Fassung 384 x 384 mit dunklem Rand;
+  im Atlas und auf der Spiegelwand nicht quadratische Bilder mit Rand statt Ausschnitt; in Info-Fenster, Schublade und Tabelle `object-fit: contain`.
 
