@@ -1524,3 +1524,17 @@ html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 .mv-himmel-an .mv__canvas { background: transparent; }
 /* Spiegel-Gang: solange der Gang zu sehen ist, ruht der Himmel (erst in der Schublade gebraucht) */
 .mv-gl-an:not(.mv-gang-zu) .mv__himmel { display: none; }
+
+/* Bild im Info-Fenster: Tipp zeigt alle Bilder groß */
+.mv-panel__bild--gross { cursor: zoom-in; }
+.mv-panel__bild--gross:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+.mv-licht { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: rgba(2, 4, 12, 0.94); }
+.mv-licht[hidden] { display: none; }
+.mv-licht figure { margin: 0; text-align: center; max-width: min(900px, 80vw); }
+.mv-licht img { max-width: 100%; max-height: 78vh; border-radius: 10px; }
+.mv-licht__cap { margin-top: 10px; font-size: 0.9rem; color: #cbd5f0; }
+.mv-licht button { border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 2rem; line-height: 1; width: 52px; height: 52px; cursor: pointer; }
+.mv-licht button:hover, .mv-licht button:focus-visible { background: rgba(226, 35, 26, 0.85); outline: none; }
+.mv-licht button[hidden] { display: none; }
+.mv-licht__zu { position: absolute; top: 14px; right: 14px; }
+@media (max-width: 640px) { .mv-licht { flex-wrap: wrap; } .mv-licht figure { max-width: 100%; order: -1; } }

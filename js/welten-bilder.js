@@ -444,6 +444,12 @@ window.MUDE_WELTBILDER = {
   });
   // Bild zu einer Welt (Universum-ID wie „erde-616“) oder null
   W.fuer = function (id) { return (id && nachId[id]) || null; };
+  // Alle Bilder einer Welt, das Hauptbild zuerst (für die Bilderfolge im Info-Fenster)
+  W.alle = function (id) {
+    var l = W.liste.filter(function (b) { return b.id === id; });
+    l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
+    return l;
+  };
   W.datei = function (b) { return W.ordner + b.datei + ".webp"; };
   // Kleine Fassung (384 px) für die Glassplitter – lädt viel schneller
   W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp"; };

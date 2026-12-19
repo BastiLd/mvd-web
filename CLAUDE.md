@@ -242,4 +242,5 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Neue Bilder aus der Bearbeitungs-Seite kommen erst auf die Webseite, wenn der Nutzer „Übernehmen“ sagt. Ablauf: Welt für Welt mit dem Nutzer
   durchgehen (Bilder nummeriert zeigen), seine Nummern in der Bearbeitungs-Seite mit „Für die Webseite freigeben“ + „Hauptbild“ (erste Nummer) haken,
   NICHT direkt auf die Webseite stellen.
-
+- Auch im Info-Fenster der 3D-Karte (Welt-Seite, „Alles über diese Welt“) wechselt das Bild bei Welten mit mehreren Bildern alle 4 Sekunden; ein Tipp zeigt alle Bilder groß (Pfeile, Esc).
+  Quelle ist `W.alle(id)` in js/welten-bilder.js.

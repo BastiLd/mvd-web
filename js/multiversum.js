@@ -2653,16 +2653,80 @@
   function bildDerWeltHtml(o) {
     var W = window.MUDE_WELTBILDER;
     if (!W || !W.fuer) { return ""; }
-    var b = null;
-    if (o.type === "core") { b = W.fuer("universum-31081939"); }
-    else if (o.real && (!o.sol || o.erde) && !o.sonder) { b = W.fuer(o.real.id); }
-    else if (o.id === "delta-38-e") { b = W.fuer(o.id); }   // MittelKaps MUDE-Planet
+    var b = null, bid = "";
+    if (o.type === "core") { bid = "universum-31081939"; }
+    else if (o.real && (!o.sol || o.erde) && !o.sonder) { bid = o.real.id; }
+    else if (o.id === "delta-38-e") { bid = o.id; }   // MittelKaps MUDE-Planet
+    if (bid) { b = W.fuer(bid); }
     if (!b) { return koerperBildHtml(o); }
     // Keine Zeile mehr unter dem Bild (Wunsch 14.12.): Fotograf und Lizenz der
     // echten Fotos stehen vollständig auf der Seite Bildnachweise.
-    return '<figure class="mv-panel__bild"><img src="' + W.datei(b) + '" alt="' + esc(b.alt) + '" width="1024" height="1024" decoding="async">' +
+    var viele = W.alle ? W.alle(bid).length : 1;
+    return '<figure class="mv-panel__bild mv-panel__bild--gross" data-bk="' + esc(bid) + '" data-i="0" tabindex="0" role="button" aria-label="' +
+      (viele > 1 ? "Alle " + viele + " Bilder groß anzeigen" : "Bild groß anzeigen") + '"><img src="' + W.datei(b) + '" alt="' + esc(b.alt) + '" width="1024" height="1024" decoding="async">' +
       "</figure>";
   }
+
+  /* Hat eine Welt mehrere Bilder, wechselt das Bild im Info-Fenster von selbst; ein Tipp zeigt alle Bilder groß (Pfeile, Esc). */
+  (function bilderfolge() {
+    var licht = null, lk = "", li = 0;
+    function liste(k) { var W = window.MUDE_WELTBILDER; return (W && W.alle) ? W.alle(k) : []; }
+    function zeige() {
+      var W = window.MUDE_WELTBILDER, l = liste(lk), b = l[li];
+      if (!b) { return; }
+      var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
+      licht.querySelector("img").src = W.datei(b);
+      licht.querySelector("img").alt = b.alt || "";
+      licht.querySelector(".mv-licht__cap").textContent = (li + 1) + " / " + l.length + (cap ? " · " + cap : "");
+      licht.querySelector(".mv-licht__vor").hidden = licht.querySelector(".mv-licht__zur").hidden = l.length < 2;
+    }
+    function auf(k, i) {
+      if (!licht) {
+        licht = document.createElement("div");
+        licht.className = "mv-licht";
+        licht.hidden = true;
+        licht.setAttribute("role", "dialog");
+        licht.setAttribute("aria-label", "Bilder der Welt");
+        licht.innerHTML = '<button type="button" class="mv-licht__zu" aria-label="Schließen">×</button><button type="button" class="mv-licht__zur" aria-label="Voriges Bild">‹</button>' +
+          '<figure><img alt=""><figcaption class="mv-licht__cap"></figcaption></figure><button type="button" class="mv-licht__vor" aria-label="Nächstes Bild">›</button>';
+        document.body.appendChild(licht);
+        licht.addEventListener("click", function (e) {
+          var n = liste(lk).length;
+          if (e.target.closest(".mv-licht__vor")) { li = (li + 1) % n; zeige(); }
+          else if (e.target.closest(".mv-licht__zur")) { li = (li - 1 + n) % n; zeige(); }
+          else if (!e.target.closest("img") || e.target.closest(".mv-licht__zu")) { licht.hidden = true; }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (licht.hidden) { return; }
+          var n = liste(lk).length;
+          if (e.key === "Escape") { licht.hidden = true; e.stopPropagation(); }
+          else if (e.key === "ArrowRight") { li = (li + 1) % n; zeige(); }
+          else if (e.key === "ArrowLeft") { li = (li - 1 + n) % n; zeige(); }
+        }, true);
+      }
+      lk = k; li = i; licht.hidden = false; zeige();
+    }
+    document.addEventListener("click", function (e) {
+      var f = e.target.closest && e.target.closest(".mv-panel__bild[data-bk]");
+      if (f) { auf(f.getAttribute("data-bk"), +f.getAttribute("data-i") || 0); }
+    });
+    document.addEventListener("keydown", function (e) {
+      var f = e.target.closest && e.target.closest(".mv-panel__bild[data-bk]");
+      if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); auf(f.getAttribute("data-bk"), +f.getAttribute("data-i") || 0); }
+    });
+    var reduziert = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduziert) {
+      window.setInterval(function () {
+        var W = window.MUDE_WELTBILDER, f = document.querySelector(".mv-panel__bild[data-bk]");
+        if (!W || !f) { return; }
+        var l = liste(f.getAttribute("data-bk"));
+        if (l.length < 2) { return; }
+        var i = ((+f.getAttribute("data-i") || 0) + 1) % l.length, im = f.querySelector("img");
+        im.style.animation = "none"; im.style.transition = "opacity 0.3s"; im.style.opacity = "0";
+        window.setTimeout(function () { im.src = W.datei(l[i]); im.alt = l[i].alt || ""; f.setAttribute("data-i", i); im.style.opacity = "1"; }, 300);
+      }, 4000);
+    }
+  })();
 
   function panelHtml(o) {
     return bildDerWeltHtml(o) + panelHtmlText(o);
