@@ -214,3 +214,13 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   im Code ergänzen und sagen, dass ich es getan habe.
 - Neue Welten für diese Tabs bekommen im Feld `art` den Wert `wusstest` (Wusstest du?) oder `zeitabw` (Zeitabweichungen). „Echte Spiele" = `echt`
   (steht zusätzlich in allen Gruppen).
+
+## Multiversum-Tabelle: alle Erden (Nutzer, 19.12.2026)
+- Die Tabelle (multiversum-tabelle.html) sieht aus wie vorher, zeigt aber zusätzlich alle Welten der Weltenbearbeitung mit Erdennummer.
+  Sie stehen in `js/multiversum-erden-mehr.js` (automatisch erzeugt, nie von Hand ändern). Neu erzeugen: Welten aus der Bearbeitungs-Seite
+  (Sammlung `welten`, alle Seiten) als JSON-Datei sichern und `python3 tools/export-welten-fuer-tabelle.py <datei.json>` starten.
+- Draußen bleiben: Welten ohne Erdennummer, die Reiter „Wusstest du?“ (art=wusstest) und „Zeitabweichungen“ (art=zeitabw), Nummern, die schon im Lexikon stehen.
+  „Echte Spiele“ sind dabei. Die 3D-Karte und `js/multiversum-daten.js` bleiben unberührt; neue Welten haben deshalb keinen „Karte“-Knopf.
+- Spalte „Offiziell“: belegt = „offiziell“, fandom = „inoffiziell · Fandom“, inoffiziell = „inoffiziell“. Leere Angaben („Nicht bekannt“) werden nicht gezeigt.
+- Die Probe-Seite `multiversum-tabelle-neu.html` (mit eigenen Reitern Wusstest du? / Zeitabweichungen / Echte Spiele) ist nicht verlinkt und
+  für später gedacht; der Nutzer will die Bearbeitungs-Seite später öfter für das Multiversum nutzen.

@@ -24,9 +24,19 @@
     spider: ["Spider-Verse", ""], "anim-modern": ["Serien", "Animationsserie"], "anim-retro": ["Serien", "Retro & Klassiker"], "anim-kids": ["Serien", "Kids & Junior"],
     realserien: ["Serien", "Realserie"], filme: ["Filme", "außerhalb des MCU"], spiele: ["Videospiele", ""], medien: ["Weitere Medien", ""]
   };
-  var GRAD = { "OFF-Story": "offiziell (im Werk)", "OFF-HB": "offiziell (Handbuch)", "OFF-Extern": "offiziell (extern)", DB: "Fan-Wiki", ohne: "ohne Nummer" };
+  var GRAD = { "OFF-Story": "offiziell (im Werk)", "OFF-HB": "offiziell (Handbuch)", "OFF-Extern": "offiziell (extern)", DB: "Fan-Wiki", ohne: "ohne Nummer",
+    belegt: "offiziell", fandom: "inoffiziell · Fandom", inoffiziell: "inoffiziell" };
   var ZUSTAND = { aktiv: "aktiv", zerstoert: "zerstört", unbekannt: "unbekannt" };
   var SONDER = [["dunkel", "Dunkle Dimension"], ["tva", "TVA"], ["quanten", "Quantenebene"], ["anderswelt", "Anderswelt"], ["nexus", "Omniversal Nexus"]];
+  /* Weitere Erden aus der Weltenbearbeitung (js/multiversum-erden-mehr.js): gleiche Spalten, nur ohne Karte. */
+  var MEHR = window.MUDE_ERDEN_MEHR || { gruppen: {}, erden: [] };
+  var mehrErden = MEHR.erden.map(function (e) {
+    return {
+      erde: "Erde-" + e.n, nr: e.n, id: "mehr-" + e.n, untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
+      schoepfer: e.s, datum: e.d, jahr: e.j, status: e.st, helden: e.h, ereignisse: e.ev, orte: e.o, alt: e.a, extra: e.x, beschreibung: e.bs,
+      grad: e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : "", karte: false
+    };
+  });
   var uniName = {};
   D.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { uniName[n] = u.erde; }); });
   function heimName(k) { return uniName[k] || ("Erde-" + k); }
@@ -44,13 +54,13 @@
           l.unshift({ erde: "Erde-31081939", untertitel: "Marvel Universe DE", unter: "mude", nr: "31081939", medium: "MUDE-Projekt", jahr: 2026,
             schoepfer: m.wer, mk: [m], zustand: "aktiv", grad: "", name: m.name, ereignisse: "Die Geschichte steht auf der Geschichte-Seite.", mude: true });
         }
-        return l;
+        return l.concat(mehrErden);
       },
-      gruppe: function (u) { return u.mude ? "MUDE" : (GRUPPE[u.unter] || ["", ""])[0]; },
+      gruppe: function (u) { return u.mude ? "MUDE" : (u.gr || GRUPPE[u.unter] || ["", ""])[0]; },
       spalten: [
         ["Erde", function (u) { return "<strong>" + esc(u.erde) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
         ["Name", function (u) { return esc(u.untertitel); }, function (u) { return norm(u.untertitel); }],
-        ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
+        ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (u.gr || GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
         ["Jahr", function (u) { return u.jahr || ""; }, function (u) { return u.jahr || 9999; }],
         ["Schöpfer", function (u) { return esc(u.schoepfer || (erstFanwert(u) || {}).wer || ""); }, function (u) { return norm(u.schoepfer); }],
         ["Bewohner", function (u) { var m = erstFanwert(u); return m && m.bewohner ? esc(m.bewohner) + "<small>Fanwert</small>" : ""; }],
@@ -58,16 +68,16 @@
         ["Offiziell", function (u) { return esc(GRAD[u.grad] || ""); }, function (u) { return u.grad || ""; }],
         ["Sonderorte", function (u) { return (u.sonder || []).map(function (k) { return SONDER.filter(function (s) { return s[0] === k; })[0][1]; }).join(", "); }, function (u) { return -(u.sonder || []).length; }],
         ["Hinweis", function (u) { return (u.unlogisch ? '<span class="mt-tag">unlogisch</span>' : "") + (u.kids ? '<span class="mt-tag">Kids</span>' : ""); }],
-        ["", function (u) { return kartenLink(u.mude ? "31081939" : (u.nr || u.id)); }]
+        ["", function (u) { return u.karte === false ? "" : kartenLink(u.mude ? "31081939" : (u.nr || u.id)); }]
       ],
       details: function (u) {
         var m = erstFanwert(u);
-        return [["Ganzer Name", u.name], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Datum", u.datum], ["Status (Text)", u.status],
+        return [["Beschreibung", u.beschreibung], ["Ganzer Name", u.name], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Datum", u.datum], ["Status (Text)", u.status],
           ["Bekannte Helden", u.helden], ["Wichtige Ereignisse", u.ereignisse], ["Planeten / Orte", u.orte], ["Alte / andere Namen", u.alt],
           ["Unlogisch, weil", u.unlogisch], ["Extra", u.extra], ["Welt (Fanwert)", m && m.welt], ["Sonne (Fanwert)", m && m.sonne], ["Monde (Fanwert)", m && m.monde],
           ["MittelKap schreibt", m && m.text]];
       },
-      suche: function (u) { return [u.erde, u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt].join(" "); },
+      suche: function (u) { return [u.erde, u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt, u.beschreibung].join(" "); },
       unlogisch: function (u) { return u.unlogisch || u.kids; }
     },
     {
@@ -230,6 +240,7 @@
   REITER.forEach(function (r) { if (r.id === start) { aktiv = r; } });
   $("mt-stand").textContent = "Stand: " + D.stand + " · " + D.universen.length + " Erden, " + D.planeten.length + " Planeten, " + D.reiche.length +
     " Reiche, Dimensionen und Orte, " + D.wesen.length + " kosmische Wesen";
+  $("mt-stand").textContent = $("mt-stand").textContent.replace(D.universen.length + " Erden", (D.universen.length + mehrErden.length) + " Erden");
   baueReiter();
   zeichne();
 })();

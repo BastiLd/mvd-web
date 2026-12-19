@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Macht aus den Welten der "MUDE Weltenbearbeitung" die Datei js/multiversum-erden-mehr.js.
+
+Die Datei ergänzt die Erden-Tabelle (multiversum-tabelle.html) um alle Welten, die nicht schon
+im Lexikon stehen. Die 3D-Karte (multiversum.html) und js/multiversum-daten.js bleiben unberührt.
+
+Aufruf:
+
+    python3 tools/export-welten-fuer-tabelle.py <welten.json> [ziel.js]
+
+<welten.json> ist eine Liste von {"id": ..., "data": {...}} (so wie die Abfrage der Sammlung
+"welten" in der Bearbeitungs-Seite sie liefert, alle Seiten zusammengefügt).
+
+Regeln:
+- Nur Welten mit einer Erdennummer im Titel ("Erde-12345", auch "Erde-1610B" oder "Erde-TRN1089").
+  Sammel-Einträge ohne Nummer bleiben draußen.
+- Welten, deren Nummer schon in js/multiversum-daten.js steht, werden nicht doppelt aufgenommen.
+- Welten der Reiter "Wusstest du?" (art=wusstest) und "Zeitabweichungen" (art=zeitabw) bleiben draußen,
+  solange die Tabelle diese Reiter nicht hat. "Echte Spiele" (art=echt) sind dabei.
+- Nichts, was nach interner Notiz klingt, kommt auf die Webseite (Nummer laut Fandom-Liste, Prüfhinweise).
+  Dafür gibt es die Markierung im Feld beleg (fandom = "inoffiziell · Fandom").
+"""
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+QUELLE = pathlib.Path(sys.argv[1])
+ZIEL = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "js" / "multiversum-erden-mehr.js"
+AUSSEN = ("wusstest", "zeitabw")
+NICHTS = {"", "nicht bekannt", "keiner bekannt", "unbekannt"}
+GRUPPEN = {
+    "Comic-Realitäten": ["Comics", ""], "Hauptuniversen": ["Comics", "Hauptwelt"], "MCU & What If…?": ["MCU", ""],
+    "Spider-Verse": ["Spider-Verse", ""], "Serien & Animation": ["Serien", ""], "Filme (außerhalb MCU)": ["Filme", "außerhalb des MCU"],
+    "Videospiele": ["Videospiele", ""], "Weitere Medien": ["Weitere Medien", ""], "MUDE & Creator": ["MUDE", "eigenes Projekt"],
+}
+INTERN = re.compile(r"Fandom-Liste|Nummer laut|ins Deutsche|übersetzt|Marvel Database|Marvel-Welten-Liste|nicht geprüft|noch zu prüfen", re.I)
+STANDARD = re.compile(r"^Comic-Welt\. Erster Auftritt: .*\.$")
+
+
+def sauber(t):
+    t = re.sub(r"\s*Die Nummer (#\d+ )?(steht in|stammt aus) der Marvel-Welten-Liste\.", "", str(t or ""))
+    t = t.replace("laut Marvel-Welten-Liste ", "").strip()
+    return "" if t.lower() in NICHTS else t
+
+
+def jahr(text):
+    m = re.search(r"\b(19[3-9]\d|20[0-3]\d)\b", text or "")
+    return int(m.group(1)) if m else None
+
+
+text = (ROOT / "js" / "multiversum-daten.js").read_text(encoding="utf-8")
+daten = json.loads(text[text.index("=") + 1:].rstrip().rstrip(";"))
+vorhanden = {"31081939"}
+for u in daten["universen"]:
+    vorhanden.add(str(u.get("nr")))
+    vorhanden.update(str(n) for n in (u.get("nrs") or []))
+
+zeilen = json.loads(QUELLE.read_text(encoding="utf-8"))
+aus = []
+zaehler = {"Reiter": 0, "ohne Nummer": 0, "schon da": 0, "Hinweis im Text": 0}
+for z in zeilen:
+    w = z["data"]
+    if w.get("art") in AUSSEN:
+        zaehler["Reiter"] += 1
+        continue
+    m = re.match(r"^Erde-([0-9A-Za-z]+)$", str(w.get("titel") or ""))
+    if not m:
+        zaehler["ohne Nummer"] += 1
+        continue
+    if m.group(1) in vorhanden:
+        zaehler["schon da"] += 1
+        continue
+    e = {"n": m.group(1), "na": sauber(w.get("name")), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
+         "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),
+         "d": sauber(w.get("datum")), "st": sauber(w.get("status")), "h": sauber(w.get("helden")), "ev": sauber(w.get("ereignisse")),
+         "o": sauber(w.get("orte")), "a": sauber(w.get("alt")), "x": sauber(w.get("extra")), "bs": sauber(w.get("beschreibung"))}
+    if STANDARD.match(e["bs"]):
+        e["bs"] = ""  # steht schon als "Erstauftritt" da
+    if any(INTERN.search(v) for v in e.values()):
+        zaehler["Hinweis im Text"] += 1
+        print("Hinweis im Text:", w.get("titel"), file=sys.stderr)
+        continue
+    e["j"] = jahr(e["d"])
+    aus.append({k: v for k, v in e.items() if v not in ("", None)})
+
+aus.sort(key=lambda e: (0, int(e["n"])) if e["n"].isdigit() else (1, e["n"]))
+ZIEL.write_text("/* Automatisch erzeugt von tools/export-welten-fuer-tabelle.py aus der Weltenbearbeitung. Nicht von Hand ändern. */\n"
+                "window.MUDE_ERDEN_MEHR={gruppen:" + json.dumps(GRUPPEN, ensure_ascii=False, separators=(",", ":")) +
+                ",erden:" + json.dumps(aus, ensure_ascii=False, separators=(",", ":")) + "};\n", encoding="utf-8")
+print(len(aus), "Welten geschrieben,", zaehler, ZIEL.stat().st_size // 1024, "KB")
