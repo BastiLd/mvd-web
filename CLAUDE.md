@@ -264,3 +264,15 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - **Bilder immer ganz zeigen (Nutzer, 19.12.2026):** Nichts abschneiden (keine Köpfe!). Bilder aus der Weltenbearbeitung: Bild bis 1600 px, Qualität 90 (nie vergrößert); kleine Fassung 384 x 384 mit dunklem Rand;
   im Atlas und auf der Spiegelwand nicht quadratische Bilder mit Rand statt Ausschnitt; in Info-Fenster, Schublade und Tabelle `object-fit: contain`.
 
+## Multiversum-Umbau (Nutzer, 19.12.2026)
+- **Bilder:** Hat eine Welt Bilder aus der Weltenbearbeitung (`js/welten-bilder-mehr.js`, dieselben wie in der Tabelle), werden NUR diese gezeigt.
+  Sonst die früher gesuchten Fotos, sonst das KI-Bild (`W.alle` in js/welten-bilder.js, gleiche Rangfolge in tools/build-welten-atlas.py).
+- **Planeten:** `js/mv-koerper.js` malt alle Himmelskörper mit der Grafikkarte (WebGL). Aussehen in js/multiversum.js: `LOOK_STD` (unser Sonnensystem)
+  und Tabelle `KOERPER` (Marvel-Körper nach Namen: Aussehen, `um: "erde"`/`"saturn"`, `form: "station"`, `pin`, `liste`, `rissIn` = nur dort zerstört, `was`).
+  Neue Körper im Lexikon dort eintragen, sonst wird das Aussehen aus Typ/Name geraten. Bahnen: Sonne 0,04·G, Merkur 0,125 … Neptun 0,61, Marvel-Planeten 0,68–0,80.
+- **Spiegelwand:** Videospiele, Spider-Verse, Filme, Serien, What If, MCU-Zweige, Medien und MUDE immer; Comics nur im übrigen Platz (Splitter ca. 88 px).
+  Die Kurzbeschreibung wächst mit dem Splitter (lesbar beim Hineinzoomen).
+- **Spider-Verse-Bezirk:** nur Erden aus „Into the Spider-Verse“/„Across the Spider-Verse“ (Liste `SPIDERVERSE_FILM` in js/multiversum.js, Quellen: Wikipedia,
+  Gizmodo-Cameo-Liste) plus Noir, Spider-Ham und Der ultimative Spider-Man (Erde-12041, Wunsch – kommt in den Filmen nicht vor).
+- **Mausrad:** Standard umgedreht (hoch = hinein) auf der ganzen Multiversum-Seite; Knopf `#mv-rad` unten rechts schaltet um (`window.MUDE_RAD`).
+- In einem Universum sieht man nur dieses Universum (die alte Galaxien-Karte bleibt im Code, wird auf multiversum.html nicht gezeichnet).
