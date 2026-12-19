@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="css/style-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/style-multiversum.css?v=ganz1">
+<link rel="stylesheet" href="css/style-multiversum.css?v=rad1">
 <link rel="stylesheet" href="css/style-multiversum-wand.css">
 <link rel="stylesheet" href="css/style-yggdrasil.css?v=ohneki1">
 <script>
@@ -142,12 +142,21 @@
     </div>
 
     <div class="mv-zoom" role="group" aria-label="Zoom und Ton">
+      <!-- (viewBox um 1 nach rechts verschoben: so liegt der Lautsprecher mit seinen Wellen genau in der Mitte) -->
       <button class="mv-btn mv-btn--icon mv-klang" id="mv-klang" type="button" aria-pressed="false" aria-label="Ton einschalten">
-        <svg class="mv-klang__an" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg class="mv-klang__aus" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5"/><path d="M22 9.5l-5 5"/></svg>
+        <svg class="mv-klang__an" viewBox="1 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="mv-klang__aus" viewBox="1 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5"/><path d="M22 9.5l-5 5"/></svg>
       </button>
-      <button class="mv-btn mv-btn--icon" id="mv-zoom-in" type="button" aria-label="Hineinzoomen">+</button>
-      <button class="mv-btn mv-btn--icon" id="mv-zoom-out" type="button" aria-label="Herauszoomen">−</button>
+      <!-- Mausrad-Richtung umdrehen (gemerkt im Browser; Standard: Rad hoch = hineinzoomen) – verdrahtet in js/multiversum.js -->
+      <button class="mv-btn mv-btn--icon mv-rad" id="mv-rad" type="button" aria-pressed="true" aria-label="Mausrad-Richtung umdrehen" title="Mausrad-Richtung umdrehen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="6.5" width="8" height="11" rx="4"/><path d="M12 9v2M9.5 4L12 1.8 14.5 4M9.5 20l2.5 2.2 2.5-2.2"/></svg>
+      </button>
+      <button class="mv-btn mv-btn--icon" id="mv-zoom-in" type="button" aria-label="Hineinzoomen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="mv-btn mv-btn--icon" id="mv-zoom-out" type="button" aria-label="Herauszoomen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
     </div>
 
     <p class="mv-help" id="mv-help">
@@ -156,7 +165,9 @@
     </p>
 
     <aside class="mv-panel" id="mv-panel" hidden aria-labelledby="mv-panel-title">
-      <button class="mv-panel__close" id="mv-panel-close" type="button" aria-label="Schließen">×</button>
+      <button class="mv-panel__close" id="mv-panel-close" type="button" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
       <div class="mv-panel__body" id="mv-panel-body"></div>
     </aside>
 
@@ -180,7 +191,7 @@
   <script defer src="js/mv-kosmos.shader.js"></script>
   <script defer src="js/webgl-huelle.js"></script>
   <script defer src="js/mude-klang.js"></script>
-  <script defer src="js/multiversum.js?v=ganz1"></script>
+  <script defer src="js/multiversum.js?v=rad1"></script>
   <script defer src="js/multiversum-wand.js?v=ganz1"></script>
   <script defer src="js/yggdrasil-intro.js?v=ohneki1"></script>
   <script defer src="js/countdown.js"></script>

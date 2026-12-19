@@ -254,8 +254,11 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   `W.alle(id)` und `W.fuer(id)` entscheiden das; der Atlas wird mit `python3 tools/build-welten-atlas.py` mit dem jeweils besten Bild gebaut (nach jeder Bild-Änderung neu bauen).
 - **Ein Bild gehört nur zu seiner Welt:** Bilder einer Abzweigung (z. B. Mighty Thor, Erde-59614) nicht bei der Hauptwelt (Erde-38264) zeigen.
 - **Karte: Schublade und Info-Fenster (Nutzer, 19.12.2026):** Die Schublade links einer Welt ist größer (470 px) und enthält die ganze Beschreibung der Welt (früher rechts unter
-  „Alles über diese Welt“; den Knopf gibt es nur noch bei Creator/Community). Das rechte Fenster zeigt nur noch angeklickte Körper. Klickt man die Erde eines Universums,
-  steht dort in jedem Universum dasselbe Erdbild mit kurzem Text (nicht mehr die Beschreibung der Welt).
+  „Alles über diese Welt“; den Knopf gibt es nur noch bei Creator/Community). Das rechte Fenster zeigt angeklickte Körper. **Klickt man die Erde eines Universums, zeigt das rechte
+  Fenster wieder die ganze Beschreibung dieser Welt** (Nutzer, 19.12.2026, später am selben Tag – wie vor Commit 02aab00): Bild der Welt aus `W.alle(id)` (wechselt, Tipp = groß),
+  Art · Medium (z. B. „Videospiele · Spiel“), Titel „Erde-38264“, Untertitel, Markierungen, „Entfernung zu MUDE“, Tabelle (Nummer, Medium, Schöpfer/Studio, Erstauftritt, Datum,
+  Status, In der Marvel Database), Bekannte Helden usw. Nur ohne eigenes Bild steht das Erdbild aus assets/koerper. Gemalte Comic-Bilder (mit Geräuschwörtern wie „RUMMS!“)
+  stehen nirgends mehr in Fenster oder Schublade – dann lieber gar kein Bild.
 - **Adresse mit Welt (z. B. multiversum.html#erde=38264, auch der „Karte“-Knopf der Tabelle):** Die Schublade geht NICHT schon über dem Titelbild auf. Erst wenn die Risse der Spiegelwand gelaufen sind
   (`MUDE_WAND.risse() >= 0.95`) bzw. man im Spiegel-Gang drin ist, ist die genannte Welt ausgewählt (Karte links, „Hineinfliegen“). Angeklickt/hineingeflogen wird dann vom Nutzer.
 - **Bilder immer ganz zeigen (Nutzer, 19.12.2026):** Nichts abschneiden (keine Köpfe!). Bilder aus der Weltenbearbeitung: Bild bis 1600 px, Qualität 90 (nie vergrößert); kleine Fassung 384 x 384 mit dunklem Rand;

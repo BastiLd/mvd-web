@@ -34,6 +34,35 @@
    Seeds berechnet – daraus ergibt sich auch die „Entfernung zu MUDE“.
    ========================================================================== */
 
+/* Mausrad-Richtung für die ganze Multiversum-Seite (Karte, Spiegelwand, Weltenbaum).
+   Steht hier ganz oben und vor allen frühen „return“ – multiversum-wand.js und
+   yggdrasil-intro.js laden danach und lesen die Richtung erst beim Drehen am Rad.
+     faktor()   +1 = alte Richtung (Rad runter = hinein/vor/Risse), −1 = umgedreht (Rad hoch = hinein)
+     an()       true = umgedreht (das ist der Standard, Wunsch des Nutzers vom 19.12.2026)
+     setze(v)   true = umgedreht, false = alte Richtung; wird im Browser gemerkt
+     bei(f)     f(an) wird nach jedem Umschalten aufgerufen
+   Jeder Rad-Handler multipliziert sein deltaY gleich nach dem Umrechnen mit faktor().
+   Ist die Richtung umgedreht, trägt <html> die Klasse „rad-um“ (damit drehen sich die Pfeil-Hinweise). */
+(function () {
+  "use strict";
+  if (window.MUDE_RAD) { return; }
+  var KEY = "mude-mv-rad-richtung", alt = false, hoerer = [];
+  try { alt = window.localStorage.getItem(KEY) === "alt"; } catch (e) { /* ohne Speicher: Standard */ }
+  function klasse() { document.documentElement.classList.toggle("rad-um", !alt); }
+  window.MUDE_RAD = {
+    faktor: function () { return alt ? 1 : -1; },
+    an: function () { return !alt; },
+    setze: function (v) {
+      alt = !v;
+      try { window.localStorage.setItem(KEY, alt ? "alt" : "neu"); } catch (e) { /* egal */ }
+      klasse();
+      hoerer.slice().forEach(function (f) { try { f(!alt); } catch (e) { /* ein Fehler hier stört die anderen nicht */ } });
+    },
+    bei: function (f) { if (typeof f === "function") { hoerer.push(f); } }
+  };
+  klasse();
+})();
+
 (function () {
   "use strict";
 
@@ -76,6 +105,16 @@
   }
   function fmt(n) { return Math.round(n).toLocaleString("de-DE"); }
   function hsl(h, s, l, a) { return "hsla(" + Math.round(h) + "," + s + "%," + l + "%," + (a === undefined ? 1 : a) + ")"; }
+  function radFaktor() { return (window.MUDE_RAD && window.MUDE_RAD.faktor) ? window.MUDE_RAD.faktor() : 1; }
+
+  // Zeichen in runden Knöpfen als Bild (SVG), genau in der Mitte des 24er-Rasters – Schriftzeichen
+  // wie × ‹ › sitzen je nach Schrift ein paar Pixel zu tief oder zu hoch.
+  function knopfIcon(pfad, breite) {
+    return '<svg viewBox="0 0 24 24" width="' + (breite || 20) + '" height="' + (breite || 20) + '" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + pfad + '"/></svg>';
+  }
+  var ICON_ZU = knopfIcon("M6 6l12 12M18 6L6 18");
+  var ICON_ZURUECK = knopfIcon("M15.5 5l-7 7 7 7", 26), ICON_WEITER = knopfIcon("M8.5 5l7 7-7 7", 26);
 
   /* ================================================================ INHALTE */
 
@@ -986,12 +1025,37 @@
   // Ab welchem Zoom eine Schublade aufgeht (sie füllt dann gut 80 % des freien Platzes)
   // (Auf breiten Bildschirmen steht links die Karte der Schublade, am Handy unten – gerechnet
   //  wird mit dem freien Platz daneben bzw. darüber.)
-  function freeBox() {
+  // Rechts steht oft das Info-Fenster (440 px): Wer etwas in die Mitte rückt, rechnet es mit, damit nichts
+  // darunter verschwindet. panelModus: "ohne" = so tun, als wäre es zu (für alles, was sich beim Öffnen und
+  // Schließen des Fensters NICHT ändern darf, z. B. ab welchem Zoom ein Universum offen ist),
+  // "mit" = so tun, als wäre es offen (es geht gleich auf), sonst: wie es gerade ist.
+  function freeBox(panelModus) {
     var w = W || 800, h = H || 600, phone = w <= 640;
     var left = w > 900 ? 360 : 0, top = phone ? 250 : 110, bottom = phone ? h - 84 - 175 : h - 100;
-    return { cx: (left + w) / 2, cy: (top + bottom) / 2, w: w - left, h: Math.max(200, bottom - top) };
+    var mitPanel = panelModus === "mit" || (panelModus !== "ohne" && panel && !panel.hidden);
+    var right = mitPanel && !phone && w > 700 ? Math.min(464, Math.max(0, w - left - 220)) : 0;
+    return { cx: (left + w - right) / 2, cy: (top + bottom) / 2, w: w - left - right, h: Math.max(200, bottom - top) };
   }
-  function zOpen(D) { var f = freeBox(); return 0.42 * Math.max(240, Math.min(f.w, f.h)) / (D.G * 1.08); }
+  function zOpen(D) { var f = freeBox("ohne"); return 0.42 * Math.max(240, Math.min(f.w, f.h)) / (D.G * 1.08); }
+  // Spiegelwand: Weiter hinaus als so geht es im Universum nicht – das ganze System (Radius G) passt dann
+  // mit etwas Rand (×1,15) in den freien Platz. Wer weiter hinauszoomt, kommt zurück zur Wand.
+  function zGrenze(D) { var f = freeBox("ohne"); return Math.min(f.w, f.h) / (2 * 1.15 * D.G); }
+  // Die Mitte des freien Platzes in Weltkoordinaten (dort, wo man im Universum „hinschaut“ – neben Karte
+  // und, wenn offen, dem Fenster rechts)
+  function blickMitte() { var f = freeBox(); return [cam.x + (f.cx - W / 2) / cam.z, cam.y + (f.cy - H / 2) / cam.z]; }
+  // Spiegelwand, im Universum: Der Blick bleibt im System – die Mitte des freien Platzes höchstens 0,96·G
+  // von der Sonne (so weit liegen auch die äußersten Körper, die Sonderorte). hart = sofort (beim Ziehen
+  // und Zoomen), sonst weich zurück (nach Schwung oder einem Flug). Schwung nach draußen wird gestoppt.
+  function blickKlemmen(hart) {
+    if (!openD) { return; }
+    var m = blickMitte(), lim = openD.G * 0.96, vx = m[0] - openD.x, vy = m[1] - openD.y, vd = Math.hypot(vx, vy);
+    if (vd <= lim) { return; }
+    var nx = vx / vd, ny = vy / vd, sx = (openD.x + nx * lim) - m[0], sy = (openD.y + ny * lim) - m[1];
+    cam.x += hart ? sx : sx * 0.25;
+    cam.y += hart ? sy : sy * 0.25;
+    var vr = vel.x * nx + vel.y * ny;
+    if (vr > 0) { vel.x -= vr * nx; vel.y -= vr * ny; }
+  }
   // Kamera für eine offene Schublade: so, dass sie mitten im freien Platz liegt
   function drawerCam(D, z) { var f = freeBox(); return [D.x - (f.cx - W / 2) / z, D.y - (f.cy - H / 2) / z]; }
 
@@ -1004,7 +1068,7 @@
   // Wer eine Erde anklickt, kommt bei DIESER Erde an: so nah, dass sie gut ein Achtel des
   // freien Platzes füllt – Mond, Sonne und die Nachbarplaneten liegen daneben.
   function zErde(D) {
-    var e = erdeVon(D), f = freeBox();
+    var e = erdeVon(D), f = freeBox("ohne");
     if (!e) { return zOpen(D) * 1.02; }
     return clamp(0.125 * Math.min(f.w, f.h) / Math.max(1, e.r), zOpen(D) * 2, MAX_Z * 0.6);
   }
@@ -1021,22 +1085,11 @@
     fly = null;
     vel.x = vel.y = 0;
     cam.x = k[0]; cam.y = k[1]; cam.z = k[2];
-    erdeLetzt = null;
   }
-  // Nah bei der Erde läuft die Kamera mit ihr mit (sie zieht ja ihre Bahn um die Sonne);
-  // weiter draußen steht die Sonne still und die Erde kreist durchs Bild.
-  var erdeLetzt = null;
-  function erdeMitlaufen() {
-    var D = openD, e = D && !fly && !follow ? erdeVon(D) : null;
-    if (!e) { erdeLetzt = null; return; }
-    placeBodies(D);
-    if (erdeLetzt && erdeLetzt.D === D) {
-      var w = sstep(zOpen(D) * 2.5, zOpen(D) * 6, cam.z);
-      cam.x += (e.x - erdeLetzt.x) * w;
-      cam.y += (e.y - erdeLetzt.y) * w;
-    }
-    erdeLetzt = { D: D, x: e.x, y: e.y };
-  }
+  // Früher lief die Kamera nah bei der Erde mit ihr mit (erdeMitlaufen) und nach einem Klick mit dem
+  // angeklickten Planeten (follow). Beides ist weg (Nutzer, 19.12.2026): Die Kamera bewegt sich nie
+  // von selbst. Damit trotzdem nichts davonläuft, haben die Bahnen eine eigene Uhr (bahnZeit, siehe
+  // KAMERA), die steht, solange rechts ein Fenster offen ist oder man zieht.
 
   // Ein Himmelskörper in einer Schublade, der auf ein Objekt der Daten zeigt
   // (dieselben Reiche können in zwei Schubladen liegen – je eine eigene Lage)
@@ -1596,6 +1649,11 @@
   var vel = { x: 0, y: 0 };
   var fly = null;
   var time = 0;
+  // Uhr der Umlaufbahnen (Planeten, Monde): läuft langsamer als die echte Zeit (×0,35) und steht still,
+  // solange rechts ein Info-Fenster offen ist oder man die Karte zieht – so läuft einem nichts davon,
+  // und die Kamera muss nie mitfahren. (placeBodies rechnet die Lage daraus.)
+  var bahnZeit = 0;
+  var BAHN_TEMPO = 0.35;
   var pointer = { x: -9999, y: -9999, inside: false };
   var hover = null;
   var visibleObjs = [];
@@ -1615,12 +1673,17 @@
     window.addEventListener(t, function () { letzteEingabe = performance.now(); }, { passive: true });
   });
 
+  // Höchste Pixeldichte: starke PCs bis 3 (gestochen scharf auf 4K/Retina), alle anderen bis 2
+  function dprGrenze() { return LEI && (LEI.gruppe === "pc" || LEI.gruppe === "stark") ? 3 : 2; }
   function resize() {
-    DPR = LEI ? LEI.dpr(2) : Math.min(window.devicePixelRatio || 1, 2);
+    DPR = LEI ? LEI.dpr(dprGrenze()) : Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
+    // (canvas.width setzt den Zeichen-Zustand zurück – deshalb jedes Mal neu: Bilder weich und scharf verkleinern)
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     if (GL && GL.aktiv) { GL.groesse(W, H); }
   }
 
@@ -1629,7 +1692,7 @@
     var ruheFps = LEI.cfg.fpsRuhe;
     LEI.onAenderung(function () {
       if (LEI.cfg.fpsRuhe !== ruheFps) { ruheFps = LEI.cfg.fpsRuhe; ruheTor = LEI.tor(ruheFps); }
-      if (W && Math.abs(LEI.dpr(2) - DPR) > 0.01) { resize(); }
+      if (W && Math.abs(LEI.dpr(dprGrenze()) - DPR) > 0.01) { resize(); }
     });
   }
 
@@ -1637,13 +1700,32 @@
   function toWorld(px, py) { return [(px - W / 2) / cam.z + cam.x, (py - H / 2) / cam.z + cam.y]; }
 
   var zoomFocus = [0, 0];   // wohin zuletzt gezoomt wurde – dort bricht die Spiegelwand zuerst
+  // Spiegelwand: Am äußersten Zoom eines Universums sammelt sich der „Druck“ weiteren Hinauszoomens –
+  // erst wenn er reicht (etwa zwei Rasten am Mausrad), geht es zurück zur Wand. So stoppt das Zoomen
+  // zuerst sauber am Rand, statt sofort hinauszuspringen.
+  var randDruck = 0, randZeit = 0;
   function zoomAt(px, py, factor) {
     var before = toWorld(px, py);
     zoomFocus = before;
-    cam.z = clamp(cam.z * factor, MIN_Z, MAX_Z);
+    var nz = clamp(cam.z * factor, MIN_Z, MAX_Z);
+    if (WAND && openD && !gangAn() && !(fly && fly.schliessen)) {
+      var jetzt = performance.now(), zg = zGrenze(openD);
+      if (jetzt - randZeit > 500) { randDruck = 0; }
+      if (factor < 1 && nz < zg) {
+        if (cam.z <= zg * 1.002) {
+          randDruck += -Math.log(factor);
+          randZeit = jetzt;
+          if (randDruck > 0.28) { randDruck = 0; closeDrawer(); return; }
+        }
+        nz = cam.z >= zg ? zg : cam.z;   // nicht weiter hinaus als bis zum Rand
+      } else if (factor > 1) { randDruck = 0; }
+    }
+    cam.z = nz;
     var after = toWorld(px, py);
     cam.x += before[0] - after[0];
     cam.y += before[1] - after[1];
+    // Spiegelwand: auch beim Hinauszoomen am Bildrand bleibt der Blick im System
+    if (WAND && openD && !gangAn() && !fly) { blickKlemmen(true); }
     // Wer auf eine Galaxie zu zoomt, wird zu ihr hingezogen – so geht ihre Schublade auf
     if (factor > 1 && !openD) {
       var D = drawerAt(before[0], before[1]);
@@ -1695,6 +1777,15 @@
       var zielO = o;
       if (wandHaken(drawers.indexOf(D), function () { oeffneJetzt(D); if (!whole) { window.setTimeout(function () { travelTo(zielO, z, quiet); }, 300); } })) { return; }
     }
+    // Spiegelwand, schon in einem ANDEREN Universum (Suche, Zufallssprung, Nachbarwelt, verwandte Erde):
+    // kein Flug über die alte Karte (die es hier nicht mehr zu sehen gibt) – ein kurzer Blitz, und man ist drüben.
+    if (WAND && !gangAn() && D && openD && openD !== D) {
+      var zielU = o;
+      blitz();
+      oeffneJetzt(D);
+      if (!whole) { window.setTimeout(function () { travelTo(zielU, z, quiet); }, 300); }
+      return;
+    }
     // Spiegel-Gang: Hypersprung zum Splitter, er zerbricht – dahinter die Schublade
     if (GL && GL.gang && GL.aktiv && D && (GL.modus() !== "schublade" || D !== openD)) {
       closePanel();
@@ -1712,15 +1803,21 @@
     if (o.nurListe) { openPanel(o); return; }
     if (whole) { anflug(D, o); return; }
     var zz, tx = o.x, ty = o.y;
-    if (D) { zz = clamp(Math.max(z || 0, 64 / Math.max(6, o.r)), zOpen(D) * 1.25, 3.2); }
+    // (im schon offenen Universum nie hinauszoomen, nur weil das Ziel ein Listeneintrag ist)
+    if (D) { zz = clamp(Math.max(z || 0, 64 / Math.max(6, o.r)), zOpen(D) * 1.25, D === openD ? Math.max(3.2, cam.z) : 3.2); }
     else { zz = Math.max(z || 0, viewZoom(o)); }
     var done = quiet ? null : function () { openPanel(o); };
     var d = Math.hypot(tx - cam.x, ty - cam.y);
     if (reduced || d > 900000) { warpTo(tx, ty, zz); if (done) { done(); } return; }
     closePanel();
     if (whole) { selD = D; }
-    // neben das Fenster rücken, das gleich aufgeht (auf dem Handy: darüber)
-    var ox = quiet ? 0 : (W > 700 ? 190 / zz : 0), oy = quiet ? 0 : (W > 700 ? 0 : 110 / zz);
+    // in die Mitte des freien Platzes rücken – neben der Karte links und dem Fenster rechts, das gleich
+    // aufgeht (auf dem Handy liegt das Fenster unten: das Ziel kommt darüber)
+    var ox = 0, oy = 0;
+    if (!quiet) {
+      if (W > 700) { var fb = freeBox("mit"); ox = -(fb.cx - W / 2) / zz; oy = -(fb.cy - H / 2) / zz; }
+      else { oy = 110 / zz; }
+    }
     flyTo(tx + ox, ty + oy, zz, clamp(0.85 + Math.log(1 + d / 1400) * 0.62, 1.1, 3.6), done, o);
     // Planeten bewegen sich: der Flug fliegt ihnen hinterher
     if (!whole && (o.orb || o.pin)) { fly.track = o; fly.ox = ox; fly.oy = oy; }
@@ -1736,13 +1833,13 @@
     selD = D;
     var k = zielKamera(D);
     if (openD === D) {
-      flyTo(k[0], k[1], k[2], 1.1, function () { erdeLetzt = null; }, o);
+      flyTo(k[0], k[1], k[2], 1.1, null, o);
       fly.track = erdeVon(D);
       if (fly.track) { fly.ox = k[0] - fly.track.x; fly.oy = k[1] - fly.track.y; }
       return;
     }
     var d = Math.hypot(D.x - cam.x, D.y - cam.y);
-    if (reduced || d > 900000) { warpTo(k[0], k[1], k[2]); erdeLetzt = null; return; }
+    if (reduced || d > 900000) { warpTo(k[0], k[1], k[2]); return; }
     renderDrawerCard();
     var zNah = zOpen(D) * 0.5, dc = drawerCam(D, zNah);
     flyTo(dc[0], dc[1], zNah, clamp(0.75 + Math.log(1 + d / 1400) * 0.55, 0.9, 3.2), function () {
@@ -1784,6 +1881,30 @@
     cam.z = z || 0.8;
     vel.x = vel.y = 0;
     fly = null;
+  }
+
+  // ein kurzer heller Blitz über dem ganzen Bild (beim direkten Wechsel in ein anderes Universum)
+  function blitz() {
+    if (!flashEl || reduced) { return; }
+    flashEl.style.transition = "none";
+    flashEl.style.opacity = "0.85";
+    void flashEl.offsetWidth;
+    flashEl.style.transition = "opacity 0.8s ease";
+    flashEl.style.opacity = "0";
+  }
+
+  // Doppelklick auf einen Himmelskörper im offenen Universum: sanft hinfliegen, bis er mitten im freien
+  // Platz liegt (neben Karte und Fenster). Der Zoom bleibt – oder geht ein wenig näher (höchstens ×1,6,
+  // und nie so nah, dass der Körper mehr als gut ein Drittel des Platzes füllt).
+  function zuKoerper(o) {
+    if (!o) { return; }
+    if (o.inD) { placeBodies(o.inD); }
+    var f = freeBox(), zVoll = 0.35 * Math.min(f.w, f.h) / Math.max(1, o.r || 1);
+    var z = cam.z < zVoll ? Math.min(cam.z * 1.6, zVoll) : cam.z;
+    z = clamp(z, MIN_Z, MAX_Z);
+    var ox = -(f.cx - W / 2) / z, oy = -(f.cy - H / 2) / z;
+    flyTo(o.x + ox, o.y + oy, z, 0.8, null, o);
+    if (o.inD && (o.orb || o.pin)) { fly.track = o; fly.ox = ox; fly.oy = oy; }
   }
 
   /* ===================================================== SPIEGELBRUCH (Karte)
@@ -2650,14 +2771,16 @@
   }
 
   // Hat die Welt ein Bild (js/welten-bilder.js), steht es oben im Fenster
+  // (Die Erde eines Universums zeigt wieder das Bild ihrer Welt – wie in der Tabelle, Nutzer 19.12.2026;
+  //  nur ohne eigenes Bild steht das Erdbild aus assets/koerper.)
   function bildDerWeltHtml(o) {
     var W = window.MUDE_WELTBILDER;
-    if (o.erde && o.inD && o.real && o.type !== "core") { return koerperBildHtml(o); }   // die Erde sieht in jedem Universum gleich aus
     if (!W || !W.fuer) { return ""; }
     var b = null, bid = "";
     if (o.type === "core") { bid = "universum-31081939"; }
     else if (o.real && (!o.sol || o.erde) && !o.sonder) { bid = o.real.id; }
     else if (o.id === "delta-38-e") { bid = o.id; }   // MittelKaps MUDE-Planet
+    else if (o.special && !o.real) { bid = "erde-" + o.special; }   // MUDE-eigene Erden (wie in der Schublade)
     if (bid) { b = (W.alle && W.alle(bid)[0]) || W.fuer(bid); }
     if (!b) { return koerperBildHtml(o); }
     // Keine Zeile mehr unter dem Bild (Wunsch 14.12.): Fotograf und Lizenz der
@@ -2672,12 +2795,27 @@
   (function bilderfolge() {
     var licht = null, lk = "", li = 0;
     function liste(k) { var W = window.MUDE_WELTBILDER; return (W && W.alle) ? W.alle(k) : []; }
+    // Groß, aber kleine Bilder höchstens 2,5-fach vergrößern (sonst nur noch Matsch)
+    function deckeln() {
+      var im = licht.querySelector("img"), nw = im.naturalWidth, nh = im.naturalHeight;
+      im.style.maxWidth = im.style.maxHeight = "";
+      if (!nw || !nh) { return; }
+      var bw = im.clientWidth, bh = im.clientHeight;
+      if (bw && bh && Math.min(bw / nw, bh / nh) > 2.5) {
+        im.style.maxWidth = Math.round(nw * 2.5) + "px";
+        im.style.maxHeight = Math.round(nh * 2.5) + "px";
+      }
+    }
     function zeige() {
       var W = window.MUDE_WELTBILDER, l = liste(lk), b = l[li];
       if (!b) { return; }
       var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
-      licht.querySelector("img").src = W.datei(b);
-      licht.querySelector("img").alt = b.alt || "";
+      var im = licht.querySelector("img");
+      im.style.maxWidth = im.style.maxHeight = "";
+      im.onload = deckeln;
+      im.src = W.datei(b);
+      im.alt = b.alt || "";
+      if (im.complete) { deckeln(); }
       licht.querySelector(".mv-licht__cap").textContent = (li + 1) + " / " + l.length + (cap ? " · " + cap : "");
       licht.querySelector(".mv-licht__vor").hidden = licht.querySelector(".mv-licht__zur").hidden = l.length < 2;
     }
@@ -2688,9 +2826,12 @@
         licht.hidden = true;
         licht.setAttribute("role", "dialog");
         licht.setAttribute("aria-label", "Bilder der Welt");
-        licht.innerHTML = '<button type="button" class="mv-licht__zu" aria-label="Schließen">×</button><button type="button" class="mv-licht__zur" aria-label="Voriges Bild">‹</button>' +
-          '<figure><img alt=""><figcaption class="mv-licht__cap"></figcaption></figure><button type="button" class="mv-licht__vor" aria-label="Nächstes Bild">›</button>';
+        licht.innerHTML = '<button type="button" class="mv-licht__zu" aria-label="Schließen">' + ICON_ZU + '</button>' +
+          '<button type="button" class="mv-licht__zur" aria-label="Voriges Bild">' + ICON_ZURUECK + '</button>' +
+          '<figure><img alt=""><figcaption class="mv-licht__cap"></figcaption></figure>' +
+          '<button type="button" class="mv-licht__vor" aria-label="Nächstes Bild">' + ICON_WEITER + '</button>';
         document.body.appendChild(licht);
+        window.addEventListener("resize", function () { if (!licht.hidden) { deckeln(); } });
         licht.addEventListener("click", function (e) {
           var n = liste(lk).length;
           if (e.target.closest(".mv-licht__vor")) { li = (li + 1) % n; zeige(); }
@@ -2729,19 +2870,25 @@
             im.style.animation = "none"; im.style.transition = "opacity 0.3s"; im.style.opacity = "0";
             window.setTimeout(function () { im.src = W.datei(l[i]); im.alt = l[i].alt || ""; f.setAttribute("data-i", i); im.style.opacity = "1"; }, 300);
           };
-          pre.onload = pre.onerror = fertig;
+          pre.onload = fertig;
+          // lädt ein Bild nicht, wird es einfach übersprungen (kein kaputtes Bild im Fenster)
+          pre.onerror = function () { f.setAttribute("data-i", i); };
           pre.src = W.datei(l[i]);
         });
       }, 4000);
     }
+    // Lädt das Bild oben in Fenster oder Schublade gar nicht, verschwindet sein Rahmen – kein leerer dunkler Kasten
+    document.addEventListener("error", function (e) {
+      var im = e.target;
+      if (!im || im.tagName !== "IMG" || !im.closest) { return; }
+      var f = im.closest(".mv-panel__bild");
+      if (f) { f.hidden = true; }
+    }, true);
   })();
 
-  // Die Erde eines Universums: in jedem Universum dasselbe Bild, dazu ein kurzer Text (die Welt selbst steht links in der Schublade)
-  function erdeHtml(o) {
-    var D = o.inD;
-    return kicker("Die Erde · " + D.line1) + title("Erde") +
-      para(o.erdeWarum ? "Warum sieht die Erde so aus? " + o.erdeWarum : "Sieht aus wie unsere Erde – die Daten nennen nichts, was anders wäre.");
-  }
+  // (Die Erde eines Universums zeigt seit dem 19.12.2026 wieder die ganze Beschreibung ihrer Welt –
+  //  Bild, Art und Medium, Nummer, Tabelle, Helden … –, wie vor dem Zusammenlegen mit der Schublade.
+  //  Das macht realPanelHtml (Teil „ein Universum“), weil die Erde ein Stellvertreter ihrer Welt ist.)
 
   function panelHtml(o) {
     return bildDerWeltHtml(o) + panelHtmlText(o);
@@ -2750,7 +2897,6 @@
   function panelHtmlText(o) {
     if (o.type === "stern" || o.type === "sonder" || o.type === "schublade") { return deutsch(drawerPartHtml(o)); }
     if (o.type === "tor" || (o.inD && !o.real && (o.sol || o.mond))) { return deutsch(standardHtml(o)); }
-    if (o.erde && o.inD && o.real && o.type !== "core") { return deutsch(erdeHtml(o)); }
     if (o.real) {
       var hr = realPanelHtml(o);
       if (o.sonder) {
@@ -2829,7 +2975,8 @@
           (o.text ? "Easter Egg · echte Erde aus dem Marvel-Multiversum" :
           (o.searched ? "Über die Suche gefunden" :
           (o.parent ? "Planet im System " + o.parent.name : (KIND_NAMES[o.kind] || "Eine andere Realität"))))) + title(o.name);
-        h += '<canvas class="mv-panel__art" data-art="' + o.seed + '" width="480" height="480" aria-hidden="true"></canvas>';
+        // (Hier stand früher ein gemaltes Comic-Bild mit Geräuschwort wie „RUMMS!“ – auf Wunsch des Nutzers
+        //  vom 19.12.2026 weg: Fenster und Schublade zeigen nur echte Bilder oder gar keins.)
         if (o.special === "616") {
           h += para("Die Hauptrealität. Hier spielen die Comics, die alles ins Rollen gebracht haben. Wer sie findet, hat genau hingeschaut.");
         } else if (o.special === "0815") {
@@ -2956,10 +3103,10 @@
     return h;
   }
 
-  var follow = null;      // die Kamera läuft mit diesem (bewegten) Himmelskörper mit
+  // (Ein Klick verschiebt die Kamera nicht mehr – früher lief sie danach mit dem Körper mit. Damit er
+  //  nicht davonläuft, steht die Bahnuhr still, solange das Fenster offen ist; siehe bahnZeit.)
   function openPanel(o) {
     if (!panel || !panelBody) { return; }
-    follow = (o.orb || o.pin) && o.inD ? { o: o, dx: cam.x - o.x, dy: cam.y - o.y } : null;
     if (!panel.hidden && openObj === o) { return; }
     openObj = o;
     if (panel.hidden) { lastFocus = document.activeElement; }
@@ -2971,20 +3118,12 @@
     panelBody.innerHTML = panelHtml(o);
     panelBody.scrollTop = 0;
     panel.hidden = false;
-    var art = panelBody.querySelector("canvas[data-art]");
-    if (art) {
-      // in voller Bildschirmschärfe malen
-      var px = Math.round(art.clientWidth * (window.devicePixelRatio || 1)) || 480;
-      art.width = art.height = Math.min(1024, Math.max(480, px));
-      Art.paint(art.getContext("2d"), 0, 0, art.width, Art.rng(Number(art.getAttribute("data-art")) >>> 0));
-    }
     var t = $("mv-panel-title");
     if (t) { t.focus({ preventScroll: true }); }
     discover(o);
   }
 
   function closePanel() {
-    follow = null;
     if (!panel || panel.hidden) { return; }
     panel.hidden = true;
     openObj = null;
@@ -3131,6 +3270,37 @@
       else { zoomAt(W / 2, H / 2, 1 / 1.6); }
     });
   });
+
+  // Knopf unten rechts: Mausrad-Richtung umdrehen (gilt für Karte, Spiegelwand und Weltenbaum; wird gemerkt).
+  // Steht er nicht in der Seite (z. B. multiversum-spiegel.html), wird er hier vor „+“ eingesetzt.
+  (function radKnopf() {
+    var R = window.MUDE_RAD;
+    if (!R) { return; }
+    var knopf = $("mv-rad"), plus = $("mv-zoom-in");
+    if (!knopf && plus && plus.parentNode) {
+      knopf = document.createElement("button");
+      knopf.className = "mv-btn mv-btn--icon mv-rad";
+      knopf.id = "mv-rad";
+      knopf.type = "button";
+      knopf.setAttribute("aria-label", "Mausrad-Richtung umdrehen");
+      knopf.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+        '<rect x="8" y="6.5" width="8" height="11" rx="4"/><path d="M12 9v2M9.5 4L12 1.8 14.5 4M9.5 20l2.5 2.2 2.5-2.2"/></svg>';
+      plus.parentNode.insertBefore(knopf, plus);
+    }
+    if (!knopf) { return; }
+    function zeigen() {
+      var um = R.an();
+      knopf.setAttribute("aria-pressed", um ? "true" : "false");
+      knopf.title = "Mausrad-Richtung umdrehen (jetzt: " + (um ? "hoch" : "runter") + " = hineinzoomen)";
+    }
+    zeigen();
+    R.bei(zeigen);
+    knopf.addEventListener("click", function () {
+      hideHelp();
+      R.setze(!R.an());
+      toast(R.an() ? "Mausrad: hoch = hineinzoomen" : "Mausrad: runter = hineinzoomen");
+    });
+  })();
 
   var helpGone = false;
   function hideHelp() {
@@ -5120,7 +5290,7 @@
   function buildFilterUi() {
     if (!filterBox) { return; }
     var h = '<div class="mv-filter__head"><h2 class="mv-filter__title" id="mv-filter-titel">Welten filtern</h2>' +
-      '<button class="mv-filter__close" type="button" data-act="close" aria-label="Filter schließen">×</button></div>' +
+      '<button class="mv-filter__close" type="button" data-act="close" aria-label="Filter schließen">' + ICON_ZU + '</button></div>' +
       '<p class="mv-filter__sum" id="mv-filter-sum" aria-live="polite"></p>' +
       '<div class="mv-filter__switches" role="group" aria-label="Was ist zu sehen?">' + SWITCHES.map(switchHtml).join("") + ansichtHtml() + "</div>" +
       '<div class="mv-filter__scroll"><div class="mv-filter__innen" id="mv-filter-innen"></div>';
@@ -5437,6 +5607,10 @@
     var b = ensureBodies(D), h = "", u = D.obj.real;
     placeBodies(D);
     var art = D.kind === "uni" ? (FEIN_SUBS_NAME[u.unter] || KAT[D.obj.kat].name) : (D.kind === "eigen" ? "nur bei MUDE" : "MUDE-Projekt");
+    // runder Schließen-Knopf oben rechts – bleibt beim Scrollen der Schublade stehen
+    var zuText = vorschau ? "Auswahl aufheben" : "Universum schließen";
+    h += '<div class="mv-drawer__zu-halter"><button class="mv-drawer__zu" type="button" data-d="schliessen" aria-label="' + zuText + '" title="' + zuText + '">' +
+      ICON_ZU + "</button></div>";
     h += '<p class="mv-drawer__kicker">' + (vorschau ? "Ausgewählt · " : "Universum · ") + esc(art) + "</p>";
     h += '<h2 class="mv-drawer__title" id="mv-drawer-title">' + esc(D.line1) + "</h2>";
     h += '<p class="mv-drawer__sub">' + esc(D.line2) + "</p>";
@@ -5446,8 +5620,7 @@
         (u.kids ? badge("unlogisch", "Kids & Junior", "Kinderwelt – „Unlogisches ausblenden“ blendet sie aus") : "") + "</p>";
     }
     if (vorschau) {
-      h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="rein">Hineinfliegen</button>' +
-        '<button class="mv-drawer__btn" type="button" data-d="abwahl" aria-label="Auswahl aufheben">×</button></p>' +
+      h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="rein">Hineinfliegen</button></p>' +
         '<p class="mv-drawer__tipp">Tipp: Doppelklick auf eine Galaxie fliegt direkt hinein.</p>';
     } else {
       h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
@@ -5613,26 +5786,25 @@
     selD = D;
     showAnyway(D, D.obj);
     zeigeSchublade(D);
+    // Wechsel aus einem anderen offenen Universum: das alte gilt nicht mehr (updateFocus hält sonst daran fest)
+    if (openD && openD !== D) { openD = null; focus = null; openness = 0; }
     updateFocus();
     renderDrawerCard();
     discover(D.obj);
+    // Schwung vom Mausrad (Touchpad, frei drehendes Rad), der von der Wand herüberkommt, zoomt nicht gleich weiter
+    radSperreBis = performance.now() + 700;
+    randDruck = 0;
   }
 
   // Spiegel-Gang: direkt in eine Schublade (nach dem Zerbrechen des Splitters)
   function enterDrawer(D) {
     zeigeSchublade(D);
     updateFocus();
-    if (flashEl && !reduced) {
-      flashEl.style.transition = "none";
-      flashEl.style.opacity = "0.85";
-      void flashEl.offsetWidth;
-      flashEl.style.transition = "opacity 0.8s ease";
-      flashEl.style.opacity = "0";
-    }
+    blitz();
   }
 
   // Schublade schließen: hinauszoomen, bis die Nachbarn wieder zu sehen sind
-  // (im Spiegel-Gang: zurück in den Gang)
+  // (im Spiegel-Gang: zurück in den Gang; auf der Spiegelwand setzt sich danach die Wand wieder zusammen)
   function closeDrawer() {
     if (!openD) { return; }
     if (GL && GL.gang && GL.aktiv) {
@@ -5644,7 +5816,14 @@
     }
     var D = openD;
     closePanel();
-    flyTo(D.x, D.y + D.G * 0.4, Math.max(MIN_Z, zOpen(D) * 0.22), 1.1);
+    flyTo(D.x, D.y, Math.max(MIN_Z, zOpen(D) * 0.22), 1.1);
+    fly.schliessen = true;   // solange schluckt das Mausrad seinen Schwung (sonst bricht es den Flug ab)
+  }
+
+  // Runder ×-Knopf der Schublade (und Esc): Auswahl weg – ist das Universum offen, geht es zu wie mit „← Übersicht“
+  function schubladeWeg() {
+    selD = null;
+    if (openD) { closeDrawer(); } else { renderDrawerCard(); }
   }
 
   if (drawerEl) {
@@ -5664,7 +5843,7 @@
       var D = openD || selD;
       if (!btn || !D) { return; }
       if (btn.getAttribute("data-d") === "rein") { travelTo(D.obj); }
-      else if (btn.getAttribute("data-d") === "abwahl") { selD = null; renderDrawerCard(); }
+      else if (btn.getAttribute("data-d") === "schliessen" || btn.getAttribute("data-d") === "abwahl") { schubladeWeg(); }
       else if (btn.getAttribute("data-d") === "zu") { closeDrawer(); }
       else if (btn.getAttribute("data-d") === "info") {
         openPanel(D.kind === "mude" ? core : (D.kind === "eigen" ? D.earth : D.obj));
@@ -5679,19 +5858,33 @@
   var pointers = new Map();
   var drag = null;
   var pinch = null;
-  var lastTap = { t: 0, x: 0, y: 0 };
+  var lastTap = { t: 0, x: 0, y: 0, o: null };
+  var TOT_ZONE = 6;          // so viele Pixel darf die Maus beim Klicken wackeln, ohne dass sich die Karte bewegt
+  var radSperreBis = 0;      // bis dann schluckt die Karte Mausrad-Schwung (gleich nach dem Hineingehen)
+
+  // Spiegelwand, im Universum: Nur was zu diesem Universum gehört, lässt sich anklicken oder antippen
+  // (auch die Satelliten um seine Creator) – nichts von der alten Karte dahinter.
+  function imOffenen(o) {
+    for (var k = o, n = 0; k && n < 5; k = k.parent || k.mondVon || null, n++) {
+      if (k.inD) { return k.inD === openD; }
+    }
+    return false;
+  }
+  function wandInnen() { return WAND && !!openD && !gangAn(); }
 
   function pickAt(px, py) {
     if (gangAn()) { var Dg = GL.pick(px, py); return Dg ? Dg.obj : null; }
-    var best = null, bestD = Infinity;
+    var best = null, bestD = Infinity, nurInnen = wandInnen();
     for (var i = 0; i < visibleObjs.length; i++) {
       var o = visibleObjs[i];
+      if (nurInnen && !imOffenen(o)) { continue; }
       var p = toScreen(o.x, o.y);
       var d = Math.hypot(p[0] - px, p[1] - py);
       var r = Math.max(hitRadius(o) * cam.z, cam.z < 0.28 && !o.inD ? 9 : 0) + 10;
       var score = d / r + (o.type === "nebula" ? 0.6 : 0) + (o.type === "sun" || o.type === "stern" ? 0.3 : 0);
       if (d < r && score < bestD) { bestD = score; best = o; }
     }
+    if (nurInnen) { return best; }   // keine Kometen, Galaxien oder Splitter von draußen
     for (var c = 0; c < comets.length; c++) {
       var cp = toScreen(comets[c].x, comets[c].y);
       if (Math.hypot(cp[0] - px, cp[1] - py) < 26) { return comets[c]; }
@@ -5736,14 +5929,18 @@
   }
 
   canvas.addEventListener("pointerdown", function (e) {
+    // nur die linke Maustaste – rechte und mittlere (Kontextmenü, Rad-Klick) lassen die Karte in Ruhe
+    if (e.pointerType === "mouse" && e.button !== 0) { return; }
     var xy = localXY(e);
-    follow = null;
     pointers.set(e.pointerId, { x: xy[0], y: xy[1] });
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* manche Browser lehnen das ab – dann eben ohne */ }
     fly = null;
     hideHelp();
     if (pointers.size === 1) {
-      drag = { x: xy[0], y: xy[1], sx: xy[0], sy: xy[1], t: performance.now(), moved: 0, vx: 0, vy: 0, lt: performance.now() };
+      var t0 = performance.now();
+      // aktiv: erst wenn die Maus die Totzone verlassen hat, wird gezogen (sonst ist es ein Klick);
+      // proben: die letzten Positionen – daraus der Schwung beim Loslassen
+      drag = { x: xy[0], y: xy[1], sx: xy[0], sy: xy[1], t: t0, moved: 0, aktiv: false, proben: [{ t: t0, x: xy[0], y: xy[1] }], lt: t0 };
       vel.x = vel.y = 0;
     } else if (pointers.size === 2) {
       var pts = Array.from(pointers.values());
@@ -5786,19 +5983,39 @@
       drag.x = xy[0]; drag.y = xy[1]; drag.lt = performance.now();
       if (drag.moved > 6) { canvas.classList.add("is-dragging"); }
     } else if (drag) {
+      var now = performance.now();
+      // Totzone: Wackeln beim Klicken (bis 6 px vom Startpunkt) verschiebt nichts
+      if (!drag.aktiv) {
+        if (Math.hypot(xy[0] - drag.sx, xy[1] - drag.sy) <= TOT_ZONE) { return; }
+        drag.aktiv = true;
+        canvas.classList.add("is-dragging");
+      }
       var dx = xy[0] - drag.x, dy = xy[1] - drag.y;
-      var now = performance.now(), dtm = Math.max(1, now - drag.lt) / 1000;
       cam.x -= dx / cam.z;
       cam.y -= dy / cam.z;
-      drag.vx = lerp(drag.vx, -dx / cam.z / dtm, 0.35);
-      drag.vy = lerp(drag.vy, -dy / cam.z / dtm, 0.35);
+      if (wandInnen()) { blickKlemmen(true); }   // auch bei schnellem Ziehen nie aus dem System hinaus
       drag.moved += Math.abs(dx) + Math.abs(dy);
       drag.x = xy[0];
       drag.y = xy[1];
       drag.lt = now;
-      if (drag.moved > 6) { canvas.classList.add("is-dragging"); }
+      drag.proben.push({ t: now, x: xy[0], y: xy[1] });
+      while (drag.proben.length > 2 && now - drag.proben[0].t > 150) { drag.proben.shift(); }
     }
   });
+
+  // Schwung nach echtem Ziehen: Geschwindigkeit aus den Bewegungen der letzten ~90 ms
+  // (nicht aus einzelnen, verrauschten Schritten); ganz langsames Loslassen gleitet nicht nach.
+  function schwung(now) {
+    var p = drag.proben, l = p[p.length - 1], f0 = l;
+    if (!l || now - l.t > 80) { return; }            // vor dem Loslassen stillgehalten
+    for (var i = p.length - 1; i >= 0 && l.t - p[i].t <= 90; i--) { f0 = p[i]; }
+    var dts = (l.t - f0.t) / 1000;
+    if (dts < 0.016) { return; }
+    var vx = (l.x - f0.x) / dts, vy = (l.y - f0.y) / dts;
+    if (Math.hypot(vx, vy) < 150) { return; }      // Pixel pro Sekunde
+    vel.x = clamp(-vx / cam.z, -4000 / cam.z, 4000 / cam.z);
+    vel.y = clamp(-vy / cam.z, -4000 / cam.z, 4000 / cam.z);
+  }
 
   function endPointer(e) {
     if (!pointers.has(e.pointerId)) { return; }
@@ -5807,8 +6024,8 @@
     if (pinch) {
       if (pointers.size < 2) { pinch = null; }
       if (pointers.size === 1) {
-        var rest = Array.from(pointers.values())[0];
-        drag = { x: rest.x, y: rest.y, sx: rest.x, sy: rest.y, t: performance.now(), moved: 99, vx: 0, vy: 0, lt: performance.now() };
+        var rest = Array.from(pointers.values())[0], tr = performance.now();
+        drag = { x: rest.x, y: rest.y, sx: rest.x, sy: rest.y, t: tr, moved: 99, aktiv: true, proben: [{ t: tr, x: rest.x, y: rest.y }], lt: tr };
       }
       return;
     }
@@ -5824,41 +6041,55 @@
       drag = null;
       return;
     }
-    if (drag.moved < 8 && quick && e.type === "pointerup") {
-      if (now - lastTap.t < 340 && Math.hypot(drag.sx - lastTap.x, drag.sy - lastTap.y) < 30) {
-        // Doppeltipp/-klick: auf eine Galaxie → hineinfliegen, sonst an dieser Stelle hineinzoomen
-        lastTap.t = 0;
-        var dz = pickAt(drag.sx, drag.sy);
-        if (dz && dz.drawer && dz.drawer.obj === dz) { travelTo(dz); }
+    // Ein Klick ist, was die Totzone nie verlassen hat (auch ein langsamer Klick)
+    if (!drag.aktiv && now - drag.t < 900 && e.type === "pointerup") {
+      var hit = pickAt(drag.sx, drag.sy);
+      var doppelt = now - lastTap.t < 340 && Math.hypot(drag.sx - lastTap.x, drag.sy - lastTap.y) < 30 && hit === lastTap.o;
+      if (doppelt) {
+        // Doppeltipp/-klick (beide Male auf dasselbe): auf eine Galaxie → hineinfliegen;
+        // im offenen Universum auf einen Körper → sanft zu ihm hin, ins Leere → nichts;
+        // auf der alten Karte (ohne offenes Universum) → an dieser Stelle hineinzoomen
+        lastTap = { t: 0, x: 0, y: 0, o: null };
+        if (hit && hit.drawer && hit.drawer.obj === hit) { travelTo(hit); }
+        else if (openD) { if (hit && imOffenen(hit)) { zuKoerper(hit); } }
         else {
           var tw = toWorld(drag.sx, drag.sy);
           flyTo(tw[0], tw[1], cam.z * 2.4, 0.6);
         }
       } else {
-        lastTap = { t: now, x: drag.sx, y: drag.sy };
-        activate(pickAt(drag.sx, drag.sy));
+        lastTap = { t: now, x: drag.sx, y: drag.sy, o: hit };
+        activate(hit);
       }
-    } else if (now - drag.lt < 80) {
-      vel.x = clamp(drag.vx, -4000 / cam.z, 4000 / cam.z);
-      vel.y = clamp(drag.vy, -4000 / cam.z, 4000 / cam.z);
+    } else if (drag.aktiv && now - drag.t > 120) {
+      schwung(now);
     }
     drag = null;
   }
 
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
+  // Geht der Zeiger verloren (z. B. Kontextmenü, Fensterwechsel), endet das Ziehen – die Karte klebt nicht an der Maus
+  canvas.addEventListener("lostpointercapture", endPointer);
   canvas.addEventListener("pointerleave", function () { pointer.inside = false; if (!drag) { hover = null; canvas.classList.remove("is-hover"); } });
 
   canvas.addEventListener("wheel", function (e) {
     e.preventDefault();
     hideHelp();
+    var jetzt = performance.now();
+    // Gleich nach dem Hineingehen: Schwung, der noch von der Wand kommt, zoomt nicht weiter
+    // (die Sperre verlängert sich, solange die Ereignisse dicht hintereinander kommen)
+    if (jetzt < radSperreBis) { radSperreBis = Math.max(radSperreBis, jetzt + 150); return; }
+    // Auf dem Weg hinaus zur Wand schluckt das Rad seinen Schwung (sonst bräche es den Flug ab)
+    if (fly && fly.schliessen) { return; }
     fly = null;
     var xy = localXY(e);
-    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    follow = null;
-    // im Gang wie beim Weltenbaum: Mausrad runter = vor, hoch = zurück (04.12.2026)
+    var dy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * (H || 800) : e.deltaY);
+    // Mausrad-Richtung (Knopf unten rechts, window.MUDE_RAD): +1 = Rad runter zoomt hinein (früher),
+    // −1 = Rad hoch zoomt hinein (Standard seit 19.12.2026)
+    dy *= radFaktor();
+    // im Gang wie bisher (mit „alt“ genau wie früher, sonst umgedreht)
     if (gangAn()) { GL.fahren(-clamp(dy, -300, 300) * 0.06); return; }
-    zoomAt(xy[0], xy[1], Math.exp((WAND ? 1 : -1) * clamp(dy, -300, 300) * 0.0018));
+    zoomAt(xy[0], xy[1], Math.exp(clamp(dy, -300, 300) * 0.0018));
   }, { passive: false });
 
   var MOVE_KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
@@ -5899,6 +6130,7 @@
       if (panel && !panel.hidden) { closePanel(); }
       else if (filterBox && !filterBox.hidden) { toggleFilter(false); }
       else if (openD) { closeDrawer(); }
+      else if (selD) { selD = null; renderDrawerCard(); }   // nur ausgewählt: die Karte links verschwindet
       return;
     }
     if (filterBox && filterBox.contains(t)) { return; }   // im Filterfeld scrollen die Pfeiltasten die Liste
@@ -5922,9 +6154,9 @@
   window.addEventListener("blur", function () { keys = {}; });
 
   function nearestTo(px, py, maxD) {
-    var best = null, bestD = maxD;
+    var best = null, bestD = maxD, nurInnen = wandInnen();
     visibleObjs.forEach(function (o) {
-      if (o.type === "nebula") { return; }
+      if (o.type === "nebula" || (nurInnen && !imOffenen(o))) { return; }
       var p = toScreen(o.x, o.y), d = Math.hypot(p[0] - px, p[1] - py);
       if (d < bestD) { bestD = d; best = o; }
     });
@@ -5975,18 +6207,31 @@
      gewissen Nähe hinein (dort gibt es nichts zu sehen). */
   function updateFocus() {
     var best = null, bd = Infinity;
-    for (var i = 0; i < drawers.length; i++) {
-      var D = drawers[i];
-      var d = Math.hypot(cam.x - D.x, cam.y - D.y) / D.G;
-      if (d < (D === openD ? 1.08 : 1) && d < bd && passes(D.obj)) { bd = d; best = D; }
+    var mitte = wandInnen() ? blickMitte() : null;
+    if (mitte && Math.hypot(mitte[0] - openD.x, mitte[1] - openD.y) < openD.G * 1.6) {
+      // Spiegelwand, im Universum: Man bleibt in DIESEM Universum, bis man hinauszoomt – Verschieben oder
+      // Schwung öffnen nie ein Nachbar-Universum (Wechsel in ein anderes geht über oeffneJetzt).
+      best = openD;
+    } else {
+      for (var i = 0; i < drawers.length; i++) {
+        var D = drawers[i];
+        var d = Math.hypot(cam.x - D.x, cam.y - D.y) / D.G;
+        if (d < (D === openD ? 1.08 : 1) && d < bd && passes(D.obj)) { bd = d; best = D; }
+      }
     }
     focus = best;
     openness = focus ? sstep(0.35, 0.8, cam.z / zOpen(focus)) : 0;
     var now = openness > 0.5 ? focus : null;
     if (now !== openD) { var vorher = openD; openD = now; drawerChanged(vorher); }
-    if (openD && !fly) {
-      var lim = openD.G * 0.92, dx = cam.x - openD.x, dy = cam.y - openD.y, dd = Math.hypot(dx, dy);
-      if (dd > lim) { cam.x = openD.x + dx / dd * lim; cam.y = openD.y + dy / dd * lim; vel.x *= 0.5; vel.y *= 0.5; }
+    if (openD && !fly && wandInnen()) {
+      // Spiegelwand: Der Blick bleibt im System – beim Ziehen hart, sonst weich zurück
+      blickKlemmen((drag && drag.aktiv) || !!pinch);
+      // nicht weiter hinaus als bis zum Rand (z. B. nach einer Größenänderung des Fensters)
+      var zg = zGrenze(openD);
+      if (cam.z < zg && !pinch) { cam.z += (zg - cam.z) * 0.25; }
+    } else if (openD && !fly) {
+      var lim0 = openD.G * 0.92, dx = cam.x - openD.x, dy = cam.y - openD.y, dd = Math.hypot(dx, dy);
+      if (dd > lim0) { cam.x = openD.x + dx / dd * lim0; cam.y = openD.y + dy / dd * lim0; vel.x *= 0.5; vel.y *= 0.5; }
     }
     if (!focus && !fly && Math.hypot(cam.x, cam.y) < RB) {
       var cap = 0.34 * Math.min(W, H) / 900;
@@ -6001,7 +6246,8 @@
     window.requestAnimationFrame(frame);
     if (angehalten) { last = now; return; }
     // Ruhe: niemand bedient etwas, nichts fliegt oder bricht (nur die 2D-Karte, nicht der 3D-Gang) → niedrigerer Takt
-    if (ruheTor && !(GL && GL.aktiv) && now - letzteEingabe > 2500 && !fly && !bruch && warpFx <= 0 && !ruheTor(now)) { return; }
+    // (Im offenen Universum nie: dort kreisen die Planeten – der Wechsel der Bildrate wäre als Ruckeln zu sehen.)
+    if (ruheTor && !(GL && GL.aktiv) && !openD && now - letzteEingabe > 2500 && !fly && !bruch && warpFx <= 0 && !ruheTor(now)) { return; }
     echtesBild = true;
     tick(now);
     echtesBild = false;
@@ -6011,6 +6257,8 @@
     var dt = Math.min(0.05, raw);
     last = now;
     time += dt;
+    // Bahnuhr: steht, solange rechts ein Fenster offen ist oder man die Karte gedrückt hält/zieht
+    if ((!panel || panel.hidden) && !drag && !pinch) { bahnZeit += dt * BAHN_TEMPO; }
 
     var kx = 0, ky = 0;
     Object.keys(keys).forEach(function (k) { kx += keys[k][0]; ky += keys[k][1]; });
@@ -6034,10 +6282,6 @@
       placeBodies(fly.track.inD);
       fly.tx = fly.track.x + fly.ox; fly.ty = fly.track.y + fly.oy;
     }
-    if (!fly && follow && !drag && !pinch && follow.o.inD) {
-      placeBodies(follow.o.inD);
-      cam.x = follow.o.x + follow.dx; cam.y = follow.o.y + follow.dy;
-    }
     if (fly) {
       fly.t += raw / fly.dur; // echte Zeit: ein Flug dauert immer gleich lang, auch wenn es ruckelt
       var k = easeInOut(clamp(fly.t, 0, 1));
@@ -6056,7 +6300,8 @@
     if (warpFx > 0) { warpFx = Math.max(0, warpFx - dt * 1.6); }
     if (corePulse > 0) { corePulse = Math.max(0, corePulse - dt * 0.5); }
 
-    if (!gangAn()) { erdeMitlaufen(); updateFocus(); }
+    // (Kein Mitlaufen mit der Erde mehr – die Kamera bewegt sich nur, wenn man selbst etwas tut.)
+    if (!gangAn()) { updateFocus(); }
     draw(dt);
     updateHud();
     if (GL && GL.aktiv && GL.zeichne) {
@@ -6136,7 +6381,8 @@
     },
     // zum Prüfen: offene Schublade, laufender Spiegelbruch (0…1), Zoom, Flug, Himmel
     zustand: function () {
-      return { offen: openD ? openD.id : null, bruch: bruch ? +bruch.t.toFixed(3) : null, zoom: +cam.z.toFixed(3), flug: !!fly, himmel: himmelAn };
+      return { offen: openD ? openD.id : null, bruch: bruch ? +bruch.t.toFixed(3) : null, zoom: +cam.z.toFixed(3), flug: !!fly, himmel: himmelAn,
+        bahnZeit: +bahnZeit.toFixed(2), rad: radFaktor(), zoomGrenze: openD ? +zGrenze(openD).toFixed(3) : null };
     }
   };
   window.MUDE_MV = API;
