@@ -615,9 +615,8 @@ def korrigiere_lexikon(uni, log):
         uni[nr] = dict(rest, nr=nr, nrs=[nr], titel="Earth-" + nr, name=name, schoepfer=wer, erst=erst, datum=datum,
                        grad=grad, alt="im Lexikon ohne Nummer geführt", mk=[])
         log.append(f"Lexikon: Spiel Earth-{nr} ergänzt ({name})")
-    uni["x:weitere-spiele-ohne-bekannte-nummer"] = dict(
-        rest, name="Marvel Snap, Marvel 1943: Rise of Hydra",
-        schoepfer="Second Dinner (Marvel Snap, 18.10.2022); Skydance New Media (Marvel 1943: Rise of Hydra)", mk=[])
+    # Die Sammel-Zeile "weitere Spiele ohne bekannte Nummer" (Marvel Snap, Marvel 1943) bleibt auf Wunsch des Nutzers (19.12.2026)
+    # draußen: nicht mehr in Tabelle und Karte.
 
     # ---- sprechende Schlüssel für Einträge, an die MittelKaps Text angehängt wird ----
     uni["x:aeltere-filme"] = uni.pop("x:ohne-nummer-aeltere-filme")

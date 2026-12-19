@@ -48,7 +48,7 @@
   var REITER = [
     {
       id: "erden", name: "Erden", liste: function () {
-        var l = D.universen.filter(function (u) { return String(u.erde).indexOf("weitere Spiele ohne bekannte") !== 0; });
+        var l = D.universen.slice();
         if (D.mude && D.mude.mude) {
           var m = D.mude.mude;
           l.unshift({ erde: "Erde-31081939", untertitel: "Marvel Universe DE", unter: "mude", nr: "31081939", medium: "MUDE-Projekt", jahr: 2026,
