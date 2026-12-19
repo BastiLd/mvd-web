@@ -446,17 +446,24 @@ window.MUDE_WELTBILDER = {
   // Weltenbearbeitung), wird das KI-Bild nicht mehr gezeigt. Es bleibt aber in den Daten.
   W.istKI = function (b) { return !b.foto && String(b.datei).indexOf("b/") !== 0; };
   var alleCache = {}, fuerCache = {};
-  // Alle Bilder einer Welt, das Hauptbild zuerst; das KI-Bild nur, wenn es kein anderes gibt
+  // Alle Bilder einer Welt, in dieser Rangfolge (Nutzer, 19.12.2026):
+  //   1. Bilder aus der Weltenbearbeitung (js/welten-bilder-mehr.js, dieselben wie in der Multiversum-Tabelle), Hauptbild zuerst.
+  //      Gibt es sie, werden NUR sie gezeigt.
+  //   2. Sonst die früher im Internet gesuchten Fotos (mit „foto“, Cosplays usw.).
+  //   3. Sonst das KI-Bild (Platzhalter).
+  // Die Fotos und KI-Bilder bleiben in den Daten (Bildnachweise), werden aber nicht mehr gezeigt, wenn es etwas Besseres gibt.
   W.alle = function (id) {
     if (alleCache[id]) { return alleCache[id]; }
     var M = window.MUDE_WELTBILDER_MEHR || [];
+    var m = M.filter(function (e) { return e.id === id || e.k === id; });
+    if (m.length) {
+      alleCache[id] = m.filter(function (e) { return e.haupt; }).concat(m.filter(function (e) { return !e.haupt; }));
+      return alleCache[id];
+    }
     var l = W.liste.filter(function (b) { return b.id === id; });
     l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
-    // Bilder aus der Weltenbearbeitung (js/welten-bilder-mehr.js): das Hauptbild vorn, die übrigen hinter den Bildern der Webseite
-    var m = M.filter(function (e) { return e.id === id || e.k === id; });
-    var alle = m.filter(function (e) { return e.haupt; }).concat(l, m.filter(function (e) { return !e.haupt; }));
-    var echt = alle.filter(function (b) { return !W.istKI(b); });
-    alleCache[id] = echt.length ? echt : alle;
+    var fotos = l.filter(function (b) { return !W.istKI(b); });
+    alleCache[id] = fotos.length ? fotos : l;
     return alleCache[id];
   };
   // Das Bild zu einer Welt (Universum-ID wie „erde-616“) oder null – das beste: nie ein KI-Bild, wenn es ein anderes gibt.

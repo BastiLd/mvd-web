@@ -65,15 +65,16 @@ def atlasbilder(namen):
         if e["extra"]:
             aus.append(e["datei"])
             continue
+        # Rangfolge wie W.alle (Nutzer, 19.12.2026): Bilder der Weltenbearbeitung, sonst Fotos, sonst KI-Bild
         l = sorted([x for x in eintraege if x["id"] == e["id"]], key=lambda x: 1 if x["extra"] else 0)
         m = [x for x in mehr if x["id"] == e["id"] or x.get("k") == e["id"]]
-        alle = [(x, True) for x in m if x.get("haupt")] + [(x, False) for x in l] + [(x, True) for x in m if not x.get("haupt")]
-        echt = [x for x, aus_mehr in alle if aus_mehr or x["foto"]]
-        best = (echt or [x for x, _ in alle])[0]
+        m = [x for x in m if x.get("haupt")] + [x for x in m if not x.get("haupt")]
+        fotos = [x for x in l if x["foto"]]
+        best = (m or fotos or l)[0]
         if best["datei"] != e["datei"]:
             getauscht += 1
         aus.append(best["datei"])
-    print(getauscht, "Plätze im Atlas zeigen jetzt ein Foto oder Bild aus der Weltenbearbeitung statt des KI-Bilds")
+    print(getauscht, "Plätze im Atlas zeigen jetzt ein Bild aus der Weltenbearbeitung (sonst Foto) statt des ersten Eintrags")
     return aus
 
 
