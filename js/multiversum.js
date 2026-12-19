@@ -2717,13 +2717,20 @@
     var reduziert = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduziert) {
       window.setInterval(function () {
-        var W = window.MUDE_WELTBILDER, f = document.querySelector(".mv-panel__bild[data-bk]");
-        if (!W || !f) { return; }
-        var l = liste(f.getAttribute("data-bk"));
-        if (l.length < 2) { return; }
-        var i = ((+f.getAttribute("data-i") || 0) + 1) % l.length, im = f.querySelector("img");
-        im.style.animation = "none"; im.style.transition = "opacity 0.3s"; im.style.opacity = "0";
-        window.setTimeout(function () { im.src = W.datei(l[i]); im.alt = l[i].alt || ""; f.setAttribute("data-i", i); im.style.opacity = "1"; }, 300);
+        var W = window.MUDE_WELTBILDER;
+        if (!W) { return; }
+        document.querySelectorAll(".mv-panel__bild[data-bk]").forEach(function (f) {
+          var l = liste(f.getAttribute("data-bk"));
+          if (l.length < 2) { return; }
+          var i = ((+f.getAttribute("data-i") || 0) + 1) % l.length, im = f.querySelector("img");
+          // das nächste Bild erst laden, dann überblenden (sonst bleibt das Feld kurz schwarz)
+          var pre = new Image(), fertig = function () {
+            im.style.animation = "none"; im.style.transition = "opacity 0.3s"; im.style.opacity = "0";
+            window.setTimeout(function () { im.src = W.datei(l[i]); im.alt = l[i].alt || ""; f.setAttribute("data-i", i); im.style.opacity = "1"; }, 300);
+          };
+          pre.onload = pre.onerror = fertig;
+          pre.src = W.datei(l[i]);
+        });
       }, 4000);
     }
   })();
@@ -5399,6 +5406,17 @@
     }).join("") + "</tbody></table>";
   }
 
+  /* Bild (mit Wechsel und Großansicht) oben in der Schublade einer Welt */
+  function schubladenBild(D) {
+    var Wb = window.MUDE_WELTBILDER, u = D.obj && D.obj.real;
+    if (!Wb || !Wb.alle) { return ""; }
+    var bid = D.kind === "mude" ? "universum-31081939" : (u ? u.id : (D.obj && D.obj.special ? "erde-" + D.obj.special : ""));
+    var l = bid ? Wb.alle(bid) : [];
+    if (!l.length) { return ""; }
+    return '<figure class="mv-panel__bild mv-panel__bild--gross mv-drawer__bild" data-bk="' + esc(bid) + '" data-i="0" tabindex="0" role="button" aria-label="' +
+      (l.length > 1 ? "Alle " + l.length + " Bilder groß anzeigen" : "Bild groß anzeigen") + '"><img src="' + Wb.datei(l[0]) + '" alt="' + esc(l[0].alt || "") + '" width="1024" height="1024" decoding="async"></figure>';
+  }
+
   function drawerCardHtml(D, vorschau) {
     var b = ensureBodies(D), h = "", u = D.obj.real;
     placeBodies(D);
@@ -5406,6 +5424,7 @@
     h += '<p class="mv-drawer__kicker">' + (vorschau ? "Ausgewählt · " : "Universum · ") + esc(art) + "</p>";
     h += '<h2 class="mv-drawer__title" id="mv-drawer-title">' + esc(D.line1) + "</h2>";
     h += '<p class="mv-drawer__sub">' + esc(D.line2) + "</p>";
+    h += schubladenBild(D);
     if (u && (u.unlogisch || u.kids)) {
       h += '<p class="mv-badges">' + (u.unlogisch ? badge("unlogisch", "unlogisch", u.unlogisch) : "") +
         (u.kids ? badge("unlogisch", "Kids & Junior", "Kinderwelt – „Unlogisches ausblenden“ blendet sie aus") : "") + "</p>";

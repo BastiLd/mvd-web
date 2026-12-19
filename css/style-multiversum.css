@@ -1538,3 +1538,7 @@ html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 .mv-licht button[hidden] { display: none; }
 .mv-licht__zu { position: absolute; top: 14px; right: 14px; }
 @media (max-width: 640px) { .mv-licht { flex-wrap: wrap; } .mv-licht figure { max-width: 100%; order: -1; } }
+
+/* Bild oben in der Schublade einer Welt */
+.mv-drawer__bild { margin: 8px 0 12px; }
+.mv-drawer__bild img { aspect-ratio: 16 / 9; }
