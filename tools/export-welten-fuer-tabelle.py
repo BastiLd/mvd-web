@@ -36,7 +36,7 @@ GRUPPEN = {
     "Videospiele": ["Videospiele", ""], "Weitere Medien": ["Weitere Medien", ""], "MUDE & Creator": ["MUDE", "eigenes Projekt"],
 }
 INTERN = re.compile(r"Fandom-Liste|Nummer laut|ins Deutsche|übersetzt|Marvel Database|Marvel-Welten-Liste|nicht geprüft|noch zu prüfen", re.I)
-KARTE = {"3131M", "404", "0815"}  # eigene MUDE-Welten, die auf der 3D-Karte einen Punkt haben
+KARTE = {"3131M"}  # eigene MUDE-Welten, die auf der 3D-Karte einen Punkt haben
 STANDARD = re.compile(r"^Comic-Welt\. Erster Auftritt: .*\.$")
 
 

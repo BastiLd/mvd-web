@@ -225,4 +225,12 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   dieselbe Datei wie oben). Sie ordnen sich selbst (Marke, Serie/Staffel, Spiel); neue Marken in der Tabelle MARKEN des Werkzeugs ergänzen.
 - Spalte „Offiziell“: belegt = „offiziell“, fandom = „inoffiziell · Fandom“, inoffiziell = „inoffiziell“. Leere Angaben („Nicht bekannt“) werden nicht gezeigt.
 - MUDE-eigene Erden auf der Karte: 3131M („Montrigors Familien-Welt“, früher 3131; die echte Erde-3131 ist „Marville #1“), 404, 0815.
+  (404 und 0815 sind Spaß-Erden nur für die Karte: nicht in Tabelle und Bearbeitungs-Seite.)
   Eigene Erden nie auf eine Nummer legen, die in der Fandom-Liste steht (Buchstabe hinten wie bei 616B/1610B).
+
+## Nichts ungefragt eintragen (Nutzer, 19.12.2026)
+- Nur das tun, was der Nutzer ausdrücklich sagt. Ein „Ja“ gilt nur für die Frage, die direkt davor gestellt wurde. Im Zweifel nachfragen.
+- Es kommen nur Erdennummern in die Tabelle und die Bearbeitungs-Seite, die etwas bedeuten (Fandom-Liste, Film/Serie/Spiel, MUDE-Welten, die der Nutzer nennt).
+  Keine Spaß- oder Zufallsnummern wie 404 oder 0815 (die bleiben nur auf der Karte). Nie selbst weitere Nummern „finden“ und eintragen.
+- Folge-Fragen am Ende einer Antwort sind Vorschläge, keine Aufträge.
+
