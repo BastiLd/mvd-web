@@ -14,8 +14,8 @@ Schreibt:
   assets/welten/klein/b/<welt>-<n>.webp    kleine Fassung, längste Seite höchstens 384 px
   js/welten-bilder-mehr.js                 window.MUDE_WELTBILDER_MEHR (Liste; js/welten-bilder.js hängt sie an W.alle(id))
 
-Regeln: gleiche Bilder (gleiche Prüfsumme) und Bilder, die einem schon vorhandenen Webseitenbild der Welt
-gleichen, werden nicht doppelt aufgenommen. Das Hauptbild der Bearbeitungs-Seite (Feld haupt) steht zuerst.
+Regeln: nur genau gleiche Bilder (gleiche Prüfsumme) und Bilder, die einem schon vorhandenen Webseitenbild der Welt
+zum Verwechseln gleichen, werden nicht doppelt aufgenommen; alles andere kommt auf die Webseite. Das Hauptbild der Bearbeitungs-Seite (Feld haupt) steht zuerst.
 Die Reihenfolge der Weltbilder in js/welten-bilder.js (Spiegel-Gang, Atlas) bleibt unberührt.
 """
 import base64
@@ -95,15 +95,13 @@ for z in sorted(rows, key=lambda r: r["id"]):
         h = hashlib.sha256(im.convert("RGB").tobytes()).hexdigest()
         if h in gesehen and gesehen[h] == z["id"]:
             zaehler["doppelt"] += 1
+            print("weggelassen (genau dasselbe Bild):", z["id"], b.get("asset") or b.get("datei"))
             continue
         gesehen[h] = z["id"]
         if web is None:
             web = webseitenbild(z["id"])
         if any(aehnlich(im, x) for x in web):
             zaehler["gleich wie Webseite"] += 1
-            continue
-        if any(aehnlich(im, o[0]) for o in ok):
-            zaehler["doppelt"] += 1
             continue
         ok.append((im, b, quelle))
     for n, (im, b, quelle) in enumerate(ok, 1):
