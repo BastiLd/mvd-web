@@ -68,6 +68,9 @@
 /* Spalte „Offiziell“ bleibt einzeilig, damit alle Zeilen gleich hoch sind */
 .mt-nowrap { white-space: nowrap; }
 
-/* Strich unter der Beschreibung, damit sie sich von den anderen Angaben abgrenzt */
-.mt-details dt.mt-beschr, .mt-details dd.mt-beschr { padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid rgba(125, 211, 252, 0.35); }
-.mt-details dt.mt-beschr { margin-right: -16px; padding-right: 16px; }
+/* Dünner Strich zwischen allen Angaben der aufgeklappten Welt (unter der Beschreibung etwas kräftiger) */
+.mt-details dl { row-gap: 0; }
+.mt-details dt, .mt-details dd { padding: 7px 0; border-bottom: 1px solid rgba(125, 211, 252, 0.16); }
+.mt-details dt { margin-right: -16px; padding-right: 16px; }
+.mt-details dt:last-of-type, .mt-details dd:last-of-type { border-bottom: 0; }
+.mt-details dt.mt-beschr, .mt-details dd.mt-beschr { padding-bottom: 12px; border-bottom-color: rgba(125, 211, 252, 0.4); }
