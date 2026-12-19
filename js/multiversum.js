@@ -546,7 +546,8 @@
     o.kind = kind;
     o.hue = kind === "terra" ? 200 + rr() * 30 : (kind === "lava" ? rr() * 25 : (kind === "desert" ? 24 + rr() * 22 :
       (kind === "ice" ? 185 + rr() * 25 : (kind === "ocean" ? 195 + rr() * 30 : Math.floor(rr() * 360)))));
-    o.ring = /ring/.test(w) || rr() < 0.16;
+    rr();                           // (früher: Zufallsringe – jetzt nur, wenn der Text Ringe nennt; die Zahl bleibt verbraucht)
+    o.ring = /ring/.test(w);
     o.tilt = (rr() - 0.5) * 0.8;
     o.inhabited = kind === "terra" || kind === "ocean" || (kind === "desert" && rr() < 0.4);
   }
@@ -723,20 +724,122 @@
     realserien: "serien", filme: "filme", spiele: "spiele", medien: "medien" };
   var BEZIRK_DEF = {};
   DISTRICT_DEF.forEach(function (d) { BEZIRK_DEF[d[0]] = d; });
+  /* Bezirk „Spider-Verse“ (Wunsch 19.12.2026): nur die Erden, die in den Filmen „Spider-Man: Into the Spider-Verse“ (2018)
+     und „Spider-Man: Across the Spider-Verse“ (2023) vorkommen, dazu „Der ultimative Spider-Man“ (Erde-12041).
+     Die übrigen Welten aus dem Abschnitt Spider-Verse kommen in den Bezirk ihres Mediums (Comic, Serie, Film, Spiel). */
+  var SPIDERVERSE_FILM = null;   // { "65": 1, … } – wird unten gefüllt; null = alles bleibt wie im Lexikon
+  var SPIDERVERSE_DAZU = { "12041": 1 };
+  function bezirkVon(o) {
+    var b = BEZIRK_VON[o.real.unter] || "comics", nr = String(o.real.nr || "");
+    if (SPIDERVERSE_DAZU[nr]) { return "spider"; }
+    if (b === "spider" && SPIDERVERSE_FILM && !SPIDERVERSE_FILM[nr]) {
+      var m = String(o.real.medium || "").toLowerCase();
+      return /film/.test(m) ? "filme" : (/tv|serie/.test(m) ? "serien" : (/spiel/.test(m) ? "spiele" : "comics"));
+    }
+    return b;
+  }
   // Die Universen, die es nur bei MUDE gibt (Easter Eggs der alten Karte): kurze Untertitel
   var EIGEN_SUB = { "3131M": "Montrigors Familien-Welt", "404": "Alles andersherum", "0815": "Die Standard-Erde" };
 
   // Unser Sonnensystem – in jeder Schublade (Bahnradius in Teilen der Schublade, Größe in Einheiten)
   var SONNENSYSTEM = [
-    { key: "merkur", name: "Merkur", r: 0.10, s: 0.62, kind: "desert", hue: 28, info: "Der kleinste Planet und der, der der Sonne am nächsten ist." },
-    { key: "venus", name: "Venus", r: 0.14, s: 0.95, kind: "desert", hue: 42, info: "Heiß und von einer dichten Wolkenhülle umgeben." },
-    { key: "erde", name: "Erde", r: 0.19, s: 1.5 },
-    { key: "mars", name: "Mars", r: 0.245, s: 0.78, kind: "desert", hue: 10, info: "Der rote Planet.", lex: "Arakko / Mars" },
-    { key: "jupiter", name: "Jupiter", r: 0.33, s: 2.2, kind: "gas", hue: 30, info: "Der größte Planet, ein Gasriese." },
-    { key: "saturn", name: "Saturn", r: 0.41, s: 1.9, kind: "gas", hue: 44, ring: true, info: "Der Gasriese mit den großen Ringen." },
-    { key: "uranus", name: "Uranus", r: 0.48, s: 1.35, kind: "ice", hue: 182, info: "Ein Eisriese, der auf der Seite liegt.", lex: "Uranus (Eternals-Kolonie)" },
-    { key: "neptun", name: "Neptun", r: 0.54, s: 1.3, kind: "ocean", hue: 222, info: "Der äußerste Planet, ein blauer Eisriese." }
+    // Bahnen so weit draußen, dass Merkur nicht mehr durch Sonne und Strahlen läuft (Sonne 0,04·G, Strahlen bis 1,6 Sonnenradien)
+    { key: "merkur", name: "Merkur", r: 0.125, s: 0.62, kind: "desert", hue: 28, info: "Der kleinste Planet und der, der der Sonne am nächsten ist." },
+    { key: "venus", name: "Venus", r: 0.165, s: 0.95, kind: "desert", hue: 42, info: "Heiß und von einer dichten Wolkenhülle umgeben." },
+    { key: "erde", name: "Erde", r: 0.225, s: 1.5 },
+    { key: "mars", name: "Mars", r: 0.29, s: 0.78, kind: "desert", hue: 10, info: "Der rote Planet.", lex: "Arakko / Mars" },
+    { key: "jupiter", name: "Jupiter", r: 0.38, s: 2.2, kind: "gas", hue: 30, info: "Der größte Planet, ein Gasriese." },
+    { key: "saturn", name: "Saturn", r: 0.465, s: 1.9, kind: "gas", hue: 44, ring: true, info: "Der Gasriese mit den großen Ringen." },
+    { key: "uranus", name: "Uranus", r: 0.54, s: 1.35, kind: "ice", hue: 182, info: "Ein Eisriese, der auf der Seite liegt.", lex: "Uranus (Eternals-Kolonie)" },
+    { key: "neptun", name: "Neptun", r: 0.61, s: 1.3, kind: "ice", hue: 222, info: "Der äußerste Planet, ein blauer Eisriese." }
   ];
+  var ERDBAHN = 0.225;          // Bahn der Erde in Teilen der Schublade (für die Umlaufzeiten)
+
+  /* ---- Wie die Himmelskörper aussehen (Zeichner: js/mv-koerper.js, mit der Grafikkarte) ----
+     Farben als [Rot, Grün, Blau] von 0 bis 1. art = Oberfläche (terra, ozean, wueste, lava, eis, gas,
+     eisriese, mond, kristall, ego, sonne). Die Planeten unseres Sonnensystems sehen in jedem
+     Universum gleich aus – so wie auf ihren Bildern im Info-Fenster.                            */
+  var LOOK_STD = {
+    erde: { art: "terra", a: [0.22, 0.4, 0.15], b: [0.62, 0.52, 0.33], c: [0.04, 0.16, 0.42], luft: [0.35, 0.6, 1], wolken: 0.62, lichter: 1, meer: 0.55 },
+    merkur: { art: "mond", a: [0.62, 0.59, 0.56], b: [0.42, 0.4, 0.38], luftS: 0 },
+    venus: { art: "eisriese", a: [0.95, 0.86, 0.62], b: [0.86, 0.72, 0.46], c: [0.93, 0.83, 0.58], luft: [1, 0.86, 0.55], luftS: 0.7 },
+    mars: { art: "wueste", a: [0.8, 0.45, 0.26], b: [0.56, 0.26, 0.14], c: [0.3, 0.16, 0.11], luft: [1, 0.62, 0.42], luftS: 0.35 },
+    jupiter: { art: "gas", a: [0.93, 0.86, 0.73], b: [0.74, 0.54, 0.38], c: [0.78, 0.38, 0.24], luft: [1, 0.88, 0.66], luftS: 0.45 },
+    saturn: { art: "gas", a: [0.96, 0.88, 0.64], b: [0.84, 0.7, 0.45], c: [0.9, 0.8, 0.56], luft: [1, 0.9, 0.65], luftS: 0.45 },
+    uranus: { art: "eisriese", a: [0.72, 0.93, 0.95], b: [0.56, 0.84, 0.9], c: [0.68, 0.9, 0.93], luft: [0.6, 0.95, 1], luftS: 0.7 },
+    neptun: { art: "eisriese", a: [0.28, 0.47, 0.96], b: [0.16, 0.3, 0.82], c: [0.06, 0.12, 0.4], luft: [0.4, 0.62, 1], luftS: 0.8 },
+    mond: { art: "mond", a: [0.78, 0.77, 0.75], b: [0.36, 0.36, 0.37], luftS: 0 }
+  };
+  /* Die Himmelskörper aus den Daten (Lexikon, Tabelle B1), nach Namen: wie sie aussehen und wo sie hingehören.
+       look      Aussehen (sonst geraten aus Typ und Name)
+       um        "erde": kreist um die Erde (Raumstationen, Satelliten), "saturn": Mond des Saturn
+       form      "station": wird als Raumstation gezeichnet, nicht als Kugel (stil: aim, nova, kyln)
+       pin       ein Ort AUF der Erde (Markierung auf der Erde statt eigener Planet)
+       liste     kein Körper im All (Zone, Reich, Welt einer anderen Dimension, Doppelung) – nur in der Liste
+       rissIn    nur in diesen Universen zerstört (die Daten kennen nur einen Zustand für alle)
+       je        Abweichungen je Universum (z. B. Titan: in den Comics Saturnmond, im MCU eigener Planet)
+       was       Bezeichnung im Info-Fenster statt „Planet“                                                     */
+  var KOERPER = {
+    "Hala": { look: { art: "terra", a: [0.45, 0.47, 0.5], b: [0.62, 0.6, 0.55], c: [0.08, 0.2, 0.38], wolken: 0.45, lichter: 1.3 }, rissIn: ["616"] },
+    "Kree-Lar": { look: { art: "terra", a: [0.38, 0.45, 0.42], b: [0.6, 0.55, 0.48], c: [0.06, 0.18, 0.36], wolken: 0.5, lichter: 1.2 } },
+    "Tarnax IV": { look: { art: "terra", a: [0.3, 0.48, 0.24], b: [0.55, 0.5, 0.32], c: [0.08, 0.24, 0.32], wolken: 0.5, lichter: 0.8 } },
+    "Chandilar": { look: { art: "kristall", a: [0.85, 0.72, 1], b: [0.35, 0.2, 0.6], c: [1, 0.85, 0.5], luft: [0.8, 0.6, 1] } },
+    "Xandar": { look: { art: "terra", a: [0.2, 0.5, 0.22], b: [0.5, 0.55, 0.35], c: [0.05, 0.25, 0.5], wolken: 0.55, lichter: 1 } },
+    "Zenn-La": { look: { art: "terra", a: [0.3, 0.6, 0.42], b: [0.7, 0.68, 0.5], c: [0.08, 0.32, 0.55], wolken: 0.4, lichter: 0.6 } },
+    "Titan": { look: { art: "wueste", a: [0.62, 0.38, 0.3], b: [0.4, 0.24, 0.2], c: [0.22, 0.14, 0.12], luft: [1, 0.55, 0.4], luftS: 0.3 },
+      je: { "616": { um: "saturn", was: "Mond des Saturn", look: { art: "eisriese", a: [0.86, 0.62, 0.3], b: [0.78, 0.52, 0.24], c: [0.84, 0.6, 0.3], luft: [1, 0.7, 0.35], luftS: 0.8 } } } },
+    "Sakaar": { look: { art: "wueste", a: [0.6, 0.5, 0.38], b: [0.38, 0.3, 0.24], c: [0.25, 0.2, 0.2], luft: [0.9, 0.6, 1], luftS: 0.5 } },
+    "Ego": { look: { art: "ego", a: [0.1, 0.42, 0.38], b: [0.82, 0.66, 0.3], c: [0.45, 0.9, 1], luft: [0.5, 0.9, 1], luftS: 0.9 }, rissIn: ["199999"], rissStark: 0.45,
+      rissF: [0.55, 0.9, 1], keineTruemmer: true, was: "Lebender Planet" },
+    "Knowhere": { look: { art: "mond", a: [0.55, 0.42, 0.3], b: [0.3, 0.22, 0.16], luftS: 0, lichter: 1.2 }, was: "Kopf eines Celestials" },
+    "Klyntar": { look: { art: "kristall", a: [0.18, 0.14, 0.24], b: [0.04, 0.03, 0.06], c: [0.6, 0.3, 1], luft: [0.5, 0.3, 0.9] } },
+    "Counter-Earth": { look: { art: "terra", a: [0.24, 0.42, 0.18], b: [0.6, 0.52, 0.34], c: [0.05, 0.18, 0.42], luft: [0.35, 0.6, 1], wolken: 0.6, lichter: 0.9, meer: 0.53 } },
+    "Halfworld": { look: { art: "terra", a: [0.3, 0.55, 0.2], b: [0.6, 0.55, 0.3], c: [0.06, 0.26, 0.45], wolken: 0.5, lichter: 0.5 } },
+    "Planet X": { look: { art: "terra", a: [0.12, 0.35, 0.12], b: [0.3, 0.4, 0.18], c: [0.05, 0.2, 0.3], wolken: 0.55, meer: 0.45 } },
+    "Zen-Whoberi": { look: { art: "terra", a: [0.35, 0.42, 0.3], b: [0.58, 0.5, 0.36], c: [0.08, 0.2, 0.36], wolken: 0.4 } },
+    "Taa": { liste: true },
+    "Krakoa": { pin: true },
+    "Arakko / Mars": { look: { art: "terra", a: [0.45, 0.38, 0.2], b: [0.72, 0.4, 0.24], c: [0.1, 0.22, 0.38], meer: 0.6, wolken: 0.35, luft: [1, 0.7, 0.5], lichter: 0.6 } },
+    "Battleworld (1984)": { look: { art: "terra", a: [0.35, 0.45, 0.25], b: [0.7, 0.55, 0.35], c: [0.1, 0.22, 0.4], wolken: 0.3 } },
+    "Battleworld (2015)": { liste: true },
+    "Morag": { look: { art: "ozean", a: [0.42, 0.36, 0.26], b: [0.55, 0.45, 0.3], c: [0.12, 0.22, 0.28], meer: 0.66, wolken: 0.35 } },
+    "Vormir": { look: { art: "wueste", a: [0.3, 0.32, 0.4], b: [0.14, 0.15, 0.2], c: [0.08, 0.08, 0.14], luft: [0.5, 0.45, 1], luftS: 0.5 } },
+    "Torfa": { look: { art: "wueste", a: [0.48, 0.5, 0.38], b: [0.3, 0.32, 0.24], c: [0.18, 0.2, 0.16], luft: [0.7, 0.9, 0.6], luftS: 0.4 } },
+    "Contraxia": { look: { art: "eis", a: [0.95, 0.97, 1], b: [0.68, 0.8, 0.92], c: [0.4, 0.5, 0.7], luft: [0.75, 0.85, 1] } },
+    "Berhert": { look: { art: "terra", a: [0.1, 0.38, 0.14], b: [0.25, 0.4, 0.18], c: [0.05, 0.2, 0.32], meer: 0.42, wolken: 0.55 } },
+    "Sovereign": { look: { art: "kristall", a: [1, 0.86, 0.45], b: [0.62, 0.45, 0.15], c: [1, 0.95, 0.7], luft: [1, 0.85, 0.4] } },
+    "Kyln": { form: "station", stil: "kyln", was: "Gefängnis im All", rissIn: ["199999"] },
+    "Lamentis-1": { look: { art: "mond", a: [0.6, 0.45, 0.4], b: [0.35, 0.25, 0.22], luftS: 0 }, was: "Mond" },
+    "Maveth": { look: { art: "wueste", a: [0.82, 0.66, 0.42], b: [0.6, 0.45, 0.28], c: [0.4, 0.3, 0.2], luftS: 0.3 } },
+    "Aladna": { look: { art: "terra", a: [0.45, 0.3, 0.55], b: [0.6, 0.5, 0.62], c: [0.15, 0.15, 0.45], wolken: 0.5 } },
+    "The Garden": { look: { art: "terra", a: [0.2, 0.5, 0.18], b: [0.55, 0.55, 0.3], c: [0.05, 0.25, 0.45], wolken: 0.45, meer: 0.5 } },
+    "Indigarr": { look: { art: "terra", a: [0.32, 0.44, 0.28], b: [0.6, 0.5, 0.35], c: [0.06, 0.2, 0.4] } },
+    "Galador": { look: { art: "terra", a: [0.28, 0.45, 0.3], b: [0.55, 0.52, 0.4], c: [0.06, 0.22, 0.42], lichter: 0.8 } },
+    "Wraithworld": { look: { art: "mond", a: [0.3, 0.25, 0.35], b: [0.16, 0.12, 0.2], luftS: 0.3, luft: [0.6, 0.3, 0.8] } },
+    "Kymellia": { look: { art: "wueste", a: [0.75, 0.6, 0.42], b: [0.5, 0.38, 0.25], c: [0.3, 0.25, 0.2] } },
+    "Rigel-3": { look: { art: "terra", a: [0.3, 0.45, 0.3], b: [0.6, 0.55, 0.42], c: [0.06, 0.2, 0.4], lichter: 0.6 }, rissIn: [] },
+    "Polemachus": { liste: true },
+    "Moord": { look: { art: "wueste", a: [0.45, 0.5, 0.3], b: [0.3, 0.32, 0.18], c: [0.2, 0.22, 0.12] } },
+    "Brood-Welten": { look: { art: "wueste", a: [0.45, 0.35, 0.42], b: [0.28, 0.2, 0.26], c: [0.35, 0.5, 0.25], luft: [0.6, 0.8, 0.4], luftS: 0.4 } },
+    "Kvch": { look: { art: "kristall", a: [0.55, 0.6, 0.65], b: [0.2, 0.22, 0.26], c: [0.3, 0.9, 1], luft: [0.4, 0.8, 1] } },
+    "Uranus (Eternals-Kolonie)": { look: LOOK_STD.uranus },
+    "Mond (Blue Area)": { look: LOOK_STD.mond },
+    "Seknarf Nine": { look: { art: "terra", a: [0.36, 0.5, 0.26], b: [0.62, 0.5, 0.32], c: [0.06, 0.22, 0.4], wolken: 0.5, lichter: 0.6 } },
+    "Quarantäne-Zone": { liste: true },
+    "The Rock": { form: "station", stil: "nova", was: "Außenposten der Nova Corps" },
+    "Mantis' Planet": { look: { art: "terra", a: [0.15, 0.42, 0.18], b: [0.4, 0.5, 0.25], c: [0.05, 0.22, 0.35], wolken: 0.6, meer: 0.45 } },
+    "Ambrosia": { form: "station", stil: "aim", um: "erde", klein: true, was: "Satellit von A.I.M." },
+    "A.I.M.-Raumstation (Nebenmission)": { form: "station", stil: "aim", um: "erde", was: "Raumstation von A.I.M." },
+    "Tokyo 2099": { pin: true },
+    "Yggsgard": { liste: true }
+  };
+  function koerperDef(k, nr) {
+    var d = k && k.real ? KOERPER[k.real.name] : null;
+    if (!d) { return {}; }
+    return d.je && d.je[nr] ? Object.assign({}, d, d.je[nr]) : d;
+  }
+  // Ist der Körper in diesem Universum zerstört? undefined = wie in den Daten
+  function koerperRiss(d, nr) { return d.rissIn ? d.rissIn.indexOf(nr) >= 0 : undefined; }
   var SOLAR_LEX = {};
   SONNENSYSTEM.forEach(function (s) { if (s.lex) { SOLAR_LEX[s.lex] = s.key; } });
   var MOND_LEX = "Mond (Blue Area)", GEGENERDE_LEX = "Counter-Earth";
@@ -834,7 +937,7 @@
     var members = {};
     realObjs.forEach(function (o) {
       if (o.type !== "world" || !o.kids || o.drawer) { return; }
-      var b = BEZIRK_VON[o.real.unter] || "comics";
+      var b = bezirkVon(o);
       (members[b] = members[b] || []).push(o);
     });
     members.eigen = fixed.filter(function (o) { return o.type === "world" && (o.own || o.special === "0815"); });
@@ -1052,7 +1155,7 @@
   // Ein Erdenjahr dauert hier 110 Sekunden – ruhig genug, dass die Kamera bei der Erde
   // bleiben kann, ohne dass Sonne und Planeten vorbeirasen.
   function umlauf(o, D, r, a0, um, periode) {
-    var T = periode || 110 * Math.pow(r / (0.19 * D.G), 1.5);
+    var T = periode || 110 * Math.pow(r / (ERDBAHN * D.G), 1.5);
     o.orb = { r: r, a0: a0, w: reduced ? 0 : TAU / T, um: um || null };
     return o;
   }
@@ -1063,7 +1166,8 @@
     if (!D.bodies) { return; }
     D.bodies.forEach(function (o) {
       if (o.orb) {
-        var c = o.orb.um || D, a = o.orb.a0 + time * o.orb.w;
+        // bahnZeit: eigene Uhr der Umlaufbahnen (steht still, solange ein Info-Fenster offen ist); ohne sie die normale Zeit
+        var c = o.orb.um || D, a = o.orb.a0 + (typeof bahnZeit === "number" ? bahnZeit : time) * o.orb.w;
         o.x = c.x + Math.cos(a) * o.orb.r; o.y = c.y + Math.sin(a) * o.orb.r * SQ;
       } else if (o.pin) {
         var e = o.pin.auf;
@@ -1087,7 +1191,7 @@
     var hue = /rot/.test(w) ? 10 : (/blau/.test(w) ? 212 : (/weiß|weiss/.test(w) ? 56 : (/orange/.test(w) ? 28 : 44)));
     if (D.kind === "creator") { hue = 140; }
     if (D.kind === "community") { hue = 300; }
-    return { id: D.id + ":stern", type: "stern", name: "Sonne", art: art, sonneText: txt, r: D.G * 0.05, hue: hue,
+    return { id: D.id + ":stern", type: "stern", name: "Sonne", art: art, sonneText: txt, r: D.G * 0.04, hue: hue,
       seed: Art.hash(D.obj.seed || 5, 17), children: [], inD: D, ik: "sonne" };
   }
 
@@ -1108,10 +1212,12 @@
       var lex = s.lex ? kids.filter(function (k) { return k.real && k.real.name === s.lex; })[0] : null;
       if (lex) {
         benutzt[lex.id] = true;
-        o = proxy(lex, D, { r: u * s.s, home: D.obj, sol: s, ik: "sonnensystem", ring: s.ring || false, tilt: -0.35 });
+        o = proxy(lex, D, { r: u * s.s, home: D.obj, sol: s, ik: "sonnensystem", ring: s.ring || false, tilt: -0.35,
+          look: (KOERPER[lex.real.name] && KOERPER[lex.real.name].look) || LOOK_STD[s.key] });
       } else {
         o = { id: D.id + ":" + s.key, type: "world", kat: "std", name: s.name, sol: s, inD: D, ik: "sonnensystem",
-          kind: s.kind, hue: s.hue, ring: !!s.ring, tilt: -0.35, inhabited: false, moons: [], r: u * s.s, seed: Art.hash(s.key.length, s.r * 100, 3) };
+          kind: s.kind, hue: s.hue, ring: !!s.ring, tilt: -0.35, inhabited: false, moons: [], r: u * s.s, seed: Art.hash(s.key.length, s.r * 100, 3),
+          look: LOOK_STD[s.key] };
       }
       add(umlauf(o, D, s.r * G, a0));
     });
@@ -1122,19 +1228,19 @@
       var mo;
       if (i === 0 && mondLex) {
         benutzt[mondLex.id] = true;
-        mo = proxy(mondLex, D, { r: u * 0.5, home: D.obj, mond: true, ik: "monde" });
+        mo = proxy(mondLex, D, { r: u * 0.5, home: D.obj, mond: true, ik: "monde", look: LOOK_STD.mond });
       } else {
         mo = { id: D.id + ":mond" + i, type: "world", kat: "std", name: i ? "Mond " + (i + 1) : "Mond", mond: true, inD: D, ik: "monde",
-          kind: "ice", hue: 220, ring: false, tilt: 0, inhabited: false, moons: [], r: u * (i ? 0.32 : 0.45), seed: 4242 + i };
+          kind: "ice", hue: 220, ring: false, tilt: 0, inhabited: false, moons: [], r: u * (i ? 0.32 : 0.45), seed: 4242 + i, look: LOOK_STD.mond };
         if (i && D.obj.real) { mo.fanwert = true; }
       }
-      add(umlauf(mo, D, erde.r * (2.3 + i * 0.8), rr() * TAU, erde, 20 + i * 8));
+      add(umlauf(mo, D, erde.r * (2.7 + i * 0.8), rr() * TAU, erde, 20 + i * 8));
     }
-    // die Gegenerde: auf der Bahn der Erde, genau gegenüber
+    // die Gegenerde: auf der Bahn der Erde, genau gegenüber (so nur in den Comics, Erde-616; im MCU liegt sie woanders im All)
     var ge = kids.filter(function (k) { return k.real && k.real.name === GEGENERDE_LEX; })[0];
-    if (ge && er) {
+    if (ge && er && (!D.obj.real || D.obj.real.nr === "616")) {
       benutzt[ge.id] = true;
-      var g = proxy(ge, D, { r: u * 1.2, home: D.obj, ik: "planeten" });
+      var g = proxy(ge, D, { r: u * 1.2, home: D.obj, ik: "planeten", look: KOERPER[GEGENERDE_LEX] && KOERPER[GEGENERDE_LEX].look });
       g.orb = { r: er.orb.r, a0: er.orb.a0 + Math.PI, w: er.orb.w, um: null };
       add(g);
     }
@@ -1155,23 +1261,58 @@
       D.earth = proxy(D.obj, D, { erde: true, ik: "erde", noLabel: true });
       benutzt = sonnensystem(D, add, rr, D.earth);
       SONNENSYSTEM.forEach(function (s) { rings.push(s.r * G); });
+      // Die Marvel-Körper dieser Welt sortieren: was ist ein Planet, was kreist um die Erde, was liegt AUF der Erde?
+      var uniNr = D.obj.real ? String(D.obj.real.nr) : "";
+      var planets = kids.filter(function (k) { return k.kat === "planet" && !benutzt[k.id]; });
+      var stationen = [], beiSaturn = [], aufErde = [], nurListe = [], aussen = [];
+      planets.forEach(function (k) {
+        var d = koerperDef(k, uniNr);
+        if (d.liste) { nurListe.push(k); }
+        else if (d.pin) { aufErde.push(k); }
+        else if (d.um === "erde") { stationen.push(k); }
+        else if (d.um === "saturn") { beiSaturn.push(k); }
+        else { aussen.push(k); }
+      });
       // Orte auf der Erde: kleine Markierungen AUF der Erde (sichtbar, wenn man nah dran ist)
-      var places = kids.filter(function (k) { return k.type === "place"; });
+      var places = kids.filter(function (k) { return k.type === "place"; }).concat(aufErde);
       places.forEach(function (k, i) {
         var t = Math.sqrt((i + 0.5) / places.length) * 0.72, a = i * 2.399963;
-        add(proxy(k, D, { r: Math.max(2, D.earth.r * 0.11), home: D.obj, ik: "orte", pin: { auf: D.earth, u: Math.cos(a) * t, v: Math.sin(a) * t } }));
+        var ex = { r: Math.max(2, D.earth.r * 0.11), home: D.obj, ik: "orte", pin: { auf: D.earth, u: Math.cos(a) * t, v: Math.sin(a) * t } };
+        if (k.type !== "place") { ex.type = "place"; ex.hue = 160 + (k.seed % 40); ex.was = "Ort auf der Erde"; }
+        add(proxy(k, D, ex));
       });
-      // weitere Marvel-Planeten: weiter draußen, auf bis zu drei Bahnen
-      var planets = kids.filter(function (k) { return k.kat === "planet" && !benutzt[k.id]; });
-      var nP = Math.min(3, Math.max(1, Math.ceil(planets.length / 8)));
+      // Raumstationen und Satelliten: kreisen dicht um die Erde (innerhalb der Mondbahn)
+      stationen.forEach(function (k, i) {
+        var d = koerperDef(k, uniNr);
+        add(umlauf(proxy(k, D, { type: "raumstation", stil: d.stil || "aim", r: D.earth.r * (d.klein ? 0.24 : 0.32), home: D.obj, ik: "planeten",
+          was: d.was, rissAn: koerperRiss(d, uniNr) }), D, D.earth.r * (1.7 + i * 0.45), rr() * TAU + i * 2.4, D.earth, 16 + i * 7));
+      });
+      // Monde des Saturn (Titan in den Comics)
+      var saturn = b.filter(function (o) { return o.sol && o.sol.key === "saturn"; })[0];
+      beiSaturn.forEach(function (k, i) {
+        var d = koerperDef(k, uniNr);
+        if (!saturn) { aussen.push(k); return; }
+        add(umlauf(proxy(k, D, { r: saturn.r * 0.3, home: D.obj, ik: "planeten", look: d.look || null, was: d.was, rissAn: koerperRiss(d, uniNr) }),
+          D, saturn.r * (2.4 + i * 0.5), rr() * TAU, saturn, 30 + i * 8));
+      });
+      // weitere Marvel-Planeten: weiter draußen (hinter Neptun), auf bis zu drei Bahnen, etwas kleiner als die Erde
+      var nP = Math.min(3, Math.max(1, Math.ceil(aussen.length / 8)));
       var perP = [];
-      planets.forEach(function (k, i) { (perP[i % nP] = perP[i % nP] || []).push(k); });
+      aussen.forEach(function (k, i) { (perP[i % nP] = perP[i % nP] || []).push(k); });
       perP.forEach(function (list, j) {
-        var rO = G * (nP > 1 ? lerp(0.62, 0.74, j / (nP - 1)) : 0.66), off = rr() * TAU + BESUCH;
+        var rO = G * (nP > 1 ? lerp(0.68, 0.8, j / (nP - 1)) : 0.72), off = rr() * TAU + BESUCH;
         rings.push(rO);
         list.forEach(function (k, m) {
-          add(umlauf(proxy(k, D, { r: Math.max(12, G * 0.02), home: D.obj, ik: "planeten" }), D, rO, off + m / list.length * TAU));
+          var d = koerperDef(k, uniNr);
+          var ex = { r: Math.max(10, G * 0.016), home: D.obj, ik: "planeten", look: d.look || null, was: d.was, rissAn: koerperRiss(d, uniNr),
+            rissStark: d.rissStark, rissF: d.rissF, keineTruemmer: d.keineTruemmer };
+          if (d.form === "station") { ex.type = "raumstation"; ex.stil = d.stil || "aim"; ex.r = Math.max(6, G * 0.01); }
+          add(umlauf(proxy(k, D, ex), D, rO, off + m / list.length * TAU));
         });
+      });
+      // Zonen, Welten anderer Dimensionen, Doppelungen: nur in der Liste links, nicht als Planet im All
+      nurListe.forEach(function (k, i) {
+        add(fest(proxy(k, D, { r: Math.max(10, G * 0.016), home: D.obj, ik: "planeten", nurListe: true }), D, G * 0.82, i / Math.max(1, nurListe.length) * TAU));
       });
       // Reiche und Dimensionen (ohne die Sonderorte) und kosmische Wesen stehen NUR in der
       // Liste links („Planeten und Besonderheiten“) – im All lagen sie früher als Ringe aus
@@ -2103,14 +2244,16 @@
   function glowImg(rgb) {
     return cached("glow:" + rgb, function () {
       var c = document.createElement("canvas");
-      c.width = c.height = 128;
+      c.width = c.height = 256;
       var g = c.getContext("2d");
-      var gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      var gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
       gr.addColorStop(0, "rgba(" + rgb + ",1)");
+      gr.addColorStop(0.18, "rgba(" + rgb + ",0.6)");
       gr.addColorStop(0.35, "rgba(" + rgb + ",0.35)");
+      gr.addColorStop(0.65, "rgba(" + rgb + ",0.1)");
       gr.addColorStop(1, "rgba(" + rgb + ",0)");
       g.fillStyle = gr;
-      g.fillRect(0, 0, 128, 128);
+      g.fillRect(0, 0, 256, 256);
       return c;
     });
   }
@@ -2130,6 +2273,85 @@
     ctx.globalAlpha = prev * alpha;
     ctx.drawImage(glowImg(rgb), x - r, y - r, r * 2, r * 2);
     ctx.globalAlpha = prev;
+  }
+
+  /* ---- Himmelskörper in hoher Qualität (js/mv-koerper.js) ----
+     Jeder Körper bekommt eine Beschreibung (art + Farben), daraus malt die Grafikkarte einmal je Größe
+     eine beleuchtete Kugel. Fehlt WebGL, bleibt der alte Zeichner (renderPlanet) als Rückfall.      */
+  function hsl01(h, s, l) { return hueRgb(h, s, l).split(",").map(function (v) { return +v / 255; }); }
+  function artSpec(kind, hue, bewohnt) {
+    var h = hue || 0;
+    switch (kind) {
+      case "ocean": return { art: "ozean", a: hsl01(110, 35, 32), b: hsl01(40, 35, 48), c: hsl01(h, 65, 30), luft: hsl01(h, 80, 72), wolken: 0.5, lichter: bewohnt ? 0.7 : 0 };
+      case "desert": return { art: "wueste", a: hsl01(h, 50, 58), b: hsl01(h - 6, 48, 34), c: hsl01(h - 10, 40, 20), luft: hsl01(h, 70, 72), luftS: 0.35 };
+      case "lava": return { art: "lava", a: [1, 0.85, 0.4], b: [1, 0.35, 0.05], c: [0.09, 0.06, 0.06], luft: [1, 0.5, 0.2] };
+      case "ice": return { art: "eis", a: [0.95, 0.97, 1], b: hsl01(h, 45, 74), c: hsl01(h + 15, 35, 40), luft: hsl01(h, 70, 82) };
+      case "gas": return { art: "gas", a: hsl01(h, 55, 74), b: hsl01(h + 18, 48, 46), c: hsl01(h + 40, 55, 42), luft: hsl01(h, 70, 76), luftS: 0.45 };
+      case "crystal": return { art: "kristall", a: hsl01(h, 70, 72), b: hsl01(h + 20, 60, 30), c: hsl01(h - 20, 90, 72), luft: hsl01(h, 80, 74) };
+      case "comic": return { art: "terra", a: hsl01(h, 55, 42), b: hsl01(h + 40, 50, 55), c: hsl01(h + 180, 60, 32), luft: hsl01(h, 80, 76), wolken: 0.4 };
+      default: return { art: "terra", a: hsl01(105, 40, 30), b: hsl01(38, 38, 50), c: hsl01(h, 62, 28), luft: hsl01(h, 80, 74), wolken: 0.55, lichter: bewohnt ? 0.8 : 0 };
+    }
+  }
+  // Die Erde eines Universums: wie unsere Erde – außer die Daten nennen einen Grund (earthLook)
+  function erdSpec(o) {
+    var e = Object.assign({}, LOOK_STD.erde);
+    if (o.kind === "ocean") { e.art = "ozean"; e.meer = 0.63; }
+    else if (o.kind === "desert") { e = { art: "wueste", a: [0.64, 0.5, 0.36], b: [0.42, 0.32, 0.24], c: [0.24, 0.19, 0.15], luft: [1, 0.72, 0.5], luftS: 0.45 }; }
+    else if (o.kind === "lava") { e = artSpec("lava"); }
+    else if (o.kind === "ice") { e = { art: "eis", a: [0.95, 0.97, 1], b: [0.72, 0.84, 0.94], c: [0.35, 0.45, 0.6], luft: [0.6, 0.8, 1] }; }
+    else if (o.kind === "crystal") { e = artSpec("crystal", 270); }
+    if (o.inhabited === false && e.lichter) { e.lichter = 0; }
+    return e;
+  }
+  function istSonne(o) { return o.type === "stern" || o.type === "sun"; }
+  function koerperSpec(o) {
+    if (Object.prototype.hasOwnProperty.call(o, "_spec")) { return o._spec; }
+    var s;
+    if (istSonne(o)) { s = { art: "sonne", a: hsl01(o.hue + 4, 100, 82), b: hsl01(o.hue - 12, 100, 50) }; }
+    else if (o.look) { s = Object.assign({}, o.look); }
+    else if (o.erde || (o.real && Array.isArray(o.kids))) { s = erdSpec(o); }
+    else if (o.sol && LOOK_STD[o.sol.key]) { s = Object.assign({}, LOOK_STD[o.sol.key]); }
+    else if (o.mond) { s = Object.assign({}, LOOK_STD.mond); }
+    else { s = artSpec(o.kind, o.hue, o.inhabited); }
+    s.saat = (o.seed || 7) >>> 0;
+    if (!istSonne(o) && koerperKaputt(o)) {
+      s.riss = o.rissStark || 0.85;
+      s.rissF = o.rissF || [1, 0.45, 0.12];
+      s.lichter = 0;
+      s.wolken = (s.wolken || 0) * 0.4;
+    }
+    o._spec = s;
+    o._specKey = JSON.stringify(s);
+    return s;
+  }
+  // zerstört? Für Körper aus den Daten gilt der Zustand je Universum (KOERPER.rissIn), sonst der aus den Daten
+  function koerperKaputt(o) {
+    if (o.rissAn !== undefined && o.rissAn !== null) { return !!o.rissAn; }
+    return !!(o.kaputt || (o.real && o.real.zustand === "zerstoert"));
+  }
+  var glBudget = 4;                    // so viele neue Körperbilder je Bild – der Rest nimmt kurz eine andere Größe
+  var GL_STUFEN = [32, 64, 128, 256, 512, 1024, 2048];
+  function koerperBild(o, screenR) {
+    var K = window.MV_KOERPER;
+    if (!K || !K.bereit()) { return null; }
+    var spec = koerperSpec(o);
+    var want = screenR * DPR * 2 * K.RAND, b = GL_STUFEN[GL_STUFEN.length - 1], i;
+    for (i = 0; i < GL_STUFEN.length; i++) { if (GL_STUFEN[i] >= want) { b = GL_STUFEN[i]; break; } }
+    var key = "gk:" + o._specKey + ":";
+    if (imgCache.has(key + b)) { return cached(key + b); }
+    if (glBudget > 0 || !GL_STUFEN.some(function (x) { return imgCache.has(key + x); })) {
+      glBudget--;
+      var neu = K.bild(spec, b);
+      return neu ? cached(key + b, function () { return neu; }) : null;
+    }
+    for (i = GL_STUFEN.length - 1; i >= 0; i--) { if (imgCache.has(key + GL_STUFEN[i])) { return cached(key + GL_STUFEN[i]); } }
+    return null;
+  }
+  // Aus welcher Richtung kommt das Licht? Von der Sonne der Schublade, sonst von links oben.
+  function lichtWinkel(o) {
+    var D = o.inD, st = D && D.star;
+    if (st && st !== o && (st.x !== o.x || st.y !== o.y)) { return Math.atan2(st.y - o.y, st.x - o.x); }
+    return -2.36;
   }
 
   function planetImg(o, screenR) {
@@ -3374,29 +3596,47 @@
     }
   }
 
+  // Ringe: viele feine Bänder (innen dünn, Cassini-Lücke, außen hell) – hintere Hälfte vor dem Planeten, vordere danach
+  var RING_BAENDER = [[1.26, 0.05, 0.22], [1.34, 0.08, 0.42], [1.44, 0.1, 0.7], [1.54, 0.09, 0.85], [1.62, 0.03, 0.12],
+    [1.7, 0.08, 0.66], [1.79, 0.06, 0.5], [1.87, 0.03, 0.26]];
   function ringPath(x, y, R, tilt, front, color, width) {
+    var rgb = typeof color === "string" ? color : "233,214,170";
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(tilt);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, R * 1.8, R * 0.46, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(0, 0, R * 1.55, R * 0.38, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
-    ctx.lineWidth = width * 0.4;
-    ctx.globalAlpha *= 0.6;
-    ctx.stroke();
+    ctx.rotate(tilt || 0);
+    var a0 = front ? 0 : Math.PI, a1 = front ? Math.PI : TAU, al = ctx.globalAlpha;
+    RING_BAENDER.forEach(function (bd) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, R * bd[0], R * bd[0] * 0.26, 0, a0, a1);
+      ctx.strokeStyle = "rgba(" + rgb + "," + bd[2] + ")";
+      ctx.lineWidth = Math.max(0.5, R * bd[1]);
+      ctx.globalAlpha = al * (front ? 0.95 : 0.8);
+      ctx.stroke();
+    });
     ctx.restore();
   }
 
   function drawPlanetBody(o, x, y, R) {
+    var gk = koerperBild(o, R);
+    if (gk) {
+      var S2 = R * 2 * window.MV_KOERPER.RAND;
+      var ringRgb = o.sol && o.sol.key === "saturn" ? "233,214,170" : hueRgb((o.hue || 40) + 30, 45, 78);
+      if (o.ring) { ringPath(x, y, R, o.tilt, false, ringRgb); }
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(lichtWinkel(o));
+      ctx.drawImage(gk, -S2 / 2, -S2 / 2, S2, S2);
+      ctx.restore();
+      if (o.ring) { ringPath(x, y, R, o.tilt, true, ringRgb); }
+      o._gk = true;
+      return;
+    }
+    o._gk = false;
     var img = planetImg(o, R);
     var S = R * 2 * 1.32;
-    if (o.ring) { ringPath(x, y, R, o.tilt, false, hsl(o.hue + 40, 70, 72, 0.75), Math.max(1, R * 0.14)); }
+    if (o.ring) { ringPath(x, y, R, o.tilt, false, hueRgb(o.hue + 40, 70, 72)); }
     ctx.drawImage(img, x - S / 2, y - S / 2, S, S);
-    if (o.ring) { ringPath(x, y, R, o.tilt, true, hsl(o.hue + 40, 70, 72, 0.85), Math.max(1, R * 0.14)); }
+    if (o.ring) { ringPath(x, y, R, o.tilt, true, hueRgb(o.hue + 40, 70, 72)); }
     if (o.moons && R > 6) {
       o.moons.forEach(function (m, k) {
         var a = time * m.sp + k * 2.1 + o.seed % 7;
@@ -3612,27 +3852,31 @@
         if (isHover || (o.kat === "haupt" && R > 2.2)) { label(o.name, x, y + 16, 12, hsl(o.khue, 95, 82, 1)); }
         return;
       }
-      if (uni && o.erde) { glow(x, y, R * 1.9, "96,165,250", 0.3); }          // die Erde: blaue Lufthülle
+      var gkDa = window.MV_KOERPER && window.MV_KOERPER.bereit();
+      if (uni && o.erde) { glow(x, y, R * 1.7, "96,165,250", gkDa ? 0.16 : 0.3); }          // die Erde: blaue Lufthülle
       else if (uni) { glow(x, y, R * 2.7, hueRgb(o.khue, 90, 62), 0.4); }
-      else { glow(x, y, R * 2, hueRgb(o.hue, 85, 60), o.special || o.real ? 0.45 : 0.22); }
+      else if (!gkDa) { glow(x, y, R * 2, hueRgb(o.hue, 85, 60), o.special || o.real ? 0.45 : 0.22); }
       drawPlanetBody(o, x, y, R);
       if (uni && R > 7 && !o.erde) {
         ctx.strokeStyle = hsl(o.khue, 95, 74, 0.6);
         ctx.lineWidth = Math.max(1, R * 0.028);
         ctx.beginPath(); ctx.arc(x, y, R * 1.17, 0, TAU); ctx.stroke();
       }
-      var kaputt = o.kaputt || (o.real && o.real.zustand === "zerstoert");
-      if (kaputt && R > 3 && !uni) {
-        // Trümmer: Bruchstücke, die um den zerstörten Körper treiben
-        var dr = Art.rng((o.seed || 7) ^ 0x7a11);
-        ctx.fillStyle = "rgba(203,213,225,0.75)";
-        for (var dk = 0; dk < 9; dk++) {
-          var da = dr() * TAU + time * (0.12 + dr() * 0.2), dd = R * (1.35 + dr() * 0.7);
-          polyPath([[0, -1], [0.9, 0.6], [-0.8, 0.7]], x + Math.cos(da) * dd, y + Math.sin(da) * dd * 0.6, Math.max(1, R * (0.06 + dr() * 0.08)), da * 2);
+      var kaputt = koerperKaputt(o);
+      if (kaputt && R > 5 && !uni && !o.keineTruemmer) {
+        // Trümmer: ein paar beleuchtete Gesteinsbrocken, die langsam um den zerstörten Körper treiben
+        var dr = Art.rng((o.seed || 7) ^ 0x7a11), lw = lichtWinkel(o);
+        for (var dk = 0; dk < 7; dk++) {
+          var da = dr() * TAU + time * (0.05 + dr() * 0.06), dd = R * (1.4 + dr() * 0.6);
+          var bx = x + Math.cos(da) * dd, by = y + Math.sin(da) * dd * 0.55, bs = Math.max(1.2, R * (0.05 + dr() * 0.06));
+          var bg = ctx.createRadialGradient(bx + Math.cos(lw) * bs * 0.5, by + Math.sin(lw) * bs * 0.5, bs * 0.1, bx, by, bs * 1.2);
+          bg.addColorStop(0, "rgba(214,205,196,0.95)"); bg.addColorStop(1, "rgba(52,46,44,0.95)");
+          ctx.fillStyle = bg;
+          polyPath([[0, -1], [0.85, -0.35], [0.7, 0.7], [-0.3, 0.95], [-0.95, 0.15]], bx, by, bs, da * 1.7 + dk);
           ctx.fill();
         }
       }
-      if (kaputt && R > 6) {
+      if (kaputt && R > 6 && !o._gk) {
         // zerstörte Welt: dunkler, mit glühenden Rissen
         var cr = Art.rng(o.seed ^ 0x51ed);
         ctx.save();
@@ -3660,19 +3904,7 @@
           }
         }
       }
-      if (o.icon && R > 16) {
-        // ein kleines Zeichen kreist um die Welt und verrät, was hier los ist
-        var ia = time * 0.45 + (o.seed % 628) / 100;
-        var ix = x + Math.cos(ia) * R * 1.62, iy = y + Math.sin(ia) * R * 0.62;
-        var back = Math.sin(ia) < 0;
-        ctx.save();
-        ctx.globalAlpha = back ? 0.55 : 1;
-        ctx.font = Math.round(Math.max(12, R * (back ? 0.3 : 0.38))) + "px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(o.icon, ix, iy);
-        ctx.restore();
-      }
+      // (Früher kreiste hier ein Emoji um manche Erden – entfernt, Wunsch 19.12.2026: flackerte und war nicht anklickbar.)
       if (!o.real && (isHover || cam.z > 0.75 || o.special)) {
         label(o.name, x, y + R * 1.32 + 16, o.special ? 16 : 14, o.special ? "#fde68a" : "#fff");
       }
@@ -3786,24 +4018,35 @@
         ctx.ellipse(x, y, oR, oR * 0.82, 0, 0, TAU);
         ctx.stroke();
       });
-      glow(x, y, R * 5.5, rgb, 0.3);
-      glow(x, y, R * 2.3, rgb, 0.8);
+      // Leuchten und Strahlen bleiben innerhalb von 1,6 Sonnenradien – so läuft keine Planetenbahn mehr hindurch
+      glow(x, y, R * 3.6, rgb, 0.22);
+      glow(x, y, R * 1.9, rgb, 0.55);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(time * 0.05);
       ctx.strokeStyle = "rgba(" + rgb + ",0.35)";
       ctx.lineWidth = Math.max(1, R * 0.04);
       for (var k = 0; k < 12; k++) {
-        var a = (k / 12) * TAU, l = R * (1.5 + 0.35 * Math.sin(time * 1.3 + k * 1.7));
+        var a = (k / 12) * TAU, l = R * (1.38 + 0.18 * Math.sin(time * 1.3 + k * 1.7));
         ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 1.05, Math.sin(a) * R * 1.05); ctx.lineTo(Math.cos(a) * l, Math.sin(a) * l); ctx.stroke();
       }
       ctx.restore();
-      var g = ctx.createRadialGradient(x - R * 0.25, y - R * 0.25, R * 0.05, x, y, R);
-      g.addColorStop(0, "#fffbeb");
-      g.addColorStop(0.5, hsl(o.hue, 100, 70));
-      g.addColorStop(1, hsl(o.hue, 100, 48));
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+      var sk = koerperBild(o, R);
+      if (sk) {
+        var SS = R * 2 * window.MV_KOERPER.RAND;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(time * 0.01);
+        ctx.drawImage(sk, -SS / 2, -SS / 2, SS, SS);
+        ctx.restore();
+      } else {
+        var g = ctx.createRadialGradient(x - R * 0.25, y - R * 0.25, R * 0.05, x, y, R);
+        g.addColorStop(0, "#fffbeb");
+        g.addColorStop(0.5, hsl(o.hue, 100, 70));
+        g.addColorStop(1, hsl(o.hue, 100, 48));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+      }
       if (isHover || cam.z > 0.75) { label(o.name, x, y + R * 1.5 + 14, 14, "#fde68a"); }
     },
 
@@ -3997,6 +4240,84 @@
       ctx.fillRect(-u * 1.2, u * 3.2, u * 2.4, u * 1.1);
       ctx.restore();
       if (isHover || cam.z > 0.9) { label("Außenposten", x, y + R * 1.7, 14, "#bae6fd"); }
+    },
+
+    // Raumstation oder Satellit aus den Daten (z. B. A.I.M. bei Marvel's Avengers): Rad mit Speichen, Mittelteil, Sonnensegel.
+    // Beleuchtet von der Sonne; Farben je Betreiber (stil: aim gelb-grau, nova blau-gold, kyln dunkel mit orangen Lichtern).
+    raumstation: function (o, x, y, R, isHover) {
+      var F = ({
+        aim: { hell: "#fef3c7", mitte: "#eab308", dunkel: "#422006", band: "#1f2937", licht: "250,204,21" },
+        nova: { hell: "#e0f2fe", mitte: "#60a5fa", dunkel: "#172554", band: "#f59e0b", licht: "147,197,253" },
+        kyln: { hell: "#e2e8f0", mitte: "#64748b", dunkel: "#0f172a", band: "#ea580c", licht: "249,115,22" }
+      })[o.stil] || { hell: "#f1f5f9", mitte: "#94a3b8", dunkel: "#1e293b", band: "#e2231a", licht: "125,211,252" };
+      var lw = lichtWinkel(o), u = R / 10;
+      if (R < 3.5) {
+        ctx.fillStyle = F.hell;
+        ctx.beginPath(); ctx.arc(x, y, Math.max(1.2, R * 0.55), 0, TAU); ctx.fill();
+        glow(x, y, R * 2.2, F.licht, 0.35);
+        return;
+      }
+      glow(x, y, R * 2.2, F.licht, 0.12);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.42 + (o.seed % 5) * 0.12);
+      var lx = Math.cos(lw + 0.42 - (o.seed % 5) * 0.12), ly = Math.sin(lw + 0.42 - (o.seed % 5) * 0.12);   // Licht im gedrehten Raum
+      // Sonnensegel links und rechts
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = Math.max(0.8, u * 0.5);
+      ctx.beginPath(); ctx.moveTo(-u * 15, 0); ctx.lineTo(u * 15, 0); ctx.stroke();
+      for (var sd = -1; sd <= 1; sd += 2) {
+        var px = sd > 0 ? u * 10.2 : -u * 15.2, pw = u * 5, ph = u * 6.4;
+        var pg = ctx.createLinearGradient(px, -ph / 2, px + pw, ph / 2);
+        pg.addColorStop(0, "#1e3a8a"); pg.addColorStop(0.5 + 0.3 * lx * sd, "#60a5fa"); pg.addColorStop(1, "#172554");
+        ctx.fillStyle = pg;
+        ctx.fillRect(px, -ph / 2, pw, ph);
+        ctx.strokeStyle = "rgba(226,232,240,0.55)";
+        ctx.lineWidth = Math.max(0.4, u * 0.15);
+        ctx.beginPath();
+        for (var gl2 = 1; gl2 < 4; gl2++) { ctx.moveTo(px, -ph / 2 + gl2 * ph / 4); ctx.lineTo(px + pw, -ph / 2 + gl2 * ph / 4); }
+        ctx.moveTo(px + pw / 2, -ph / 2); ctx.lineTo(px + pw / 2, ph / 2);
+        ctx.stroke();
+        ctx.strokeRect(px, -ph / 2, pw, ph);
+      }
+      // das Rad: von schräg oben gesehen, mit hellem Rand zur Sonne
+      var rg = ctx.createLinearGradient(-lx * u * 9, -ly * u * 9, lx * u * 9, ly * u * 9);
+      rg.addColorStop(0, F.dunkel); rg.addColorStop(0.55, F.mitte); rg.addColorStop(1, F.hell);
+      ctx.strokeStyle = rg;
+      ctx.lineWidth = Math.max(1.2, u * 1.9);
+      ctx.beginPath(); ctx.ellipse(0, 0, u * 8.4, u * 3.4, 0, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = "rgba(15,23,42,0.6)";
+      ctx.lineWidth = Math.max(0.4, u * 0.3);
+      ctx.beginPath(); ctx.ellipse(0, 0, u * 8.4, u * 3.4, 0, 0, TAU); ctx.stroke();
+      // Speichen
+      ctx.strokeStyle = F.mitte;
+      ctx.lineWidth = Math.max(0.6, u * 0.55);
+      ctx.beginPath();
+      for (var sp = 0; sp < 4; sp++) { var sa = sp * Math.PI / 2 + 0.5; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(sa) * u * 8.4, Math.sin(sa) * u * 3.4); }
+      ctx.stroke();
+      // Mittelteil: Zylinder mit Band
+      var hg = ctx.createLinearGradient(-lx * u * 3, -ly * u * 3, lx * u * 3, ly * u * 3);
+      hg.addColorStop(0, F.dunkel); hg.addColorStop(0.6, F.mitte); hg.addColorStop(1, F.hell);
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.ellipse(0, 0, u * 2.6, u * 3.6, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = F.band;
+      ctx.fillRect(-u * 2.6, -u * 0.55, u * 5.2, u * 1.1);
+      ctx.fillStyle = F.hell;
+      ctx.beginPath(); ctx.ellipse(0, -u * 3.2, u * 1.4, u * 0.6, 0, 0, TAU); ctx.fill();
+      // Positionslichter
+      if (R > 8) {
+        for (var li = 0; li < 4; li++) {
+          var an = Math.sin(time * 2.4 + li * 1.7 + o.seed) > 0.2, la = li * Math.PI / 2;
+          ctx.fillStyle = an ? "rgb(" + F.licht + ")" : "rgba(30,41,59,0.9)";
+          ctx.beginPath(); ctx.arc(Math.cos(la) * u * 8.4, Math.sin(la) * u * 3.4, Math.max(0.6, u * 0.45), 0, TAU); ctx.fill();
+        }
+      }
+      ctx.restore();
+      if (koerperKaputt(o) && R > 5) {
+        ctx.strokeStyle = "rgba(251,146,60,0.8)";
+        ctx.lineWidth = Math.max(0.6, u * 0.4);
+        ctx.beginPath(); ctx.moveTo(x - u * 3, y - u * 2); ctx.lineTo(x + u * 1, y + u * 0.5); ctx.lineTo(x + u * 4, y - u * 1.2); ctx.stroke();
+      }
     },
 
     gold: function (o, x, y, R, isHover) {
@@ -4254,6 +4575,7 @@
     if (o.type === "sun" || o.type === "stern") { return o.r * 1.1; }
     if (o.type === "sonder") { return o.r * 1.4; }
     if (o.type === "satellite" || o.type === "ship" || o.type === "place") { return o.r * 1.8; }
+    if (o.type === "raumstation") { return Math.max(o.r * 1.6, 9 / Math.max(cam.z, 1e-6)); }
     if (o.type === "being" || o.type === "realm") { return o.r * 1.3; }
     return o.r * 1.15;
   }
@@ -4501,6 +4823,7 @@
     var R = o.r * z;
     var reach;
     if (o.type === "sun") { reach = (o.children.length ? o.children[o.children.length - 1].orbit * z + 40 : R * 6) + 60; }
+    else if (o.type === "stern") { reach = R * 4 + 60; }
     else if (o.type === "edge") { reach = Infinity; }
     else { reach = R * (o.type === "nebula" ? 1.4 : 3) + 60; }
     if (p[0] < -reach || p[0] > W + reach || p[1] < -reach || p[1] > H + reach) { return; }
@@ -4865,14 +5188,21 @@
     bodyLabels.length = 0;
     labelBoxes.length = 0;
 
-    // 1. Zufallsraum (nur wenn „Unlogisches ausblenden“ aus ist) – und gesuchte Erden
-    if (!filter.unlogisch && openness < 0.99) { drawRandomSpace(dt); }
-    else { fixed.forEach(function (o) { if (o.gesucht) { drawObj(o, sstep(0.055, 0.11, cam.z), dt); } }); }
-    var randomGals = visibleGals.slice();
-    visibleGals.length = 0;
-
-    // 2. Bezirke und Galaxien
-    drawOverview(dt);
+    glBudget = 4;
+    // Auf der Seite mit der Spiegelwand (multiversum.html) ist die Übersicht die Wand selbst. Wer in einem
+    // Universum ist, sieht deshalb NUR dieses Universum – die alte Galaxien-Karte mit den anderen Universen,
+    // dem Zufallsraum und den Bezirken bleibt im Code (für die anderen Kartenseiten), wird hier aber nicht
+    // mehr gezeichnet (Wunsch 19.12.2026).
+    var randomGals = [];
+    if (!WAND) {
+      // 1. Zufallsraum (nur wenn „Unlogisches ausblenden“ aus ist) – und gesuchte Erden
+      if (!filter.unlogisch && openness < 0.99) { drawRandomSpace(dt); }
+      else { fixed.forEach(function (o) { if (o.gesucht) { drawObj(o, sstep(0.055, 0.11, cam.z), dt); } }); }
+      randomGals = visibleGals.slice();
+      visibleGals.length = 0;
+      // 2. Bezirke und Galaxien
+      drawOverview(dt);
+    }
     // 3. die offene Schublade
     if (focus && openness > 0.01) {
       labelsOff = true;      // die Körper beschriftet drawBodyLabels – ohne Überdeckung
@@ -4907,7 +5237,7 @@
       ctx.globalCompositeOperation = "source-over";
     }
 
-    if (!openD) { drawOriginArrow(); }
+    if (!openD && !WAND) { drawOriginArrow(); }
     drawHoverTag();
     bruchZeichnen(dt);
   }
