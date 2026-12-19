@@ -32,7 +32,7 @@
   var MEHR = window.MUDE_ERDEN_MEHR || { gruppen: {}, erden: [] };
   var mehrErden = MEHR.erden.map(function (e) {
     return {
-      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
+      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, bk: e.n ? "" : String(e.ti || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
       schoepfer: e.s, datum: e.d, jahr: e.j, status: e.st, helden: e.h, ereignisse: e.ev, orte: e.o, alt: e.a, extra: e.x, beschreibung: e.bs,
       grad: e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : "", karte: !!e.k
     };
@@ -207,7 +207,7 @@
     }
     return bilderCache[id];
   }
-  function bildKeyErde(u) { return u.mude ? "universum-31081939" : (u.nr ? "erde-" + u.nr : ""); }
+  function bildKeyErde(u) { return u.mude ? "universum-31081939" : (u.nr ? "erde-" + u.nr : (u.bk || u.id || "")); }
   function bildKeyWelt(w) { return "erde-" + String(w.id).replace(/^Erde-/, ""); }
   function bildAlt(b) { return b.alt || ""; }
   function thumbHtml(key) {
