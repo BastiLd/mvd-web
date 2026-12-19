@@ -38,7 +38,9 @@
 
    Für andere Skripte (immer mit Rückfall, falls diese Datei fehlt):
      var L = window.MUDE_LEISTUNG;
-     L.dpr(2)        Pixeldichte für Zeichenflächen (höchstens 2)
+     L.gruppe        Gerätegruppe als Text: "handy" | "tablet" | "schwach" | "pc" | "stark"
+                     (Eigenschaft, kein Aufruf; kann sich beim ersten Besuch noch ändern, sobald die Grafikkarte bekannt ist)
+     L.dpr(2)        Pixeldichte für Zeichenflächen (höchstens der übergebene Wert, hier 2)
      L.msaa(true)    Kantenglättung in 3D-Szenen?
      L.dichte()      Faktor für Sterne, Splitter, Staub
      L.shader()      Faktor für die Auflösung der Shader-Szenen
@@ -110,7 +112,7 @@
     { k: "detail", titel: "Detailstufe der 3D-Szenen", typ: "wahl", optionen: ["auto", "niedrig", "mittel", "hoch"], bereich: "Menge", q: true, neu: true,
       hilfe: "Wie genau Schwarzes Loch, Planeten, Nebel und Kristallwand gerechnet werden (Lichtschritte, Scheibenebenen, Himmelsfoto). Auto: Handy, Tablet und schwacher PC niedrig, Standard-PC mittel, starker PC hoch. Wirkt nach dem Neuladen der Seite." },
     { k: "video", titel: "Yggdrasil-Flug (Multiversum-Eingang)", typ: "wahl", optionen: ["auto", "4k", "1080", "720"], bereich: "Medien", q: true, neu: true,
-      hilfe: "Auto: 1080 auf PCs, Einzelbilder (720) auf Handy, Tablet und schwachen Geräten. 4K ruckelt beim Spulen (gemessen), deshalb ist es nur auf ausdrücklichen Wunsch. Wirkt nach dem Neuladen der Seite." },
+      hilfe: "Auto: 1080 auf PCs, Einzelbilder (720) auf Handy und Tablet (und wenn der Regler stark drosseln muss). Bei 1080 bekommt ein starker PC mit großem Bildschirm (ab 2560 echten Pixeln Breite) von selbst das 4K-Video. Wer hier für DIESES Gerät eine Stufe wählt, bekommt genau diese. 4K spult weniger flüssig als 1080. Wirkt nach dem Neuladen der Seite." },
     { k: "atlas", titel: "Welten-Bilder (Atlas)", typ: "wahl", optionen: ["auto", "gross", "mittel", "klein"], bereich: "Medien", q: true, neu: true,
       hilfe: "gross = 4032 Pixel (62 MB Grafikspeicher), mittel = 3024, klein = 2016. Wirkt nach dem Neuladen der Seite." },
     { k: "hero", titel: "Startseite: Titel-Zoom", typ: "wahl", optionen: ["bilder", "video", "standbild"], bereich: "Medien", q: true, neu: true,
@@ -161,9 +163,25 @@
      Diesen Block und die Datei erzeugt tools/leistung-uebernehmen.py gemeinsam. */
   /* SITE-EINSTELLUNGEN:START */
   var SITE = {
-    "stand": 1796747604555,
+    "stand": 1797717896527,
     "global": {},
     "gruppen": {
+      "schwach": {
+        "fps": 60,
+        "fpsHg": 45,
+        "fpsRuhe": 45,
+        "dpr": 2,
+        "dprHg": 1.5,
+        "msaa": "auto",
+        "shader": 1.25,
+        "schein": true,
+        "dichte": 1.25,
+        "glas": true,
+        "detail": "hoch",
+        "video": "1080",
+        "atlas": "gross",
+        "hero": "bilder"
+      },
       "pc": {
         "fps": 60,
         "fpsHg": 60,
@@ -178,7 +196,8 @@
         "detail": "hoch",
         "video": "1080",
         "atlas": "gross",
-        "hero": "bilder"
+        "hero": "bilder",
+        "akku": false
       },
       "stark": {
         "fps": 60,
@@ -194,7 +213,8 @@
         "detail": "hoch",
         "video": "1080",
         "atlas": "gross",
-        "hero": "bilder"
+        "hero": "bilder",
+        "akku": false
       }
     },
     "seiten": {}
@@ -707,12 +727,14 @@
   function dpr(max) {
     var echt = W.devicePixelRatio || 1;
     if (neutral) { return Math.min(echt, max || 2); }
-    return Math.max(0.75, Math.min(echt, cfg.dpr, max || 99) * q.dpr);
+    // Der Regler kürzt das eingestellte Maximum, nicht die Pixeldichte des Bildschirms: Ist das Maximum höher als der
+    // Bildschirm (PC: 3 auf einem 1×- oder 1,5×-Bildschirm), bleibt das Bild trotz Regler scharf (19.12.2026).
+    return Math.max(0.75, Math.min(echt, max || 99, cfg.dpr * q.dpr));
   }
   function dprHg(max) {
     var echt = W.devicePixelRatio || 1;
     if (neutral) { return Math.min(echt, max || 2); }
-    return Math.max(0.75, Math.min(echt, cfg.dprHg, max || 99) * q.dpr);
+    return Math.max(0.75, Math.min(echt, max || 99, cfg.dprHg * q.dpr));
   }
   function msaa(rueckfall) {
     if (neutral) { return rueckfall; }

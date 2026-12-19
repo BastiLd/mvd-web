@@ -12,6 +12,9 @@
    zurückscrollt (Mausrad hoch bzw. Finger nach unten – wie beim Baum), holt
    den Baum zurück: Die Scherben fliegen wieder zusammen, dann
    fliegt man rückwärts aus den Ranken hinaus bis vor den Baum.
+   MAUSRAD-RICHTUNG (19.12.2026): Die Richtung kommt aus window.MUDE_RAD (js/multiversum.js).
+   faktor() = +1: Rad runter = hinein (wie früher), −1: Rad hoch = hinein. Ist sie umgedreht,
+   trägt <html> die Klasse „rad-um“ und der Pfeil im Hinweis zeigt nach oben. Wischen bleibt gleich.
 
    Gemacht mit Higgsfield (29.11.2026), nach dem Yggdrasil aus „Loki“ (Staffel 2,
    Finale, 0:08–0:20) – nur in Gegenrichtung und ohne Figuren:
@@ -20,9 +23,10 @@
    - Flug: Kling 4.0, 14 Sekunden in 4K, aus dem Standbild, drei Etappen-Bildern
      (Stamm mit Ranken, mitten in den Fasern, Lichttunnel) als Vorlage.
    Je nach Gerät kommt der Flug in einer anderen Stufe:
-     4k    das 4K-Video (assets/yggdrasil/flug-4k.mp4, 37 MB) – nur auf großen
-           Bildschirmen (ab 2600 echten Pixeln Breite)
-     1080  dasselbe Video in 1920 × 1080 (flug-1080.mp4, 13 MB) – Computer
+     4k    das 4K-Video (assets/yggdrasil/flug-4k.mp4, 37 MB) – von selbst nur auf
+           starken PCs mit großem Bildschirm (ab 2560 echten Pixeln Breite, Wunsch
+           des Nutzers vom 19.12.2026: „4K, wenn der PC stark ist“)
+     1080  dasselbe Video in 1920 × 1080 (flug-1080.mp4, 13 MB) – alle anderen Computer
            Die Grafikkarte entpackt das Video, die Seite spult es beim Scrollen
            vor und zurück (alle 12 Bilder ein Schlüsselbild, darum geht das flott).
      720   Einzelbilder fürs Handy und Tablet (assets/yggdrasil/720/f000 … f112.webp,
@@ -43,7 +47,7 @@
    endet im Licht (.ygg__licht wächst auf den letzten 12 % des Wegs), dann blendet
    alles in 0,6 s in die ganze Wand über. Solange der Baum zu sehen ist, ruht die
    Wand (MUDE_WAND.sperre). Steht die Wand ganz am Anfang und man scrollt weiter
-   hoch, kommt der Baum zurück. Zum Prüfen: MUDE_YGG.zu(0…1), .zerspringen(), .zurueck(), .zustand().
+   zurück (Richtung siehe MUDE_RAD oben), kommt der Baum zurück. Zum Prüfen: MUDE_YGG.zu(0…1), .zerspringen(), .zurueck(), .zustand().
    ========================================================================== */
 
 (function () {
@@ -80,13 +84,31 @@
     try { return !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.640033"'); } catch (e) { return false; }
   }
   var erzwungen = /[?&]ygg=(4k|1080|720)\b/.exec(such);
-  // Leistungs-Zentrale (js/leistung.js): Stufe nach Gerätegruppe und Einstellung. Die 4K-Stufe gibt es nur noch auf
-  // ausdrücklichen Wunsch (?ygg=4k oder Dashboard): beim Spulen schafft sie nur etwa 14 Bildwechsel je Sekunde
-  // (1080: etwa 49) und die Zeichenfläche ist ohnehin auf 2560 Pixel Breite begrenzt.
+  // Leistungs-Zentrale (js/leistung.js): Stufe nach Gerätegruppe und Einstellung. Beim Spulen schafft 4K nur etwa
+  // 14 Bildwechsel je Sekunde (1080: etwa 49) – darum bekommen es von selbst nur starke PCs mit großem Bildschirm.
   var LEI = window.MUDE_LEISTUNG;
   var stufeAlt = grob || sparen || !videoGeht() ? "720" : "1080";
   var stufe = erzwungen ? erzwungen[1] :
     (grob || sparen || !videoGeht() ? "720" : (LEI ? LEI.videoStufe(stufeAlt) : stufeAlt));
+  // Standard-PC oder starker PC (LEI.gruppe ist ein Text, siehe js/leistung.js): größere Zeichenfläche, mehr Geduld beim Video
+  function istPc() { return !!(LEI && (LEI.gruppe === "pc" || LEI.gruppe === "stark")); }
+  // Hat jemand die Video-Stufe für DIESES Gerät ausdrücklich gewählt (Dashboard „nur dieses Gerät“ oder ?l-video=…)?
+  // Dann gilt genau diese Stufe. Der Standard für alle Besucher („1080“) zählt nicht als ausdrücklich.
+  function videoVonHand() {
+    var v = "", m = /[?&]l-video=([^&#]*)/.exec(such);
+    try {
+      var lo = LEI.lokal() || {}, sl = (lo.seiten || {})[LEI.seite], gl = (lo.gruppen || {})[LEI.gruppe];
+      v = (sl && sl.video) || (gl && gl.video) || (lo.global && lo.global.video) || "";
+    } catch (e) { v = ""; }
+    if (m) { v = m[1]; }
+    return v === "4k" || v === "1080" || v === "720";
+  }
+  // 4K, wenn der PC stark ist (Nutzer, 19.12.2026): starker PC mit großem Bildschirm (ab 2560 echten Pixeln Breite)
+  // bekommt statt 1080 das 4K-Video. Normale PCs behalten das scharfe 1080er Video, damit nichts ruckelt.
+  var schirmBreite = Math.max(physBreite, ((window.screen && screen.width) || 0) * dprEcht);
+  if (!erzwungen && stufe === "1080" && LEI && LEI.gruppe === "stark" && schirmBreite >= 2560 && !videoVonHand()) {
+    stufe = "4k";
+  }
 
   /* ------------------------------------------------------------------ Aufbau */
   var el = document.createElement("div");
@@ -119,10 +141,15 @@
   var cw = 0, ch = 0;
   function groesse() {
     var w = window.innerWidth, h = window.innerHeight;
-    // in voller Schärfe rechnen, aber nicht breiter als 2560 Pixel (beim 4K-Video zeigt das Video selbst die 4K)
-    var s = Math.min(LEI ? LEI.dpr(2) : Math.min(dprEcht, 2), 2560 / Math.max(1, w));
+    // in voller Schärfe rechnen: auf PCs bis 3840 Pixel Breite (das 4K-Standbild ohne Verkleinern),
+    // auf Handy, Tablet und schwachen PCs bis 2560 (beim Video zeigt das Video selbst seine Schärfe)
+    var pc = istPc();
+    var s = Math.min(LEI ? LEI.dpr(pc ? 3 : 2) : Math.min(dprEcht, 2), (pc ? 3840 : 2560) / Math.max(1, w));
     cw = canvas.width = Math.round(w * s);
     ch = canvas.height = Math.round(h * s);
+    // Neue Größe setzt die Zeichen-Einstellungen zurück: Bilder immer in bester Qualität verkleinern/vergrößern
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     schmutzig = true;
   }
 
@@ -156,8 +183,9 @@
     });
     video.addEventListener("seeked", function () { sucht = false; schmutzig = true; });
     video.addEventListener("error", aufBilderWechseln);
-    // kommt das Video nicht in Gang, lieber die Einzelbilder
-    frist = window.setTimeout(function () { if (!videoDa && modus === "video") { aufBilderWechseln(); } }, 9000);
+    // kommt das Video nicht in Gang, lieber die Einzelbilder. Auf PCs länger warten (20 statt 9 Sekunden):
+    // dort ist das scharfe Video viel besser als die kleinen Einzelbilder.
+    frist = window.setTimeout(function () { if (!videoDa && modus === "video") { aufBilderWechseln(); } }, istPc() ? 20000 : 9000);
     el.insertBefore(video, canvas);
     video.src = PFAD + (stufe === "4k" ? "flug-4k.mp4" : "flug-1080.mp4");
   }
@@ -412,6 +440,7 @@
       if (alpha <= 0.01) { return; }
       var sc = 1 + e * z.gross, kipp = Math.cos(z.kipp * e * 1.6);
       ctx.save();
+      ctx.imageSmoothingQuality = "low";   // fliegende Scherben: Tempo vor Feinheit (wie früher), restore() stellt „high“ wieder her
       ctx.globalAlpha = alpha;
       ctx.translate(z.cx + z.ux * e * z.weit, z.cy + z.uy * e * z.weit + e * e * z.fall);
       ctx.rotate(z.dreh * e);
@@ -501,13 +530,18 @@
 
   /* ------------------------------------------------------------------ Eingaben
      Alles, was sonst den Gang bewegen würde, fliegt jetzt in den Baum. */
+  // Mausrad in Pixeln, schon mit der eingestellten Richtung (MUDE_RAD): positiv = vorwärts/hinein, negativ = zurück
+  function radWeg(e) {
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
+    var r = (window.MUDE_RAD && window.MUDE_RAD.faktor) ? window.MUDE_RAD.faktor() : 1;
+    return dy * (r < 0 ? -1 : 1);
+  }
   function rad(e) {
     if (!aktiv) { return; }
     if (e.ctrlKey) { e.preventDefault(); return; }
     e.preventDefault();
     e.stopImmediatePropagation();
-    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
-    schub(dy / RAD_WEG);
+    schub(radWeg(e) / RAD_WEG);
   }
   var tY = null;
   function tStart(e) {
@@ -567,9 +601,10 @@
     if (randZaehler >= 1) { randZaehler = 0; rueckkehr(); }
   }
   window.addEventListener("wheel", function (e) {
-    if (aktiv || e.deltaY >= 0 || e.ctrlKey || !e.target.closest || !e.target.closest(FLAECHE)) { return; }
+    if (aktiv || e.ctrlKey || !e.target.closest || !e.target.closest(FLAECHE)) { return; }
+    var dy = radWeg(e);          // erst die Richtung einrechnen (MUDE_RAD), dann prüfen: nur „zurück“ zählt
+    if (dy >= 0) { return; }
     if (!amAnfang()) { randZaehler = 0; return; }
-    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
     randSchub(-dy / 700);
   }, { passive: true });
   window.addEventListener("touchstart", function (e) {

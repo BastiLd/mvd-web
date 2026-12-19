@@ -106,6 +106,19 @@
   50% { transform: translateY(7px) rotate(45deg); opacity: 1; }
 }
 
+/* Mausrad umgedreht (js/multiversum.js setzt <html class="rad-um">, Rad hoch = hinein):
+   der Pfeil zeigt nach oben und hüpft nach oben. Eigene Keyframes, weil die Animation
+   „transform“ sonst überschreibt. */
+html.rad-um .ygg__pfeil {
+  transform: rotate(225deg);
+  animation-name: yggPfeilHoch;
+}
+
+@keyframes yggPfeilHoch {
+  0%, 100% { transform: translateY(0) rotate(225deg); opacity: 0.55; }
+  50% { transform: translateY(-7px) rotate(225deg); opacity: 1; }
+}
+
 .ygg--fliegt .ygg__text { opacity: 0; transform: translateY(-4vh) scale(1.05); }
 .ygg--fliegt .ygg__hinweis { opacity: 0; }
 

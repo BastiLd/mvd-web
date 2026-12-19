@@ -1,7 +1,23 @@
 {
-  "stand": 1796747604555,
+  "stand": 1797717896527,
   "global": {},
   "gruppen": {
+    "schwach": {
+      "fps": 60,
+      "fpsHg": 45,
+      "fpsRuhe": 45,
+      "dpr": 2,
+      "dprHg": 1.5,
+      "msaa": "auto",
+      "shader": 1.25,
+      "schein": true,
+      "dichte": 1.25,
+      "glas": true,
+      "detail": "hoch",
+      "video": "1080",
+      "atlas": "gross",
+      "hero": "bilder"
+    },
     "pc": {
       "fps": 60,
       "fpsHg": 60,
@@ -16,7 +32,8 @@
       "detail": "hoch",
       "video": "1080",
       "atlas": "gross",
-      "hero": "bilder"
+      "hero": "bilder",
+      "akku": false
     },
     "stark": {
       "fps": 60,
@@ -32,7 +49,8 @@
       "detail": "hoch",
       "video": "1080",
       "atlas": "gross",
-      "hero": "bilder"
+      "hero": "bilder",
+      "akku": false
     }
   },
   "seiten": {}
