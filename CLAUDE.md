@@ -219,8 +219,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Die Tabelle (multiversum-tabelle.html) sieht aus wie vorher, zeigt aber zusätzlich alle Welten der Weltenbearbeitung mit Erdennummer.
   Sie stehen in `js/multiversum-erden-mehr.js` (automatisch erzeugt, nie von Hand ändern). Neu erzeugen: Welten aus der Bearbeitungs-Seite
   (Sammlung `welten`, alle Seiten) als JSON-Datei sichern und `python3 tools/export-welten-fuer-tabelle.py <datei.json>` starten.
-- Draußen bleiben: Welten ohne Erdennummer, die Reiter „Wusstest du?“ (art=wusstest) und „Zeitabweichungen“ (art=zeitabw), Nummern, die schon im Lexikon stehen.
-  „Echte Spiele“ sind dabei. Die 3D-Karte und `js/multiversum-daten.js` bleiben unberührt; neue Welten haben deshalb keinen „Karte“-Knopf.
+- Draußen bleiben: Welten ohne Erdennummer, die Welten der Reiter „Wusstest du?“ (art=wusstest) und „Zeitabweichungen“ (art=zeitabw), Nummern, die schon im Lexikon stehen.
+  „Echte Spiele“ (art=echt) sind in der Erden-Liste UND im eigenen Reiter. Die 3D-Karte und `js/multiversum-daten.js` bleiben unberührt; neue Welten haben deshalb keinen „Karte“-Knopf.
+- Die Reiter „Wusstest du?“, „Zeitabweichungen“ und „Echte Spiele“ stehen in `js/multiversum-welten.js` (erzeugt mit `python3 tools/export-welten-reiter.py <datei.json>`,
+  dieselbe Datei wie oben). Sie ordnen sich selbst (Marke, Serie/Staffel, Spiel); neue Marken in der Tabelle MARKEN des Werkzeugs ergänzen.
 - Spalte „Offiziell“: belegt = „offiziell“, fandom = „inoffiziell · Fandom“, inoffiziell = „inoffiziell“. Leere Angaben („Nicht bekannt“) werden nicht gezeigt.
-- Die Probe-Seite `multiversum-tabelle-neu.html` (mit eigenen Reitern Wusstest du? / Zeitabweichungen / Echte Spiele) ist nicht verlinkt und
-  für später gedacht; der Nutzer will die Bearbeitungs-Seite später öfter für das Multiversum nutzen.
+- MUDE-eigene Erden auf der Karte: 3131M („Montrigors Familien-Welt“, früher 3131; die echte Erde-3131 ist „Marville #1“), 404, 0815.
+  Eigene Erden nie auf eine Nummer legen, die in der Fandom-Liste steht (Buchstabe hinten wie bei 616B/1610B).

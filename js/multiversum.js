@@ -283,7 +283,7 @@
     { n: "96283", x: 9628, y: -30000, r: 96, hue: 0, kind: "terra", icon: "\uD83D\uDD78\uFE0F", words: "spider-man raimi filme",
       text: "Die Welt der Spider-Man-Filme von Sam Raimi." },
     // Nur bei MUDE:
-    { n: "3131", x: -3131, y: 1313, r: 86, hue: 350, kind: "terra", ring: true, icon: "\uD83C\uDFE0", own: true, words: "montrigor scarlet witch wanda vision butler familie",
+    { n: "3131M", x: -3131, y: 1313, r: 86, hue: 350, kind: "terra", ring: true, icon: "\uD83C\uDFE0", own: true, words: "montrigor scarlet witch wanda vision butler familie",
       text: "Auf dieser Erde ist Montrigor mit Scarlet Witch zusammen. Die beiden haben eine Familie gegründet – und Vision ist der Butler." },
     { n: "404", x: 4040, y: 4040, r: 78, hue: 0, kind: "comic", icon: "\uD83D\uDE2D", own: true, words: "deadpool weint thor fragt warum",
       text: "Hier ist alles andersherum: Deadpool weint – und Thor fragt sich, warum." }
@@ -625,7 +625,7 @@
       if (u.nr) { u.nrs.forEach(function (n) { if (!uniByNr[n]) { uniByNr[n] = o; } }); }
       realObjs.push(o);
     });
-    // die MUDE-eigenen Erden (3131, 404, 0815): auch sie sehen aus wie Erden
+    // die MUDE-eigenen Erden (3131M, 404, 0815): auch sie sehen aus wie Erden
     fixed.forEach(function (o) {
       if (o.type === "world" && (o.own || o.special === "0815")) {
         o.kind = "terra"; o.hue = 212; o.ring = false; o.moons = []; o.mondZahl = 1;
@@ -724,7 +724,7 @@
   var BEZIRK_DEF = {};
   DISTRICT_DEF.forEach(function (d) { BEZIRK_DEF[d[0]] = d; });
   // Die Universen, die es nur bei MUDE gibt (Easter Eggs der alten Karte): kurze Untertitel
-  var EIGEN_SUB = { "3131": "Montrigor & Wanda", "404": "Alles andersherum", "0815": "Die Standard-Erde" };
+  var EIGEN_SUB = { "3131M": "Montrigors Familien-Welt", "404": "Alles andersherum", "0815": "Die Standard-Erde" };
 
   // Unser Sonnensystem – in jeder Schublade (Bahnradius in Teilen der Schublade, Größe in Einheiten)
   var SONNENSYSTEM = [
@@ -4946,7 +4946,7 @@
     if (!res.length) {
       var none = document.createElement("li");
       none.className = "mv-search__none";
-      none.textContent = "Nichts gefunden. Probier eine Zahl (616, 3131 …) oder einen Namen.";
+      none.textContent = "Nichts gefunden. Probier eine Zahl (616, 3131M …) oder einen Namen.";
       searchList.appendChild(none);
     }
     res.forEach(function (r) {
