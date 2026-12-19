@@ -198,10 +198,7 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   #mv-rad { display: none; }
 }
 
-/* Ist die Mausrad-Richtung umgedreht (Rad hoch = hinein), zeigen die Pfeil-Hinweise nach oben.
-   („rotate“ statt „transform“: die Animation der Pfeile benutzt transform und würde es überschreiben.) */
-html.rad-um .mvw__pfeil,
-html.rad-um .ygg__pfeil { rotate: 180deg; }
+/* (Die Pfeil-Hinweise bei umgedrehtem Mausrad drehen css/style-multiversum-wand.css und css/style-yggdrasil.css.) */
 
 .mv-help {
   position: absolute;

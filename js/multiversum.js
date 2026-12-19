@@ -6159,6 +6159,16 @@
   // Runder ×-Knopf der Schublade (und Esc): Auswahl weg – ist das Universum offen, geht es zu wie mit „← Übersicht“
   function schubladeWeg() {
     selD = null;
+    // Steht die Spiegelwand im Bild, ist die Karte angehalten – ein Flug hinaus käme nie an. Dann die Karte
+    // sofort auf die ganze Übersicht stellen, damit das Universum zu ist (und die Schublade verschwindet).
+    var wandDa = WAND && window.MUDE_WAND && window.MUDE_WAND.zustand && window.MUDE_WAND.zustand().sichtbar;
+    if (openD && wandDa) {
+      fly = null;
+      var f0 = fitVisible(); cam.x = f0.x; cam.y = f0.y; cam.z = f0.z;
+      updateFocus();
+      renderDrawerCard();
+      return;
+    }
     if (openD) { closeDrawer(); } else { renderDrawerCard(); }
   }
 
@@ -6768,7 +6778,9 @@
   var CAM_KEY = GL && GL.aktiv ? "mvd-mv-cam-spiegel-3" : "mvd-mv-cam-3";
   var restored = false;
   try {
-    var saved = JSON.parse(sessionStorage.getItem(CAM_KEY));
+    // Auf der Seite mit der Spiegelwand beginnt man immer vor der Wand: keine alte Kamera zurückholen (sonst stünde die
+    // Karte nach dem Neuladen noch in einem Universum, obwohl die Wand zu sehen ist, und dessen Schublade ginge nicht zu)
+    var saved = WAND ? null : JSON.parse(sessionStorage.getItem(CAM_KEY));
     if (saved && isFinite(saved.x) && isFinite(saved.y) && isFinite(saved.z)) {
       cam.x = saved.x; cam.y = saved.y; cam.z = clamp(saved.z, MIN_Z, MAX_Z);
       if (GL && GL.aktiv) { cam.z = Math.min(cam.z, homeZoom()); }
