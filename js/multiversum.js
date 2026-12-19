@@ -727,8 +727,12 @@
   /* Bezirk „Spider-Verse“ (Wunsch 19.12.2026): nur die Erden, die in den Filmen „Spider-Man: Into the Spider-Verse“ (2018)
      und „Spider-Man: Across the Spider-Verse“ (2023) vorkommen, dazu „Der ultimative Spider-Man“ (Erde-12041).
      Die übrigen Welten aus dem Abschnitt Spider-Verse kommen in den Bezirk ihres Mediums (Comic, Serie, Film, Spiel). */
-  var SPIDERVERSE_FILM = null;   // { "65": 1, … } – wird unten gefüllt; null = alles bleibt wie im Lexikon
-  var SPIDERVERSE_DAZU = { "12041": 1 };
+  // In den Filmen belegt (Wikipedia zu beiden Filmen, Gizmodo-Liste aller Spider-Cameos in ATSV, Den of Geek, The Direct; 19.12.2026)
+  var SPIDERVERSE_FILM = { "1610B": 1, "616B": 1, "65": 1, "928B": 1, "42": 1, "50101": 1, "138": 1, "14512": 1, "94": 1,
+    "31913": 1, "22191": 1, "999": 1, "312500": 1, "803": 1 };
+  // dazu: Spider-Man Noir und Spider-Ham (Hauptfiguren in „Into the Spider-Verse“, sonst bei den Comics) und
+  // „Der ultimative Spider-Man“ (Wunsch des Nutzers)
+  var SPIDERVERSE_DAZU = { "12041": 1, "90214": 1, "8311": 1 };
   function bezirkVon(o) {
     var b = BEZIRK_VON[o.real.unter] || "comics", nr = String(o.real.nr || "");
     if (SPIDERVERSE_DAZU[nr]) { return "spider"; }
