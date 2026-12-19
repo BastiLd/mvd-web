@@ -1,0 +1,336 @@
+/* ==========================================================================
+   Bildnachweise (bildnachweise.html) – nur diese Seite lädt diese Datei.
+
+   Die Bänder bekommen hier denselben Rahmen wie auf den anderen Unterseiten:
+   Innenabstand und eine mittige Spalte (--wrap). Vorher fehlte das, weil die
+   Seite css/style-info-v2.css nicht lädt – darum klebten alle Bereiche, auch
+   „Weitere“ ganz unten, am linken Rand.
+   ========================================================================== */
+
+.page-bildnachweise {
+  --font-comic: "Bangers", "Anton", Impact, sans-serif;
+}
+
+/* ------------------------------------------------------------------ Rahmen */
+.page-bildnachweise .band {
+  position: relative;
+  padding: clamp(40px, 6vw, 76px) clamp(16px, 5vw, 40px);
+  scroll-margin-top: var(--topbar-h, 64px);
+}
+
+.page-bildnachweise .band__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--wrap, 1180px);
+  margin: 0 auto;
+}
+
+.page-bildnachweise .band__head {
+  text-align: left;
+  margin-bottom: clamp(18px, 2.6vw, 30px);
+}
+
+.page-bildnachweise .band__title {
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  letter-spacing: 0.03em;
+  line-height: 1.02;
+  margin: 0;
+}
+
+.page-bildnachweise .band__lead {
+  margin: 0.9em 0 0;
+  max-width: 78ch;
+  font-size: clamp(1rem, 1.6vw, 1.08rem);
+  line-height: 1.6;
+}
+
+.page-bildnachweise .bn-summe {
+  margin: 1.2em auto 0;
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.86rem;
+  color: var(--v3-ice-2);
+}
+
+/* ------------------------------------------------------- Übersicht (Sprünge) */
+.bn-inhalt {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.bn-inhalt a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(8, 12, 30, 0.6);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+  color: var(--v3-text);
+  text-decoration: none;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  transition: box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.bn-inhalt a span:last-child {
+  flex: 0 0 auto;
+  color: var(--v3-ice-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .bn-inhalt a:hover { background: rgba(20, 30, 70, 0.7); box-shadow: inset 0 0 0 1px var(--v3-ice); }
+}
+
+.bn-werkzeuge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.bn-werkzeuge button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.12);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+  color: var(--v3-ice-2);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .bn-werkzeuge button:hover { background: rgba(125, 211, 252, 0.22); }
+}
+
+/* -------------------------------------------------------- Bereiche (Klapp) */
+.bn-gruppe {
+  margin: 0 0 12px;
+  border-radius: 16px;
+  background: rgba(8, 12, 30, 0.62);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+  scroll-margin-top: calc(var(--topbar-h, 64px) + 12px);
+}
+
+.bn-gruppe > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 16px;
+}
+
+.bn-gruppe > summary::-webkit-details-marker { display: none; }
+
+.bn-gruppe > summary:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 2px; }
+
+.bn-gruppe__titel {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.bn-gruppe__zahl {
+  flex: 0 0 auto;
+  font-size: 0.86rem;
+  color: var(--v3-ice-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bn-gruppe__pfeil {
+  flex: 0 0 auto;
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+.bn-gruppe__pfeil::before,
+.bn-gruppe__pfeil::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--v3-ice);
+  transition: transform 0.2s ease;
+}
+
+.bn-gruppe__pfeil::after { transform: rotate(90deg); }
+.bn-gruppe[open] .bn-gruppe__pfeil::after { transform: rotate(0deg); }
+
+.bn-gruppe__inhalt { padding: 0 18px 18px; }
+
+.bn-gruppe__text {
+  margin: 0 0 0.8em;
+  max-width: 80ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--v3-muted);
+}
+
+.bn-gruppe__text a { color: var(--v3-ice); }
+
+.bn-unter {
+  margin: 1.4em 0 0.2em;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--v3-ice-2);
+}
+
+.bn-unter:first-child { margin-top: 0.4em; }
+
+/* --------------------------------------------- Einträge (Bild + Angaben) */
+.page-bildnachweise .bn-liste {
+  margin: 0.8em 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.page-bildnachweise .bn-liste--ki { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+
+.page-bildnachweise .bn-eintrag { background: rgba(4, 6, 18, 0.72); }
+
+.bn-eintrag__bild { flex: 0 0 auto; display: block; border-radius: 10px; }
+
+/* Bilder ganz zeigen, nichts abschneiden (dunkler Rand statt Ausschnitt) */
+.page-bildnachweise .bn-eintrag img,
+.bn-platzhalter {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #05060c;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.12);
+}
+
+.bn-platzhalter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--v3-muted);
+}
+
+.bn-eintrag__wo { color: var(--v3-text); }
+.bn-eintrag__wo b { font-weight: 600; color: var(--v3-ice-2); }
+
+.bn-eintrag__datei {
+  color: var(--v3-muted);
+  font-size: 0.76rem !important;
+  overflow-wrap: anywhere;
+}
+
+.bn-eintrag__datei code { font-size: 1em; color: var(--v3-muted); }
+
+/* ------------------------------------------- Weltbilder: eine Karte pro Welt */
+.bn-welten {
+  list-style: none;
+  margin: 0.8em 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 10px;
+}
+
+.bn-welt {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(4, 6, 18, 0.72);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+  min-width: 0;
+}
+
+.bn-welt__name {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.bn-welt__name span { font-weight: 400; color: var(--v3-muted); }
+
+.bn-welt__bilder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bn-welt__bilder a { display: block; border-radius: 8px; }
+
+.bn-welt__bilder img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #05060c;
+}
+
+.bn-welt__quelle {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--v3-ice-2);
+  overflow-wrap: anywhere;
+}
+
+.bn-gruppe a:focus-visible { outline: 3px solid var(--v3-ice); outline-offset: 2px; }
+
+/* ------------------------------------------------- Weitere (Text ganz unten)
+   Füllt die ganze mittige Spalte (wie die Bereiche darüber): Kärtchen in zwei
+   Spalten, auf dem Handy untereinander. */
+.page-bildnachweise .bn-text {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  list-style: none;
+  columns: 2 420px;
+  column-gap: 12px;
+  line-height: 1.65;
+}
+
+.page-bildnachweise .bn-text li {
+  break-inside: avoid;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(4, 6, 18, 0.72);
+  box-shadow: inset 0 0 0 1px var(--v3-glass);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .bn-gruppe > summary { padding: 12px 14px; gap: 10px; flex-wrap: wrap; }
+  .bn-gruppe__titel { flex-basis: calc(100% - 40px); }
+  .bn-gruppe__zahl { order: 3; flex-basis: 100%; text-align: left; }
+  .bn-gruppe__inhalt { padding: 0 12px 14px; }
+  .page-bildnachweise .bn-eintrag img,
+  .bn-platzhalter { width: 76px; height: 76px; }
+  .bn-welt__bilder img { width: 64px; height: 64px; }
+}

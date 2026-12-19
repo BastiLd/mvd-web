@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bildnachweise – MUDE (Marvel Universe Deutsch)</title>
-<meta name="description" content="Woher die Bilder auf MUDE kommen: echte Fotos mit freier Lizenz (mit Fotograf und Lizenz) und gekennzeichnete KI-Bilder.">
+<meta name="description" content="Alle Bilder, Bildfolgen und Videos von MUDE, nach Bereichen geordnet: Herkunft, Lizenz und die Seite, auf der sie zu sehen sind.">
 <meta name="theme-color" content="#04050c">
 <script src="js/leistung.js"></script>
 <!-- V3:DOOM:START -->
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MUDE">
 <meta property="og:title" content="Bildnachweise – MUDE">
-<meta property="og:description" content="Woher die Bilder auf MUDE kommen: echte Fotos mit freier Lizenz (mit Fotograf und Lizenz) und gekennzeichnete KI-Bilder.">
+<meta property="og:description" content="Alle Bilder, Bildfolgen und Videos von MUDE, nach Bereichen geordnet: Herkunft, Lizenz und die Seite, auf der sie zu sehen sind.">
 <meta property="og:url" content="https://bastild.github.io/mvd-web/bildnachweise.html">
 <meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="css/style-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/style-bildnachweise.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -88,32 +89,29 @@
     <div class="hero__inner">
       <p class="hero__kicker">Rechte und Quellen</p>
       <h1 class="hero__title"><span class="hl">Bildnachweise</span></h1>
-      <p class="hero__claim">Woher die Bilder in den Glassplittern und im Multiversum kommen – echte Fotos mit freier Lizenz und gekennzeichnete KI-Bilder.</p>
+      <p class="hero__claim">Alle Bilder, Bildfolgen und Videos der Webseite – nach Bereichen geordnet, mit Herkunft, Lizenz und der Stelle, an der sie zu sehen sind.</p>
+      <p class="bn-summe" id="bn-summe" aria-live="polite"></p>
     </div>
   </section>
 
-  <section class="band band--paper bn" id="fotos">
+  <section class="band band--paper bn" id="bilder">
     <div class="band__inner">
       <header class="band__head">
-        <h2 class="band__title"><span class="hl">Fotos</span></h2>
-        <p class="band__lead">Die echten Fotos kommen von Wikimedia Commons und Flickr (gefunden über Openverse) und stehen unter freien Lizenzen: gemeinfrei, CC0, CC BY oder CC BY-SA. Zu jedem Foto stehen hier der Fotograf, die Lizenz und ein Link zur Quelle. Die Bilder wurden quadratisch zugeschnitten und verkleinert.</p>
+        <h2 class="band__title"><span class="hl">Alle Bilder</span></h2>
+        <p class="band__lead">Ein Klick auf einen Bereich klappt ihn auf. Ein Klick auf ein Vorschaubild öffnet das Bild groß in einem neuen Tab.</p>
         <p class="band__lead">Die gezeigten Figuren gehören Marvel/Disney. MUDE ist ein Fan-Projekt ohne Verbindung zu Marvel oder Disney.</p>
       </header>
-      <ul class="bn-liste" id="bn-fotos" aria-live="polite"></ul>
+      <nav class="bn-inhalt" id="bn-inhalt" aria-label="Bereiche der Bildnachweise"></nav>
+      <div class="bn-werkzeuge">
+        <button type="button" id="bn-alle-auf">Alle aufklappen</button>
+        <button type="button" id="bn-alle-zu">Alle zuklappen</button>
+      </div>
+      <div class="bn-gruppen" id="bn-gruppen"></div>
+      <noscript><p class="band__lead">Die Liste der Bilder braucht JavaScript.</p></noscript>
     </div>
   </section>
 
-  <section class="band band--ink bn" id="ki">
-    <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">KI-Bilder</span></h2>
-        <p class="band__lead">Diese Bilder sind mit KI gemacht (Higgsfield, Modell GPT Image 2.6). Sie zeigen, wie es in der jeweiligen Welt aussehen könnte – bewusst ohne echte Figuren. Im Multiversum steht unter jedem dieser Bilder „KI-Bild“.</p>
-      </header>
-      <ul class="bn-liste bn-liste--ki" id="bn-ki"></ul>
-    </div>
-  </section>
-
-  <section class="band band--paper bn" id="weitere">
+  <section class="band band--ink bn" id="weitere">
     <div class="band__inner">
       <header class="band__head">
         <h2 class="band__title"><span class="hl">Weitere</span></h2>
@@ -182,6 +180,8 @@
   <script defer src="js/multiversum-daten.js?v=ohnesammel1"></script>
   <script defer src="js/welten-bilder-mehr.js?v=ganz1"></script>
   <script defer src="js/welten-bilder.js?v=ganz1"></script>
-  <script defer src="js/bildnachweise.js"></script>
+  <script defer src="js/creators.js"></script>
+  <script defer src="js/comic-art.js"></script>
+  <script defer src="js/bildnachweise.js?v=alle1"></script>
 </body>
 </html>
