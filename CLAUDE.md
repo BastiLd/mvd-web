@@ -246,11 +246,14 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Quelle ist `W.alle(id)` in js/welten-bilder.js.
 - ALLE Bilder der Bearbeitungs-Seite stehen jetzt auf der Webseite (Nutzer, 19.12.2026: „alles auf die Webseite, so wie auf der Bearbeitungsseite“): `js/welten-bilder-mehr.js`
   + `assets/welten/b/` + `assets/welten/klein/b/`, erzeugt mit `python3 tools/baue-weltbilder-mehr.py <welten.json> <bilder-ordner> <thumbs-ordner>`.
-  `W.alle(id)` in js/welten-bilder.js stellt sie zusammen (Hauptbild zuerst, dann die Bilder der Webseite, dann die übrigen). Spiegel-Gang/Atlas bleiben unberührt.
+  `W.alle(id)` in js/welten-bilder.js stellt sie zusammen (Hauptbild zuerst, dann die Bilder der Webseite, dann die übrigen).
   Ältere Bilder (nur Dateiname) gibt es hier nur als 240-px-Vorschau; scharfe Originale hat nur der Nutzer. Die Bilder haben keine Lizenzprüfung (Filmplakate, Spiel-Cover):
   dem Nutzer ist das gesagt worden.
 - **KI-Bilder nur als Platzhalter (Nutzer, 19.12.2026):** Bilder ohne `foto` in js/welten-bilder.js sind KI-Bilder (Higgsfield). Hat eine Welt ein Foto oder ein Bild aus der
   Weltenbearbeitung, wird das KI-Bild nirgends mehr gezeigt (Tabelle, Karte, Spiegel-Gang/Atlas, Wand, Glassplitter); es bleibt aber in den Daten. Nur Welten ganz ohne anderes Bild zeigen es.
   `W.alle(id)` und `W.fuer(id)` entscheiden das; der Atlas wird mit `python3 tools/build-welten-atlas.py` mit dem jeweils besten Bild gebaut (nach jeder Bild-Änderung neu bauen).
 - **Ein Bild gehört nur zu seiner Welt:** Bilder einer Abzweigung (z. B. Mighty Thor, Erde-59614) nicht bei der Hauptwelt (Erde-38264) zeigen.
+- **Karte: Schublade und Info-Fenster (Nutzer, 19.12.2026):** Die Schublade links einer Welt ist größer (470 px) und enthält die ganze Beschreibung der Welt (früher rechts unter
+  „Alles über diese Welt“; den Knopf gibt es nur noch bei Creator/Community). Das rechte Fenster zeigt nur noch angeklickte Körper. Klickt man die Erde eines Universums,
+  steht dort in jedem Universum dasselbe Erdbild mit kurzem Text (nicht mehr die Beschreibung der Welt).
 

@@ -2652,6 +2652,7 @@
   // Hat die Welt ein Bild (js/welten-bilder.js), steht es oben im Fenster
   function bildDerWeltHtml(o) {
     var W = window.MUDE_WELTBILDER;
+    if (o.erde && o.inD && o.real && o.type !== "core") { return koerperBildHtml(o); }   // die Erde sieht in jedem Universum gleich aus
     if (!W || !W.fuer) { return ""; }
     var b = null, bid = "";
     if (o.type === "core") { bid = "universum-31081939"; }
@@ -2735,6 +2736,13 @@
     }
   })();
 
+  // Die Erde eines Universums: in jedem Universum dasselbe Bild, dazu ein kurzer Text (die Welt selbst steht links in der Schublade)
+  function erdeHtml(o) {
+    var D = o.inD;
+    return kicker("Die Erde · " + D.line1) + title("Erde") +
+      para(o.erdeWarum ? "Warum sieht die Erde so aus? " + o.erdeWarum : "Sieht aus wie unsere Erde – die Daten nennen nichts, was anders wäre.");
+  }
+
   function panelHtml(o) {
     return bildDerWeltHtml(o) + panelHtmlText(o);
   }
@@ -2742,6 +2750,7 @@
   function panelHtmlText(o) {
     if (o.type === "stern" || o.type === "sonder" || o.type === "schublade") { return deutsch(drawerPartHtml(o)); }
     if (o.type === "tor" || (o.inD && !o.real && (o.sol || o.mond))) { return deutsch(standardHtml(o)); }
+    if (o.erde && o.inD && o.real && o.type !== "core") { return deutsch(erdeHtml(o)); }
     if (o.real) {
       var hr = realPanelHtml(o);
       if (o.sonder) {
@@ -5417,6 +5426,13 @@
       (l.length > 1 ? "Alle " + l.length + " Bilder groß anzeigen" : "Bild groß anzeigen") + '"><img src="' + Wb.datei(l[0]) + '" alt="' + esc(l[0].alt || "") + '" width="1024" height="1024" decoding="async"></figure>';
   }
 
+  /* Alles, was früher rechts unter „Alles über diese Welt“ stand, steht jetzt in der Schublade links (ohne doppelte Überschrift) */
+  function weltInfoHtml(D) {
+    var o = D.kind === "mude" ? core : (D.kind === "eigen" ? D.earth : D.obj), h = panelHtmlText(o) || "";
+    h = h.replace(/<p class="mv-panel__kicker">[\s\S]*?<\/p>/, "").replace(/<h2[^>]*>[\s\S]*?<\/h2>/, "").replace(/<p class="mv-panel__sub">[\s\S]*?<\/p>/, "");
+    return '<div class="mv-drawer__info">' + h + "</div>";
+  }
+
   function drawerCardHtml(D, vorschau) {
     var b = ensureBodies(D), h = "", u = D.obj.real;
     placeBodies(D);
@@ -5435,14 +5451,15 @@
         '<p class="mv-drawer__tipp">Tipp: Doppelklick auf eine Galaxie fliegt direkt hinein.</p>';
     } else {
       h += '<p class="mv-drawer__actions"><button class="mv-drawer__btn" type="button" data-d="zu">' + (GL && GL.gang ? "← zurück in den Gang" : "← Übersicht") + "</button>" +
-        '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">' +
-        (D.kind === "creator" || D.kind === "community" ? "Über dieses Universum" : "Alles über diese Welt") + "</button></p>";
+        (D.kind === "creator" || D.kind === "community" ? '<button class="mv-drawer__btn mv-drawer__btn--info" type="button" data-d="info">Über dieses Universum</button>' : "") + "</p>";
     }
+    var verbunden = !vorschau && D.kind !== "creator" && D.kind !== "community";   // Beschreibung der Welt steht gleich hier
     // am Handy steckt das meiste im Aufklapp-Bereich – so bleibt die Schublade selbst zu sehen
     var phone = W <= 640;
-    if (!phone) { h += drawerTable(D); }
+    var info = verbunden ? weltInfoHtml(D) : "";
+    if (!phone) { h += verbunden ? info : drawerTable(D); }
     h += '<details class="mv-drawer__more"' + (phone ? "" : " open") + '><summary>' + (phone ? "Daten und Inhalt" : "Planeten und Besonderheiten") +
-      '</summary><div class="mv-drawer__scroll">' + (phone ? drawerTable(D) : "");
+      '</summary><div class="mv-drawer__scroll">' + (phone ? (verbunden ? info : drawerTable(D)) : "");
     // die Erde: normal – oder warum nicht
     if (D.earth && D.kind !== "mude") {
       h += '<h3 class="mv-drawer__h">Die Erde</h3><p class="mv-drawer__text">' +

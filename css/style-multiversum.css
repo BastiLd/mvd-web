@@ -1212,8 +1212,8 @@ html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
   z-index: 6;
   top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 140px);
   left: clamp(10px, 2.5vw, 24px);
-  width: min(330px, calc(100vw - 20px));
-  max-height: calc(100% - var(--topbar-h) - 250px);
+  width: min(470px, calc(100vw - 20px));
+  max-height: calc(100% - var(--topbar-h) - 190px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1542,3 +1542,8 @@ html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 /* Bild oben in der Schublade einer Welt */
 .mv-drawer__bild { margin: 8px 0 12px; }
 .mv-drawer__bild img { aspect-ratio: 16 / 9; }
+
+/* Die Schublade ist jetzt größer und enthält die ganze Beschreibung der Welt (früher im rechten Fenster) */
+.mv-drawer__bild img { aspect-ratio: 16 / 10; }
+.mv-drawer__info { margin: 4px 0 12px; }
+.mv-drawer__info .mv-panel__stats, .mv-drawer__info .mv-tab { font-size: 0.9rem; }
