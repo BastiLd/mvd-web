@@ -249,4 +249,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   `W.alle(id)` in js/welten-bilder.js stellt sie zusammen (Hauptbild zuerst, dann die Bilder der Webseite, dann die übrigen). Spiegel-Gang/Atlas bleiben unberührt.
   Ältere Bilder (nur Dateiname) gibt es hier nur als 240-px-Vorschau; scharfe Originale hat nur der Nutzer. Die Bilder haben keine Lizenzprüfung (Filmplakate, Spiel-Cover):
   dem Nutzer ist das gesagt worden.
+- **KI-Bilder nur als Platzhalter (Nutzer, 19.12.2026):** Bilder ohne `foto` in js/welten-bilder.js sind KI-Bilder (Higgsfield). Hat eine Welt ein Foto oder ein Bild aus der
+  Weltenbearbeitung, wird das KI-Bild nirgends mehr gezeigt (Tabelle, Karte, Spiegel-Gang/Atlas, Wand, Glassplitter); es bleibt aber in den Daten. Nur Welten ganz ohne anderes Bild zeigen es.
+  `W.alle(id)` und `W.fuer(id)` entscheiden das; der Atlas wird mit `python3 tools/build-welten-atlas.py` mit dem jeweils besten Bild gebaut (nach jeder Bild-Änderung neu bauen).
+- **Ein Bild gehört nur zu seiner Welt:** Bilder einer Abzweigung (z. B. Mighty Thor, Erde-59614) nicht bei der Hauptwelt (Erde-38264) zeigen.
 

@@ -27,7 +27,7 @@
 
 window.MUDE_WELTBILDER = {
   ordner: "assets/welten/",
-  atlas: { gross: "assets/welten/atlas.webp", mittel: "assets/welten/atlas-mittel.webp", klein: "assets/welten/atlas-klein.webp", spalten: 18 },
+  atlas: { gross: "assets/welten/atlas.webp?v=ohneki1", mittel: "assets/welten/atlas-mittel.webp?v=ohneki1", klein: "assets/welten/atlas-klein.webp?v=ohneki1", spalten: 18 },
   liste: [
     { id: "universum-31081939", datei: "mude", alt: "Ein strahlender Stern in der Mitte, von dem rote Lichtfäden zu vielen kleinen Welten und Spiegelsplittern laufen" },
     { id: "erde-616", datei: "erde-616", alt: "New York bei Sonnenuntergang im klassischen Comic-Stil mit Rasterpunkten" },
@@ -442,23 +442,40 @@ window.MUDE_WELTBILDER = {
     b.platz = i;
     if (!nachId[b.id] && !b.extra) { nachId[b.id] = b; }
   });
-  // Bild zu einer Welt (Universum-ID wie „erde-616“) oder null
-  W.fuer = function (id) { return (id && nachId[id]) || null; };
-  // Alle Bilder einer Welt, das Hauptbild zuerst (für die Bilderfolge im Info-Fenster)
+  // KI-Bilder (ohne Foto-Angabe) sind nur Platzhalter: Hat eine Welt ein anderes Bild (Foto oder Bild aus der
+  // Weltenbearbeitung), wird das KI-Bild nicht mehr gezeigt. Es bleibt aber in den Daten.
+  W.istKI = function (b) { return !b.foto && String(b.datei).indexOf("b/") !== 0; };
+  var alleCache = {}, fuerCache = {};
+  // Alle Bilder einer Welt, das Hauptbild zuerst; das KI-Bild nur, wenn es kein anderes gibt
   W.alle = function (id) {
+    if (alleCache[id]) { return alleCache[id]; }
     var M = window.MUDE_WELTBILDER_MEHR || [];
     var l = W.liste.filter(function (b) { return b.id === id; });
     l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
     // Bilder aus der Weltenbearbeitung (js/welten-bilder-mehr.js): das Hauptbild vorn, die übrigen hinter den Bildern der Webseite
     var m = M.filter(function (e) { return e.id === id || e.k === id; });
-    return m.filter(function (e) { return e.haupt; }).concat(l, m.filter(function (e) { return !e.haupt; }));
+    var alle = m.filter(function (e) { return e.haupt; }).concat(l, m.filter(function (e) { return !e.haupt; }));
+    var echt = alle.filter(function (b) { return !W.istKI(b); });
+    alleCache[id] = echt.length ? echt : alle;
+    return alleCache[id];
+  };
+  // Das Bild zu einer Welt (Universum-ID wie „erde-616“) oder null – das beste: nie ein KI-Bild, wenn es ein anderes gibt.
+  // „platz“ bleibt der Platz des Hauptbilds im Atlas (der Atlas wird mit dem besten Bild gebaut, tools/build-welten-atlas.py).
+  W.fuer = function (id) {
+    if (!id || !nachId[id]) { return null; }
+    if (fuerCache[id]) { return fuerCache[id]; }
+    var haupt = nachId[id], best = W.alle(id)[0];
+    if (best && best !== haupt) { best = Object.assign({}, best); best.platz = haupt.platz; }
+    fuerCache[id] = best || haupt;
+    return fuerCache[id];
   };
   W.datei = function (b) { return W.ordner + b.datei + ".webp"; };
   // Kleine Fassung (384 px) für die Glassplitter – lädt viel schneller
   W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp"; };
   // n zufällige Weltbilder, bei jedem Besuch andere – für die Glassplitter
   W.zufall = function (n) {
-    var a = W.liste.slice();
+    var gesehen = {}, a = [];
+    W.liste.forEach(function (b) { if (!gesehen[b.id]) { gesehen[b.id] = 1; a.push(W.fuer(b.id) || b); } });
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), t = a[i];
       a[i] = a[j];
