@@ -1081,7 +1081,7 @@
   var WELTBILDER = window.MUDE_WELTBILDER;
   if (WELTBILDER && WELTBILDER.zufall) {
     WELTBILDER.zufall(26).forEach(function (b) {
-      SOURCES.push({ src: WELTBILDER.klein ? WELTBILDER.klein(b) : WELTBILDER.datei(b), welt: true });
+      SOURCES.push({ src: WELTBILDER.mittel ? WELTBILDER.mittel(b) : (WELTBILDER.klein ? WELTBILDER.klein(b) : WELTBILDER.datei(b)), welt: true });
     });
   }
   // Die Creator (js/creators.js) mit Kanalbild – als eigene Karten im Atlas,
@@ -1107,6 +1107,14 @@
   function drawCover(ctx, item, x, y, size, sw) {
     var img = item.img;
     var c = item.crop || [0, 0, img.naturalWidth, img.naturalHeight];
+    if (item.welt) {
+      // Weltbilder: das ganze Bild, nichts abgeschnitten (dunkler Rand, wenn es nicht quadratisch ist)
+      var sc = Math.min(size / c[2], size / c[3]), gw = c[2] * sc, gh = c[3] * sc;
+      ctx.fillStyle = "#05060c";
+      ctx.fillRect(x, y, size, size);
+      ctx.drawImage(img, c[0], c[1], c[2], c[3], x + (size - gw) / 2, y + (size - gh) / 2, gw, gh);
+      return;
+    }
     var zoom = item.ganz ? 1 : 1 + rnd() * 0.12;
     var scale = Math.max(size / c[2], size / c[3]) * zoom;
     var dw = c[2] * scale, dh = c[3] * scale;
@@ -1243,7 +1251,7 @@
       if (s.cors) { img.crossOrigin = "anonymous"; }
       img.decoding = "async";
       img.onload = function () {
-        pool.push({ img: img, crop: s.crop, ganz: !!s.ganz });
+        pool.push({ img: img, crop: s.crop, ganz: !!s.ganz, welt: !!s.welt });
         if (s.poster) { poster = img; }
         if (--left === 0) { done(); }
       };

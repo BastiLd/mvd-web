@@ -27,7 +27,7 @@
 
 window.MUDE_WELTBILDER = {
   ordner: "assets/welten/",
-  atlas: { gross: "assets/welten/atlas.webp?v=ganz1", mittel: "assets/welten/atlas-mittel.webp?v=ganz1", klein: "assets/welten/atlas-klein.webp?v=ganz1", spalten: 18 },
+  atlas: { gross: "assets/welten/atlas.webp?v=ganz2", mittel: "assets/welten/atlas-mittel.webp?v=ganz2", klein: "assets/welten/atlas-klein.webp?v=ganz2", spalten: 18 },
   liste: [
     { id: "universum-31081939", datei: "mude", alt: "Ein strahlender Stern in der Mitte, von dem rote Lichtfäden zu vielen kleinen Welten und Spiegelsplittern laufen" },
     { id: "erde-616", datei: "erde-616", alt: "New York bei Sonnenuntergang im klassischen Comic-Stil mit Rasterpunkten" },
@@ -469,9 +469,11 @@ window.MUDE_WELTBILDER = {
     fuerCache[id] = best || haupt;
     return fuerCache[id];
   };
-  W.datei = function (b) { return W.ordner + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz1" : ""); };
+  W.datei = function (b) { return W.ordner + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz2" : ""); };
   // Kleine Fassung (384 px) für die Glassplitter – lädt viel schneller
-  W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz1" : ""); };
+  W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz2" : ""); };
+  // Mittlere Fassung (768 px, ganzes Bild) für Glassplitter und Bildschirmschoner
+  W.mittel = function (b) { return W.ordner + "mittel/" + b.datei + ".webp?v=ganz2"; };
   // n zufällige Weltbilder, bei jedem Besuch andere – für die Glassplitter
   W.zufall = function (n) {
     var gesehen = {}, a = [];

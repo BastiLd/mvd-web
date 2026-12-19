@@ -102,6 +102,27 @@ def klein(dateien):
     print(len(dateien), "kleine Fassungen in assets/welten/klein/")
 
 
+def mittel(dateien):
+    """Mittlere Fassung (längste Seite 768 px, Seitenverhältnis bleibt) der besten Weltbilder – für die Glassplitter,
+    den Bildschirmschoner usw. (assets/welten/mittel/<datei>.webp). Das ganze Bild, nichts abgeschnitten."""
+    n = 0
+    for name in sorted(set(dateien)):
+        quelle = os.path.join(ORDNER, name + ".webp")
+        ziel = os.path.join(ORDNER, "mittel", name + ".webp")
+        if not os.path.exists(quelle):
+            continue
+        if os.path.exists(ziel) and os.path.getmtime(ziel) >= os.path.getmtime(quelle):
+            continue
+        os.makedirs(os.path.dirname(ziel), exist_ok=True)
+        bild = Image.open(quelle).convert("RGB")
+        s = 768 / max(bild.size)
+        if s < 1:
+            bild = bild.resize((max(1, round(bild.width * s)), max(1, round(bild.height * s))), Image.LANCZOS)
+        bild.save(ziel, "WEBP", quality=84, method=6)
+        n += 1
+    print(n, "mittlere Fassungen in assets/welten/mittel/")
+
+
 def spalten_eintragen(spalten):
     with open(JS, encoding="utf-8") as f:
         text = f.read()
@@ -126,3 +147,4 @@ if __name__ == "__main__":
     bauen(fuer_atlas, spalten, feld // 2, "atlas-klein.webp")
     spalten_eintragen(spalten)
     klein(namen)
+    mittel(fuer_atlas)

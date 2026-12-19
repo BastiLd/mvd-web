@@ -839,8 +839,9 @@
       if (im && im.complete && im.naturalWidth) {
         // größer als das kleine Bild hergibt? Dann das große nehmen (lädt beim ersten Mal nach)
         if (Math.max(w, h) * (canvas.width / Math.max(1, W)) > im.naturalWidth * 1.15 && c.welt.bild) { im = bildGross(c.welt.bild) || im; }
-        var quadrat = Math.abs(im.naturalWidth / im.naturalHeight - 1) < 0.06;
-        var s2 = quadrat ? Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.04 : Math.min(w / im.naturalWidth, h / im.naturalHeight) * 1.0;   // Plakate usw.: ganz zeigen
+        // Bilder aus der Weltenbearbeitung (Ordner b/) und nicht quadratische Bilder: das GANZE Bild, nichts abgeschnitten
+        var quadrat = Math.abs(im.naturalWidth / im.naturalHeight - 1) < 0.06 && String(im.src).indexOf("/b/") < 0;
+        var s2 = quadrat ? Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.04 : Math.min(w / im.naturalWidth, h / im.naturalHeight) * 0.92;
         if (!quadrat) { ctx.fillStyle = "#05060c"; ctx.fillRect(x0, y0, w, h); }
         ctx.drawImage(im, mx - im.naturalWidth * s2 / 2, my - im.naturalHeight * s2 / 2, im.naturalWidth * s2, im.naturalHeight * s2);
       } else {
