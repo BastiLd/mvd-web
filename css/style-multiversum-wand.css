@@ -60,6 +60,15 @@
   0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.55; }
   50% { transform: translateY(7px) rotate(45deg); opacity: 1; }
 }
+/* Mausrad umgedreht (html.rad-um, Standard seit 19.12.2026: Rad hoch = hinein): der Pfeil zeigt nach oben.
+   Nur mit Maus – am Handy wird gewischt, dort bleibt alles wie es war. */
+@media (hover: hover) and (pointer: fine) {
+  .rad-um .mvw__pfeil { margin-top: 18px; transform: rotate(-135deg); animation-name: mvwPfeilHoch; }
+}
+@keyframes mvwPfeilHoch {
+  0%, 100% { transform: translateY(0) rotate(-135deg); opacity: 0.55; }
+  50% { transform: translateY(-7px) rotate(-135deg); opacity: 1; }
+}
 
 .mvw__weiter {
   position: absolute;

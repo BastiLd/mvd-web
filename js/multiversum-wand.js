@@ -94,7 +94,7 @@
   var schriftLese = (window.getComputedStyle(document.documentElement).getPropertyValue("--font-read") || "").trim() || "Barlow, sans-serif";
 
   var cam = { x: 0, y: 0, s: 1 };       // Mitte der Ansicht (Koordinaten der Karte) und Maßstab (Pixel je Einheit)
-  var sFit = 1, sMax = 1;
+  var sFit = 1, sMax = 1, sMin = 1;      // sMin: ganz draußen (= sFit, neben der offenen Schublade etwas kleiner)
   var riss = 0, rissZiel = 0;
   var sichtbar = true, schmutzig = true, zeit = 0, last = 0;
   var fahrt = null;                      // laufende Kamerafahrt
@@ -248,14 +248,18 @@
   var HINDERNISSE = "#topbar, .mv-hud--top > .mv-hud__box, #mv-search, #mv-schalter > *, .mv-hud--bottom > *, .mv-zoom > *, .mv-legal";
   function freiMessen() {
     if (!W || !H) { return frei; }
-    var cr = canvas.getBoundingClientRect(), rand = 8, hin = [];
+    var cr = canvas.getBoundingClientRect(), rand = 8, hin = [], oben0 = 0;
     Array.prototype.forEach.call(document.querySelectorAll(HINDERNISSE), function (e) {
       if (e.hidden || e.closest("[hidden]")) { return; }
       var cs = window.getComputedStyle(e);
       if (cs.display === "none" || cs.visibility === "hidden") { return; }
       var r = e.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) { return; }
-      hin.push({ l: r.left - cr.left - rand, t: r.top - cr.top - rand, r: r.right - cr.left + rand, b: r.bottom - cr.top + rand });
+      var h = { l: r.left - cr.left - rand, t: r.top - cr.top - rand, r: r.right - cr.left + rand, b: r.bottom - cr.top + rand };
+      // Die Kopfleiste geht über die ganze Breite: sie wird VORHER oben abgeschnitten (19.12.2026). Sonst schneidet
+      // die Suche das kleine Kästchen oben rechts („6 entdeckt“) von rechts ab – das kostete links und rechts je ~47 px.
+      if (e.id === "topbar" && r.width >= W * 0.6 && r.top - cr.top < H * 0.25) { oben0 = Math.max(oben0, h.b); }
+      hin.push(h);
     });
     function schneiden(s, liste) {
       for (var runde = 0; runde < 40; runde++) {
@@ -274,7 +278,22 @@
       }
       return s;
     }
-    var s = schneiden({ l: 0, t: 0, r: W, b: H }, hin);
+    // Danach jede Seite so weit hinausschieben, wie dort Platz frei ist (19.12.2026): Der Reihe nach geschnitten, kann
+    // eine Seite zu weit innen landen – z. B. wurde das Kästchen oben rechts von rechts abgeschnitten, obwohl die
+    // Schalter die obere Kante danach ohnehin unter das Kästchen setzen.
+    function weiten(s) {
+      var r = W, l = 0, t = 0, b = H;
+      hin.forEach(function (h) {
+        if (h.t < s.b && h.b > s.t) { if (h.r > s.r) { r = Math.min(r, h.l); } if (h.l < s.l) { l = Math.max(l, h.r); } }
+      });
+      s.r = Math.max(s.r, r); s.l = Math.min(s.l, l);
+      hin.forEach(function (h) {
+        if (h.l < s.r && h.r > s.l) { if (h.b > s.b) { b = Math.min(b, h.t); } if (h.t < s.t) { t = Math.max(t, h.b); } }
+      });
+      s.b = Math.max(s.b, b); s.t = Math.min(s.t, t);
+      return s;
+    }
+    var s = weiten(schneiden({ l: 0, t: Math.max(0, Math.min(oben0, H * 0.4)), r: W, b: H }, hin));
     // bleibt zu wenig übrig (sehr kleiner Bildschirm): nur Kopfleiste und Knöpfe unten aussparen
     if ((s.r - s.l) < W * 0.5 || (s.b - s.t) < H * 0.4) {
       var oben = 0, unten = H;
@@ -293,6 +312,7 @@
     var n = freiMessen();
     if (Math.abs(n.l - frei.l) + Math.abs(n.t - frei.t) + Math.abs(n.r - frei.r) + Math.abs(n.b - frei.b) > 3) {
       frei = n;
+      schubL = schubMessen();
       if (fahrt) { neuNoetig = true; massstab(); } else if (welten.length) { bauen(); }
     }
   }
@@ -636,6 +656,24 @@
     if (hover && zellen.indexOf(hover) < 0) { hover = null; canvas.classList.remove("is-hover"); }
   }
 
+  // Wenig Platz (Nutzer, 19.12.2026): Videospiele, Spider-Verse, Filme, Serien (und alles andere außer Comics)
+  // kommen immer auf die Wand. Die Comics bekommen nur den Platz, der übrig bleibt – die wichtigsten zuerst
+  // (größere Galaxie, dann kleinere Nummer). Reicht der Platz nicht, fallen die Comics ganz weg. Wer nicht auf
+  // der Wand ist, bleibt über Suche und Zufallssprung erreichbar (dann geht es direkt hinein, siehe wandHaken).
+  var GROESSE_SPLITTER = 88;               // so groß soll ein Splitter mindestens sein (CSS-Pixel) – dann passt die Schrift
+  var weggelassen = 0;
+  function auswaehlen(liste, fw, fh) {
+    var platz = Math.max(40, Math.floor(fw * fh / (GROESSE_SPLITTER * GROESSE_SPLITTER)));
+    var andere = liste.filter(function (w) { return w.gruppe !== "comics"; });
+    var comics = liste.filter(function (w) { return w.gruppe === "comics"; });
+    var frei2 = Math.max(0, platz - andere.length), nimm = {};
+    comics.slice().sort(function (p, q) { return (q.G || 0) - (p.G || 0) || p.nr - q.nr; }).slice(0, frei2)
+      .forEach(function (w) { nimm[w.nr] = true; });
+    var out = liste.filter(function (w) { return w.gruppe !== "comics" || nimm[w.nr]; });   // Reihenfolge bleibt
+    weggelassen = liste.length - out.length;
+    return out;
+  }
+
   var bauMs = 0, layoutCache = {}, cacheReihe = [];
   function bauen() {
     var t0 = performance.now();
@@ -645,11 +683,12 @@
   function bauenJetzt() {
     stand = mv.wandStand ? mv.wandStand() : "";
     welten = mv.wandWelten();
+    var fw = Math.max(1, W - frei.l - frei.r), fh = Math.max(1, H - frei.t - frei.b);
+    welten = auswaehlen(welten, fw, fh);
     var bez = mv.wandAnsicht ? mv.wandAnsicht() === "bezirke" : false;
     bezirkeZiel = bez ? 1 : 0;
     if (!wechsel) { bezirkeA = bezirkeZiel; } else { wechsel.a1 = bezirkeZiel; }
     neuNoetig = false;
-    var fw = Math.max(1, W - frei.l - frei.r), fh = Math.max(1, H - frei.t - frei.b);
     var A = fw / fh;
     mitte = [0, 0];
     box = [-A * E, -E, A * E, E];
@@ -704,25 +743,124 @@
 
   function massstab() {
     var bw = box[2] - box[0], bh = box[3] - box[1];
-    var alt = sFit;
+    var altMin = sMin;
     sFit = Math.min((W - frei.l - frei.r) / bw, (H - frei.t - frei.b) / bh);
     sMax = sFit * 60;
+    sMin = sUnten();
     // so weit reicht das Spiegelbild: die ganze Fläche bei voller Übersicht
     var hx = heimX(sFit), hy = heimY(sFit);
     wand = [hx - W / 2 / sFit, hy - H / 2 / sFit, hx + W / 2 / sFit, hy + H / 2 / sFit];
-    if (cam.s <= alt * 1.0001 || cam.s < sFit) { cam.s = sFit; cam.x = hx; cam.y = hy; }
+    // stand die Kamera ganz draußen (bzw. darunter), bleibt sie ganz draußen – neben der offenen Schublade dort
+    if (cam.s <= altMin * 1.0001 || cam.s < sMin) { heimSetzen(); }
     begrenzen();
   }
   // Mitte der Ansicht, wenn das Mosaik genau im freien Rechteck liegt
   function heimX(s) { return (box[0] + box[2]) / 2 - (frei.l - frei.r) / (2 * s); }
   function heimY(s) { return (box[1] + box[3]) / 2 - (frei.t - frei.b) / (2 * s); }
-  // Das freie Rechteck bleibt immer ganz vom Mosaik bedeckt (oder das Mosaik liegt mittig darin)
+
+  /* ------------------------------------------------------------------ Die Schublade links (19.12.2026)
+     Die Karte eines Universums (#mv-drawer, links, ~470 px breit) liegt über der Wand. Sie ist KEIN Hindernis
+     (sonst würde das ganze Mosaik bei jedem Öffnen neu gelegt) – nur die Kamera rückt: In der ganzen Übersicht
+     gleitet das Mosaik etwas kleiner in den Platz rechts daneben, hineingezoomt lässt sich jeder Teil rechts
+     neben die Schublade schieben. Geht sie zu, gleitet die Wand zurück in die Mitte. */
+  var schub = document.getElementById("mv-drawer");
+  var schubL = 0, schubUhr = 0;            // linke Grenze wegen der Schublade (CSS-Pixel), 0 = keine
+  function schubMessen() {
+    if (!schub || schub.hidden || W <= 640) { return 0; }
+    var r = schub.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) { return 0; }   // nicht zu sehen (z. B. solange der Filter offen ist)
+    var rechts;
+    // offsetLeft/offsetWidth: ohne die kurze Verschiebung beim Einblenden (Animation)
+    if (main && schub.offsetParent === main) { rechts = schub.offsetLeft + schub.offsetWidth; }
+    else { rechts = r.right - (main || canvas).getBoundingClientRect().left; }
+    if (rechts > W * 0.62) { return 0; }             // liegt nicht links (z. B. als Blatt unten am Handy)
+    var L = Math.round(rechts + 12);
+    if (L <= frei.l) { return 0; }
+    if (W - L - frei.r < Math.max(260, W * 0.3)) { return 0; }   // daneben bliebe zu wenig Platz: wie bisher
+    return L;
+  }
+  // linke Grenze des freien Platzes: rechts neben der Schublade, sonst wie gemessen
+  function linksFrei() { return schubL > frei.l ? schubL : frei.l; }
+  // kleinster Maßstab: das ganze Mosaik im freien Platz (neben der offenen Schublade etwas kleiner)
+  function sUnten() {
+    if (!schubL) { return sFit; }
+    var bw = box[2] - box[0], bh = box[3] - box[1];
+    return Math.min(sFit, (W - linksFrei() - frei.r) / bw, (H - frei.t - frei.b) / bh);
+  }
+  // die ganze Übersicht: das Mosaik mittig im freien Platz (neben der Schublade, wenn sie offen ist)
+  function heimKamera() {
+    var s = sMin;
+    return { x: (box[0] + box[2]) / 2 - (linksFrei() - frei.r) / (2 * s), y: heimY(s), s: s };
+  }
+  function heimSetzen() { var h = heimKamera(); cam.s = h.s; cam.x = h.x; cam.y = h.y; }
+  // eine laufende Fahrt, die man unterbrechen darf (Gleiten neben die Schublade, Zoom-Knöpfe), beenden
+  function fahrtFrei() { if (fahrt && fahrt.abbrechbar) { fahrt = null; begrenzen(); } return !fahrt; }
+  function schubPruefen() {
+    var neu = schubMessen();
+    if (Math.abs(neu - schubL) < 2) { return; }
+    var auf = neu > 0 && !schubL;
+    schubL = neu;
+    sMin = sUnten();
+    window.clearTimeout(schubUhr);
+    if (!sichtbar || gesperrt) {                     // die Wand ist nicht zu sehen: nur die Grenzen merken
+      if (cam.s <= sFit * 1.05) { heimSetzen(); }
+      begrenzen();
+      return;
+    }
+    // erst kurz warten, wenn sie aufgeht: ein Doppelklick auf den Splitter (= hinein) soll nicht gestört werden
+    if (auf) { schubUhr = window.setTimeout(schubGleiten, 360); } else { schubGleiten(); }
+  }
+  function schubGleiten() {
+    if (!sichtbar || gesperrt || splitter) { return; }
+    if (fahrt && !fahrt.abbrechbar) { return; }      // Hinein/Zurück fliegt gerade: die Fahrt endet in den Grenzen
+    var z;
+    if (cam.s <= sFit * 1.05) { z = heimKamera(); }  // ganze Übersicht: neben die Schublade bzw. zurück in die Mitte
+    else {                                           // hineingezoomt: nur so weit, wie die Grenzen es verlangen
+      var a = { x: cam.x, y: cam.y, s: cam.s };
+      begrenzen();
+      z = { x: cam.x, y: cam.y, s: cam.s };
+      cam.x = a.x; cam.y = a.y; cam.s = a.s;
+    }
+    if (Math.abs(z.s / cam.s - 1) < 0.002 && Math.abs(z.x - cam.x) * cam.s < 1 && Math.abs(z.y - cam.y) * cam.s < 1) {
+      fahrt = null; begrenzen(); schmutzig = true; return;
+    }
+    fahrt = null;
+    fahreZu(z.x, z.y, z.s, 0.75);
+    fahrt.abbrechbar = true;
+  }
+  if (schub && window.MutationObserver) {
+    new MutationObserver(schubPruefen).observe(schub, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    // „Filter“ blendet die Schublade per Klasse am body aus
+    new MutationObserver(schubPruefen).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  // Das freie Rechteck bleibt immer ganz vom Mosaik bedeckt (oder das Mosaik liegt ganz darin – dann darf es
+  // darin verschoben werden, statt zur Mitte zu springen). Links zählt die offene Schublade mit.
   function begrenzen() {
-    cam.s = clamp(cam.s, sFit, sMax);
-    var lo = box[0] + (W / 2 - frei.l) / cam.s, hi = box[2] - (W / 2 - frei.r) / cam.s;
-    cam.x = lo > hi ? heimX(cam.s) : clamp(cam.x, lo, hi);
+    cam.s = clamp(cam.s, sMin, sMax);
+    var lo = box[0] + (W / 2 - linksFrei()) / cam.s, hi = box[2] - (W / 2 - frei.r) / cam.s;
+    cam.x = lo > hi ? clamp(cam.x, hi, lo) : clamp(cam.x, lo, hi);
     lo = box[1] + (H / 2 - frei.t) / cam.s; hi = box[3] - (H / 2 - frei.b) / cam.s;
-    cam.y = lo > hi ? heimY(cam.s) : clamp(cam.y, lo, hi);
+    cam.y = lo > hi ? clamp(cam.y, hi, lo) : clamp(cam.y, lo, hi);
+  }
+  // Text in höchstens n Zeilen der Breite b umbrechen (mit der Schrift, die gerade in ctx eingestellt ist);
+  // passt er nicht, endet die letzte Zeile mit „…“
+  function umbrechen(text, b, n) {
+    var woerter = String(text).split(/\s+/), zeilen = [], z = "";
+    for (var i = 0; i < woerter.length; i++) {
+      var t = z ? z + " " + woerter[i] : woerter[i];
+      if (ctx.measureText(t).width <= b || !z) { z = t; continue; }
+      zeilen.push(z); z = woerter[i];
+      if (zeilen.length === n) { z = ""; break; }
+    }
+    if (z) { zeilen.push(z); }
+    if (zeilen.length > n || (zeilen.length === n && i < woerter.length)) { zeilen = zeilen.slice(0, n); zeilen[n - 1] += " …"; }
+    zeilen = zeilen.map(function (zl) {
+      if (ctx.measureText(zl).width <= b) { return zl; }
+      while (zl.length > 3 && ctx.measureText(zl + "…").width > b) { zl = zl.slice(0, -1); }
+      return zl.replace(/[\s(–-]+$/, "") + "…";
+    });
+    return zeilen;
   }
   function sx(x) { return (x - cam.x) * cam.s + W / 2; }
   function sy(y) { return (y - cam.y) * cam.s + H / 2; }
@@ -731,12 +869,22 @@
 
   var neuUhr = 0, neuNoetig = false;     // neuNoetig: Größe geändert, während eine Kamerafahrt lief
   var LEI = window.MUDE_LEISTUNG;        // Leistungs-Zentrale (js/leistung.js): Pixeldichte je Gerät
+  // PC und starker PC: bis zur 3-fachen Pixeldichte (schärfer auf hochauflösenden Bildschirmen), sonst höchstens 2
+  function starkesGeraet() { return !!LEI && (LEI.gruppe === "pc" || LEI.gruppe === "stark"); }
+  function dprHolen() { return LEI ? LEI.dpr(starkesGeraet() ? 3 : 2) : Math.min(window.devicePixelRatio || 1, 2); }
+  function glaetten() {
+    // nach jeder Größenänderung neu setzen (canvas.width löscht die Einstellungen): Bilder weich und sauber verkleinern
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = starkesGeraet() ? "high" : "medium"; } catch (e) { /* ältere Browser */ }
+  }
   function groesse() {
-    dpr = LEI ? LEI.dpr(2) : Math.min(window.devicePixelRatio || 1, 2);
+    dpr = dprHolen();
     W = el.clientWidth || window.innerWidth; H = el.clientHeight || window.innerHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
+    glaetten();
     frei = freiMessen();
+    schubL = schubMessen();
     massstab();
     // das Mosaik erst neu legen, wenn das Ziehen am Fenster vorbei ist
     window.clearTimeout(neuUhr);
@@ -745,7 +893,7 @@
   }
   // Die Leistungs-Zentrale hat eine Einstellung geändert (Dashboard, Server, Regler): Pixeldichte nachziehen
   if (LEI) {
-    LEI.onAenderung(function () { if (W && Math.abs(LEI.dpr(2) - dpr) > 0.01) { groesse(); } });
+    LEI.onAenderung(function () { if (W && Math.abs(dprHolen() - dpr) > 0.01) { groesse(); } });
   }
 
   /* ------------------------------------------------------------------ Zeichnen */
@@ -791,8 +939,23 @@
     var hb = himmelHolen();
     var bx = sx(wand[0]), by = sy(wand[1]), bw = (wand[2] - wand[0]) * cam.s, bh = (wand[3] - wand[1]) * cam.s;
     if (hb) {
-      var s = Math.max(bw / hb.width, bh / hb.height);
-      ctx.drawImage(hb, bx + (bw - hb.width * s) / 2, by + (bh - hb.height * s) / 2, hb.width * s, hb.height * s);
+      var s = Math.max(bw / hb.width, bh / hb.height), iw = hb.width * s, ih = hb.height * s;
+      var ix = bx + (bw - iw) / 2, iy = by + (bh - ih) / 2;
+      // Reicht das Bild nicht bis an den Bildschirmrand (neben der offenen Schublade steht die Wand kleiner und
+      // weiter rechts), geht es gespiegelt weiter – ohne Kante, ohne dass sich sein Maßstab ändert (19.12.2026)
+      var i0 = Math.max(-3, Math.floor((0.5 - ix) / iw)), i1 = Math.min(3, Math.floor((W - 0.5 - ix) / iw));
+      var j0 = Math.max(-3, Math.floor((0.5 - iy) / ih)), j1 = Math.min(3, Math.floor((H - 0.5 - iy) / ih));
+      for (var ti = i0; ti <= i1; ti++) {
+        for (var tj = j0; tj <= j1; tj++) {
+          if (!ti && !tj) { ctx.drawImage(hb, ix, iy, iw, ih); continue; }
+          var fx = ti % 2 ? -1 : 1, fy = tj % 2 ? -1 : 1;
+          ctx.save();
+          ctx.translate(ix + ti * iw + (fx < 0 ? iw : 0), iy + tj * ih + (fy < 0 ? ih : 0));
+          ctx.scale(fx, fy);
+          ctx.drawImage(hb, 0, 0, iw, ih);
+          ctx.restore();
+        }
+      }
     }
     // Glas: kühler Schleier, oben heller, unten dunkler
     ctx.fillStyle = "rgba(150, 170, 255, 0.05)";
@@ -829,6 +992,7 @@
       var x0 = sx(c.box[0]), y0 = sy(c.box[1]), x1 = sx(c.box[2]), y1 = sy(c.box[3]);
       if (x1 < 0 || y1 < 0 || x0 > W || y0 > H) { return; }
       c.px = Math.max(x1 - x0, y1 - y0);
+      c.sb = [x0, y0, x1, y1];                         // Rahmen auf dem Bildschirm (für die Schrift)
       if (!c.welt) { return; }
       var poly = gefaltet(c);
       ctx.save();
@@ -837,8 +1001,12 @@
       ctx.globalAlpha = a;
       var im = c.bild, w = x1 - x0, h = y1 - y0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
       if (im && im.complete && im.naturalWidth) {
-        // größer als das kleine Bild hergibt? Dann das große nehmen (lädt beim ersten Mal nach)
-        if (Math.max(w, h) * (canvas.width / Math.max(1, W)) > im.naturalWidth * 1.15 && c.welt.bild) { im = bildGross(c.welt.bild) || im; }
+        // größer als das kleine Bild hergibt? Dann das große nehmen (lädt beim ersten Mal nach) – aber nur, wenn es
+        // wirklich größer ist: viele „große“ Bilder gibt es nur mit 240 px, das kleine hat 384 px (19.12.2026)
+        if (Math.max(w, h) * (canvas.width / Math.max(1, W)) > im.naturalWidth * 1.15 && c.welt.bild) {
+          var gb = bildGross(c.welt.bild);
+          if (gb && Math.max(gb.naturalWidth, gb.naturalHeight) > Math.max(im.naturalWidth, im.naturalHeight)) { im = gb; }
+        }
         var quadrat = Math.abs(im.naturalWidth / im.naturalHeight - 1) < 0.06;
         var s2 = quadrat ? Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.04 : Math.min(w / im.naturalWidth, h / im.naturalHeight) * 1.0;   // Plakate usw.: ganz zeigen
         if (!quadrat) { ctx.fillStyle = "#05060c"; ctx.fillRect(x0, y0, w, h); }
@@ -961,34 +1129,59 @@
       ctx.restore();
     }
     // Nummer und Name auf den Splittern, die groß genug sind
+    // (19.12.2026) Die Schrift bleibt im freien Platz (rechts neben der Schublade, nicht unter Kopfleiste und
+    // Knöpfen) – sie rückt dafür höchstens bis an den Rand ihres eigenen Splitters.
+    var gL = linksFrei() + 3, gR = W - frei.r - 3, gT = frei.t + 3, gB = H - frei.b - 3;
     umriss.forEach(function (c) {
       if (c.px < 66 || c.a < 0.5) { return; }   // auch kleine Splitter bekommen Nummer (und Namen) – nur die winzigsten nicht
       var cx = sx(c.sx), cy = sy(c.sy) + Math.min(c.px * 0.22, 70);
       var fs = clamp(c.px * 0.11, 11, 26);
+      var schrift1 = fs + "px " + schrift;
       ctx.save();
       ctx.globalAlpha = c.a * (1 - falten);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = fs + "px " + schrift;
-      ctx.lineWidth = Math.max(3, fs * 0.22);
+      ctx.font = schrift1;
+      var lw1 = Math.max(3, fs * 0.22), breiteText = ctx.measureText(c.welt.name).width + lw1;
+      // Die kurze Beschreibung unter der Nummer (Wunsch 19.12.2026): Sie wächst und schrumpft MIT dem Splitter und
+      // bleibt ganz in ihm (umbrochen auf bis zu drei Zeilen). Weit draußen ist sie winzig – lesen kann man sie,
+      // sobald man hineinzoomt. So läuft sie nie mehr über die Nachbarn.
+      var zeilen = [], fs2 = 0, lw2 = 0, zab = 0;
+      if (c.welt.unter) {
+        fs2 = Math.min(22, c.px * 0.072);
+        if (fs2 >= 3.5) {
+          ctx.font = "600 " + fs2 + "px " + schriftLese;
+          lw2 = Math.max(1, fs2 * 0.28);
+          zab = fs2 * 1.16;
+          zeilen = umbrechen(c.welt.unter, c.px * 0.8, 3);
+          zeilen.forEach(function (z) { breiteText = Math.max(breiteText, ctx.measureText(z).width + lw2); });
+        }
+      }
+      var unter = zeilen.length > 0, abst = fs / 2 + fs2 * 0.75;
+      // in den freien Platz rücken – nur so weit, dass die Mitte im eigenen Splitter bleibt (liegt der Splitter fast
+      // ganz unter der Schublade oder den Knöpfen, bleibt die Schrift, wo sie ist, statt sich am Rand zu stapeln)
+      var b2 = breiteText / 2, hoch0 = fs / 2 + lw1 / 2, hoch1 = unter ? abst + (zeilen.length - 1) * zab + fs2 / 2 + lw2 / 2 : hoch0;
+      if (c.sb) {
+        var lo = Math.max(gL + b2, c.sb[0]), hi = Math.min(gR - b2, c.sb[2]);
+        if (lo <= hi) { cx = clamp(cx, lo, hi); }
+        lo = Math.max(gT + hoch0, c.sb[1] + hoch0); hi = Math.min(gB - hoch1, c.sb[3] - hoch1);
+        if (lo <= hi) { cy = clamp(cy, lo, hi); }
+      }
+      ctx.font = schrift1;
+      ctx.lineWidth = lw1;
       ctx.strokeStyle = "rgba(4,4,16,0.85)";
       ctx.lineJoin = "round";
       ctx.strokeText(c.welt.name, cx, cy);
       ctx.fillStyle = c.welt.kind === "mude" ? "#fca5a5" : "hsl(" + c.welt.hue + ",95%,84%)";
       ctx.fillText(c.welt.name, cx, cy);
-      if (c.px > 96 && c.welt.unter) {
-        var fs2 = clamp(fs * 0.62, 10, 16);
+      if (unter) {
         ctx.font = "600 " + fs2 + "px " + schriftLese;
-        ctx.lineWidth = Math.max(2.5, fs2 * 0.3);
-        // Name unter der Nummer; auf kleinen Splittern mit „…“ gekürzt, damit er nicht in die Nachbarn läuft
-        var unter = c.welt.unter, breit = c.px * 1.25;
-        if (ctx.measureText(unter).width > breit) {
-          while (unter.length > 4 && ctx.measureText(unter + "…").width > breit) { unter = unter.slice(0, -1); }
-          unter = unter.replace(/[\s(–-]+$/, "") + "…";
-        }
-        ctx.strokeText(unter, cx, cy + fs * 0.95);
+        ctx.lineWidth = lw2;
         ctx.fillStyle = "#fff";
-        ctx.fillText(unter, cx, cy + fs * 0.95);
+        zeilen.forEach(function (z, zi) {
+          ctx.strokeText(z, cx, cy + abst + zi * zab);
+          ctx.fillText(z, cx, cy + abst + zi * zab);
+        });
       }
       ctx.restore();
     });
@@ -1085,7 +1278,7 @@
     var von = { x: cam.x, y: cam.y, s: cam.s };
     var weg = Math.hypot(x - von.x, y - von.y) * Math.min(von.s, s);
     // weit weg: erst ein Stück hinaus, hinüber, wieder hinein
-    var hinaus = weg > Math.min(W, H) * 0.9 ? Math.max(sFit, Math.min(von.s, s) / (1 + weg / Math.min(W, H) * 0.6)) : 0;
+    var hinaus = weg > Math.min(W, H) * 0.9 ? Math.max(sMin, Math.min(von.s, s) / (1 + weg / Math.min(W, H) * 0.6)) : 0;
     fahrt = { von: von, bis: { x: x, y: y, s: s }, t: 0, dauer: ruhig ? 0.01 : dauer, hinaus: hinaus, dann: dann };
   }
   function fahrtSchritt(dt) {
@@ -1095,7 +1288,8 @@
     var u = weich(f.t);
     var ls0 = Math.log(f.von.s), ls1 = Math.log(f.bis.s), ls = ls0 + (ls1 - ls0) * u;
     if (f.hinaus) { ls -= Math.sin(Math.PI * u) * Math.max(0, Math.log(Math.min(f.von.s, f.bis.s) / f.hinaus)); }
-    cam.s = Math.max(sFit * 0.999, Math.exp(ls));
+    // nie weiter hinaus als ganz draußen – außer Start oder Ziel liegen selbst darunter (Schublade geht zu: zurückgleiten)
+    cam.s = Math.max(Math.min(sMin, f.von.s, f.bis.s) * 0.999, Math.exp(ls));
     cam.x = f.von.x + (f.bis.x - f.von.x) * u;
     cam.y = f.von.y + (f.bis.y - f.von.y) * u;
     schmutzig = true;
@@ -1192,7 +1386,7 @@
 
   // anteil (nur für Aufnahmen): wie groß der Splitter beim Zersplittern ist – sonst immer 1,7
   function hinein(c, weiter, anteil) {
-    if (!c || !c.welt || fahrt || splitter) { return; }
+    if (!c || !c.welt || splitter || !fahrtFrei()) { return; }
     rissZiel = 1;
     if (riss < 1) { riss = Math.max(riss, 0.999); }
     el.classList.add("mvw--risse");
@@ -1204,6 +1398,21 @@
       if (mv.halt) { mv.halt(false); }                 // das Universum dahinter läuft schon
       splitterStart("raus", kopie, function () { verstecken(nr); });
     });
+  }
+  // Ein Universum, das nicht auf der Wand liegt (bei wenig Platz fehlen Comics, siehe auswaehlen): ohne Flug
+  // gleich öffnen – die Wand zersplittert, wie sie gerade ist (19.12.2026)
+  function direktHinein(nr, weiter) {
+    if (splitter) { return true; }
+    fahrt = null;
+    rissZiel = 1;
+    if (riss < 1) { riss = Math.max(riss, 0.999); }
+    el.classList.add("mvw--risse");
+    zeichne();
+    var kopie = bildKopie();
+    if (weiter) { weiter(); } else { mv.oeffneNr(nr); }
+    if (mv.halt) { mv.halt(false); }
+    splitterStart("raus", kopie, function () { verstecken(nr); });
+    return true;
   }
   function verstecken(nr) {
     // ein laufendes Umfalten gleich fertig machen (die Wand ist gleich nicht mehr zu sehen)
@@ -1220,6 +1429,8 @@
   // Aus dem Universum ganz hinausgezoomt (oder „← Übersicht“): die Scherben setzen sich wieder zur Wand
   // zusammen, vor dem Splitter des Universums
   function zeigen() {
+    schubL = schubMessen();                            // die Schublade kann sich im Universum geändert haben
+    sMin = sUnten();
     if ((mv.wandStand && mv.wandStand() !== stand) || neuNoetig) { bauen(); }
     var c = byNr[offenNr];
     el.classList.add("mvw--splitter");                 // durchsichtig, kein Einblenden
@@ -1228,17 +1439,21 @@
     el.classList.remove("mvw--weg");
     sichtbar = true;
     document.documentElement.classList.add("wand-an");
-    if (c) { cam.x = c.sx; cam.y = c.sy; cam.s = sFuer(c, 1.4); }
+    if (c) { cam.x = c.sx; cam.y = c.sy; cam.s = sFuer(c, 1.4); } else { begrenzen(); }
     zeichne();
     var kopie = bildKopie();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);   // nicht kurz die fertige Wand zeigen
     offenNr = -1;
     last = 0;
+    radRuhe();                                         // Schwung vom Hinauszoomen im Universum nicht übernehmen
     splitterStart("rein", kopie, function () {
       el.classList.remove("mvw--splitter");
       if (mv.halt) { mv.halt(true); }
-      if (c) { fahreZu(c.sx, c.sy, Math.max(sFit, sFuer(c, 0.5)), 0.8); }
+      radRuhe();
+      // danach: ist die Schublade (noch) offen und steht die Wand ganz draußen, gleitet sie daneben
+      if (c) { fahreZu(c.sx, c.sy, Math.max(sFit, sFuer(c, 0.5)), 0.8, function () { begrenzen(); schubGleiten(); }); }
+      else { schubGleiten(); }
       schmutzig = true;
     });
     if (!splitter) { schmutzig = true; }
@@ -1253,17 +1468,21 @@
   if (mv.wandHaken) {
     mv.wandHaken(function (nr, weiter) {
       if (!sichtbar) { return false; }
+      if (splitter) { return true; }                   // die Wand zersplittert gerade schon (wie bisher: nichts tun)
       var c = byNr[nr];
       if (!c) { bauen(); c = byNr[nr]; }
-      if (!c || fahrt) { return false; }
+      // nicht auf der Wand (z. B. ein Comic, für den der Platz nicht reicht): direkt hinein statt gar nicht
+      if (!c) { return direktHinein(nr, weiter); }
+      if (!fahrtFrei()) { return false; }
       hinein(c, weiter);
       return true;
     });
   }
-  // „Ursprung“: zurück zur ganzen Wand
+  // „Ursprung“: zurück zur ganzen Wand (neben der offenen Schublade)
   window.addEventListener("mude:mv-heim", function () {
     if (!sichtbar) { if (mv.schliessen) { mv.schliessen(); } return; }
-    fahreZu(heimX(sFit), heimY(sFit), sFit, 1.1);
+    var h = heimKamera();
+    fahreZu(h.x, h.y, h.s, 1.1);
   });
 
   /* ------------------------------------------------------------------ Eingaben */
@@ -1283,7 +1502,7 @@
   }
   function zoomUm(px, py, f) {
     var x = wx(px), y = wy(py);
-    cam.s = clamp(cam.s * f, sFit, sMax);
+    cam.s = clamp(cam.s * f, sMin, sMax);
     cam.x = x - (px - W / 2) / cam.s;
     cam.y = y - (py - H / 2) / cam.s;
     begrenzen();
@@ -1294,7 +1513,7 @@
     el.classList.toggle("mvw--risse", rissZiel > 0.03);
   }
   function scrollen(dy, px, py) {
-    if (fahrt) { return; }
+    if (!fahrtFrei()) { return; }
     if (dy > 0) {
       // erst die Risse, dann hinein in die Wand
       if (rissZiel < 1) { risseSetzen(rissZiel + dy / 1500); return; }
@@ -1303,20 +1522,65 @@
       zoomUm(px, py, Math.exp(clamp(dy, -300, 300) * 0.0018));
     } else if (dy < 0) {
       // erst hinaus, ganz draußen schließen sich die Risse wieder
-      if (cam.s > sFit * 1.0005) { zoomUm(px, py, Math.exp(clamp(dy, -300, 300) * 0.0018)); return; }
+      if (cam.s > sMin * 1.0005) { zoomUm(px, py, Math.exp(clamp(dy, -300, 300) * 0.0018)); return; }
       risseSetzen(rissZiel + dy / 1500);
     }
+  }
+  // Mausrad-Schwung (19.12.2026): Kommt die Wand gerade wieder (aus einem Universum hinausgezoomt), laufen am
+  // Touchpad oft noch Rad-Ereignisse nach. Sie würden sofort die Risse schließen (oder zurück zum Baum führen).
+  // Deshalb 0,7 s lang nichts tun – und danach weiter nichts, solange die Ereignisse ohne Pause (< 150 ms) kommen.
+  var radSperre = 0, radKette = false, radZuletzt = 0;
+  function radRuhe() { radSperre = performance.now() + 700; radKette = true; }
+  function radGesperrt() {
+    var jetzt = performance.now(), luecke = jetzt - radZuletzt;
+    radZuletzt = jetzt;
+    if (jetzt < radSperre) { return true; }
+    if (radKette && luecke < 150) { return true; }
+    radKette = false;
+    return false;
   }
   canvas.addEventListener("wheel", function (e) {
     e.preventDefault();
     if (e.ctrlKey) { return; }
+    if (radGesperrt()) { return; }
     var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? H : 1));
+    // Richtung des Mausrads (Einstellung der Seite, js/multiversum.js): +1 = wie früher (runter = hinein),
+    // −1 = umgedreht (hoch = hinein, Standard)
+    var rf = (window.MUDE_RAD && window.MUDE_RAD.faktor) ? +window.MUDE_RAD.faktor() : 1;
+    dy *= rf < 0 ? -1 : 1;
     var r = canvas.getBoundingClientRect();
     scrollen(dy, e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
 
+  // Die Knöpfe + und − (rechts unten): Vor der Wand zoomen sie jetzt die Wand (vorher die versteckte Karte
+  // dahinter – man sah nichts). Um die Mitte des freien Platzes, sanft; ganz draußen bleibt es ganz draußen.
+  function knopfZoom(f) {
+    if (splitter || (fahrt && !fahrt.abbrechbar)) { return; }
+    var basis = fahrt && fahrt.knopf ? fahrt.bis : { x: cam.x, y: cam.y, s: cam.s };   // schnell hintereinander: weiter
+    var alt = { x: cam.x, y: cam.y, s: cam.s };
+    var px = schubL ? (linksFrei() + W - frei.r) / 2 : W / 2, py = H / 2;
+    cam.x = basis.x; cam.y = basis.y; cam.s = basis.s;
+    zoomUm(px, py, f);
+    var z = { x: cam.x, y: cam.y, s: cam.s };
+    cam.x = alt.x; cam.y = alt.y; cam.s = alt.s;
+    fahrt = null;
+    if (Math.abs(z.s / cam.s - 1) < 0.002 && Math.abs(z.x - cam.x) * cam.s < 1 && Math.abs(z.y - cam.y) * cam.s < 1) { return; }
+    fahreZu(z.x, z.y, z.s, 0.35);
+    fahrt.abbrechbar = true;
+    fahrt.knopf = true;
+  }
+  window.addEventListener("click", function (e) {
+    var k = e.target && e.target.closest ? e.target.closest("#mv-zoom-in, #mv-zoom-out") : null;
+    if (!k || !sichtbar || gesperrt) { return; }
+    e.stopImmediatePropagation();                      // die Karte dahinter bekommt den Klick nicht
+    e.preventDefault();
+    knopfZoom(k.id === "mv-zoom-in" ? 1.6 : 1 / 1.6);
+  }, true);
+
   var zeiger = new Map(), zug = null, pinch = null, letzterTipp = { t: 0, c: null };
   canvas.addEventListener("pointerdown", function (e) {
+    // nur die linke Maustaste (Rechts- oder Mittelklick lösen nichts aus und starten kein Ziehen)
+    if (e.pointerType === "mouse" && e.button !== 0) { return; }
     if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* egal */ } }
     zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (zeiger.size === 2) {
@@ -1327,14 +1591,16 @@
   });
   canvas.addEventListener("pointermove", function (e) {
     var r = canvas.getBoundingClientRect();
+    // Maustaste schon losgelassen, aber das Loslassen kam nie an (z. B. außerhalb des Fensters): Ziehen beenden
+    if (zug && zug.maus && e.pointerType === "mouse" && e.buttons === 0) { los(e); }
     if (zeiger.has(e.pointerId)) { zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
     if (pinch && zeiger.size >= 2) {
       var p = Array.from(zeiger.values()), d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
       var mx = (p[0].x + p[1].x) / 2 - r.left, my = (p[0].y + p[1].y) / 2 - r.top;
-      if (pinch.d > 0 && !fahrt) {
+      if (pinch.d > 0 && fahrtFrei()) {
         var f = d / pinch.d;
         if (rissZiel < 1 && f > 1) { risseSetzen(rissZiel + (f - 1) * 1.2); }
-        else if (cam.s <= sFit * 1.0005 && f < 1) { risseSetzen(rissZiel - (1 - f) * 1.2); }
+        else if (cam.s <= sMin * 1.0005 && f < 1) { risseSetzen(rissZiel - (1 - f) * 1.2); }
         else {
           var cz = zelleBei(mx, my);
           if (f > 1 && cz && cam.s >= sFuer(cz, 1.0)) { hinein(cz); } else { zoomUm(mx, my, f); }
@@ -1350,7 +1616,7 @@
       if (!zug.maus && rissZiel < 1) {
         // am Handy: nach oben wischen lässt die Risse laufen
         risseSetzen(rissZiel - dy / (H * 1.4));
-      } else if (!fahrt) {
+      } else if (!fahrt || (zug.weg > 6 && fahrtFrei())) {   // echtes Ziehen unterbricht das Gleiten (ein Klick nicht)
         cam.x -= dx / cam.s; cam.y -= dy / cam.s; begrenzen(); schmutzig = true;
       }
       if (zug.weg > 6) { canvas.classList.add("is-dragging"); }
@@ -1375,6 +1641,8 @@
   }
   canvas.addEventListener("pointerup", los);
   canvas.addEventListener("pointercancel", los);
+  // der Zeiger ging verloren (Fenster gewechselt, Systemgeste …): kein hängendes Ziehen
+  canvas.addEventListener("lostpointercapture", function (e) { if (zeiger.has(e.pointerId)) { los(e); } });
   canvas.addEventListener("pointerleave", function () { if (hover) { hover = null; schmutzig = true; canvas.classList.remove("is-hover"); } });
   el.querySelector(".mvw__weiter").addEventListener("click", function () { risseSetzen(1); });
   canvas.addEventListener("keydown", function (e) {
@@ -1419,7 +1687,7 @@
     sperre: function (an) { gesperrt = !!an; schmutzig = true; last = 0; return gesperrt; },
     // wie weit die Risse gelaufen sind (0 … 1); 1 auch, wenn die Wand gar nicht mehr zu sehen ist (für Adressen wie #erde=616)
     risse: function () { return sichtbar ? riss : 1; },
-    amAnfang: function () { return sichtbar && !gesperrt && !fahrt && !splitter && rissZiel <= 0.001 && riss < 0.02 && cam.s <= sFit * 1.0005; },
+    amAnfang: function () { return sichtbar && !gesperrt && !fahrt && !splitter && rissZiel <= 0.001 && riss < 0.02 && cam.s <= sMin * 1.0005; },
     riss: function (x) { rissZiel = riss = clamp(+x || 0, 0, 1); el.classList.toggle("mvw--risse", riss > 0.03); schmutzig = true; return riss; },
     zoom: function (f) { zoomUm(W / 2, H / 2, f); return +(cam.s / sFit).toFixed(3); },
     hinein: function (nr, anteil) { hinein(byNr[nr], null, anteil); return !!byNr[nr]; },
@@ -1449,7 +1717,7 @@
     zustand: function () {
       return { sichtbar: sichtbar, riss: +riss.toFixed(3), zoom: +(cam.s / sFit).toFixed(3), splitter: zellen.length,
         splitter: splitter ? splitter.richtung + " " + splitter.t.toFixed(2) : "", universen: welten.length, leer: zellen.filter(function (c) { return !c.welt; }).length, offen: offenNr, fahrt: !!fahrt,
-        frei: { l: frei.l, t: frei.t, r: frei.r, b: frei.b }, bezirke: +bezirkeA.toFixed(2), umfalten: !!wechsel, gruppen: gruppen.length,
+        frei: { l: frei.l, t: frei.t, r: frei.r, b: frei.b }, schublade: schubL, zoomMin: +(sMin / sFit).toFixed(3), ohneComics: weggelassen, bezirke: +bezirkeA.toFixed(2), umfalten: !!wechsel, gruppen: gruppen.length,
         bauMs: bauMs, stueckeZuViel: (function () {
           // wie viele Gruppen-Stücke mehr als eins je Gruppe (0 = jede Gruppe hängt zusammen)
           var nb = zellen.map(function () { return []; }), seen = {}, n = 0, gz = {};
