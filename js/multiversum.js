@@ -735,6 +735,8 @@
   var focus = null;            // die Schublade, in deren Bereich die Kamera gerade steht
   var openness = 0;            // wie weit sie aufgezogen ist (0 = zu … 1 = ganz offen)
   var openD = null;            // die offene Schublade (ab halb aufgezogen)
+  var wandRueck = false;       // Spiegelwand: Rückflug aus einem Universum bis die Wand wieder steht – Hintergrund bleibt wie im Universum
+  var wandRueckPruefer = 0;
   var selD = null;             // angeklickte Schublade (Infos links, noch nicht hineingeflogen)
   var forcedReal = null;       // diese Erde zeigen, obwohl der Filter sie versteckt (nach einer Suche)
   var BESUCH = Math.random() * TAU;      // die Planeten stehen bei jedem Besuch woanders
@@ -2288,9 +2290,8 @@
         h.setze("uSaat", ist.saat);
         FARBEN.forEach(function (n) { if (GRUND[n]) { h.setze(n, farbeDrehen(GRUND[n], ist.ton)); } });
         // im Inneren eines Universums: kein farbiger Himmel, nur schwarzes Weltall mit Sternen
-        // Spiegelwand-Seite: Beim Hinauszoomen aus einem Universum blitzte kurz der bunte (lila/grüne) Nebel auf, bevor sich die
-        // Wand wieder zusammensetzte. Dort bleibt der Himmel deshalb immer schwarz (die Wand deckt ihn sonst ohnehin zu).
-        h.setze("uExposure", (openD || WAND) ? 0 : (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
+        // (Beim Rückflug aus einem Universum zur Spiegelwand bleibt es schwarz – sonst blitzte kurz der bunte Nebel auf.)
+        h.setze("uExposure", (openD || wandRueck) ? 0 : (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
         var az = 0.4 + clamp(cam.x * 0.000025, -4, 4), ho = 0.12 - clamp(cam.y * 0.00002, -0.55, 0.55);
         var br = 1.35 * (1 + 0.1 * clamp(Math.log(cam.z / 0.05), -2, 4.5));
         h.kamera(WS.kamera(1, ho, az, 0), br);
@@ -3703,7 +3704,7 @@
       for (var cx = x0; cx <= x1; cx++) {
         for (var cy = y0; cy <= y1; cy++) {
           var r = Art.rng(Art.hash(cx, cy, L.seed));
-          var innen = openD || WAND;   // Spiegelwand-Seite: immer dieselben Sterne wie im Inneren eines Universums
+          var innen = openD || wandRueck;   // Rückflug zur Spiegelwand: dieselben Sterne wie im Universum
           for (var k = 0; k < L.n * (innen ? 6 : 1); k++) {
             var sx = cx * cell + r() * cell - ox + W / 2;
             var sy = cy * cell + r() * cell - oy + H / 2;
@@ -5361,8 +5362,7 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    // Spiegelwand-Seite: immer das schwarze Weltall mit Sternen (wie im Universum), nie der bunte Nebel darunter
-    if ((gl || himmelAn) && !openD && !WAND) {
+    if ((gl || himmelAn) && !openD && !wandRueck) {
       ctx.clearRect(0, 0, W, H);       // darunter liegt der Weltraum (WebGL)
     } else {
       ctx.fillStyle = "#03040b";
@@ -6162,7 +6162,24 @@
     }
     var D = openD;
     closePanel();
-    flyTo(D.x, D.y, Math.max(MIN_Z, zOpen(D) * 0.22), 1.1);
+    if (WAND && !gangAn()) {
+      // Spiegelwand: Man sieht das Universum weiter, zoomt nur ein Stück hinaus – gerade so weit, dass es als „zu“ gilt –,
+      // dann setzt sich der Spiegel wieder zusammen. Der Hintergrund bleibt dabei wie im Universum (kein Nebel-Blitz).
+      var zs = Math.max(MIN_Z, zOpen(D) * 0.5), cs = drawerCam(D, zs);
+      wandRueck = true;
+      window.clearInterval(wandRueckPruefer);
+      var seit = performance.now(), warZu = false;
+      wandRueckPruefer = window.setInterval(function () {
+        var Wd = window.MUDE_WAND, st = Wd && Wd.zustand ? Wd.zustand() : null;
+        var fertig = st && st.sichtbar && !st.splitter;   // die Wand steht wieder ganz
+        if (!openD) { warZu = true; }
+        // Schluss, wenn die Wand wieder steht, ein Universum erneut aufgeht (nach dem Zumachen) oder es zu lange dauert
+        if (fertig || (warZu && openD) || performance.now() - seit > 15000) { wandRueck = false; window.clearInterval(wandRueckPruefer); }
+      }, 200);
+      flyTo(cs[0], cs[1], zs, 0.8);
+    } else {
+      flyTo(D.x, D.y, Math.max(MIN_Z, zOpen(D) * 0.22), 1.1);
+    }
     fly.schliessen = true;   // solange schluckt das Mausrad seinen Schwung (sonst bricht es den Flug ab)
   }
 
