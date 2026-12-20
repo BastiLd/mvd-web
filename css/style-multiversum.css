@@ -311,8 +311,7 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: contain;   /* das ganze Bild, nichts abgeschnitten */
-  background: transparent;   /* der Rand ist nicht mehr schwarz: dahinter liegt dasselbe Bild unscharf (::before) */
-  position: relative;
+  background: #05060c;
   animation: mvBildAuf 0.6s ease both;
 }
 
@@ -326,14 +325,6 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   inset: 0;
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.16) 47%, transparent 56%);
   pointer-events: none;
-}
-/* Weicher Grund hinter dem Bild: dasselbe Bild unscharf und etwas dunkler statt schwarzem Rand (js/multiversum.js setzt --bg) */
-.mv-panel__bild::before {
-  content: "";
-  position: absolute;
-  inset: -24px;
-  background: var(--bg) center / cover no-repeat;
-  filter: blur(18px) brightness(0.6) saturate(1.2);
 }
 @keyframes mvBildAuf {
   from { opacity: 0; transform: scale(1.06); filter: blur(6px); }
@@ -1622,6 +1613,6 @@ html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 .mv-drawer__bild img { aspect-ratio: 16 / 9; }
 
 /* Die Schublade ist jetzt größer und enthält die ganze Beschreibung der Welt (früher im rechten Fenster) */
-.mv-drawer__bild img { aspect-ratio: 16 / 10; object-fit: contain; background: transparent; }
+.mv-drawer__bild img { aspect-ratio: 16 / 10; object-fit: contain; background: #05060c; }
 .mv-drawer__info { margin: 4px 0 12px; }
 .mv-drawer__info .mv-panel__stats, .mv-drawer__info .mv-tab { font-size: 0.9rem; }
