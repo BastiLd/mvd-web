@@ -2288,7 +2288,9 @@
         h.setze("uSaat", ist.saat);
         FARBEN.forEach(function (n) { if (GRUND[n]) { h.setze(n, farbeDrehen(GRUND[n], ist.ton)); } });
         // im Inneren eines Universums: kein farbiger Himmel, nur schwarzes Weltall mit Sternen
-        h.setze("uExposure", openD ? 0 : (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
+        // Spiegelwand-Seite: Beim Hinauszoomen aus einem Universum blitzte kurz der bunte (lila/grüne) Nebel auf, bevor sich die
+        // Wand wieder zusammensetzte. Dort bleibt der Himmel deshalb immer schwarz (die Wand deckt ihn sonst ohnehin zu).
+        h.setze("uExposure", (openD || WAND) ? 0 : (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
         var az = 0.4 + clamp(cam.x * 0.000025, -4, 4), ho = 0.12 - clamp(cam.y * 0.00002, -0.55, 0.55);
         var br = 1.35 * (1 + 0.1 * clamp(Math.log(cam.z / 0.05), -2, 4.5));
         h.kamera(WS.kamera(1, ho, az, 0), br);
