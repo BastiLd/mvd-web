@@ -86,6 +86,8 @@ MK_NUMMER = {
     "Erde-917": "135263",       # Fantastic Four: World's Greatest Heroes
     "Erde-199673": "2772",      # Doctor Strange: The Sorcerer Supreme
     "Erde-2772": "10022",       # Planet Hulk
+    "Erde-10022": "11080",      # Marvel Universe vs. The Punisher (Nummer laut Wikipedia)
+    "Erde-1031": "41001",       # X-Men: The End (Nummer laut Wikipedia)
     "Erde-16101": "15866",      # Fan4stic (Konzept) – doppelt, Fant4stic ist 15866
     "Erde-791218": "600043",    # Captain America (1979)
     "Erde-600043": "634962",    # Silver Surfer (90er)
@@ -114,8 +116,6 @@ MK_OHNE_NUMMER = {
     "Erde-TRN1068",      # Iron Man und seine fantastischen Freunde
     "Erde-135263",       # Iron Man: Rise of Technovore
     "Erde-10102",        # Thor: Tales of Asgard
-    "Erde-10022",        # Marvel Universe vs. The Punisher
-    "Erde-1031",         # X-Men: The End
     "Erde-7192",         # Fantastic Four: 1234
     "Erde-3290",         # Skrull Kill Krew
     "Erde-5555 (Conan)", # Hyborisches Zeitalter – gehört zur Vergangenheit von 616
