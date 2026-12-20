@@ -1187,8 +1187,14 @@
     placeBodies(D);
     return [e.x - (f.cx - W / 2) / z, e.y - (f.cy - H / 2) / z, z];
   }
-  function zeigeSchublade(D) {
-    var k = zielKamera(D);
+  // Beim Hineingehen durch einen Splitter: zuerst das ganze Universum mit allen Planeten (so weit hinaus, wie
+  // es im Universum geht), nicht gleich die Erde ganz nah (Nutzer, 20.12.2026)
+  function uebersichtKamera(D) {
+    var z = zGrenze(D) * 1.04, c = drawerCam(D, z);
+    return [c[0], c[1], z];
+  }
+  function zeigeSchublade(D, ganz) {
+    var k = ganz ? uebersichtKamera(D) : zielKamera(D);
     fly = null;
     vel.x = vel.y = 0;
     cam.x = k[0]; cam.y = k[1]; cam.z = k[2];
@@ -1990,7 +1996,7 @@
     flyTo(dc[0], dc[1], zNah, clamp(0.75 + Math.log(1 + d / 1400) * 0.55, 0.9, 3.2), function () {
       var p = toScreen(D.x, D.y);
       spiegelBruch(p[0], p[1], D);
-      zeigeSchublade(D);
+      zeigeSchublade(D, !o || o === D.obj);
       updateFocus();
     }, o);
     var zLow = Math.min(cam.z, zNah);
@@ -6121,7 +6127,7 @@
     closePanel();
     selD = D;
     showAnyway(D, D.obj);
-    zeigeSchublade(D);
+    zeigeSchublade(D, true);
     // Wechsel aus einem anderen offenen Universum: das alte gilt nicht mehr (updateFocus hält sonst daran fest)
     if (openD && openD !== D) { openD = null; focus = null; openness = 0; }
     updateFocus();
@@ -6134,7 +6140,7 @@
 
   // Spiegel-Gang: direkt in eine Schublade (nach dem Zerbrechen des Splitters)
   function enterDrawer(D) {
-    zeigeSchublade(D);
+    zeigeSchublade(D, true);
     updateFocus();
     blitz();
   }
