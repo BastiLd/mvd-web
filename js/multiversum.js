@@ -3703,12 +3703,13 @@
       for (var cx = x0; cx <= x1; cx++) {
         for (var cy = y0; cy <= y1; cy++) {
           var r = Art.rng(Art.hash(cx, cy, L.seed));
-          for (var k = 0; k < L.n * (openD ? 6 : 1); k++) {
+          var innen = openD || WAND;   // Spiegelwand-Seite: immer dieselben Sterne wie im Inneren eines Universums
+          for (var k = 0; k < L.n * (innen ? 6 : 1); k++) {
             var sx = cx * cell + r() * cell - ox + W / 2;
             var sy = cy * cell + r() * cell - oy + H / 2;
             var b = r();
             var tw = reduced ? 1 : 0.65 + 0.35 * Math.sin(time * (0.6 + b * 2) + b * 40);
-            ctx.globalAlpha = Math.min(1, L.a * (openD ? 1.5 : 1)) * tw * (0.4 + b * 0.6);
+            ctx.globalAlpha = Math.min(1, L.a * (innen ? 1.5 : 1)) * tw * (0.4 + b * 0.6);
             ctx.fillStyle = b > 0.93 ? "#fde68a" : (b > 0.75 ? "#bae6fd" : (b > 0.7 ? "#fca5a5" : "#ffffff"));
             var s = L.size * (b > 0.9 ? 1.8 : 1);
             ctx.fillRect(sx, sy, s, s);
