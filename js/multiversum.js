@@ -3029,6 +3029,14 @@
   }
 
   /* Hat eine Welt mehrere Bilder, wechselt das Bild im Info-Fenster von selbst; ein Tipp zeigt alle Bilder groß (Pfeile, Esc). */
+  // Weicher Grund hinter jedem Weltbild (Karte links, Fenster rechts): dasselbe Bild unscharf statt schwarzem Rand.
+  // Das Bild ändert sich (Bilderfolge) – darum bei jedem Laden neu setzen.
+  document.addEventListener("load", function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== "IMG" || !im.closest) { return; }
+    var f = im.closest(".mv-panel__bild");
+    if (f && im.currentSrc) { f.style.setProperty("--bg", 'url("' + im.currentSrc.replace(/"/g, "%22") + '")'); }
+  }, true);
   (function bilderfolge() {
     var licht = null, lk = "", li = 0;
     function liste(k) { var W = window.MUDE_WELTBILDER; return (W && W.alle) ? W.alle(k) : []; }

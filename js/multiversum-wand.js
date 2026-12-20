@@ -915,6 +915,21 @@
     } catch (e) { /* dann eben der Verlauf */ }
     return null;
   }
+  // kleine, weichgezeichnete Fassung eines Bildes (einmal je Bild gebaut) – der Grund hinter nicht quadratischen Bildern
+  function weicherGrund(im) {
+    if (im.__weich === undefined) {
+      try {
+        var r = im.naturalWidth / im.naturalHeight, k = document.createElement("canvas");
+        k.width = r >= 1 ? 48 : Math.max(8, Math.round(48 * r));
+        k.height = r >= 1 ? Math.max(8, Math.round(48 / r)) : 48;
+        var kx = k.getContext("2d");
+        kx.imageSmoothingQuality = "high";
+        kx.drawImage(im, 0, 0, k.width, k.height);
+        im.__weich = k;
+      } catch (e) { im.__weich = null; }
+    }
+    return im.__weich;
+  }
   function pfad(poly) {
     ctx.beginPath();
     ctx.moveTo(sx(poly[0][0]), sy(poly[0][1]));
@@ -1009,8 +1024,17 @@
         }
         // Bilder aus der Weltenbearbeitung (Ordner b/) und nicht quadratische Bilder: das GANZE Bild, nichts abgeschnitten
         var quadrat = Math.abs(im.naturalWidth / im.naturalHeight - 1) < 0.06 && String(im.src).indexOf("/b/") < 0;
-        var s2 = quadrat ? Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.04 : Math.min(w / im.naturalWidth, h / im.naturalHeight) * 0.92;
-        if (!quadrat) { ctx.fillStyle = "#05060c"; ctx.fillRect(x0, y0, w, h); }
+        var s2 = quadrat ? Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.04 : Math.min(w / im.naturalWidth, h / im.naturalHeight);
+        if (!quadrat) {
+          // statt schwarzem Rand: dasselbe Bild klein gerechnet, groß gezogen (= unscharf) und etwas abgedunkelt
+          ctx.fillStyle = "#05060c"; ctx.fillRect(x0, y0, w, h);
+          var wk = weicherGrund(im);
+          if (wk) {
+            var sk = Math.max(w / wk.width, h / wk.height);
+            ctx.drawImage(wk, mx - wk.width * sk / 2, my - wk.height * sk / 2, wk.width * sk, wk.height * sk);
+            ctx.fillStyle = "rgba(5,6,12,0.45)"; ctx.fillRect(x0, y0, w, h);
+          }
+        }
         ctx.drawImage(im, mx - im.naturalWidth * s2 / 2, my - im.naturalHeight * s2 / 2, im.naturalWidth * s2, im.naturalHeight * s2);
       } else {
         // ohne Bild (Creator, Community, eigene Welten): eine Galaxie in seiner Farbe
