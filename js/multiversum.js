@@ -5360,7 +5360,8 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    if ((gl || himmelAn) && !openD) {
+    // Spiegelwand-Seite: immer das schwarze Weltall mit Sternen (wie im Universum), nie der bunte Nebel darunter
+    if ((gl || himmelAn) && !openD && !WAND) {
       ctx.clearRect(0, 0, W, H);       // darunter liegt der Weltraum (WebGL)
     } else {
       ctx.fillStyle = "#03040b";
