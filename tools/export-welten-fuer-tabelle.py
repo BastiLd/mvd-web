@@ -47,6 +47,8 @@ def sauber(t):
     return "" if t.lower() in NICHTS else t
 
 
+# Nur auf der Webseite: "in der Serie" im Namen weglassen (Nutzer, 21.12.2026). In der Weltenbearbeitung bleibt der Name, wie er ist.
+NAME_KURZ = re.compile(r"\s+in der Serie\b")
 AUTO_AUFTRITT = re.compile(r"^(Comic|Film/Serie|Spiel|Sonstiges|Manga|Roman|Serie|Film)\s*:")
 
 
@@ -97,7 +99,7 @@ for z in zeilen:
     elif m.group(1) in vorhanden:
         zaehler["schon da"] += 1
         continue
-    e = {"n": m.group(1) if m else "", "ti": "" if m else str(w.get("titel") or ""), "na": sauber(w.get("name")), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
+    e = {"n": m.group(1) if m else "", "ti": "" if m else str(w.get("titel") or ""), "na": NAME_KURZ.sub("", sauber(w.get("name"))), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
          "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),
          "d": sauber(w.get("datum")), "st": sauber(w.get("status")), "h": sauber(w.get("helden")), "ev": sauber(w.get("ereignisse")),
          "o": sauber(w.get("orte")), "a": sauber(w.get("alt")), "x": sauber(w.get("extra")), "bs": sauber(w.get("beschreibung")),
