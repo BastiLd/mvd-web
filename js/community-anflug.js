@@ -41,8 +41,12 @@
   // Die gerechnete Welt endet genau im Blickwinkel von Bild 36 (Horizont, Lage und Größe des roten Rings),
   // dann wird kurz überblendet, solange das Video noch auf Bild 36 steht – so entsteht kein Doppelbild.
   var STADT0 = 36;          // erstes Videobild, das übernommen wird
-  var UEB = [0.5, 0.545];   // in diesem Bereich wird von der Welt auf das Video überblendet (Video steht still)
-  var PW = UEB[0];          // bis hier fliegt die gerechnete Welt (Anteil am Scrollweg)
+  // 21.12.2026 (Nutzer): schon im Sturzflug von oben überblenden – die flache gerechnete Stadt
+  // aus der Nähe soll man gar nicht sehen. Das Video taucht dabei aus der Tiefe auf: Bild 36 ist
+  // anfangs stark vergrößert (roter Ring in der Bildmitte) und zieht sich auf normale Größe zurück.
+  var UEB = [0.335, 0.425]; // in diesem Bereich wird von der Welt auf das Video überblendet (Video steht still)
+  var PW = 0.5;             // Zeitplan der gerechneten Kamera (unverändert; ab UEB[1] unsichtbar)
+  var RING = [0.5, 0.375];  // Lage des roten Rings in Bild 36 (Anteil an Breite/Höhe)
   var welt = null;          // Hülle des Shaders (null = ohne, wie früher)
   var weltCanvas = null, weltAn = false;
 
@@ -82,14 +86,25 @@
     ch = canvas.height = Math.round(h * s);
     schmutzig = true;
   }
-  function cover(im, alpha) {
+  function cover(im, alpha, zoom) {
     if (!im || alpha <= 0.002) { return; }
     var iw = im.naturalWidth, ih = im.naturalHeight;
     var s = Math.max(cw / iw, ch / ih);
+    var x = (cw - iw * s) / 2, y = (ch - ih * s) / 2, w = iw * s, h = ih * s;
+    if (zoom > 0) {
+      // zoom 1 = ganz eingetaucht (Ring groß in der Bildmitte), 0 = normales Bild
+      var k = 1 + 3.2 * zoom;
+      var rx = x + RING[0] * w, ry = y + RING[1] * h;            // Ring im normalen Bild
+      var zx = lerp(rx, cw / 2, zoom), zy = lerp(ry, ch / 2, zoom); // dort soll er jetzt liegen
+      x = zx - (rx - x) * k; y = zy - (ry - y) * k; w *= k; h *= k;
+      if (zoom > 0.02) { ctx.filter = "blur(" + (zoom * 6).toFixed(1) + "px)"; }
+    }
     ctx.globalAlpha = alpha;
-    ctx.drawImage(im, (cw - iw * s) / 2, (ch - ih * s) / 2, iw * s, ih * s);
+    ctx.drawImage(im, x, y, w, h);
     ctx.globalAlpha = 1;
+    ctx.filter = "none";
   }
+  function lerp(a, b, t) { return a + (b - a) * t; }
   function bildBei(i, richtung, min) {
     for (var j = i; j >= min && j < N; j += richtung) { if (bilder[j]) { return j; } }
     return -1;
@@ -109,7 +124,7 @@
     if (weltAn) {
       // Video erst ab der Überblendung, dann Bild 32 … 52 über den Rest des Wegs
       von = STADT0;
-      f = STADT0 + clamp((p - UEB[1]) / (1 - UEB[1]), 0, 1) * (N - 1 - STADT0);
+      f = STADT0 + clamp((p - UEB[1] - 0.03) / (1 - UEB[1] - 0.03), 0, 1) * (N - 1 - STADT0);
       var a = 1 - glatt(UEB[0], UEB[1], p);
       weltCanvas.style.opacity = a.toFixed(3);
       // Ist die Welt ganz ausgeblendet, rechnet die Grafikkarte sie auch nicht mehr (die Hülle merkt das am Canvas)
@@ -123,8 +138,10 @@
     var j0 = bildBei(i0, -1, von), j1 = bildBei(Math.min(N - 1, i0 + 1), 1, von);
     if (j0 < 0 && j1 < 0) { return; }
     ctx.clearRect(0, 0, cw, ch);
-    if (j0 >= 0) { cover(bilder[j0], 1); }
-    if (j1 >= 0 && j1 !== j0) { cover(bilder[j1], j0 < 0 ? 1 : clamp((f - j0) / Math.max(1, j1 - j0), 0, 1)); }
+    var zoom = weltAn ? 1 - glatt(UEB[0], UEB[1] + 0.03, p) : 0;
+    zoom = zoom * zoom * (3 - 2 * zoom);
+    if (j0 >= 0) { cover(bilder[j0], 1, zoom); }
+    if (j1 >= 0 && j1 !== j0) { cover(bilder[j1], j0 < 0 ? 1 : clamp((f - j0) / Math.max(1, j1 - j0), 0, 1), zoom); }
   }
   function bild() {
     if (!sichtbar) { laeuft = false; return; }
