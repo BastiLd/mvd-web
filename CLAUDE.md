@@ -290,3 +290,15 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 ## Ja/Nein-Fragen (Nutzer, 19.12.2026)
 - Fragt der Nutzer eine Ja/Nein-Frage, antworte ich zuerst nur mit „Ja.“ oder „Nein.“ – ohne langen Text. Die Begründung schreibe ich nur, wenn er „Warum?“ fragt.
 - **Nur „Erden“ auf die Karte (Nutzer, 21.12.2026):** Was in der Multiversum-Tabelle unter „Zeitabweichungen“ oder „Wusstest du?“ steht, kommt nicht auf die Multiversum-Seite (Liste `NICHT_AUF_KARTE` in js/multiversum.js; bei neuen Welten mit js/multiversum-welten.js abgleichen).
+
+## Weltenbearbeitung und Webseite immer gleich halten (Nutzer, 21.12.2026)
+- Ändert sich etwas in der Weltenbearbeitung (Beschreibung, Name, Gruppe, Tab, Nummer ...), wird es **automatisch auch auf
+  der Webseite** angepasst – nicht erst, wenn der Nutzer es verlangt. Umgekehrt genauso: Was auf der Webseite geändert wird,
+  steht auch in der Weltenbearbeitung. Beide Seiten müssen immer dasselbe zeigen.
+- Welten, die nur **eine einzelne Folge** einer Serie sind (Name enthält „– Staffel N, Folge M“, z. B. Ultimate Spider-Man,
+  Hulk and the Agents of S.M.A.S.H.), gehören in den Tab **Zeitabweichungen** (Feld `art` = `zeitabw`) und stehen nicht
+  im Haupttab „Erden“. Kommt so eine neue Welt dazu, gleich so einordnen (Bearbeitungsseite und Webseite).
+- Das Wort „Abzweigung“ nicht für solche Welten verwenden: Es sind eigene Universen. In der Tabelle heißt es „Gehört zu“.
+- Nach jeder Änderung in der Weltenbearbeitung: neuen Dump holen, `tools/export-welten-fuer-tabelle.py` und
+  `tools/export-welten-reiter.py` laufen lassen, Versionsnummern in multiversum-tabelle.html erhöhen, committen, pushen.
+
