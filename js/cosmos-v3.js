@@ -513,7 +513,7 @@
   }
 
   /* ---------------------------------------------------------------- Raketen */
-  // Schnelle, dunkle Schiffe wie im Warp-Flug: schlanker Rumpf mit Lichtkante,
+  // Schnelle, dunkle Schiffe wie im Warp-Flug: breit und flach wie ein Space Shuttle,
   // rot leuchtende Triebwerke und Positionslichter mit weichem Lichthof,
   // eine leuchtende Spur dahinter und vorbeiziehende Lichtstreifen.
   // Im Doomsday-Look (html.doomsday) leuchtet alles grün.
@@ -544,7 +544,7 @@
     for (var i = 0; i < ns; i++) {
       var seite = Math.random() < 0.5 ? -1 : 1;
       streaks.push({
-        y: seite * rnd(9, 34), len: rnd(18, 60), v: rnd(0.9, 1.8), ph: Math.random(),
+        y: seite * rnd(10, 42), len: rnd(18, 60), v: rnd(0.9, 1.8), ph: Math.random(),
         w: rnd(0.6, 1.3), c: farben[i % farben.length]
       });
     }
@@ -593,30 +593,53 @@
     return sp;
   }
 
-  // Rumpf als Sprite: Einheiten x -24…32, y -17…17, 8 Pixel je Einheit (genug für Faktor 1,35 × DPR 2 mit Reserve)
-  var SP_PX = 8, SP_X0 = -24, SP_Y0 = -17, SP_W = 56, SP_H = 34;
+  // Rumpf als Sprite, von oben gesehen wie ein Space Shuttle: breite Deltaflügel,
+  // flacher Rumpf, stumpfe runde Nase. Einheiten x -25…25 (Nase vorn bei +21),
+  // y -33…33 (Spannweite ca. 62 bei 41 Länge = gut 1,5-fach), 10 Pixel je Einheit.
+  var SP_PX = 10, SP_X0 = -25, SP_Y0 = -33, SP_W = 50, SP_H = 66;
+  var HECK = -20.6;            // Hinterkante, dort sitzen die Triebwerke
   var schiffBilder = {};
   function huelle(x) {
+    // flacher Rumpf mit stumpfer, runder Nase
     x.beginPath();
-    x.moveTo(29, 0);
-    x.quadraticCurveTo(19, -3.4, 8, -5.2);
-    x.lineTo(-11, -6.3);
-    x.lineTo(-18.5, -5.6);
-    x.lineTo(-20.5, -2.4);
-    x.lineTo(-20.5, 2.4);
-    x.lineTo(-18.5, 5.6);
-    x.lineTo(-11, 6.3);
-    x.lineTo(8, 5.2);
-    x.quadraticCurveTo(19, 3.4, 29, 0);
+    x.moveTo(-19.6, -6.2);
+    x.lineTo(5, -6);
+    x.bezierCurveTo(12.5, -5.9, 19.6, -5.2, 19.6, 0);
+    x.bezierCurveTo(19.6, 5.2, 12.5, 5.9, 5, 6);
+    x.lineTo(-19.6, 6.2);
+    x.quadraticCurveTo(-20.4, 0, -19.6, -6.2);
     x.closePath();
   }
   function fluegel(x, s) {
+    // Doppel-Delta: schmale Vorderkante (Strake), dann der breite Hauptflügel
     x.beginPath();
-    x.moveTo(4, -4.4 * s);
-    x.lineTo(-12, -14.8 * s);
-    x.lineTo(-17.5, -15 * s);
-    x.lineTo(-15.5, -9.5 * s);
-    x.lineTo(-12.5, -5.5 * s);
+    x.moveTo(9, 5.4 * s);
+    x.quadraticCurveTo(2, 7.2 * s, -1, 10.2 * s);
+    x.lineTo(-14.4, 29 * s);
+    x.quadraticCurveTo(-16.6, 31.4 * s, -18.8, 30.8 * s);
+    x.lineTo(-19.6, 29.2 * s);
+    x.lineTo(-18.6, 10 * s);
+    x.lineTo(-19.4, 5.8 * s);
+    x.closePath();
+  }
+  function oms(x, s) {
+    // Triebwerkskapseln links und rechts am Heck
+    x.beginPath();
+    x.moveTo(-6, 5.2 * s);
+    x.quadraticCurveTo(-12, 8 * s, -20, 7.4 * s);
+    x.lineTo(-20.6, 5.6 * s);
+    x.lineTo(-20, 3.8 * s);
+    x.quadraticCurveTo(-12, 3.6 * s, -6, 5.2 * s);
+    x.closePath();
+  }
+  function leitwerk(x) {
+    // senkrechte Heckflosse, von oben nur ein schmaler Grat
+    x.beginPath();
+    x.moveTo(-3, 0);
+    x.lineTo(-19.5, -1.05);
+    x.lineTo(-22, -0.8);
+    x.lineTo(-22, 0.8);
+    x.lineTo(-19.5, 1.05);
     x.closePath();
   }
   function schiffSprite(kind, doom) {
@@ -631,87 +654,134 @@
     var licht = doom ? "93,252,155" : "255,46,46";
     var akzent = kind === "mude" ? (doom ? "60,220,130" : "226,35,26") : (kind === "gold" ? (doom ? "205,214,211" : "251,191,36") : null);
 
-    function rumpfFuellung(y0, y1, a, b, cc) {
+    function fuellung(y0, y1, a, b, cc) {
       var g = x.createLinearGradient(0, y0, 0, y1);
       g.addColorStop(0, a); g.addColorStop(0.5, b); g.addColorStop(1, cc);
       return g;
     }
     // Lichtkante innen: oben hell (Licht von oben), unten ein Hauch der eigenen Lichter
-    function kante(pfad, y0, y1) {
+    function kante(pfad, y0, y1, staerke) {
+      var k = staerke || 1;
       x.save();
       pfad();
       x.clip();
       var g = x.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, "rgba(" + rim + ",0.75)");
-      g.addColorStop(0.4, "rgba(" + rim + ",0.03)");
+      g.addColorStop(0, "rgba(" + rim + "," + (0.55 * k).toFixed(2) + ")");
+      g.addColorStop(0.45, "rgba(" + rim + ",0.03)");
       g.addColorStop(0.8, "rgba(" + licht + ",0.0)");
-      g.addColorStop(1, "rgba(" + licht + ",0.55)");
+      g.addColorStop(1, "rgba(" + licht + "," + (0.4 * k).toFixed(2) + ")");
       x.strokeStyle = g;
-      x.lineWidth = 1.5;
+      x.lineWidth = 0.9;
       pfad();
       x.stroke();
-      x.strokeStyle = "rgba(" + rim + ",0.16)";
-      x.lineWidth = 3.4;
+      x.strokeStyle = "rgba(" + rim + "," + (0.07 * k).toFixed(2) + ")";
+      x.lineWidth = 3;
       pfad();
       x.stroke();
       x.restore();
+    }
+    function fugen(alpha, breite, zeichne) {
+      x.strokeStyle = "rgba(200,220,255," + alpha + ")";
+      x.lineWidth = breite;
+      x.beginPath();
+      zeichne();
+      x.stroke();
     }
 
     // Flügel (hinter dem Rumpf)
     [-1, 1].forEach(function (s) {
       fluegel(x, s);
-      x.fillStyle = rumpfFuellung(-15, 15, "#1a2232", "#0b0f18", "#04060a");
+      x.fillStyle = s < 0 ? fuellung(-31, -4, "#1b2333", "#0d121c", "#070a10")
+        : fuellung(4, 31, "#0c111a", "#070a10", "#030508");
       x.fill();
-      kante(function () { fluegel(x, s); }, s < 0 ? -15 : 4, s < 0 ? -4 : 15);
+      // Plattenfugen auf dem Flügel und die Klappen an der Hinterkante
+      x.save();
+      fluegel(x, s);
+      x.clip();
+      fugen(0.07, 0.18, function () {
+        for (var i = 1; i <= 4; i++) {
+          var f = i / 5;
+          x.moveTo(-1 - 13.4 * f, (10.2 + 18.8 * f) * s);
+          x.lineTo(-18.6 - 0.6 * f, (10.2 + 18.8 * f) * s);
+        }
+        x.moveTo(-5, 9 * s); x.lineTo(-14.6, 26.6 * s);
+      });
+      fugen(0.13, 0.25, function () {
+        x.moveTo(-15.8, 8.5 * s); x.lineTo(-16.8, 28.6 * s);
+        x.moveTo(-16.3, 18.5 * s); x.lineTo(-19.2, 18.5 * s);
+      });
+      x.restore();
+      kante(function () { fluegel(x, s); }, s < 0 ? -31 : 4, s < 0 ? -4 : 31);
       if (akzent) {
         // farbige Linie an der Vorderkante
         x.strokeStyle = "rgba(" + akzent + ",0.9)";
-        x.lineWidth = 0.7;
-        x.beginPath(); x.moveTo(1, -6 * s); x.lineTo(-11.4, -14.2 * s); x.stroke();
+        x.lineWidth = 0.6;
+        x.beginPath(); x.moveTo(-2.2, 11.8 * s); x.lineTo(-13.6, 28 * s); x.stroke();
       }
-    });
-
-    // Triebwerksgondeln
-    [-1, 1].forEach(function (s) {
-      x.beginPath();
-      x.moveTo(-8, 2.2 * s); x.lineTo(-21.5, 2.0 * s); x.lineTo(-21.5, 6.2 * s); x.lineTo(-9, 6.4 * s);
-      x.closePath();
-      x.fillStyle = "#0a0d15";
-      x.fill();
     });
 
     // Rumpf
     huelle(x);
-    x.fillStyle = rumpfFuellung(-6.5, 6.5, "#283246", "#0e131e", "#05070b");
+    x.fillStyle = fuellung(-6.2, 6.2, "#262f42", "#0f141f", "#06080d");
     x.fill();
-    kante(function () { huelle(x); }, -6.5, 6.5);
-
-    // Plattenfugen
-    x.strokeStyle = "rgba(200,220,255,0.08)";
-    x.lineWidth = 0.25;
-    x.beginPath();
-    x.moveTo(22, 0); x.lineTo(-19, 0);
-    x.moveTo(2, -5.3); x.lineTo(0, 5.3);
-    x.moveTo(-9, -6.2); x.lineTo(-10, 6.2);
-    x.stroke();
+    x.save();
+    huelle(x);
+    x.clip();
+    // Ladeluken: zwei lange Klappen in der Mitte, quer geteilt
+    fugen(0.11, 0.22, function () {
+      x.moveTo(9, -3.3); x.lineTo(-16, -3.3);
+      x.moveTo(9, 3.3); x.lineTo(-16, 3.3);
+      x.moveTo(9, -3.3); x.lineTo(9, 3.3);
+      x.moveTo(-16, -3.3); x.lineTo(-16, 3.3);
+    });
+    fugen(0.06, 0.16, function () {
+      x.moveTo(9, 0); x.lineTo(-16, 0);
+      for (var i = 1; i < 5; i++) { x.moveTo(9 - i * 5, -3.3); x.lineTo(9 - i * 5, 3.3); }
+      x.moveTo(14, -4.8); x.quadraticCurveTo(12, 0, 14, 4.8);
+    });
+    x.restore();
+    kante(function () { huelle(x); }, -6.2, 6.2);
     if (akzent) {
       x.fillStyle = "rgba(" + akzent + ",0.85)";
-      x.beginPath(); x.moveTo(-3, -5.6); x.lineTo(-1, -5.6); x.lineTo(-2, 5.6); x.lineTo(-4, 5.6); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(-1, -6.05); x.lineTo(0.6, -6.05); x.lineTo(0.6, 6.05); x.lineTo(-1, 6.05); x.closePath(); x.fill();
     }
 
-    // Kanzel: dunkles Glas mit Spiegelung
+    // Triebwerkskapseln und Heckflosse
+    [-1, 1].forEach(function (s) {
+      oms(x, s);
+      x.fillStyle = fuellung(-7, 7, "#1f2737", "#0b0f18", "#05070b");
+      x.fill();
+      kante(function () { oms(x, s); }, s < 0 ? -8 : 3.4, s < 0 ? -3.4 : 8, 0.8);
+    });
+    leitwerk(x);
+    x.fillStyle = "#171e2b";
+    x.fill();
+    x.strokeStyle = "rgba(" + rim + ",0.35)";
+    x.lineWidth = 0.3;
+    x.beginPath(); x.moveTo(-3, 0); x.lineTo(-21.6, -0.75); x.stroke();
+
+    // Düsen am Heck (dunkle Glocken, das Glühen kommt später darüber)
+    x.fillStyle = "#020305";
+    [-2.6, 2.6].forEach(function (yy) {
+      x.beginPath(); x.ellipse(HECK - 0.3, yy, 1.1, 1.7, 0, 0, TAU); x.fill();
+    });
+
+    // Cockpit: schmale, dunkle Fensterreihe hinter der Nase
     x.save();
     x.beginPath();
-    x.ellipse(13, 0, 6, 2.3, 0, 0, TAU);
-    var cg = x.createLinearGradient(0, -2.3, 0, 2.3);
+    x.moveTo(16.6, -2.6);
+    x.quadraticCurveTo(18.4, 0, 16.6, 2.6);
+    x.lineTo(14.6, 3);
+    x.quadraticCurveTo(15.8, 0, 14.6, -3);
+    x.closePath();
+    var cg = x.createLinearGradient(0, -2.6, 0, 2.6);
     cg.addColorStop(0, doom ? "#1d4a35" : "#1e3a5f");
     cg.addColorStop(1, "#03060c");
     x.fillStyle = cg;
     x.fill();
-    x.clip();
-    x.strokeStyle = "rgba(" + rim + ",0.85)";
-    x.lineWidth = 0.55;
-    x.beginPath(); x.moveTo(8.5, -1.2); x.quadraticCurveTo(13, -2.4, 17.5, -1.1); x.stroke();
+    x.strokeStyle = "rgba(" + rim + ",0.7)";
+    x.lineWidth = 0.3;
+    x.stroke();
     x.restore();
 
     schiffBilder[key] = c;
@@ -739,30 +809,36 @@
     var puls = 0.88 + 0.12 * Math.sin(time * 9 + r.wob);
     ctx.globalCompositeOperation = "lighter";
     // großer, weicher Lichtschein der Triebwerke, der auch das Heck rot anstrahlt
-    var hr = 32 * puls;
+    var hr = 30 * puls;
     ctx.globalAlpha = 0.6;
-    ctx.drawImage(glow, -20 - hr, -hr, hr * 2, hr * 2);
+    ctx.drawImage(glow, HECK + 1 - hr, -hr, hr * 2, hr * 2);
     ctx.globalAlpha = 1;
     for (var s = -1; s <= 1; s += 2) {
-      var ex = -21.2, ey = 4.1 * s, gr = 15 * puls;
+      // Haupttriebwerk
+      var ex = HECK - 0.4, ey = 2.6 * s, gr = 13 * puls;
       ctx.drawImage(glow, ex - gr, ey - gr, gr * 2, gr * 2);
       // Ring mit Lücke wie eine Düse von hinten
       ctx.strokeStyle = "rgba(" + lc + ",0.95)";
-      ctx.lineWidth = 0.8;
+      ctx.lineWidth = 0.7;
       ctx.beginPath();
-      ctx.arc(ex, ey, 2.1, time * 2 + r.wob + 0.6, time * 2 + r.wob + TAU - 0.5);
+      ctx.arc(ex, ey, 1.8, time * 2 + r.wob + 0.6, time * 2 + r.wob + TAU - 0.5);
       ctx.stroke();
       ctx.fillStyle = "rgba(255,255,255,0.95)";
-      ctx.beginPath(); ctx.arc(ex, ey, 0.9, 0, TAU); ctx.fill();
-      // Positionslicht: blinkt kurz auf
+      ctx.beginPath(); ctx.arc(ex, ey, 0.8, 0, TAU); ctx.fill();
+      // kleines Triebwerk in der Kapsel
+      var og = 6 * puls;
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(glow, -20.9 - og, 5.6 * s - og, og * 2, og * 2);
+      ctx.globalAlpha = 1;
+      // Positionslicht an der Flügelspitze: blinkt kurz auf
       var blink = Math.max(0, Math.sin(time * 3.2 + r.wob + (s > 0 ? 1.6 : 0)));
       blink = 0.35 + 0.65 * blink * blink * blink;
       var br = 7.5 * blink;
-      ctx.drawImage(glow, -16.6 - br, 14.6 * s - br, br * 2, br * 2);
+      ctx.drawImage(glow, -17.6 - br, 30.6 * s - br, br * 2, br * 2);
     }
-    // kleines Licht unter der Nase
+    // kleines Licht an der Nase
     ctx.globalAlpha = 0.7;
-    ctx.drawImage(glow, 22 - 3.5, -3.5, 7, 7);
+    ctx.drawImage(glow, 18.5 - 3.5, -3.5, 7, 7);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     ctx.restore();
@@ -853,7 +929,7 @@
 
       // Spur: Punkt zwischen den Triebwerken merken
       if (r.t < 1) {
-        r.trail.push([pos[0] - Math.cos(ang) * 22 * r.scale, pos[1] - Math.sin(ang) * 22 * r.scale, time]);
+        r.trail.push([pos[0] - Math.cos(ang) * 21 * r.scale, pos[1] - Math.sin(ang) * 21 * r.scale, time]);
       }
       while (r.trail.length && time - r.trail[0][2] > SPUR_ZEIT) { r.trail.shift(); }
       drawTrail(r);
