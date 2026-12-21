@@ -40,6 +40,9 @@
 
 .cm-hero .s3-soon { margin: 0; }
 
+/* 21.12.2026: Die Einleitung steht jetzt unter der Welt – die Seite beginnt mit der Erde. */
+.cm-hero--nach { padding-top: clamp(30px, 6vw, 70px); }
+
 /* Der Planet mit den kreisenden Kanälen */
 .cm-orbit {
   position: relative;
@@ -543,7 +546,6 @@ a.cm-link::after {
 .cm-anflug {
   position: relative;
   height: 300vh;                 /* 21.12.2026: 300 statt 240 – der Anflug auf die gerechnete Welt braucht mehr Weg */
-  margin-top: clamp(10px, 3vw, 30px);
 }
 
 .cm-anflug__buehne {

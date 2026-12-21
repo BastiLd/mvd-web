@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="css/style-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/style-community-v3.css?v=w1">
+<link rel="stylesheet" href="css/style-community-v3.css?v=w2">
 <link rel="stylesheet" href="css/community-faq.css">
 <script>
   document.documentElement.classList.add("js");
@@ -88,8 +88,17 @@
 
   <main>
 
+    <!-- Anflug auf die MUDE-Welt: Beim Scrollen fliegt man vom Planeten bis über ihre Stadt.
+         Ein Clip (Higgsfield, Kling 3.0) aus einem Standbild unseres Planeten, zerlegt in
+         53 Einzelbilder – js/community-anflug.js zeigt sie passend zum Scrollen. -->
+    <section class="cm-anflug" aria-label="Anflug auf die MUDE-Welt (Bild)">
+      <div class="cm-anflug__buehne">
+        <canvas class="cm-anflug__bild" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
     <!-- Hero: ein Planet, um den die Kanäle kreisen -->
-    <section class="cm-hero">
+    <section class="cm-hero cm-hero--nach">
       <div class="cm-hero__inner">
         <div class="cm-orbit" aria-hidden="true" data-fly="zoom">
           <div class="cm-glow"></div>
@@ -116,15 +125,6 @@
           </p>
           <p class="cm-join"><a class="btn btn--discord btn--lg" href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">Jetzt dem Discord beitreten</a></p>
         </div>
-      </div>
-    </section>
-
-    <!-- Anflug auf die MUDE-Welt: Beim Scrollen fliegt man vom Planeten bis über ihre Stadt.
-         Ein Clip (Higgsfield, Kling 3.0) aus einem Standbild unseres Planeten, zerlegt in
-         53 Einzelbilder – js/community-anflug.js zeigt sie passend zum Scrollen. -->
-    <section class="cm-anflug" aria-label="Anflug auf die MUDE-Welt (Bild)">
-      <div class="cm-anflug__buehne">
-        <canvas class="cm-anflug__bild" aria-hidden="true"></canvas>
       </div>
     </section>
 
