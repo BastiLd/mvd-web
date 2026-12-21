@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Raumschiff – Ansicht zum Abstimmen</title>
+<!-- Werkzeug (nicht verlinkt): zeigt das 3D-Schiff aus js/schiff-3d.js von allen Seiten.
+     Maus ziehen = drehen, Mausrad = näher/weiter, Knöpfe = feste Ansichten. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #05070c; color: #e8ecf2; font: 14px/1.3 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .leiste { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    background: rgba(10,14,22,.78); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 8px 10px; max-width: 96vw; }
+  .leiste button { background: #182030; color: #e8ecf2; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  .leiste button:hover, .leiste button.an { background: #e2231a; border-color: #e2231a; }
+  .titel { position: fixed; left: 16px; top: 12px; font-weight: 700; letter-spacing: .02em; opacity: .85; }
+  .titel small { display: block; font-weight: 400; opacity: .7; }
+</style>
+</head>
+<body>
+<div class="titel">Raumschiff – Ansicht <small id="name">Vorne</small></div>
+<canvas id="c"></canvas>
+<div class="leiste" id="leiste">
+  <button data-a="vorne">Vorne</button>
+  <button data-a="seite">Seite</button>
+  <button data-a="oben">Oben</button>
+  <button data-a="unten">Unten</button>
+  <button data-a="heck">Heck</button>
+  <button data-a="cockpit">Cockpit</button>
+  <button data-a="triebwerke">Triebwerke</button>
+  <button data-a="schraeg">Schräg</button>
+  <button data-m="normal" class="an">Normal</button>
+  <button data-m="doom">Doomsday</button>
+  <button data-d="1">Drehen an/aus</button>
+</div>
+<script src="../js/vendor/three.min.js"></script>
+<script>
+// immer die neueste Fassung des Schiffs laden (kein Zwischenspeicher)
+(function () {
+  var s = document.createElement("script");
+  s.src = "../js/schiff-3d.js?t=" + Date.now();
+  s.onload = function () { window.schiffAnsichtStart(); };
+  document.head.appendChild(s);
+})();
+window.schiffAnsichtStart = function () {
+  "use strict";
+  var THREE = window.THREE;
+  var canvas = document.getElementById("c");
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070a12);
+  var camera = new THREE.PerspectiveCamera(34, 1, 0.05, 500);
+  var welt = null, doom = false, zeit = 0, dreh = false;
+
+  // Kamera um einen Zielpunkt: Winkel um die Hochachse (az), Höhe (el), Abstand (ab)
+  var ziel = new THREE.Vector3(0, 0.2, 0), az = 0, el = 0.2, ab = 13;
+  var ANSICHTEN = {
+    vorne:      { az: 0,            el: 0.14, ab: 9,  ziel: [0, 0.2, 0],     name: "Vorne" },
+    seite:      { az: Math.PI / 2,  el: 0.06, ab: 10,  ziel: [0, 0.2, -0.3],  name: "Seite" },
+    oben:       { az: 0.0001,       el: 1.5,  ab: 13.5,  ziel: [0, 0, -0.3],    name: "Oben" },
+    unten:      { az: 0.0001,       el: -1.5, ab: 13.5,  ziel: [0, 0, -0.3],    name: "Unten" },
+    heck:       { az: Math.PI,      el: 0.22, ab: 9,  ziel: [0, 0.3, 0],     name: "Heck" },
+    cockpit:    { az: 0.5,          el: 0.42, ab: 3.6, ziel: [0, 0.85, 1.25], name: "Cockpit (Glas und Pilot)" },
+    triebwerke: { az: Math.PI - 0.55, el: 0.3, ab: 4.8, ziel: [0.9, 0.6, -3.1], name: "Triebwerke hinten oben" },
+    schraeg:    { az: 2.5,          el: 0.45, ab: 10,  ziel: [0, 0.2, -0.3],  name: "Schräg von hinten oben" }
+  };
+  function ansicht(n) {
+    var a = ANSICHTEN[n]; if (!a) { return; }
+    az = a.az; el = a.el; ab = a.ab; ziel.fromArray(a.ziel);
+    document.getElementById("name").textContent = a.name;
+    zeichne();
+  }
+  function bauen() {
+    if (welt) { welt.weg(); }
+    welt = window.MUDE_SCHIFF3D.szene(renderer, scene, { doom: doom, stufe: 2 });
+    scene.background = new THREE.Color(doom ? 0x04100a : 0x070a12);
+    zeichne();
+  }
+  function kameraSetzen() {
+    var ce = Math.cos(el), se = Math.sin(el);
+    camera.position.set(ziel.x + ab * ce * Math.sin(az), ziel.y + ab * se, ziel.z + ab * ce * Math.cos(az));
+    camera.up.set(0, 1, 0);
+    camera.lookAt(ziel);
+  }
+  function groesse() {
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    camera.updateProjectionMatrix();
+  }
+  function zeichne() {
+    if (!welt) { return; }
+    kameraSetzen();
+    welt.lichter(camera, zeit);
+    renderer.render(scene, camera);
+  }
+  function lauf(t) {
+    zeit = t / 1000;
+    if (dreh) { az += 0.004; }
+    zeichne();
+    requestAnimationFrame(lauf);
+  }
+
+  var ziehen = null;
+  canvas.addEventListener("pointerdown", function (e) { ziehen = { x: e.clientX, y: e.clientY, az: az, el: el }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!ziehen) { return; }
+    az = ziehen.az - (e.clientX - ziehen.x) * 0.008;
+    el = Math.max(-1.55, Math.min(1.55, ziehen.el + (e.clientY - ziehen.y) * 0.008));
+  });
+  canvas.addEventListener("pointerup", function () { ziehen = null; });
+  canvas.addEventListener("wheel", function (e) { e.preventDefault(); ab = Math.max(1.5, Math.min(60, ab * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  document.getElementById("leiste").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) { return; }
+    if (b.dataset.a) { ansicht(b.dataset.a); }
+    if (b.dataset.m) {
+      doom = b.dataset.m === "doom";
+      [].forEach.call(document.querySelectorAll("[data-m]"), function (x) { x.classList.toggle("an", x === b); });
+      bauen();
+    }
+    if (b.dataset.d) { dreh = !dreh; }
+  });
+  window.addEventListener("resize", function () { groesse(); zeichne(); });
+
+  // für Bilder per Skript: SCHIFF_ANSICHT.zeige("seite", true)
+  window.SCHIFF_ANSICHT = {
+    zeige: function (n, d) { if (!!d !== doom) { doom = !!d; bauen(); } ansicht(n); return n; },
+    ansichten: Object.keys(ANSICHTEN)
+  };
+
+  groesse();
+  bauen();
+  ansicht("vorne");
+  requestAnimationFrame(lauf);
+};
+</script>
+</body>
+</html>

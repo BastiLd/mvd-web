@@ -710,7 +710,7 @@
     function aufgeben() { if (!erledigt) { erledigt = true; } raketenAus = false; schiff3d = null; }
     skriptLaden("js/vendor/three.min.js", function () { return !!window.THREE; }, function (ok) {
       if (!ok) { aufgeben(); return; }
-      skriptLaden("js/schiff-3d.js?v=s3d3", function () { return !!window.MUDE_SCHIFF3D; }, function (ok2) {
+      skriptLaden("js/schiff-3d.js?v=s3d5", function () { return !!window.MUDE_SCHIFF3D; }, function (ok2) {
         if (!ok2 || erledigt) { if (!ok2) { aufgeben(); } return; }
         erledigt = true;
         try { schiff3d = window.MUDE_SCHIFF3D.start({ rich: rich, fehler: function () { raketenAus = false; schiff3d = null; } }); }
