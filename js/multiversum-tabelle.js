@@ -42,13 +42,9 @@
   function heimName(k) { return uniName[k] || ("Erde-" + k); }
   function kartenLink(key) { return '<a class="mt-karte" href="multiversum.html#erde=' + encodeURIComponent(key) + '">Karte</a>'; }
   function zahl(text) { var m = /\b(19[3-9]\d|20[0-3]\d)\b/.exec(text || ""); return m ? +m[1] : null; }
-  // Zeile unter dem Namen: zu welcher Serie/Reihe die Welt gehört (Medium mit Klammer, Gehört zu …) – so findet man sie wieder
-  function serienZeile(u) {
-    var t = [];
-    if (u.medium && /\(/.test(u.medium)) { t.push(u.medium); }
-    if (u.zu) { t.push("Gehört zu " + String(u.zu).replace(/^Erde-[0-9A-Za-z]+\s*·\s*/, "")); }
-    return t.join(" · ");
-  }
+  // Zeile unter dem Namen – genau wie in der Weltenbearbeitung („Name · Medium“): das Medium, bei Serienwelten mit der Serie,
+  // z. B. „TV (Ultimate Spider-Man)“. Der Name selbst bleibt, wie er in der Weltenbearbeitung steht. „Gehört zu“ steht im Aufklapp-Fenster.
+  function serienZeile(u) { return u.mude ? "" : String(u.medium || ""); }
   function erstFanwert(u) { return u.mk && u.mk[0] ? u.mk[0] : null; }
 
   /* ---- Reiter: Spalten [Überschrift, Wert-Funktion, Sortier-Funktion?] und Details ---- */
