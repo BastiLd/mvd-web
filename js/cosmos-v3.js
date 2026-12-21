@@ -3,7 +3,7 @@
 
    Ein festes Canvas hinter der Seite:
    - Sterne in mehreren Tiefen (wandern beim Scrollen verschieden schnell mit)
-   - Sternschnuppen und Raketen mit Flamme und Rauchspur
+   - Sternschnuppen und schnelle Schiffe mit Leuchtspur und Lichtstreifen
    - ECHTE GLASSTÜCKE: Splitter, Scheiben und lange Scherben mit Dicke. Sie
      drehen sich im Raum; gerechnet wird jede Fläche einzeln (Vorderseite,
      Schnittkanten), mit Lichtreflex, Spiegelung und heller Kante.
@@ -39,7 +39,7 @@
   var L = window.MUDE_LEISTUNG;
   var hgTor = L ? L.tor(L.cfg.fpsHg) : null;
   var glasAn = !L || L.neutral || L.cfg.glas !== false;
-  var stars = [], glass = [], cards = [], meteors = [], rockets = [], smoke = [];
+  var stars = [], glass = [], cards = [], meteors = [], rockets = [];
   var ship = null;
   var time = 0, last = 0, nextMeteor = 3, nextShip = 25 + Math.random() * 40;
   var nextRocket = rich ? 2.5 : 8 + Math.random() * 10;
@@ -513,23 +513,45 @@
   }
 
   /* ---------------------------------------------------------------- Raketen */
+  // Schnelle, dunkle Schiffe wie im Warp-Flug: schlanker Rumpf mit Lichtkante,
+  // rot leuchtende Triebwerke und Positionslichter mit weichem Lichthof,
+  // eine leuchtende Spur dahinter und vorbeiziehende Lichtstreifen.
+  // Im Doomsday-Look (html.doomsday) leuchtet alles grün.
+  // Der Rumpf wird einmal pro Art in hoher Auflösung vorgezeichnet (Sprite) und
+  // dann nur noch gedreht – scharf auch bei hoher Pixeldichte und sparsam.
+  function istDoom() { return document.documentElement.classList.contains("doomsday"); }
+  function schwachesGeraet() { return W < 700 || !!(L && (L.gruppe === "handy" || L.gruppe === "schwach")); }
+
   function spawnRocket() {
     // Start und Ziel außerhalb des Bildes, dazwischen ein weicher Bogen
     var side = Math.floor(Math.random() * 4);
-    var m = 80;
+    var m = 120;
     var p0, p2;
     if (side === 0) { p0 = [-m, rnd(H * 0.15, H * 0.9)]; p2 = [W + m, rnd(-H * 0.1, H * 0.7)]; }
     else if (side === 1) { p0 = [W + m, rnd(H * 0.15, H * 0.9)]; p2 = [-m, rnd(-H * 0.1, H * 0.7)]; }
     else if (side === 2) { p0 = [rnd(W * 0.1, W * 0.9), H + m]; p2 = [rnd(-W * 0.2, W * 1.2), -m]; }
     else { p0 = [rnd(W * 0.05, W * 0.4), H + m]; p2 = [W + m, rnd(H * 0.05, H * 0.5)]; }
-    var p1 = [(p0[0] + p2[0]) / 2 + rnd(-W, W) * 0.3, (p0[1] + p2[1]) / 2 + rnd(-H, H) * 0.35];
+    var p1 = [(p0[0] + p2[0]) / 2 + rnd(-W, W) * 0.25, (p0[1] + p2[1]) / 2 + rnd(-H, H) * 0.3];
     var len = Math.hypot(p2[0] - p0[0], p2[1] - p0[1]) * 1.15;
     var roll = Math.random();
-    var kind = roll < 0.04 ? "gold" : (roll < 0.4 ? "mude" : "classic");
-    var scale = rich ? rnd(0.7, 1.6) : rnd(0.55, 1.05);
+    var kind = roll < 0.06 ? "gold" : (roll < 0.4 ? "mude" : "classic");
+    var scale = rich ? rnd(0.62, 1.35) : rnd(0.5, 0.9);
+    var doom = istDoom();
+    // Lichtstreifen, die am Schiff vorbeiziehen (Warp-Gefühl)
+    var farben = doom ? ["93,252,155", "220,255,235", "150,235,200", "93,252,155"]
+      : ["186,230,253", "255,255,255", "147,197,253", "253,186,116"];
+    var streaks = [], ns = schwachesGeraet() ? 3 : 7;
+    for (var i = 0; i < ns; i++) {
+      var seite = Math.random() < 0.5 ? -1 : 1;
+      streaks.push({
+        y: seite * rnd(9, 34), len: rnd(18, 60), v: rnd(0.9, 1.8), ph: Math.random(),
+        w: rnd(0.6, 1.3), c: farben[i % farben.length]
+      });
+    }
     rockets.push({
-      p0: p0, p1: p1, p2: p2, t: 0, dur: len / rnd(150, 270),
-      kind: kind, scale: scale, puff: 0, wob: Math.random() * TAU
+      p0: p0, p1: p1, p2: p2, t: 0, dur: len / rnd(210, 340),
+      kind: kind, scale: scale, doom: doom, wob: Math.random() * TAU,
+      ang: null, bank: 0, trail: [], streaks: streaks
     });
   }
 
@@ -540,97 +562,266 @@
       u * u * r.p0[1] + 2 * u * t * r.p1[1] + t * t * r.p2[1]
     ];
   }
+  // Flugrichtung genau aus der Ableitung der Kurve (ruhiger als ein Punkt voraus)
+  function bezAng(r, t) {
+    var dx = 2 * (1 - t) * (r.p1[0] - r.p0[0]) + 2 * t * (r.p2[0] - r.p1[0]);
+    var dy = 2 * (1 - t) * (r.p1[1] - r.p0[1]) + 2 * t * (r.p2[1] - r.p1[1]);
+    return Math.atan2(dy, dx);
+  }
 
-  function drawRocket(r, x, y, ang) {
-    var s = r.scale;
+  // Leuchtfarben: Triebwerke/Lichter, Lichtkante des Rumpfs
+  function lichtFarbe(r) { return r.doom ? "93,252,155" : "255,46,46"; }
+
+  // Weicher Lichthof (Bloom): weißer Kern, farbiger Hof, nach außen durchsichtig
+  var glowBilder = {};
+  function glowSprite(c) {
+    var sp = glowBilder[c];
+    if (!sp) {
+      sp = document.createElement("canvas");
+      sp.width = sp.height = 128;
+      var x = sp.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.1, "rgba(255,255,255,0.9)");
+      g.addColorStop(0.2, "rgba(" + c + ",0.85)");
+      g.addColorStop(0.45, "rgba(" + c + ",0.28)");
+      g.addColorStop(0.75, "rgba(" + c + ",0.07)");
+      g.addColorStop(1, "rgba(" + c + ",0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 128, 128);
+      glowBilder[c] = sp;
+    }
+    return sp;
+  }
+
+  // Rumpf als Sprite: Einheiten x -24…32, y -17…17, 8 Pixel je Einheit (genug für Faktor 1,35 × DPR 2 mit Reserve)
+  var SP_PX = 8, SP_X0 = -24, SP_Y0 = -17, SP_W = 56, SP_H = 34;
+  var schiffBilder = {};
+  function huelle(x) {
+    x.beginPath();
+    x.moveTo(29, 0);
+    x.quadraticCurveTo(19, -3.4, 8, -5.2);
+    x.lineTo(-11, -6.3);
+    x.lineTo(-18.5, -5.6);
+    x.lineTo(-20.5, -2.4);
+    x.lineTo(-20.5, 2.4);
+    x.lineTo(-18.5, 5.6);
+    x.lineTo(-11, 6.3);
+    x.lineTo(8, 5.2);
+    x.quadraticCurveTo(19, 3.4, 29, 0);
+    x.closePath();
+  }
+  function fluegel(x, s) {
+    x.beginPath();
+    x.moveTo(4, -4.4 * s);
+    x.lineTo(-12, -14.8 * s);
+    x.lineTo(-17.5, -15 * s);
+    x.lineTo(-15.5, -9.5 * s);
+    x.lineTo(-12.5, -5.5 * s);
+    x.closePath();
+  }
+  function schiffSprite(kind, doom) {
+    var key = kind + (doom ? "-d" : "");
+    if (schiffBilder[key]) { return schiffBilder[key]; }
+    var c = document.createElement("canvas");
+    c.width = SP_W * SP_PX; c.height = SP_H * SP_PX;
+    var x = c.getContext("2d");
+    x.setTransform(SP_PX, 0, 0, SP_PX, -SP_X0 * SP_PX, -SP_Y0 * SP_PX);
+    x.lineJoin = "round"; x.lineCap = "round";
+    var rim = doom ? "170,255,210" : (kind === "gold" ? "253,224,150" : "176,222,255");
+    var licht = doom ? "93,252,155" : "255,46,46";
+    var akzent = kind === "mude" ? (doom ? "60,220,130" : "226,35,26") : (kind === "gold" ? (doom ? "205,214,211" : "251,191,36") : null);
+
+    function rumpfFuellung(y0, y1, a, b, cc) {
+      var g = x.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, a); g.addColorStop(0.5, b); g.addColorStop(1, cc);
+      return g;
+    }
+    // Lichtkante innen: oben hell (Licht von oben), unten ein Hauch der eigenen Lichter
+    function kante(pfad, y0, y1) {
+      x.save();
+      pfad();
+      x.clip();
+      var g = x.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, "rgba(" + rim + ",0.75)");
+      g.addColorStop(0.4, "rgba(" + rim + ",0.03)");
+      g.addColorStop(0.8, "rgba(" + licht + ",0.0)");
+      g.addColorStop(1, "rgba(" + licht + ",0.55)");
+      x.strokeStyle = g;
+      x.lineWidth = 1.5;
+      pfad();
+      x.stroke();
+      x.strokeStyle = "rgba(" + rim + ",0.16)";
+      x.lineWidth = 3.4;
+      pfad();
+      x.stroke();
+      x.restore();
+    }
+
+    // Flügel (hinter dem Rumpf)
+    [-1, 1].forEach(function (s) {
+      fluegel(x, s);
+      x.fillStyle = rumpfFuellung(-15, 15, "#1a2232", "#0b0f18", "#04060a");
+      x.fill();
+      kante(function () { fluegel(x, s); }, s < 0 ? -15 : 4, s < 0 ? -4 : 15);
+      if (akzent) {
+        // farbige Linie an der Vorderkante
+        x.strokeStyle = "rgba(" + akzent + ",0.9)";
+        x.lineWidth = 0.7;
+        x.beginPath(); x.moveTo(1, -6 * s); x.lineTo(-11.4, -14.2 * s); x.stroke();
+      }
+    });
+
+    // Triebwerksgondeln
+    [-1, 1].forEach(function (s) {
+      x.beginPath();
+      x.moveTo(-8, 2.2 * s); x.lineTo(-21.5, 2.0 * s); x.lineTo(-21.5, 6.2 * s); x.lineTo(-9, 6.4 * s);
+      x.closePath();
+      x.fillStyle = "#0a0d15";
+      x.fill();
+    });
+
+    // Rumpf
+    huelle(x);
+    x.fillStyle = rumpfFuellung(-6.5, 6.5, "#283246", "#0e131e", "#05070b");
+    x.fill();
+    kante(function () { huelle(x); }, -6.5, 6.5);
+
+    // Plattenfugen
+    x.strokeStyle = "rgba(200,220,255,0.08)";
+    x.lineWidth = 0.25;
+    x.beginPath();
+    x.moveTo(22, 0); x.lineTo(-19, 0);
+    x.moveTo(2, -5.3); x.lineTo(0, 5.3);
+    x.moveTo(-9, -6.2); x.lineTo(-10, 6.2);
+    x.stroke();
+    if (akzent) {
+      x.fillStyle = "rgba(" + akzent + ",0.85)";
+      x.beginPath(); x.moveTo(-3, -5.6); x.lineTo(-1, -5.6); x.lineTo(-2, 5.6); x.lineTo(-4, 5.6); x.closePath(); x.fill();
+    }
+
+    // Kanzel: dunkles Glas mit Spiegelung
+    x.save();
+    x.beginPath();
+    x.ellipse(13, 0, 6, 2.3, 0, 0, TAU);
+    var cg = x.createLinearGradient(0, -2.3, 0, 2.3);
+    cg.addColorStop(0, doom ? "#1d4a35" : "#1e3a5f");
+    cg.addColorStop(1, "#03060c");
+    x.fillStyle = cg;
+    x.fill();
+    x.clip();
+    x.strokeStyle = "rgba(" + rim + ",0.85)";
+    x.lineWidth = 0.55;
+    x.beginPath(); x.moveTo(8.5, -1.2); x.quadraticCurveTo(13, -2.4, 17.5, -1.1); x.stroke();
+    x.restore();
+
+    schiffBilder[key] = c;
+    return c;
+  }
+
+  function drawRocket(r, x, y, ang, sx, sy, ghost) {
+    var sp = schiffSprite(r.kind, r.doom);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
-    ctx.scale(s, s);
-
-    // Flamme
-    var fl = 16 + Math.random() * 12;
-    var fg = ctx.createLinearGradient(-14, 0, -14 - fl, 0);
-    fg.addColorStop(0, "rgba(255,255,255,0.95)");
-    fg.addColorStop(0.25, "rgba(253,224,71,0.9)");
-    fg.addColorStop(0.6, "rgba(249,115,22,0.6)");
-    fg.addColorStop(1, "rgba(239,68,68,0)");
-    ctx.fillStyle = fg;
-    ctx.beginPath();
-    ctx.moveTo(-13, -4);
-    ctx.quadraticCurveTo(-14 - fl * 0.6, -2.5 - Math.random() * 1.5, -14 - fl, 0);
-    ctx.quadraticCurveTo(-14 - fl * 0.6, 2.5 + Math.random() * 1.5, -13, 4);
-    ctx.closePath();
-    ctx.fill();
-
-    var bodyA, bodyB, nose, fin;
-    if (r.kind === "gold") { bodyA = "#fde68a"; bodyB = "#b45309"; nose = "#fbbf24"; fin = "#92400e"; }
-    else if (r.kind === "mude") { bodyA = "#f87171"; bodyB = "#991b1b"; nose = "#ffffff"; fin = "#e2e8f0"; }
-    else { bodyA = "#f8fafc"; bodyB = "#94a3b8"; nose = "#e2231a"; fin = "#e2231a"; }
-
-    // Flossen
-    ctx.fillStyle = fin;
-    ctx.beginPath(); ctx.moveTo(-8, -5); ctx.lineTo(-15, -11); ctx.lineTo(-13, -4); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-8, 5); ctx.lineTo(-15, 11); ctx.lineTo(-13, 4); ctx.closePath(); ctx.fill();
-
-    // Rumpf
-    var bg = ctx.createLinearGradient(0, -6, 0, 6);
-    bg.addColorStop(0, bodyA);
-    bg.addColorStop(1, bodyB);
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.moveTo(-14, -5);
-    ctx.lineTo(10, -5.5);
-    ctx.quadraticCurveTo(22, -3, 25, 0);
-    ctx.quadraticCurveTo(22, 3, 10, 5.5);
-    ctx.lineTo(-14, 5);
-    ctx.closePath();
-    ctx.fill();
-
-    // Spitze
-    ctx.fillStyle = nose;
-    ctx.beginPath();
-    ctx.moveTo(15, -4.6);
-    ctx.quadraticCurveTo(22, -3, 25, 0);
-    ctx.quadraticCurveTo(22, 3, 15, 4.6);
-    ctx.closePath();
-    ctx.fill();
-
-    // Streifen und Fenster
-    if (r.kind === "mude") {
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      ctx.fillRect(-9, -5.2, 2.2, 10.4);
-      if (s > 1.15) {
-        ctx.font = "700 5px Anton, Impact, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("MUDE", -1.5, 0.3);
-      }
+    ctx.scale(sx, sy);
+    if (ghost) {
+      // Bewegungsunschärfe: zwei blasse Kopien leicht dahinter
+      ctx.globalAlpha = 0.16;
+      ctx.drawImage(sp, SP_X0 - 5, SP_Y0, SP_W, SP_H);
+      ctx.globalAlpha = 0.07;
+      ctx.drawImage(sp, SP_X0 - 11, SP_Y0, SP_W, SP_H);
+      ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = "rgba(15,23,42,0.9)";
-    ctx.beginPath(); ctx.arc(7, 0, 3.4, 0, TAU); ctx.fill();
-    ctx.fillStyle = "rgba(125,211,252,0.95)";
-    ctx.beginPath(); ctx.arc(7, 0, 2.3, 0, TAU); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
-    ctx.beginPath(); ctx.arc(6.2, -0.9, 0.8, 0, TAU); ctx.fill();
+    ctx.drawImage(sp, SP_X0, SP_Y0, SP_W, SP_H);
+
+    // Lichter (additiv): Triebwerke mit Ring, Positionslichter an den Flügelspitzen
+    var lc = lichtFarbe(r), glow = glowSprite(lc);
+    var puls = 0.88 + 0.12 * Math.sin(time * 9 + r.wob);
+    ctx.globalCompositeOperation = "lighter";
+    // großer, weicher Lichtschein der Triebwerke, der auch das Heck rot anstrahlt
+    var hr = 32 * puls;
+    ctx.globalAlpha = 0.6;
+    ctx.drawImage(glow, -20 - hr, -hr, hr * 2, hr * 2);
+    ctx.globalAlpha = 1;
+    for (var s = -1; s <= 1; s += 2) {
+      var ex = -21.2, ey = 4.1 * s, gr = 15 * puls;
+      ctx.drawImage(glow, ex - gr, ey - gr, gr * 2, gr * 2);
+      // Ring mit Lücke wie eine Düse von hinten
+      ctx.strokeStyle = "rgba(" + lc + ",0.95)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 2.1, time * 2 + r.wob + 0.6, time * 2 + r.wob + TAU - 0.5);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.beginPath(); ctx.arc(ex, ey, 0.9, 0, TAU); ctx.fill();
+      // Positionslicht: blinkt kurz auf
+      var blink = Math.max(0, Math.sin(time * 3.2 + r.wob + (s > 0 ? 1.6 : 0)));
+      blink = 0.35 + 0.65 * blink * blink * blink;
+      var br = 7.5 * blink;
+      ctx.drawImage(glow, -16.6 - br, 14.6 * s - br, br * 2, br * 2);
+    }
+    // kleines Licht unter der Nase
+    ctx.globalAlpha = 0.7;
+    ctx.drawImage(glow, 22 - 3.5, -3.5, 7, 7);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
     ctx.restore();
   }
 
-  // Weicher runder Fleck: Deckkraft 1 in der Mitte, 0 am Rand (je Farbe einmal gezeichnet)
-  var rauchBilder = {};
-  function rauchSprite(c) {
-    var sp = rauchBilder[c];
-    if (!sp) {
-      sp = document.createElement("canvas");
-      sp.width = sp.height = 64;
-      var x = sp.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-      g.addColorStop(0, "rgba(" + c + ",1)");
-      g.addColorStop(1, "rgba(" + c + ",0)");
-      x.fillStyle = g;
-      x.fillRect(0, 0, 64, 64);
-      rauchBilder[c] = sp;
+  // Leuchtende Spur hinter dem Schiff (Bildschirm-Punkte der letzten halben Sekunde)
+  var SPUR_ZEIT = 0.55;
+  function drawTrail(r) {
+    var tr = r.trail, n = tr.length;
+    if (n < 2) { return; }
+    var lc = lichtFarbe(r);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "butt";   // runde Enden würden sich mit „lighter“ zu Perlen addieren
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 1; i < n; i++) {
+        var a = tr[i - 1], b = tr[i];
+        var k = 1 - (time - b[2]) / SPUR_ZEIT;
+        if (k <= 0) { continue; }
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        if (pass === 0) {
+          ctx.strokeStyle = "rgba(" + lc + "," + (k * k * 0.32).toFixed(3) + ")";
+          ctx.lineWidth = (2 + 7 * k) * r.scale;
+        } else {
+          ctx.strokeStyle = "rgba(255,235,235," + (k * k * k * 0.55).toFixed(3) + ")";
+          ctx.lineWidth = (0.6 + 1.6 * k) * r.scale;
+        }
+        ctx.stroke();
+      }
     }
-    return sp;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  // Lichtstreifen um das Schiff, die nach hinten wegziehen
+  function drawStreaks(r, x, y, ang, fade) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.scale(r.scale, r.scale);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    for (var i = 0; i < r.streaks.length; i++) {
+      var st = r.streaks[i];
+      var p = (time * st.v + st.ph) % 1;            // 0 = vorn, 1 = hinten
+      var sx = 60 - p * 170, a = Math.sin(p * Math.PI) * 0.75 * fade;
+      if (a < 0.02) { continue; }
+      var g = ctx.createLinearGradient(sx, 0, sx - st.len, 0);
+      g.addColorStop(0, "rgba(" + st.c + "," + a.toFixed(3) + ")");
+      g.addColorStop(1, "rgba(" + st.c + ",0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = st.w;
+      ctx.beginPath();
+      ctx.moveTo(sx, st.y);
+      ctx.lineTo(sx - st.len, st.y);
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.restore();
   }
 
   function updateRockets(dt) {
@@ -639,40 +830,38 @@
       spawnRocket();
       nextRocket = rich ? rnd(4, 9) : rnd(18, 45);
     }
-
-    // Rauch zuerst, damit die Rakete darüber liegt
-    for (var i = smoke.length - 1; i >= 0; i--) {
-      var p = smoke[i];
-      p.life += dt;
-      if (p.life >= p.max) { smoke.splice(i, 1); continue; }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.r += p.g * dt;
-      // ein fertiger weicher Fleck (Sprite) statt einem neuen Farbverlauf je Rauchwölkchen und Bild
-      ctx.globalAlpha = (1 - p.life / p.max) * p.a;
-      ctx.drawImage(rauchSprite(p.c), p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
-    }
-    ctx.globalAlpha = 1;
+    var ghost = !schwachesGeraet();
 
     for (var k = rockets.length - 1; k >= 0; k--) {
       var r = rockets[k];
       r.t += dt / r.dur;
-      if (r.t >= 1) { rockets.splice(k, 1); continue; }
-      var pos = bez(r, r.t), ahead = bez(r, Math.min(1, r.t + 0.01));
-      var ang = Math.atan2(ahead[1] - pos[1], ahead[0] - pos[0]);
-      var wob = Math.sin(time * 6 + r.wob) * 0.04;
-      // Rauchwölkchen hinter dem Heck
-      r.puff -= dt;
-      if (r.puff <= 0 && smoke.length < Math.round(260 * (L ? L.dichte() : 1))) {
-        r.puff = 0.028;
-        var bx = pos[0] - Math.cos(ang) * 20 * r.scale, by = pos[1] - Math.sin(ang) * 20 * r.scale;
-        smoke.push({
-          x: bx + rnd(-2, 2), y: by + rnd(-2, 2), vx: rnd(-8, 8), vy: rnd(-8, 8),
-          r: 3 * r.scale, g: rnd(10, 22) * r.scale, life: 0, max: rnd(0.9, 1.7),
-          a: r.kind === "gold" ? 0.3 : 0.2, c: r.kind === "gold" ? "253,230,138" : "203,213,225"
-        });
+      if (r.t >= 1 && (!r.trail.length || time - r.trail[r.trail.length - 1][2] > SPUR_ZEIT)) { rockets.splice(k, 1); continue; }
+      var tt = Math.min(1, r.t);
+      var pos = bez(r, tt);
+      var ang = bezAng(r, tt);
+      // Schräglage in der Kurve: das Schiff „rollt“ (wird in der Höhe gestaucht)
+      if (r.ang !== null && dt > 0) {
+        var d = ang - r.ang;
+        if (d > Math.PI) { d -= TAU; } else if (d < -Math.PI) { d += TAU; }
+        var ziel = Math.max(-1, Math.min(1, (d / dt) * 1.6));
+        r.bank += (ziel - r.bank) * (1 - Math.exp(-dt * 3));
       }
-      drawRocket(r, pos[0], pos[1], ang + wob);
+      r.ang = ang;
+      // Lichtkante soll immer oben sein: fliegt das Schiff nach links, wird es gespiegelt
+      var flip = Math.cos(ang) < 0 ? -1 : 1;
+      var sy = r.scale * flip * (1 - 0.38 * Math.abs(r.bank)) * (1 + 0.03 * Math.sin(time * 1.7 + r.wob));
+
+      // Spur: Punkt zwischen den Triebwerken merken
+      if (r.t < 1) {
+        r.trail.push([pos[0] - Math.cos(ang) * 22 * r.scale, pos[1] - Math.sin(ang) * 22 * r.scale, time]);
+      }
+      while (r.trail.length && time - r.trail[0][2] > SPUR_ZEIT) { r.trail.shift(); }
+      drawTrail(r);
+      if (r.t >= 1) { continue; }
+      // am Anfang und Ende sanft ein- und ausblenden (außerhalb des Bildes ohnehin)
+      var fade = Math.min(1, tt * 8, (1 - tt) * 8);
+      drawStreaks(r, pos[0], pos[1], ang, fade);
+      drawRocket(r, pos[0], pos[1], ang, r.scale, sy, ghost);
     }
   }
 
