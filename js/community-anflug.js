@@ -48,6 +48,7 @@
   var PW = 0.5;             // Zeitplan der gerechneten Kamera (unverändert; ab UEB[1] unsichtbar)
   var RING = [0.5, 0.375];  // Lage des roten Rings in Bild 36 (Anteil an Breite/Höhe)
   var welt = null;          // Hülle des Shaders (null = ohne, wie früher)
+  var weltDreh = null;
   var weltCanvas = null, weltAn = false;
 
   var bilder = new Array(N);
@@ -93,9 +94,9 @@
     var x = (cw - iw * s) / 2, y = (ch - ih * s) / 2, w = iw * s, h = ih * s;
     if (zoom > 0) {
       // zoom 1 = ganz eingetaucht (Ring groß in der Bildmitte), 0 = normales Bild
-      var k = 1 + 3.2 * zoom;
+      var k = 1 + 1.8 * zoom;
       var rx = x + RING[0] * w, ry = y + RING[1] * h;            // Ring im normalen Bild
-      var zx = lerp(rx, cw / 2, zoom), zy = lerp(ry, ch / 2, zoom); // dort soll er jetzt liegen
+      var zx = lerp(rx, cw / 2, 0.5 * zoom), zy = lerp(ry, ch / 2, 0.5 * zoom); // dort soll er jetzt liegen
       x = zx - (rx - x) * k; y = zy - (ry - y) * k; w *= k; h *= k;
       if (zoom > 0.02) { ctx.filter = "blur(" + (zoom * 6).toFixed(1) + "px)"; }
     }
@@ -164,6 +165,9 @@
   function mul(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function kreuz(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  var TAU = Math.PI * 2;
+  // wie dreheY() im Shader: Drehung um die Hochachse
+  function dreheY(v, w) { var c = Math.cos(w), s = Math.sin(w); return [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]]; }
   function slerp(a, b, t) {
     var c = clamp(dot(a, b), -1, 1), w = Math.acos(c);
     if (w < 1e-4) { return a; }
@@ -203,6 +207,7 @@
 
     var doom = document.documentElement.classList.contains("doomsday");
     var dreh = 0.4, wolkDreh = 0.4;
+    weltDreh = function (v) { wolkDreh += v - dreh; dreh = v; };
 
     welt = W.webgl(weltCanvas, {
       name: "cm-anflug-welt",
@@ -227,15 +232,26 @@
         var ruhe = 1 - glatt(0.15, 0.75, s);
         dreh += z.dt * 0.028 * ruhe;
         wolkDreh += z.dt * (0.04 * ruhe + 0.004);
-        h.setze("uDreh", dreh);
-        h.setze("uWolkDreh", wolkDreh);
+        // 21.12.2026: Die Stadt dreht mit der Erde. Statt den Boden unter der festen Stadt zu drehen,
+        // steht der Planet (mit Stadt) still und Kamera und Sonne kreisen um ihn – sieht genauso aus.
+        // Beim Hineinscrollen wird die Drehung auf dem kürzesten Weg zurückgenommen: liegt die Stadt
+        // gerade hinten, fliegt man um die Erde herum zu ihr.
+        var wink = dreh % TAU; if (wink > Math.PI) { wink -= TAU; }
+        var a = wink * (1 - glatt(0.04, 0.6, s));
+        h.setze("uDreh", 0);
+        h.setze("uWolkDreh", wolkDreh - dreh);
+        h.setze("uL", dreheY(L, -a));
 
         var e = glatt(0, 1, s);
         var eb = Math.pow(s, 1.35);
         // Höhe über dem Boden: logarithmisch von weit draußen bis knapp über die Dächer; am Ende stürzt man schneller
         var dist = 1 + Math.exp(Math.log(D0 - 1) + (Math.log(ENDE_H) - Math.log(D0 - 1)) * Math.pow(e, 2.5));
-        // erst über den Ort hinter der Stadt schwenken (noch hoch oben), dann gerade hinunter
-        var dir = slerp(S0, P_END, glatt(0, 0.8, s));
+        // 21.12.2026 (Nutzer): nicht senkrecht von oben, sondern im Gleitflug schräg von hinten auf die
+        // Stadt zu – immer im selben flachen Winkel wie am Ende (Höhe : Abstand wie Videobild 36), so dass
+        // der Horizont früh oben im Bild steht und die Perspektive beim Überblenden schon stimmt.
+        var zurueck = 0.5 * (1 - Math.exp(-ABST * (dist - 1) / ENDE_H / 0.5));   // hoch oben steiler, unten flach
+        var gleit = norm(add(mul(T, Math.cos(zurueck)), F, -Math.sin(zurueck)));
+        var dir = slerp(S0, gleit, glatt(0, 0.5, s));
         var pos = mul(dir, dist);
         var zurMitte = mul(dir, -1);
         // Blick: zuerst auf die Kugel, dann auf die Stadt, ganz am Ende in den Blickwinkel von Videobild 36
@@ -253,7 +269,7 @@
         // Breiter als 16:9: die Videobilder werden dann nach der Breite eingepasst (oben/unten beschnitten) –
         // die Welt zoomt am Ende genauso weit hinein, damit Ring und Horizont beim Überblenden deckungsgleich sind
         var b1 = B1 * Math.max(1, z.seite / (16 / 9));
-        h.kamera({ p: pos, f: vor, r: rechts, u: oben }, b + (b1 - b) * glatt(0.3, 1, s));
+        h.kamera({ p: dreheY(pos, -a), f: dreheY(vor, -a), r: dreheY(rechts, -a), u: dreheY(oben, -a) }, b + (b1 - b) * glatt(0.3, 1, s));
         // ganz nah wird die Stadt sichtbar heller
         h.setze("uStadt", 0.8 + 1.05 * glatt(0.3, 1, s));
         h.setze("uNah", glatt(0.78, 0.97, s));   // Wolken über der Stadt, Turm und Horizont-Saum erst ganz nah
@@ -303,6 +319,8 @@
     },
     // Fortschritt festhalten (0…1) – nur zum Prüfen; setze(-1) gibt das Scrollen wieder frei
     setze: function (v) { fest = v; schmutzig = true; weck(); },
-    welt: function () { return welt; }
+    welt: function () { return welt; },
+    // nur zum Prüfen: Drehwinkel der Erde setzen (z. B. Math.PI = Stadt hinten)
+    dreh: function (v) { if (weltDreh) { weltDreh(v); } }
   };
 })();
