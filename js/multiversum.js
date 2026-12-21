@@ -735,6 +735,8 @@
   var focus = null;            // die Schublade, in deren Bereich die Kamera gerade steht
   var openness = 0;            // wie weit sie aufgezogen ist (0 = zu … 1 = ganz offen)
   var openD = null;            // die offene Schublade (ab halb aufgezogen)
+  var wandRueck = false;       // Spiegelwand: Rückflug aus einem Universum bis die Wand wieder steht – Hintergrund bleibt wie im Universum
+  var wandRueckPruefer = 0;
   var selD = null;             // angeklickte Schublade (Infos links, noch nicht hineingeflogen)
   var forcedReal = null;       // diese Erde zeigen, obwohl der Filter sie versteckt (nach einer Suche)
   var BESUCH = Math.random() * TAU;      // die Planeten stehen bei jedem Besuch woanders
@@ -1187,8 +1189,14 @@
     placeBodies(D);
     return [e.x - (f.cx - W / 2) / z, e.y - (f.cy - H / 2) / z, z];
   }
-  function zeigeSchublade(D) {
-    var k = zielKamera(D);
+  // Beim Hineingehen durch einen Splitter: zuerst das ganze Universum mit allen Planeten (so weit hinaus, wie
+  // es im Universum geht), nicht gleich die Erde ganz nah (Nutzer, 20.12.2026)
+  function uebersichtKamera(D) {
+    var z = zGrenze(D) * 1.04, c = drawerCam(D, z);
+    return [c[0], c[1], z];
+  }
+  function zeigeSchublade(D, ganz) {
+    var k = ganz ? uebersichtKamera(D) : zielKamera(D);
     fly = null;
     vel.x = vel.y = 0;
     cam.x = k[0]; cam.y = k[1]; cam.z = k[2];
@@ -1990,7 +1998,7 @@
     flyTo(dc[0], dc[1], zNah, clamp(0.75 + Math.log(1 + d / 1400) * 0.55, 0.9, 3.2), function () {
       var p = toScreen(D.x, D.y);
       spiegelBruch(p[0], p[1], D);
-      zeigeSchublade(D);
+      zeigeSchublade(D, !o || o === D.obj);
       updateFocus();
     }, o);
     var zLow = Math.min(cam.z, zNah);
@@ -2282,7 +2290,8 @@
         h.setze("uSaat", ist.saat);
         FARBEN.forEach(function (n) { if (GRUND[n]) { h.setze(n, farbeDrehen(GRUND[n], ist.ton)); } });
         // im Inneren eines Universums: kein farbiger Himmel, nur schwarzes Weltall mit Sternen
-        h.setze("uExposure", openD ? 0 : (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
+        // (Beim Rückflug aus einem Universum zur Spiegelwand bleibt es schwarz – sonst blitzte kurz der bunte Nebel auf.)
+        h.setze("uExposure", (openD || wandRueck) ? 0 : (GRUND.uExposure || 0.8) * (0.12 + 0.88 * ist.blende));
         var az = 0.4 + clamp(cam.x * 0.000025, -4, 4), ho = 0.12 - clamp(cam.y * 0.00002, -0.55, 0.55);
         var br = 1.35 * (1 + 0.1 * clamp(Math.log(cam.z / 0.05), -2, 4.5));
         h.kamera(WS.kamera(1, ho, az, 0), br);
@@ -3695,12 +3704,13 @@
       for (var cx = x0; cx <= x1; cx++) {
         for (var cy = y0; cy <= y1; cy++) {
           var r = Art.rng(Art.hash(cx, cy, L.seed));
-          for (var k = 0; k < L.n * (openD ? 6 : 1); k++) {
+          var innen = openD || wandRueck;   // Rückflug zur Spiegelwand: dieselben Sterne wie im Universum
+          for (var k = 0; k < L.n * (innen ? 6 : 1); k++) {
             var sx = cx * cell + r() * cell - ox + W / 2;
             var sy = cy * cell + r() * cell - oy + H / 2;
             var b = r();
             var tw = reduced ? 1 : 0.65 + 0.35 * Math.sin(time * (0.6 + b * 2) + b * 40);
-            ctx.globalAlpha = Math.min(1, L.a * (openD ? 1.5 : 1)) * tw * (0.4 + b * 0.6);
+            ctx.globalAlpha = Math.min(1, L.a * (innen ? 1.5 : 1)) * tw * (0.4 + b * 0.6);
             ctx.fillStyle = b > 0.93 ? "#fde68a" : (b > 0.75 ? "#bae6fd" : (b > 0.7 ? "#fca5a5" : "#ffffff"));
             var s = L.size * (b > 0.9 ? 1.8 : 1);
             ctx.fillRect(sx, sy, s, s);
@@ -5352,7 +5362,7 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    if ((gl || himmelAn) && !openD) {
+    if ((gl || himmelAn) && !openD && !wandRueck) {
       ctx.clearRect(0, 0, W, H);       // darunter liegt der Weltraum (WebGL)
     } else {
       ctx.fillStyle = "#03040b";
@@ -6121,7 +6131,7 @@
     closePanel();
     selD = D;
     showAnyway(D, D.obj);
-    zeigeSchublade(D);
+    zeigeSchublade(D, true);
     // Wechsel aus einem anderen offenen Universum: das alte gilt nicht mehr (updateFocus hält sonst daran fest)
     if (openD && openD !== D) { openD = null; focus = null; openness = 0; }
     updateFocus();
@@ -6134,7 +6144,7 @@
 
   // Spiegel-Gang: direkt in eine Schublade (nach dem Zerbrechen des Splitters)
   function enterDrawer(D) {
-    zeigeSchublade(D);
+    zeigeSchublade(D, true);
     updateFocus();
     blitz();
   }
@@ -6152,7 +6162,24 @@
     }
     var D = openD;
     closePanel();
-    flyTo(D.x, D.y, Math.max(MIN_Z, zOpen(D) * 0.22), 1.1);
+    if (WAND && !gangAn()) {
+      // Spiegelwand: Man sieht das Universum weiter, zoomt nur ein Stück hinaus – gerade so weit, dass es als „zu“ gilt –,
+      // dann setzt sich der Spiegel wieder zusammen. Der Hintergrund bleibt dabei wie im Universum (kein Nebel-Blitz).
+      var zs = Math.max(MIN_Z, zOpen(D) * 0.5), cs = drawerCam(D, zs);
+      wandRueck = true;
+      window.clearInterval(wandRueckPruefer);
+      var seit = performance.now(), warZu = false;
+      wandRueckPruefer = window.setInterval(function () {
+        var Wd = window.MUDE_WAND, st = Wd && Wd.zustand ? Wd.zustand() : null;
+        var fertig = st && st.sichtbar && !st.splitter;   // die Wand steht wieder ganz
+        if (!openD) { warZu = true; }
+        // Schluss, wenn die Wand wieder steht, ein Universum erneut aufgeht (nach dem Zumachen) oder es zu lange dauert
+        if (fertig || (warZu && openD) || performance.now() - seit > 15000) { wandRueck = false; window.clearInterval(wandRueckPruefer); }
+      }, 200);
+      flyTo(cs[0], cs[1], zs, 0.8);
+    } else {
+      flyTo(D.x, D.y, Math.max(MIN_Z, zOpen(D) * 0.22), 1.1);
+    }
     fly.schliessen = true;   // solange schluckt das Mausrad seinen Schwung (sonst bricht es den Flug ab)
   }
 
