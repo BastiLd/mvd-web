@@ -44,6 +44,12 @@
   function zahl(text) { var m = /\b(19[3-9]\d|20[0-3]\d)\b/.exec(text || ""); return m ? +m[1] : null; }
   // Zeile unter dem Namen – genau wie in der Weltenbearbeitung („Name · Medium“): das Medium, bei Serienwelten mit der Serie,
   // z. B. „TV (Ultimate Spider-Man)“. Der Name selbst bleibt, wie er in der Weltenbearbeitung steht. „Gehört zu“ steht im Aufklapp-Fenster.
+  // Angezeigter Name: ohne „in der Serie“ und ohne die Welt-Klammer am Ende („(Marvel-2099-Welt)“, „(Tierwelt)“, „(Noir-Welt)“) – überall.
+  // Der ganze Name steht weiter im Aufklapp-Fenster („Ganzer Name“).
+  function anzeigeName(u) {
+    var n = String(u.untertitel || "").replace(/\s*\([^()]*welt[^()]*\)\s*$/i, "").replace(/\s+in der Serie\b/i, "").trim();
+    return n || u.untertitel;
+  }
   function serienZeile(u) { return u.mude ? "" : String(u.medium || ""); }
   function erstFanwert(u) { return u.mk && u.mk[0] ? u.mk[0] : null; }
 
@@ -63,7 +69,7 @@
       gruppe: function (u) { return u.mude ? "MUDE" : (u.gr || GRUPPE[u.unter] || ["", ""])[0]; },
       spalten: [
         ["Erde", function (u) { return "<strong>" + esc(u.erde) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
-        ["Name", function (u) { var s = serienZeile(u); return esc(u.untertitel) + (s ? "<small>" + esc(s) + "</small>" : ""); }, function (u) { return norm(u.untertitel); }],
+        ["Name", function (u) { var s = serienZeile(u); return esc(anzeigeName(u)) + (s ? "<small>" + esc(s) + "</small>" : ""); }, function (u) { return norm(anzeigeName(u)); }],
         ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (u.gr || GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
         ["Jahr", function (u) { return u.jahr || ""; }, function (u) { return u.jahr || 9999; }],
         ["Schöpfer", function (u) { return esc(u.schoepfer || (erstFanwert(u) || {}).wer || ""); }, function (u) { return norm(u.schoepfer); }],
