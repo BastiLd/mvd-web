@@ -32,7 +32,7 @@
   var MEHR = window.MUDE_ERDEN_MEHR || { gruppen: {}, erden: [] };
   var mehrErden = MEHR.erden.map(function (e) {
     return {
-      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, bk: e.n ? "" : (e.i || String(e.ti || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")), untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e,
+      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, bk: e.n ? "" : (e.i || String(e.ti || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")), untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e, auftritte: e.au,
       schoepfer: e.s, datum: e.d, jahr: e.j, status: e.st, helden: e.h, ereignisse: e.ev, orte: e.o, alt: e.a, extra: e.x, beschreibung: e.bs,
       grad: e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : "", karte: !!e.k
     };
@@ -42,6 +42,13 @@
   function heimName(k) { return uniName[k] || ("Erde-" + k); }
   function kartenLink(key) { return '<a class="mt-karte" href="multiversum.html#erde=' + encodeURIComponent(key) + '">Karte</a>'; }
   function zahl(text) { var m = /\b(19[3-9]\d|20[0-3]\d)\b/.exec(text || ""); return m ? +m[1] : null; }
+  // Zeile unter dem Namen: zu welcher Serie/Reihe die Welt gehört (Medium mit Klammer, Gehört zu …) – so findet man sie wieder
+  function serienZeile(u) {
+    var t = [];
+    if (u.medium && /\(/.test(u.medium)) { t.push(u.medium); }
+    if (u.zu) { t.push("Gehört zu " + String(u.zu).replace(/^Erde-[0-9A-Za-z]+\s*·\s*/, "")); }
+    return t.join(" · ");
+  }
   function erstFanwert(u) { return u.mk && u.mk[0] ? u.mk[0] : null; }
 
   /* ---- Reiter: Spalten [Überschrift, Wert-Funktion, Sortier-Funktion?] und Details ---- */
@@ -59,7 +66,7 @@
       gruppe: function (u) { return u.mude ? "MUDE" : (u.gr || GRUPPE[u.unter] || ["", ""])[0]; },
       spalten: [
         ["Erde", function (u) { return "<strong>" + esc(u.erde) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
-        ["Name", function (u) { return esc(u.untertitel); }, function (u) { return norm(u.untertitel); }],
+        ["Name", function (u) { var s = serienZeile(u); return esc(u.untertitel) + (s ? "<small>" + esc(s) + "</small>" : ""); }, function (u) { return norm(u.untertitel); }],
         ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (u.gr || GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
         ["Jahr", function (u) { return u.jahr || ""; }, function (u) { return u.jahr || 9999; }],
         ["Schöpfer", function (u) { return esc(u.schoepfer || (erstFanwert(u) || {}).wer || ""); }, function (u) { return norm(u.schoepfer); }],
@@ -72,12 +79,14 @@
       ],
       details: function (u) {
         var m = erstFanwert(u);
-        return [["Beschreibung", u.beschreibung], ["Ganzer Name", u.name], ["Abzweigung von", u.zu], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Datum", u.datum], ["Status (Text)", u.status],
+        return [["Beschreibung", u.beschreibung], ["Ganzer Name", u.name], ["Gehört zu", u.zu], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Auftritte", u.auftritte], ["Datum", u.datum], ["Status (Text)", u.status],
           ["Bekannte Helden", u.helden], ["Wichtige Ereignisse", u.ereignisse], ["Planeten / Orte", u.orte], ["Alte / andere Namen", u.alt],
           ["Unlogisch, weil", u.unlogisch], ["Extra", u.extra], ["Welt (Fanwert)", m && m.welt], ["Sonne (Fanwert)", m && m.sonne], ["Monde (Fanwert)", m && m.monde],
           ["MittelKap schreibt", m && m.text]];
       },
-      suche: function (u) { return [u.erde, u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt, u.beschreibung].join(" "); },
+      // gesucht wird in allem, was im Aufklapp-Fenster steht – auch Serie/Zugehörigkeit (z. B. „Ultimate Spider-Man“, „XD“), Auftritte und Gruppe
+      suche: function (u) { return [u.erde, u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt, u.beschreibung,
+        u.zu, u.erst, u.auftritte, u.datum, u.status, u.orte, u.extra, (u.gr || [])[0]].join(" "); },
       unlogisch: function (u) { return u.unlogisch || u.kids; }
     },
     {
@@ -180,7 +189,7 @@
         var h = "<dt class=\"mt-beschr\">Beschreibung</dt><dd class=\"mt-beschr\"><div class=\"mt-text" + (lang && !auf ? " is-klein" : "") + "\">" + absaetze + "</div>" +
           (lang ? '<button type="button" class="mt-mehr" data-mehr="' + esc(key) + '">' + (auf ? "weniger anzeigen" : "mehr anzeigen") + "</button>" : "") + "</dd>";
         [["Bezug zu Marvel", w.warum], ["Schöpfer", w.schoepfer], ["Erstes Erscheinen", w.datum], ["Medium", w.medium],
-         [w.abz ? "Abzweigung von" : "", w.zu], ["Quelle", w.quelle]].forEach(function (r) {
+         [w.abz ? "Gehört zu" : "", w.zu], ["Quelle", w.quelle]].forEach(function (r) {
           if (r[0] && r[1]) { h += "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }
         });
         return h;

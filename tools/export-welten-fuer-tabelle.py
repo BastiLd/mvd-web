@@ -47,6 +47,17 @@ def sauber(t):
     return "" if t.lower() in NICHTS else t
 
 
+AUTO_AUFTRITT = re.compile(r"^(Comic|Film/Serie|Spiel|Sonstiges|Manga|Roman|Serie|Film)\s*:")
+
+
+def auftritte(w):
+    """Eigener Auftritts-Text (z. B. Staffel, Arc, Folgen). Die automatischen Zeilen "Comic: ..." wiederholen nur den Erstauftritt."""
+    a = sauber(w.get("auftritte"))
+    if not a or AUTO_AUFTRITT.match(a) or a == sauber(w.get("erst")):
+        return ""
+    return a
+
+
 def jahr(text):
     m = re.search(r"\b(19[3-9]\d|20[0-3]\d)\b", text or "")
     return int(m.group(1)) if m else None
@@ -89,7 +100,8 @@ for z in zeilen:
     e = {"n": m.group(1) if m else "", "ti": "" if m else str(w.get("titel") or ""), "na": sauber(w.get("name")), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
          "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),
          "d": sauber(w.get("datum")), "st": sauber(w.get("status")), "h": sauber(w.get("helden")), "ev": sauber(w.get("ereignisse")),
-         "o": sauber(w.get("orte")), "a": sauber(w.get("alt")), "x": sauber(w.get("extra")), "bs": sauber(w.get("beschreibung"))}
+         "o": sauber(w.get("orte")), "a": sauber(w.get("alt")), "x": sauber(w.get("extra")), "bs": sauber(w.get("beschreibung")),
+         "au": auftritte(w)}
     if not m:
         e["i"] = z["id"]  # Kennung der Welt (für ihr Bild)
     p = alle.get(w.get("gehoertZu") or "")
