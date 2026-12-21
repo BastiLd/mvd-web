@@ -56,7 +56,10 @@
   var LOCH_A = HOOK && HOOK.lochAb != null ? HOOK.lochAb : 0.5;    // ab hier taucht das Loch auf
   var LOCH_B = HOOK && HOOK.lochBis != null ? HOOK.lochBis : 0.992; // hier ist man drin
   // Sog (21.12.2026): kurz bevor man hineinfällt, zieht das Loch alle Splitter in sich hinein
-  var SOG_AB = LOCH_A + 0.62 * (LOCH_B - LOCH_A), SOG_BIS = LOCH_A + 0.86 * (LOCH_B - LOCH_A);
+  var SOG_AB = LOCH_A + 0.66 * (LOCH_B - LOCH_A), SOG_BIS = LOCH_A + 0.86 * (LOCH_B - LOCH_A);
+  // Danach (21.12.2026): alle Splitter treffen sich in der Singularität, ein weißer Punkt leuchtet
+  // auf, zieht sich zu zwei Strichen nach links und rechts auseinander, die verblassen.
+  var PUNKT = SOG_BIS + 0.004;
 
   var TAU = Math.PI * 2;
   var rnd = Math.random; // bewusst echter Zufall: jeder Bruch sieht anders aus
@@ -1668,7 +1671,7 @@
           extraDreh = s.dreh * wAct;
 
           // Sog des Schwarzen Lochs: jeder Splitter etwas zu einer anderen Zeit
-          var gs = DIVE ? sstep(SOG_AB - 0.02 + 0.05 * s.rand, SOG_BIS + 0.03 * s.rand, q) : 0;
+          var gs = DIVE ? sstep(SOG_AB + 0.03 * s.rand, SOG_BIS - 0.012 + 0.012 * s.rand, q) : 0;
 
           // Die Kamera als Körper: Kugel + freier Tunnel in Blickrichtung.
           // Dazu ein Kegel um die Bildmitte, solange das Schwarze Loch dort steht.
@@ -1679,8 +1682,11 @@
             // Drehsinn der Scheibe eine Spirale; am Rand des Lochs schrumpft er und verlischt.
             var e = gs * gs * gs;
             if (d < 0) {
-              fade *= 1 - sstep(0, 0.25, gs);   // schon hinter der Kamera: nur ausblenden
-            } else {
+              // schon hinter der Kamera: kommt vom Bildrand her mit hinein (alle sollen in die Mitte)
+              d = 3 + 2 * s.rand;
+              fade *= sstep(0, 0.12, gs);
+            }
+            {
               var sx0 = px - kam.x, sy0 = py - kam.y;
               var wnk = e * (1.8 + 1.6 * s.rand), cw = Math.cos(wnk), sw = Math.sin(wnk), rest = 1 - e;
               px = kam.x + (sx0 * cw - sy0 * sw) * rest;
@@ -2063,7 +2069,33 @@
     stage.classList.toggle("is-aim", q < 0.06);
     if (skipEl) { skipEl.classList.toggle("is-hidden", q > 0.95); }
 
+    if (DIVE) { singularitaet(q); }
     if (HOOK && HOOK.update) { HOOK.update(dt, t, q); }
+  }
+
+  // Singularität: weißer Punkt in der Bildmitte, dann zwei Striche nach links und rechts
+  var singEl = null, singPunkt = null, singStrich = null, singZuletzt = -1;
+  function singularitaet(q) {
+    if (!singEl) {
+      singEl = document.createElement("div");
+      singEl.className = "gx__singular";
+      singEl.setAttribute("aria-hidden", "true");
+      singEl.innerHTML = '<span class="gx__singular-strich"></span><span class="gx__singular-punkt"></span>';
+      stage.appendChild(singEl);
+      singStrich = singEl.firstChild; singPunkt = singEl.lastChild;
+    }
+    var k = Math.round(q * 4000);
+    if (k === singZuletzt) { return; }
+    singZuletzt = k;
+    var P = PUNKT;
+    var punkt = band(P - 0.006, P, P + 0.006, P + 0.016, q);
+    var aus = sstep(P + 0.002, P + 0.03, q);                 // wie weit die Striche auseinander sind
+    var strich = band(P + 0.001, P + 0.005, P + 0.016, P + 0.036, q);
+    singEl.style.visibility = punkt > 0.002 || strich > 0.002 ? "visible" : "hidden";
+    singPunkt.style.opacity = punkt.toFixed(3);
+    singPunkt.style.transform = "translate(-50%,-50%) scale(" + (0.3 + 1.2 * punkt).toFixed(3) + ")";
+    singStrich.style.opacity = strich.toFixed(3);
+    singStrich.style.transform = "translate(-50%,-50%) scaleX(" + (0.02 + 0.98 * (1 - Math.pow(1 - aus, 3))).toFixed(4) + ") scaleY(" + (1 - 0.6 * aus).toFixed(3) + ")";
   }
 
   /* ==========================================================================
