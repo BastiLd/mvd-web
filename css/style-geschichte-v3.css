@@ -51,7 +51,7 @@
 /* Ohne laufenden Effekt ist der Bereich nur eine Bildschirmhöhe hoch.
    Erst wenn WebGL läuft (Klasse gx-gl), wird daraus die lange Scrollstrecke. */
 .gx__track { position: relative; }
-.gx-gl .gx__track { height: 480vh; }
+.gx-gl .gx__track { height: 580vh; } /* 21.12.2026: länger (vorher 480vh) – man scrollt weiter, bis das Schwarze Loch kommt */
 
 .gx__stage {
   position: relative;

@@ -53,6 +53,10 @@
   // (keepScene, Flug zur Erde) bleibt genau so, wie sie ist.
   var LENKEN = !(HOOK && HOOK.keepScene);
   var DIVE = !!(HOOK && HOOK.noFlash); // am Ende wartet ein Schwarzes Loch in der Bildmitte
+  var LOCH_A = HOOK && HOOK.lochAb != null ? HOOK.lochAb : 0.5;    // ab hier taucht das Loch auf
+  var LOCH_B = HOOK && HOOK.lochBis != null ? HOOK.lochBis : 0.992; // hier ist man drin
+  // Sog (21.12.2026): kurz bevor man hineinfällt, zieht das Loch alle Splitter in sich hinein
+  var SOG_AB = LOCH_A + 0.62 * (LOCH_B - LOCH_A), SOG_BIS = LOCH_A + 0.86 * (LOCH_B - LOCH_A);
 
   var TAU = Math.PI * 2;
   var rnd = Math.random; // bewusst echter Zufall: jeder Bruch sieht anders aus
@@ -360,6 +364,9 @@
     { shards: 128, heroes: 8, stars: 2800, dust: 1900, streaks: 420, dpr: 1.6, atlas: 2048, mirror: 1700 },
     { shards: 176, heroes: 9, stars: 4400, dust: 3200, streaks: 640, dpr: 2, atlas: 2048, mirror: 2048 }
   ][TIER];
+  // Mehr Splitter (21.12.2026): das Bild soll während des ganzen Flugs gleichmäßig voll sein.
+  // Handys bekommen über L.dichte() weniger, starke Rechner mehr.
+  if (LENKEN) Q.shards = Math.round([100, 160, 215][TIER] * (L ? clamp(L.dichte(), 0.6, 1.3) : 1));
 
   var renderer;
   try {
@@ -395,7 +402,15 @@
   keepAnchor();
   window.addEventListener("load", keepAnchor);
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(keepAnchor); }
-  var dpr = L ? L.dpr(Q.dpr) : Math.min(window.devicePixelRatio || 1, Q.dpr);
+  // 4K-Schärfe (21.12.2026): Auf Computern (Gruppe pc/stark) rechnet die Szene in der vollen Auflösung
+  // des Bildschirms (bis 3×, also auch 4K). Ruckelt es, senkt die Bildraten-Prüfung unten die Auflösung
+  // von selbst; Handys, Tablets und schwache Rechner bleiben bei den Werten aus js/leistung.js.
+  function zielDpr() {
+    var normal = L ? L.dpr(Q.dpr) : Math.min(window.devicePixelRatio || 1, Q.dpr);
+    if (L && (L.gruppe === "pc" || L.gruppe === "stark")) { return Math.max(normal, Math.min(window.devicePixelRatio || 1, 3)); }
+    return normal;
+  }
+  var dpr = zielDpr();
 
   /* ==========================================================================
      4. SZENE
@@ -433,11 +448,21 @@
   var mirrorCtx = mirrorCanvas.getContext("2d");
   var mirrorTex = null;
 
+  // Schärfere Splitter-Bilder (21.12.2026): Vorher war ein Bildfeld im Atlas nur 341 Pixel groß –
+  // ein Splitter nah an der Kamera wurde dadurch auf das 1,5- bis 2-Fache gestreckt und unscharf.
+  // Jetzt 4096er Atlas (Felder 682 Pixel, Bilder in 768 Pixeln) auf starken Geräten, 3072 auf mittleren.
+  // Die Einstellung „Welten-Bilder (Atlas)“ aus js/leistung.js gilt auch hier.
+  (function () {
+    var maxT = (renderer.capabilities && renderer.capabilities.maxTextureSize) || 2048;
+    var wahl = L && L.atlas ? L.atlas(TIER >= 2 ? "gross" : (TIER === 1 ? "mittel" : "klein")) : null;
+    var ziel = wahl === "gross" ? [2048, 3072, 4096][TIER] : (wahl === "mittel" ? [2048, 3072, 3072][TIER] : (wahl === "klein" ? Q.atlas : [1024, 3072, 4096][TIER]));
+    Q.atlas = Math.min(maxT, Math.max(Q.atlas, ziel));
+  })();
   var atlasCanvas = document.createElement("canvas");
   atlasCanvas.width = atlasCanvas.height = Q.atlas;
   var atlasCtx = atlasCanvas.getContext("2d");
   var atlasTex = new THREE.CanvasTexture(atlasCanvas);
-  atlasTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  atlasTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); // schräg gesehene Splitter bleiben scharf
   // Zum Prüfen in der Konsole: MUDE_GX.atlas() = alle Bilder der Splitter-Rückseiten
   window.MUDE_GX = { atlas: function () { return atlasCanvas; } };
 
@@ -1642,11 +1667,31 @@
           py += s.oy * wAct;
           extraDreh = s.dreh * wAct;
 
+          // Sog des Schwarzen Lochs: jeder Splitter etwas zu einer anderen Zeit
+          var gs = DIVE ? sstep(SOG_AB - 0.02 + 0.05 * s.rand, SOG_BIS + 0.03 * s.rand, q) : 0;
+
           // Die Kamera als Körper: Kugel + freier Tunnel in Blickrichtung.
           // Dazu ein Kegel um die Bildmitte, solange das Schwarze Loch dort steht.
           var Rw = s.R * sc;
           var d = kam.z - pz;               // wie weit vor der Kamera (Blick geht nach -z)
-          if (d > -1.5 * Rw) {
+          if (gs > 0) {
+            // Wie Schwerkraft: erst langsam, dann immer schneller zur Mitte, dabei im
+            // Drehsinn der Scheibe eine Spirale; am Rand des Lochs schrumpft er und verlischt.
+            var e = gs * gs * gs;
+            if (d < 0) {
+              fade *= 1 - sstep(0, 0.25, gs);   // schon hinter der Kamera: nur ausblenden
+            } else {
+              var sx0 = px - kam.x, sy0 = py - kam.y;
+              var wnk = e * (1.8 + 1.6 * s.rand), cw = Math.cos(wnk), sw = Math.sin(wnk), rest = 1 - e;
+              px = kam.x + (sx0 * cw - sy0 * sw) * rest;
+              py = kam.y + (sx0 * sw + sy0 * cw) * rest;
+              pz = kam.z - lerp(d, 70, e);
+              sc *= Math.pow(rest, 0.55);
+              fade *= 1 - sstep(0.65, 1, e);
+              extraDreh += e * 6 * s.drehDir;   // er taumelt beim Hineinfallen
+            }
+          }
+          if (d > -1.5 * Rw && gs < 0.05) {
             var rx = px - kam.x, ry = py - kam.y, rho = Math.hypot(rx, ry);
             var tunnel = KAM_R + ABSTAND * Rw;
             var need = tunnel;
@@ -1714,15 +1759,17 @@
      ========================================================================== */
 
   var KAM_R = 0.8;          // Kamera-Kugel (mit Platz für ihr Schwanken)
-  var ABSTAND = 3;          // so viele Splitter-Radien bleibt ein Splitter seitlich von der Flugbahn weg
-                            // (dann ist er am Bildrand höchstens etwa ein Drittel der Bildhöhe groß)
+  var ABSTAND = 2.4;        // so viele Splitter-Radien bleibt ein Splitter seitlich von der Flugbahn weg
+                            // (ab und zu fliegt einer nah vorbei, ist aber höchstens gut 40 % der Bildhöhe groß –
+                            // dank des schärferen Atlas bleibt er dabei scharf)
   var STOSS_MAX = 90;       // höchstes Seitentempo nach einem Stoß
   var DAEMPF = 4, DREH_DAEMPF = 1.4;
-  var NEU_PRO_S = 40;       // so viele Splitter dürfen pro Sekunde neu auftauchen
-  var FELDER = [24, 32, 40][TIER];  // Raster über dem Bild: so viele Felder
+  var NEU_PRO_S = [60, 110, 140][TIER];      // so viele Splitter dürfen pro Sekunde neu auftauchen
+  var FELDER = [32, 48, 60][TIER];  // Raster über dem Bild: so viele Felder
+  var VOLL = 1.4;           // so viel Splitter muss in jedem Feld sein (1 = ein mittelgroßer)
   var gx = 6, gy = 4, deckung = new Float32Array(64), kandidaten = [], leer = [];
   var kam = { x: 0, y: 0, z: 0, v: 0, da: false };
-  var neuBudget = 0;
+  var neuBudget = 0, letzte = { kand: 0, leer: 0, neu: 0, raus: 0 };
 
   function rasterGroesse() {
     gx = Math.max(3, Math.round(Math.sqrt(FELDER * aspect)));
@@ -1731,13 +1778,13 @@
   }
 
   // Größe des Schwarzen Lochs im Bild (Schatten + Lichtring), in halben
-  // Bildhöhen. Gleiche Werte wie in js/schwarzes-loch.js (introHook: A = 0.5,
-  // B = 0.992, Abstand 500 → 1.05) – ändert man sie dort, auch hier.
+  // Bildhöhen. Abschnitt LOCH_A…LOCH_B kommt aus js/schwarzes-loch.js (lochAb/lochBis),
+  // Abstand 500 → 1.05 wie dort – ändert man ihn dort, auch hier.
   function lochRadius() {
     if (!DIVE) { return 0; }
-    var show = sstep(0.5, 0.6, q);
+    var show = sstep(LOCH_A, LOCH_A + 0.1, q);
     if (show < 0.01) { return 0; }
-    var s = clamp((q - 0.5) / 0.492, 0, 1);
+    var s = clamp((q - LOCH_A) / (LOCH_B - LOCH_A), 0, 1);
     var dist = Math.exp(lerp(Math.log(500), Math.log(1.05), s));
     var focal = 1 / Math.tan((camera.fov * Math.PI) / 360);
     return Math.max(0.16, (4.8 / dist) * focal) * show;
@@ -1760,7 +1807,7 @@
   function feldY(y) { return clamp(Math.floor((y + 1) * 0.5 * gy), 0, gy - 1); }
 
   function fuelleLuecken(dt, loch, tanH) {
-    if (q < 0.5 || q > 0.985 || !shards.length) { neuBudget = 0; return; }
+    if (q < 0.5 || (DIVE && q > SOG_AB) || q > 0.985 || !shards.length) { neuBudget = 0; return; }
     var n = gx * gy, i, c;
     for (c = 0; c < n; c++) { deckung[c] = 0; }
     kandidaten.length = 0;
@@ -1801,12 +1848,12 @@
     }
 
     // 2. Leere Felder füllen (höchstens NEU_PRO_S je Sekunde)
-    neuBudget = Math.min(4, neuBudget + dt * NEU_PRO_S);
+    neuBudget = Math.min(8, neuBudget + dt * NEU_PRO_S);
     if (neuBudget < 1 || !kandidaten.length) { return; }
     leer.length = 0;
     var fw = (2 * aspect) / gx, fh = 2 / gy;
     for (c = 0; c < n; c++) {
-      if (deckung[c] >= 0.5) { continue; }
+      if (deckung[c] >= VOLL) { continue; }
       var cx = c % gx, cy = (c - cx) / gx;
       var fx0 = -aspect + cx * fw, fy0 = -1 + cy * fh;
       // Liegt das ganze Feld im Schwarzen Loch, bleibt es frei
@@ -1818,12 +1865,13 @@
     // Zu wenige unsichtbare Splitter für alle Lücken? Dann blenden ein paar kleine
     // Splitter aus übervollen Feldern (meist dicht ums Loch) aus und kommen gleich
     // in einer Lücke wieder – so ballt sich nichts in der Mitte.
-    var fehlen = Math.min(4, leer.length - kandidaten.length);
+    var fehlen = Math.min(6, leer.length - kandidaten.length);
     var start = Math.floor(rnd() * shards.length);
     for (i = 0; i < shards.length && fehlen > 0; i++) {
       var u = shards[(i + start) % shards.length];
-      if (u.raus || u.zelle < 0 || deckung[u.zelle] < 2.2 || u.rsBild > 0.07 || u.cool < 1.5 || q < u.tBurst + 0.05) { continue; }
+      if (u.raus || u.zelle < 0 || deckung[u.zelle] < 2 || u.rsBild > 0.07 || u.cool < 1.5 || q < u.tBurst + 0.05) { continue; }
       u.raus = true;
+      letzte.raus++;
       u.cool = 0;
       deckung[u.zelle] -= 1;
       fehlen--;
@@ -1831,10 +1879,12 @@
     leer.sort(function (a, b) { return a.w - b.w; });
     kandidaten.sort(function (a, b) { return a - b; }); // zuerst die vorbeigeflogenen
     var ki = 0;
+    letzte.kand = kandidaten.length; letzte.leer = leer.length;
     for (var li = 0; li < leer.length && neuBudget >= 1 && ki < kandidaten.length; li++) {
       if (neuPlatz(shards[kandidaten[ki] % 1000], leer[li].c, loch, tanH, cr, sr)) {
         ki++;
         neuBudget -= 1;
+        letzte.neu++;
       }
     }
   }
@@ -1843,7 +1893,7 @@
   // im Tunnel und nicht vor dem Schwarzen Loch. Er blendet weich ein.
   function neuPlatz(s, c, loch, tanH, cr, sr) {
     var cx = c % gx, cy = (c - cx) / gx;
-    var rsZiel = 0.045 + rnd() * 0.06;    // so groß soll er im Bild erscheinen (halbe Bildhöhen)
+    var rsZiel = 0.055 + rnd() * 0.07;    // so groß soll er im Bild erscheinen (halbe Bildhöhen)
     var frei = loch + s.rand * lochSpanne(loch); // sein Abstand zum Loch (wie in updateShards)
     var lx = 0, ly = 0, ok = false;
     for (var v = 0; v < 8 && !ok; v++) {
@@ -1853,8 +1903,9 @@
     }
     if (!ok) { return false; }
     var rhoS = Math.hypot(lx, ly);
-    // So weit vorn, dass er bei der jetzigen Fluggeschwindigkeit gut eine Sekunde zu sehen ist
-    var d = clamp(kam.v * 1.3, 18, 100) * (0.85 + rnd() * 0.4);
+    // So weit vorn, dass er bei der jetzigen Fluggeschwindigkeit gut zwei Sekunden zu sehen ist
+    // (näher am Bildrand fliegt er schneller hinaus – dort etwas tiefer ansetzen)
+    var d = clamp(kam.v * (1.6 + 0.6 * Math.min(1, Math.hypot(lx, ly) / aspect)), 18, 115) * (0.85 + rnd() * 0.3);
     var sc = clamp((rsZiel * d * tanH) / s.R, 0.6, 3.2);
     var Rw = s.R * sc;
     d = Math.max(d, (KAM_R + ABSTAND * Rw) / Math.max(0.05, rhoS * tanH));
@@ -1894,16 +1945,16 @@
       groesster = Math.max(groesster, rs);
       if (loch > 0 && Math.hypot(lx, ly) < loch && rs > 0.01) { vorLoch++; }
     });
-    var leerDraussen = 0, fw = (2 * aspect) / gx, fh = 2 / gy;
+    var leerEcht = 0, leerDraussen = 0, fw = (2 * aspect) / gx, fh = 2 / gy;
     for (var c = 0; c < gx * gy; c++) {
-      if (deckung[c] >= 0.5) { voll++; continue; }
+      if (deckung[c] >= VOLL) { voll++; continue; }
       var cx = c % gx, cy = (c - cx) / gx, fx0 = -aspect + cx * fw, fy0 = -1 + cy * fh;
       var fx = Math.max(Math.abs(fx0), Math.abs(fx0 + fw)), fy = Math.max(Math.abs(fy0), Math.abs(fy0 + fh));
-      if (Math.hypot(fx, fy) >= loch + 0.5 * lochSpanne(loch) + 0.1) { leerDraussen++; }
+      if (Math.hypot(fx, fy) >= loch + 0.5 * lochSpanne(loch) + 0.1) { leerDraussen++; if (deckung[c] < 0.3) { leerEcht++; } }
     }
     return { q: +q.toFixed(3), loch: +loch.toFixed(3), sichtbar: sichtbar, groesster: +groesster.toFixed(3),
-      vorLoch: vorLoch, imTunnel: imTunnel, felder: gx + "x" + gy, volleFelder: voll, leerDraussen: leerDraussen,
-      tempo: Math.round(kam.v), zeit: +time.toFixed(1) };
+      vorLoch: vorLoch, imTunnel: imTunnel, felder: gx + "x" + gy, volleFelder: voll, leerDraussen: leerDraussen, leerEcht: leerEcht,
+      tempo: Math.round(kam.v), zeit: +time.toFixed(1), kand: letzte.kand, leerListe: letzte.leer, neuGesamt: letzte.neu, rausGesamt: letzte.raus };
   };
 
   var pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -1977,7 +2028,7 @@
 
     // Splitter erst jetzt: sie weichen der Kamera aus (Abschnitt 8b)
     kameraKoerper(dt);
-    var loch = LENKEN ? lochRadius() : 0;
+    var loch = LENKEN ? Math.min(1.2, lochRadius()) : 0; // ganz am Ende bleiben die Ecken für Splitter (bis der Sog sie holt)
     var tanH = Math.tan((camera.fov * Math.PI) / 360);
     updateShards(t, dt, loch, tanH);
     if (LENKEN) { fuelleLuecken(dt, loch, tanH); }
@@ -2050,7 +2101,7 @@
   // Der Regler (js/leistung.js) hat die Stufe gewechselt: Pixeldichte nachziehen
   if (L) {
     L.onAenderung(function () {
-      var n = L.dpr(Q.dpr);
+      var n = zielDpr();
       if (Math.abs(n - dpr) > 0.01) { dpr = n; layout(); }
     });
   }

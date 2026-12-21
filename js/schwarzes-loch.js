@@ -185,13 +185,16 @@
      Staub und Lichtstreifen gelegt.
      ========================================================================== */
 
-  var A = 0.5, B = 0.992;   // Abschnitt des Intros (0…1), in dem das Loch näher kommt
+  // Abschnitt des Intros (0…1), in dem das Loch näher kommt. 21.12.2026: erst ab 0.6 (vorher 0.5) –
+  // man fliegt länger zwischen den Splittern, bevor das Loch auftaucht.
+  var A = 0.6, B = 0.992;
 
   function introHook() {
     var api = null, h = null;
 
     return {
       noFlash: true,   // kein weißer Blitz am Ende – man fällt ins Schwarze
+      lochAb: A, lochBis: B,   // js/geschichte-intro.js rechnet damit aus, wie groß das Loch im Bild ist
 
       init: function (a) {
         api = a;
@@ -210,7 +213,10 @@
       },
 
       layout: function (w, hh) {
-        if (h) { h.groesse(w, hh); }
+        // Die Hülle will Geräte-Pixel; das Intro meldet CSS-Pixel. Vorher wurde das Loch auf einem
+        // 2×-Bildschirm (4K) deshalb nur in halber Auflösung gerechnet.
+        var pr = api && api.renderer ? api.renderer.getPixelRatio() : 1;
+        if (h) { h.groesse(Math.round(w * pr), Math.round(hh * pr)); }
       },
 
       update: function (dt, t, q) {
