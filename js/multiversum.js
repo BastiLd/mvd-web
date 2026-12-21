@@ -643,8 +643,18 @@
   };
   /* Weitere Erden für die Karte (js/multiversum-karte-mehr.js, erzeugt von tools/build-karte-mehr.py aus der
      Weltenbearbeitung): ausgewählte Spiele, Serien, Filme, MCU-, Spider-Verse- und Medien-Welten und wenige Comics. */
+  // Nicht auf die Karte (Wunsch 21.12.2026): alles, was in der Multiversum-Tabelle unter „Zeitabweichungen“ oder
+  // „Wusstest du?“ steht (js/multiversum-welten.js, art zeitabw/wusstest) – auf die Karte kommt nur, was unter „Erden“ steht.
+  var NICHT_AUF_KARTE = { "91274": 1, "7355": 1, "14123": 1, "24106": 1, "415": 1, "210": 1, "105": 1, "11429": 1,
+    "10955": 1, "29593": 1, "42949": 1, "68926": 1, "79203": 1 };
+  function karteFiltern() {
+    DATA.universen = DATA.universen.filter(function (u) {
+      return !(u.nrs || [u.nr]).some(function (n) { return NICHT_AUF_KARTE[String(n)]; });
+    });
+  }
   function karteMehr() {
-    var liste = window.MUDE_KARTE_MEHR || [], schon = {};
+    karteFiltern();
+    var liste = (window.MUDE_KARTE_MEHR || []).filter(function (e) { return e && !NICHT_AUF_KARTE[String(e.nr)]; }), schon = {};
     DATA.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { schon[n] = 1; }); });
     liste.forEach(function (e) {
       if (!e || !e.nr || schon[e.nr] || !KAT[e.kat]) { return; }

@@ -289,4 +289,4 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 
 ## Ja/Nein-Fragen (Nutzer, 19.12.2026)
 - Fragt der Nutzer eine Ja/Nein-Frage, antworte ich zuerst nur mit „Ja.“ oder „Nein.“ – ohne langen Text. Die Begründung schreibe ich nur, wenn er „Warum?“ fragt.
-
+- **Nur „Erden“ auf die Karte (Nutzer, 21.12.2026):** Was in der Multiversum-Tabelle unter „Zeitabweichungen“ oder „Wusstest du?“ steht, kommt nicht auf die Multiversum-Seite (Liste `NICHT_AUF_KARTE` in js/multiversum.js; bei neuen Welten mit js/multiversum-welten.js abgleichen).

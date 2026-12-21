@@ -45,10 +45,6 @@ AUSWAHL = [
     ("21913", "spiel", "spiele", "Spiele zu den Raimi-Spider-Man-Filmen", None, 0.34, None),
     ("61463", "spiel", "spiele", "Spider-Man 2 (Spiel, PC-Fassung)", None, 0.28, None),
     ("16227", "spiel", "spiele", "Spider-Man: Web of Shadows", None, 0.34, None),
-    ("10955", "spiel", "spiele", "Shattered Dimensions: Amazing-Dimension", None, 0.3, None),
-    ("29593", "spiel", "spiele", "Shattered Dimensions: Ultimate-Dimension", None, 0.3, None),
-    ("42949", "spiel", "spiele", "Shattered Dimensions: Noir-Dimension", None, 0.3, None),
-    ("68926", "spiel", "spiele", "Shattered Dimensions: 2099-Dimension", None, 0.3, None),
     ("41940", "spiel", "spiele", "Spider-Man Unlimited (Spiel)", None, 0.3, None),
     ("34242", "spiel", "spiele", "X2: Wolverine's Revenge", None, 0.32, None),
     ("41269", "spiel", "spiele", "Blade: Trinity (Spiel)", None, 0.28, None),
@@ -89,8 +85,6 @@ AUSWAHL = [
     ("121893", "serie", "anim-retro", "X-Men: TAS – Bishop und Cable ändern die Zeit", None, 0.27, None),
     ("89020", "serie", "anim-modern", "Wolverine and the X-Men – mögliche Zukunft", None, 0.3, None),
     ("21127", "serie", "anim-modern", "Black Panther (Motion Comic, 2010)", None, 0.28, None),
-    ("79203", "serie", "realserien", "Battle Fever J (Toei, mit Marvel)", "TV", 0.28,
-     "Die Welt der japanischen Fernsehserie „Battle Fever J“."),
 
     # ---------------- Filme außerhalb des MCU ----------------
     ("41578", "film", "filme", "Ursprüngliche Zeitlinie der X-Men-Filme", None, 0.38, None),
