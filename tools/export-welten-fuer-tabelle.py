@@ -68,6 +68,8 @@ def jahr(text):
 text = (ROOT / "js" / "multiversum-daten.js").read_text(encoding="utf-8")
 daten = json.loads(text[text.index("=") + 1:].rstrip().rstrip(";"))
 vorhanden = {"31081939"}
+lexmedium = {}   # Medium der Welten aus der Hauptliste (js/multiversum-daten.js)
+medien = {}      # Nummer -> Medium aus der Weltenbearbeitung, wenn es von der Hauptliste abweicht (z. B. "Comic · Videospiel")
 namen = set()
 
 
@@ -77,6 +79,8 @@ def norm(t):
 
 for u in daten["universen"]:
     vorhanden.add(str(u.get("nr")))
+    if u.get("nr"):
+        lexmedium[str(u.get("nr"))] = str(u.get("medium") or "").strip()
     vorhanden.update(str(n) for n in (u.get("nrs") or []))
     for k in ("erde", "untertitel", "name", "titel"):
         namen.add(norm(u.get(k)))
@@ -98,6 +102,9 @@ for z in zeilen:
         zaehler["ohne Nummer"] += 1
     elif m.group(1) in vorhanden:
         zaehler["schon da"] += 1
+        med = sauber(w.get("medium"))
+        if med and m.group(1) in lexmedium and med != lexmedium[m.group(1)]:
+            medien[m.group(1)] = med
         continue
     e = {"n": m.group(1) if m else "", "ti": "" if m else str(w.get("titel") or ""), "na": NAME_KURZ.sub("", sauber(w.get("name"))), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
          "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),
@@ -125,5 +132,6 @@ for z in zeilen:
 aus.sort(key=lambda e: (0, int(e["n"])) if e.get("n", "").isdigit() else ((1, e["n"]) if e.get("n") else (2, e.get("ti", ""))))
 ZIEL.write_text("/* Automatisch erzeugt von tools/export-welten-fuer-tabelle.py aus der Weltenbearbeitung. Nicht von Hand ändern. */\n"
                 "window.MUDE_ERDEN_MEHR={gruppen:" + json.dumps(GRUPPEN, ensure_ascii=False, separators=(",", ":")) +
-                ",erden:" + json.dumps(aus, ensure_ascii=False, separators=(",", ":")) + "};\n", encoding="utf-8")
+                ",erden:" + json.dumps(aus, ensure_ascii=False, separators=(",", ":")) +
+                ",medien:" + json.dumps(medien, ensure_ascii=False, separators=(",", ":")) + "};\n", encoding="utf-8")
 print(len(aus), "Welten geschrieben,", zaehler, ZIEL.stat().st_size // 1024, "KB")
