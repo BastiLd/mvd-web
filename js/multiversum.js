@@ -631,8 +631,52 @@
     if (mk && /ring/i.test(mk.welt || "")) { o.ring = true; o.erdeWarum = (o.erdeWarum ? o.erdeWarum + ". " : "") + "Ringe laut MUDE-Sternenkarte („" + mk.welt + "“)"; }
   }
 
+  /* Prüfung aller Karten-Welten (Wunsch 21.12.2026): falsch einsortierte Welten bekommen hier ihre richtige Gruppe.
+     Die erzeugte Datei js/multiversum-daten.js bleibt unverändert (Schlüssel = Erdennummer).
+     - 1610 (altes Ultimate-Universum) und 6160 (neues Ultimate-Universum) sind Comic-Welten, keine Hauptuniversen mehr.
+       Hauptuniversen sind jetzt 616, 199999, 838 und 828.
+     - 10005 ist die Welt der Fox-X-Men-Filme (außerhalb des MCU) – gehört zu den Filmen, nicht zu den MCU-Zweigen. */
+  var KARTE_KORREKTUR = {
+    "1610": { kat: "comic", unter: "comic-alt" },
+    "6160": { kat: "comic", unter: "comic-alt" },
+    "10005": { kat: "film", unter: "filme" }
+  };
+  /* Weitere Erden für die Karte (js/multiversum-karte-mehr.js, erzeugt von tools/build-karte-mehr.py aus der
+     Weltenbearbeitung): ausgewählte Spiele, Serien, Filme, MCU-, Spider-Verse- und Medien-Welten und wenige Comics. */
+  function karteMehr() {
+    var liste = window.MUDE_KARTE_MEHR || [], schon = {};
+    DATA.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { schon[n] = 1; }); });
+    liste.forEach(function (e) {
+      if (!e || !e.nr || schon[e.nr] || !KAT[e.kat]) { return; }
+      schon[e.nr] = 1;
+      DATA.universen.push({
+        nr: e.nr, nrs: [e.nr], titel: "Earth-" + e.nr, id: "erde-" + e.nr, erde: "Erde-" + e.nr,
+        name: e.name, untertitel: e.untertitel, kat: e.kat, unter: e.unter, medium: e.medium,
+        schoepfer: e.schoepfer || "", typ: e.typ || "", erst: e.erst || "", datum: e.datum || "", status: e.status || "",
+        helden: e.helden || "", ereignisse: e.ereignisse || "", orte: e.orte || "", beschreibung: e.beschreibung || "",
+        grad: e.grad || "DB", zustand: e.zustand || "unbekannt", groesse: e.groesse || 0.3, jahr: e.jahr || null,
+        mk: [], auch: [], db: "", extra: "", mehr: true
+      });
+      mehrIds["erde-" + e.nr] = 1;
+    });
+    // Bilder: W.fuer kennt nur Welten aus js/welten-bilder.js. Für die zusätzlichen Erden nimmt es das beste Bild
+    // aus der Weltenbearbeitung (W.alle, js/welten-bilder-mehr.js) – so zeigen auch Spiegelwand und Suche ihr Bild.
+    var Wb = window.MUDE_WELTBILDER;
+    if (Wb && Wb.fuer && Wb.alle && !Wb.fuer.mehr) {
+      var fuerAlt = Wb.fuer;
+      Wb.fuer = function (id) { return fuerAlt(id) || (mehrIds[id] ? Wb.alle(id)[0] || null : null); };
+      Wb.fuer.mehr = true;
+    }
+  }
+  var mehrIds = {};
+
   function buildReal() {
     if (!DATA) { return; }
+    DATA.universen.forEach(function (u) {
+      var k = KARTE_KORREKTUR[u.nr];
+      if (k) { u.kat = k.kat; u.unter = k.unter; }
+    });
+    karteMehr();
     var eggs = {};
     fixed.forEach(function (o) { if (o.type === "world" && o.special && !o.own && o.special !== "0815") { eggs[o.special] = o; } });
 
@@ -770,7 +814,9 @@
      Die übrigen Welten aus dem Abschnitt Spider-Verse kommen in den Bezirk ihres Mediums (Comic, Serie, Film, Spiel). */
   // In den Filmen belegt (Wikipedia zu beiden Filmen, Gizmodo-Liste aller Spider-Cameos in ATSV, Den of Geek, The Direct; 19.12.2026)
   var SPIDERVERSE_FILM = { "1610B": 1, "616B": 1, "65": 1, "928B": 1, "42": 1, "50101": 1, "138": 1, "14512": 1, "94": 1,
-    "31913": 1, "22191": 1, "999": 1, "312500": 1, "803": 1 };
+    "31913": 1, "22191": 1, "999": 1, "312500": 1, "803": 1,
+    // aus der Weltenbearbeitung (Erstauftritt „Across the Spider-Verse“): Jessica Drew, „Ditkoverse“, Miguels Tochter
+    "332": 1, "1161": 1, "23693": 1 };
   // dazu: Spider-Man Noir und Spider-Ham (Hauptfiguren in „Into the Spider-Verse“, sonst bei den Comics) und
   // „Der ultimative Spider-Man“ (Wunsch des Nutzers)
   var SPIDERVERSE_DAZU = { "12041": 1, "90214": 1, "8311": 1 };
@@ -958,7 +1004,8 @@
     return pts;
   }
 
-  var RING = [["616", -90], ["199999", -45], ["838", 0], ["828", 45], ["6160", 90], ["1610", 135]];
+  // Hauptuniversen (seit 21.12.2026 vier: 1610 und 6160 stehen bei den Comics)
+  var RING = [["616", -90], ["199999", -15], ["838", 60], ["828", 135]];
   var RING_A = 6800;
 
   function layoutDrawers() {
@@ -1542,7 +1589,7 @@
      Multiversums, wird im Browser gemerkt und steht in der Adresse
      (#filter=videospiele), damit man sie teilen kann.                        */
   /* Oben stehen vier Schalter (Multiversum 2.0):
-       Hauptuniversen          die sechs großen Marvel-Welten           Standard: an
+       Hauptuniversen          die vier großen Marvel-Welten            Standard: an
        Alle Erden anzeigen     alle echten Marvel-Erden (mit den Haupt) Standard: aus
        MUDE-Projekt            alles, was MUDE selbst erfunden hat      Standard: an
        Unlogisches ausblenden  Zufallswelten, Witz-/Meta-Welten und
@@ -1559,7 +1606,7 @@
   // Die Chips unter „Mehr Filter“: Haupt, MUDE und Zufall regeln jetzt die Schalter
   var CHIP_KATS = KATS.filter(function (k) { return k.id !== "haupt" && k.id !== "mude" && k.id !== "zufall"; });
   var SWITCHES = [
-    ["haupt", "Hauptuniversen", "Die sechs großen Marvel-Welten: Comics, MCU, Ultimate …"],
+    ["haupt", "Hauptuniversen", "Die vier großen Marvel-Welten: Comics (616) und MCU (199999, 838, 828)"],
     ["alle", "Alle Erden anzeigen", "Alle echten Marvel-Erden aus Comics, Filmen, Serien und Spielen"],
     ["mude", "MUDE-Projekt", "Alles, was MUDE selbst erfunden hat: Erde-31081939, Geschichte, Creator, Community"],
     ["unlogisch", "Unlogisches ausblenden", "Nur logische Welten: blendet Gag-, Kids- und abgedrehte Welten aus (dazu Zufallswelten und ungeprüfte Einträge)"]
@@ -1572,7 +1619,7 @@
      betreffen die Erden (Schubladen), die letzten zwei das, was in einer
      Schublade liegt. Die Untergruppe jeder Erde steht in den Daten („unter“). */
   var FEIN = [
-    { id: "comics", name: "Comics", hue: 266, subs: [["comic-haupt", "Hauptwelten (616, 1610, 6160)"], ["comic-alt", "Alternative Realitäten"], ["comic-corps", "Captain-Britain-Corps & Exiles"]] },
+    { id: "comics", name: "Comics", hue: 266, subs: [["comic-haupt", "Hauptwelt (616)"], ["comic-alt", "Alternative Realitäten"], ["comic-corps", "Captain-Britain-Corps & Exiles"]] },
     { id: "mcu", name: "MCU Filme & Serien", hue: 216, subs: [["mcu-haupt", "MCU-Hauptwelten (199999, 838, 828)"], ["mcu-zweige", "Zweige & Varianten"]] },
     { id: "whatif", name: "What If…?", hue: 190, subs: [["whatif-serie", "What If…? (Serie)"], ["whatif-comic", "What If? (Comics)"]] },
     { id: "spider", name: "Spider-Man & Spider-Verse", hue: 352, subs: [["spider", "Spider-Verse"]] },
@@ -2899,7 +2946,7 @@
     h += statRows([["Nummer", d.nr ? d.titel : "keine"], ["Medium", d.medium], ["Schöpfer / Studio", d.schoepfer], ["Typ", d.typ],
       ["Erstauftritt", d.erst], ["Datum", d.datum], ["Status", d.status || (d.dbstatus ? d.dbstatus + " (laut Marvel Database)" : "")],
       ["Planeten / Orte", d.orte], ["Alte / andere Namen", d.alt], ["In der Marvel Database", d.db]]);
-    t = section("Bekannte Helden", d.helden) + section("Wichtige Ereignisse", d.ereignisse) + section("Extra-Info", d.extra) +
+    t = section("Beschreibung", d.beschreibung) + section("Bekannte Helden", d.helden) + section("Wichtige Ereignisse", d.ereignisse) + section("Extra-Info", d.extra) +
       section("Avengers: Endgame – Encore", d.encore) + section("MUDE-Notiz", o.note);
     if (d.namen) {
       t += "<h4>Namensgeschichte</h4>" + d.namen.map(function (n) {
