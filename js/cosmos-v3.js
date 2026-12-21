@@ -4,6 +4,10 @@
    Ein festes Canvas hinter der Seite:
    - Sterne in mehreren Tiefen (wandern beim Scrollen verschieden schnell mit)
    - Sternschnuppen und Raketen mit Flamme und Rauchspur
+   - Auf PC/Laptop statt der Raketen ab und zu ein echtes 3D-Raumschiff
+     (js/schiff-3d.js mit Three.js, wird erst bei Bedarf nachgeladen).
+     Die Raketen bleiben als Rückfall (Handy, schwacher PC, kein WebGL,
+     „Bewegung reduzieren“, Einstellung „Glas aus“).
    - ECHTE GLASSTÜCKE: Splitter, Scheiben und lange Scherben mit Dicke. Sie
      drehen sich im Raum; gerechnet wird jede Fläche einzeln (Vorderseite,
      Schnittkanten), mit Lichtreflex, Spiegelung und heller Kante.
@@ -635,7 +639,7 @@
 
   function updateRockets(dt) {
     nextRocket -= dt;
-    if (nextRocket <= 0 && rockets.length < (rich ? 3 : 1)) {
+    if (nextRocket <= 0 && !raketenAus && rockets.length < (rich ? 3 : 1)) {
       spawnRocket();
       nextRocket = rich ? rnd(4, 9) : rnd(18, 45);
     }
@@ -674,6 +678,51 @@
       }
       drawRocket(r, pos[0], pos[1], ang + wob);
     }
+  }
+
+  /* ------------------------------------------------- 3D-Raumschiff (Three.js) */
+  // Auf PC/Laptop fliegt statt der flachen Raketen ab und zu ein echtes 3D-Schiff vorbei.
+  // three.min.js und js/schiff-3d.js werden erst geladen, wenn die Seite fertig ist.
+  var raketenAus = false, schiff3d = null, schiff3dVersucht = false;
+  function schiff3dErlaubt() {
+    if (reduced || !glasAn || window.innerWidth < 700) { return false; }
+    if (L && !L.neutral && (L.gruppe === "handy" || L.gruppe === "schwach" || L.dichte() < 0.5)) { return false; }
+    try {
+      var c = document.createElement("canvas");
+      if (!(c.getContext("webgl2") || c.getContext("webgl"))) { return false; }
+    } catch (e) { return false; }
+    return true;
+  }
+  function skriptLaden(src, test, fertig) {
+    if (test()) { fertig(true); return; }
+    var da = document.querySelector('script[src^="' + src.split("?")[0] + '"]'), s = da;
+    if (!s) { s = document.createElement("script"); s.src = src; s.async = true; document.head.appendChild(s); }
+    s.addEventListener("load", function () { fertig(test()); });
+    s.addEventListener("error", function () { fertig(false); });
+    // war das Skript schon da und ist längst geladen, kommt kein „load“ mehr
+    if (da) { window.setTimeout(function () { if (test()) { fertig(true); } }, 1500); }
+  }
+  function schiff3dVersuch() {
+    if (schiff3dVersucht || !schiff3dErlaubt()) { return; }
+    schiff3dVersucht = true;
+    raketenAus = true;                      // während des Ladens keine Raketen, sonst flögen beide gleichzeitig
+    var erledigt = false;
+    function aufgeben() { if (!erledigt) { erledigt = true; } raketenAus = false; schiff3d = null; }
+    skriptLaden("js/vendor/three.min.js", function () { return !!window.THREE; }, function (ok) {
+      if (!ok) { aufgeben(); return; }
+      skriptLaden("js/schiff-3d.js?v=s3d3", function () { return !!window.MUDE_SCHIFF3D; }, function (ok2) {
+        if (!ok2 || erledigt) { if (!ok2) { aufgeben(); } return; }
+        erledigt = true;
+        try { schiff3d = window.MUDE_SCHIFF3D.start({ rich: rich, fehler: function () { raketenAus = false; schiff3d = null; } }); }
+        catch (e) { schiff3d = null; }
+        if (!schiff3d) { raketenAus = false; }
+        window.MUDE_SCHIFF3D.instanz = schiff3d;
+      });
+    });
+  }
+  function schiff3dPlanen() {
+    var los = function () { window.setTimeout(schiff3dVersuch, 1200); };
+    if (document.readyState === "complete") { los(); } else { window.addEventListener("load", los); }
   }
 
   /* --------------------------------------------------------------- Zeichnen */
@@ -849,6 +898,7 @@
       var neuGlas = L.neutral || L.cfg.glas !== false, d = L.dprHg(2), dn = L.dichte();
       if (neuGlas !== gemerkt.glas || Math.abs(d - gemerkt.dpr) > 0.01 || Math.abs(dn - gemerkt.dens) > 0.04) {
         glasAn = neuGlas; gemerkt.glas = neuGlas; gemerkt.dpr = d; gemerkt.dens = dn;
+        if (schiff3d) { if (glasAn) { schiff3d.an(); } else { schiff3d.aus(); } }
         window.clearTimeout(timer);
         timer = window.setTimeout(function () { build(); if (reduced) { draw(0); } }, 120);
       }
@@ -866,5 +916,6 @@
     window.addEventListener("scroll", function () { draw(0); }, { passive: true });
   } else {
     window.requestAnimationFrame(frame);
+    schiff3dPlanen();
   }
 })();
