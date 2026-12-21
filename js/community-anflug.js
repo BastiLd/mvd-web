@@ -12,7 +12,7 @@
         beleuchtete Welt mit Meeren, Kontinenten, Wolken, Lufthülle und Stadtlichtern,
         die sich langsam dreht. Je näher man kommt, desto mehr Einzelheiten.
      2. Ab dem Blick über den Horizont übernimmt der Flug über die Stadt aus dem Clip
-        (Higgsfield, Kling 3.0, 29.11.2026; Einzelbilder assets/anflug/f032 … f052.webp).
+        (Higgsfield, Kling 3.0, 29.11.2026; Einzelbilder assets/anflug/f036 … f052.webp).
         Die beiden Teile werden weich ineinander überblendet.
    Ohne WebGL (oder solange der Shader noch übersetzt) läuft wie früher der ganze
    Clip (f000 … f052, auch das alte Planeten-Standbild am Anfang).
@@ -37,9 +37,12 @@
   function glatt(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 
   // ---- Aufteilung des Scrollwegs, wenn die gerechnete Welt läuft ----
-  var STADT0 = 32;          // erstes Videobild, das übernommen wird (Blick über den Horizont auf die Stadt)
-  var PW = 0.49;            // bis hier fliegt die gerechnete Welt (Anteil am Scrollweg)
-  var UEB = [0.485, 0.57];   // in diesem Bereich wird von der Welt auf das Video überblendet
+  // 21.12.2026: Übergabe erst bei Bild 36 (davor ist der Clip verschwommen und zeigt eine Wolken-Schüssel).
+  // Die gerechnete Welt endet genau im Blickwinkel von Bild 36 (Horizont, Lage und Größe des roten Rings),
+  // dann wird kurz überblendet, solange das Video noch auf Bild 36 steht – so entsteht kein Doppelbild.
+  var STADT0 = 36;          // erstes Videobild, das übernommen wird
+  var UEB = [0.5, 0.545];   // in diesem Bereich wird von der Welt auf das Video überblendet (Video steht still)
+  var PW = UEB[0];          // bis hier fliegt die gerechnete Welt (Anteil am Scrollweg)
   var welt = null;          // Hülle des Shaders (null = ohne, wie früher)
   var weltCanvas = null, weltAn = false;
 
@@ -106,7 +109,7 @@
     if (weltAn) {
       // Video erst ab der Überblendung, dann Bild 32 … 52 über den Rest des Wegs
       von = STADT0;
-      f = STADT0 + clamp((p - UEB[0]) / (1 - UEB[0]), 0, 1) * (N - 1 - STADT0);
+      f = STADT0 + clamp((p - UEB[1]) / (1 - UEB[1]), 0, 1) * (N - 1 - STADT0);
       var a = 1 - glatt(UEB[0], UEB[1], p);
       weltCanvas.style.opacity = a.toFixed(3);
       // Ist die Welt ganz ausgeblendet, rechnet die Grafikkarte sie auch nicht mehr (die Hülle merkt das am Canvas)
@@ -166,13 +169,20 @@
     var hoch = norm(add([0, 1, 0], T, -dot([0, 1, 0], T)));
     var seite = norm(kreuz(hoch, T));
     var F = norm(add(mul(hoch, Math.cos(0.42)), seite, Math.sin(0.42)));
-    var L = norm(add(mul(F, Math.cos(-0.28)), T, Math.sin(-0.28)));
+    // Sonne vorne links unter dem Horizont (wie in den Videobildern: Morgenrot links am Horizont)
+    var Lh = norm(add(mul(F, 0.6), kreuz(T, F), 0.8));
+    var L = norm(add(mul(Lh, Math.cos(-0.24)), T, Math.sin(-0.24)));
     var S0 = slerp(T, L, 0.42);                      // Startblick: halb Tag, halb Nacht
-    var ENDE_H = 0.04;                               // Flughöhe am Ende (Planetenradius = 1)
-    var NEIG = 0.696;                                // so weit schaut die Kamera am Ende nach unten (Bogenmaß)
-    var P_END = norm(add(T, F, -0.069));             // ein Stück vor der Stadt, sie liegt voraus
-    var BLICK_END = norm(add(mul(F, Math.cos(NEIG)), T, -Math.sin(NEIG)));
-    var D0 = 4.3, B0 = 2.05, B1 = 1.5;               // Startabstand, Brennweite fern / nah
+    // Endpunkt so ausgemessen, dass das Bild wie Videobild 36 aussieht (Horizont oben, roter Ring
+    // etwas über der Mitte, gleich groß): Höhe, Abstand hinter der Stadt, Neigung, Brennweite, Ringgröße
+    var RS = 0.0034;                                 // Radius des roten Rings (Planetenradius = 1)
+    var ENDE_H = 0.0058;                             // Flughöhe am Ende
+    var ABST = 0.0162;                               // so weit (Bogenmaß) liegt die Kamera am Ende hinter der Stadtmitte
+    var NEIG = 0.4714;                               // so weit schaut die Kamera am Ende unter den eigenen Horizont
+    var P_END = norm(add(mul(T, Math.cos(ABST)), F, -Math.sin(ABST)));
+    var vorH = norm(add(mul(T, Math.sin(ABST)), F, Math.cos(ABST)));   // waagrecht nach vorne am Endpunkt
+    var BLICK_END = norm(add(mul(vorH, Math.cos(NEIG)), P_END, -Math.sin(NEIG)));
+    var D0 = 4.3, B0 = 2.05, B1 = 1.8;               // Startabstand, Brennweite fern / nah
 
     var doom = document.documentElement.classList.contains("doomsday");
     var dreh = 0.4, wolkDreh = 0.4;
@@ -191,7 +201,8 @@
         uL: L, uZiel: T, uBel: 0.34, uSterne: 1, uStadt: 1, uWolkAn: 1,
         // Streukraft der Luft (Rot, Grün, Blau): normal blau; im Doomsday-Look (Dezember) ein Hauch Grün
         uLuft: doom ? [6, 17, 20] : [5.2, 12, 29],
-        uRing: [1, 0.12, 0.08]
+        uRing: [1, 0.12, 0.08],
+        uFlug: F, uRS: RS, uNah: 0, uWolkR: 1 + ENDE_H * 0.45
       },
       bild: function (h, z) {
         var s = clamp((p < 0 ? 0 : p) / PW, 0, 1);
@@ -204,21 +215,31 @@
 
         var e = glatt(0, 1, s);
         var eb = Math.pow(s, 1.35);
-        var dist = Math.exp(Math.log(D0) + (Math.log(1 + ENDE_H) - Math.log(D0)) * e);
-        var dir = slerp(S0, P_END, glatt(0, 0.95, s));
+        // Höhe über dem Boden: logarithmisch von weit draußen bis knapp über die Dächer; am Ende stürzt man schneller
+        var dist = 1 + Math.exp(Math.log(D0 - 1) + (Math.log(ENDE_H) - Math.log(D0 - 1)) * Math.pow(e, 2.5));
+        // erst über den Ort hinter der Stadt schwenken (noch hoch oben), dann gerade hinunter
+        var dir = slerp(S0, P_END, glatt(0, 0.8, s));
         var pos = mul(dir, dist);
         var zurMitte = mul(dir, -1);
-        var w = glatt(0.35, 1, eb);
-        var vor = norm(add(mul(zurMitte, 1 - w), BLICK_END, w));
+        // Blick: zuerst auf die Kugel, dann auf die Stadt, ganz am Ende in den Blickwinkel von Videobild 36
+        var zurStadt = norm(add(T, pos, -1));
+        var w = glatt(0.3, 0.75, eb);
+        var vor = norm(add(mul(zurMitte, 1 - w), zurStadt, w));
+        var w2 = glatt(0.8, 1, s);
+        vor = norm(add(mul(vor, 1 - w2), BLICK_END, w2));
         var rechts = norm(kreuz(vor, F));
         var oben = kreuz(rechts, vor);
         // Hochformat (Handy): am Anfang weiter weg zoomen, damit die ganze Kugel aufs Bild passt;
         // am Ende wie auf dem Computer (die Videobilder danach werden ebenso nach der Höhe eingepasst)
         var hochformat = Math.min(1, z.seite / 0.8);
         var b = B0 * (hochformat + (1 - hochformat) * glatt(0.25, 0.95, s));
-        h.kamera({ p: pos, f: vor, r: rechts, u: oben }, b + (B1 - b) * glatt(0.3, 1, s));
+        // Breiter als 16:9: die Videobilder werden dann nach der Breite eingepasst (oben/unten beschnitten) –
+        // die Welt zoomt am Ende genauso weit hinein, damit Ring und Horizont beim Überblenden deckungsgleich sind
+        var b1 = B1 * Math.max(1, z.seite / (16 / 9));
+        h.kamera({ p: pos, f: vor, r: rechts, u: oben }, b + (b1 - b) * glatt(0.3, 1, s));
         // ganz nah wird die Stadt sichtbar heller
-        h.setze("uStadt", 0.35 + 1.5 * glatt(0.35, 1, s));
+        h.setze("uStadt", 0.8 + 1.05 * glatt(0.3, 1, s));
+        h.setze("uNah", glatt(0.78, 0.97, s));   // Wolken über der Stadt, Turm und Horizont-Saum erst ganz nah
       },
       wennBereit: function () {
         weltAn = true;
