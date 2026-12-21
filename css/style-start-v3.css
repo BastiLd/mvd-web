@@ -363,3 +363,24 @@
 .team-rad__frei { animation: trDreh 14s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes trDreh { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .team-rad__frei { animation: none; } }
+
+/* ------------------------------------ Doomsday-Look: Logo + „Jetzt im Kino“
+   Im Doomsday-Look steht unter dem Logo noch der Countdown („Jetzt im Kino“,
+   js/countdown.js). Damit alles auf den ersten Bildschirm passt und das Logo
+   nicht bis an die Menüleiste reicht: oben mehr Abstand, Logo etwas kleiner,
+   Countdown-Kasten kompakter. Die normale Version bleibt unverändert. */
+html.doomsday.sx-on .sx-scene--hero { padding-top: calc(var(--topbar-h) + 26px); }
+html.doomsday.sx-on .vhero__frame {
+  width: max(180px, min(78vmin, 500px, calc(var(--sx-vh, 100vh) - 380px)));
+}
+html.doomsday .vhero__lockup { margin-top: 1em; }
+html.doomsday .vhero__claim { margin-top: 0.4em; }
+html.doomsday .vhero .cd { margin-top: 12px; padding: 8px 20px 7px; gap: 2px; border-radius: 14px; }
+html.doomsday .vhero .cd__kopf { font-size: 0.72rem; }
+html.doomsday .vhero .cd__z { font-size: clamp(1.7rem, 4.2vw, 2.8rem); }
+html.doomsday .vhero .cd__z i { font-size: 0.6rem; margin-top: 2px; }
+html.doomsday .vhero .cd__p { font-size: clamp(1.5rem, 3.6vw, 2.4rem); }
+html.doomsday .vhero .cd__da { margin: 0; font-size: clamp(1.5rem, 3.6vw, 2.3rem); }
+html.doomsday .vhero .cd__unter { font-size: 0.76rem; }
+/* Handy: unten stehen zwei Knöpfe – der Countdown soll nicht darunter liegen */
+html.doomsday.sx-on.sx-narrow .sx-scene--hero { padding-bottom: 64px; }
