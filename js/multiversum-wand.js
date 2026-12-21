@@ -1512,6 +1512,8 @@
   function risseSetzen(v) {
     rissZiel = clamp(v, 0, 1);
     el.classList.toggle("mvw--risse", rissZiel > 0.03);
+    // Ganz hinausgezoomt (die Wand schließt sich wieder, „MULTIVERSUM“ steht im Bild): keine ausgewählte Welt mehr links (Wunsch 21.12.2026)
+    if (rissZiel < 0.5 && mv.schliessen) { mv.schliessen(); }
   }
   function scrollen(dy, px, py) {
     if (!fahrtFrei()) { return; }
