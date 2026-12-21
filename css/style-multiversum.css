@@ -1616,3 +1616,13 @@ html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 .mv-drawer__bild img { aspect-ratio: 16 / 10; object-fit: contain; background: #05060c; }
 .mv-drawer__info { margin: 4px 0 12px; }
 .mv-drawer__info .mv-panel__stats, .mv-drawer__info .mv-tab { font-size: 0.9rem; }
+
+/* Keine schwarzen Balken um Bilder (Nutzer, 21.12.2026): Wo das Bild nicht den ganzen Rahmen füllt, sieht man
+   den Glas-Hintergrund der Schublade bzw. des Fensters – ein ganz leichter, durchsichtiger blauer Verlauf. */
+.mv-panel__bild,
+.mv-drawer .mv-panel__bild {
+  background: linear-gradient(165deg, rgba(125, 211, 252, 0.07), rgba(99, 102, 241, 0.05) 55%, rgba(6, 9, 24, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.22), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.mv-panel__bild img,
+.mv-drawer__bild img { background: transparent; }
