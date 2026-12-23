@@ -26,6 +26,8 @@ import pathlib
 import re
 import sys
 
+from offiziell_grad import offiziell_grad
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 QUELLE = pathlib.Path(sys.argv[1])
 ZIEL = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "js" / "multiversum-erden-mehr.js"
@@ -122,8 +124,10 @@ for z in zeilen:
         zaehler["Hinweis im Text"] += 1
         print("Hinweis im Text:", w.get("titel"), file=sys.stderr)
         continue
+    if e["b"] == "belegt" and m:
+        e["q"] = offiziell_grad(e["b"], w.get("quelle"))  # woher die Nummer kommt: im Werk, Handbuch oder extern (z. B. marvel.com)
     if w.get("gruppe") == "MUDE & Creator":
-        e["b"] = ""  # eigene Welt: weder "offiziell" noch "Fandom"
+        e["b"] = e["q"] = ""  # eigene Welt: weder "offiziell" noch "Fandom"
     if m and m.group(1) in KARTE:
         e["k"] = 1
     e["j"] = jahr(e["d"])

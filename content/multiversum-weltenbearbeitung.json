@@ -1,0 +1,1989 @@
+{
+ "erde-616": {
+  "beschreibung": "Das Hauptuniversum der Marvel-Comics, Heimat der Fantastic Four, der Avengers und der X-Men. Es gehörte zum Siebten Kosmos und lebt seit dem Neuaufbau des Multiverse durch Mister Fantastic im Achten Kosmos weiter. Die Bezeichnung Erde-616 stammt von Dave Thorpe, der sie für Captain Britain bei Marvel UK erfand."
+ },
+ "erde-1610": {
+  "grad": "OFF-HB",
+  "beschreibung": "Die Welt der Comiclinie Ultimate Marvel, die 2000 mit „Ultimate Spider-Man“ startete. Bekannte Helden wie Spider-Man, die X-Men und die Fantastic Four haben hier neue Ursprünge und sind oft jünger als auf Erde-616. Viele Figuren sind mit den Versuchen verbunden, den Super-Soldier Captain America nachzuahmen, und auch die Mutanten gehen auf ein geheimes Regierungsprojekt zurück. Bei der Katastrophe „Ultimatum“ verschob Magneto die Pole der Erde, und Millionen Menschen starben, darunter viele Helden und Schurken."
+ },
+ "erde-6160": {
+  "beschreibung": "Das neue Ultimate Universe, dessen Geschichte der Maker umformte. Anders als die meisten Welten folgt es nicht Gruenwalds Gesetz der Zeitreise: Änderungen der Vergangenheit überschreiben hier die bisherige Zeitlinie, statt eine neue abzuspalten."
+ },
+ "erde-928": {
+  "grad": "OFF-HB",
+  "status": "zerstört",
+  "beschreibung": "Eine mögliche Zukunft von Erde-616: Nach einem verheerenden Krieg zwischen Menschen und Mutanten bestimmen Megakonzerne wie Alchemax und Stark-Fujikawa das Leben, und die Superreichen stehen über dem Gesetz. Im Jahr 2099 beginnt ein neues Heldenzeitalter, als Miguel O'Hara zu Spider-Man wird und Nueva York gegen Alchemax verteidigt. Nach mehreren Eingriffen in die Zeit scheint diese Zukunft schließlich durch Erde-2099 ersetzt worden zu sein.",
+  "ereignisse": "Konzerne wie Alchemax beherrschen die Welt; Doom wird Präsident der Vereinigten Staaten; die Phalanx lassen die Polkappen schmelzen und lösen eine weltweite Flut aus",
+  "orte": "Nueva York, Transverse City, Latveria, Savage Land"
+ },
+ "erde-295": {
+  "grad": "OFF-HB",
+  "beschreibung": "Diese Welt entstand, als Legion in die Vergangenheit reiste, um Magneto zu töten, und dabei versehentlich seinen eigenen Vater Charles Xavier tötete. Der M'kraan-Kristall löste das Paradox auf, indem er die Zeitlinie ab Xaviers Tod neu ablaufen ließ. Apocalypse, der den Kampf beobachtet hatte, eroberte Nordamerika, während Magneto in Xaviers Sinn die X-Men gründete und anführte."
+ },
+ "erde-811": {
+  "grad": "OFF-HB",
+  "beschreibung": "Eine Zukunft, in der Sentinels Nordamerika beherrschen. Die meisten Mutanten wurden gejagt und getötet, die übrigen sitzen in Lagern; auch Avengers, Fantastic Four, Spider-Man und Daredevil sind tot. Heimat von Rachel Summers und Nimrod."
+ },
+ "erde-807128": {
+  "grad": "OFF-HB",
+  "beschreibung": "Die Schurken haben sich unter Red Skull vereint, die Helden besiegt und die USA als „Amerika“ unter sich aufgeteilt. Das Land ist ein gefährliches Ödland, Las Vegas heißt nun Hammer Falls. Logan und Hawkeye gehören zu den wenigen überlebenden Helden."
+ },
+ "erde-21923": {
+  "grad": "OFF-HB",
+  "beschreibung": "Eine abgewandelte Version von Erde-807128 und Heimat des späteren Old Man Logan. Nach der Zerstörung durch eine Inkursion baute God-Emperor Doom Teile davon in die Battleworld-Domäne Wastelands ein. Später stellte Mister Fantastic die Welt wieder her; nach dem Tod des Red Skull übernahm Doctor Doom dessen Teil von Amerika.",
+  "orte": "Wastelands, New York"
+ },
+ "erde-2149": {
+  "grad": "OFF-HB",
+  "beschreibung": "Diese Realität, auch Earth-Z genannt, glich lange weitgehend der Hauptwelt Erde-616; Steve Rogers etwa war hier Colonel America und zeitweise Präsident der Vereinigten Staaten. Dann verwandelte ein Virus Helden und Schurken in hungrige Zombies, von denen einige schließlich sogar Galactus verschlangen.",
+  "orte": "Manhattan, Baxter Building, New Wakanda"
+ },
+ "erde-58163": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des House of M. Während eines langen Krieges zwischen Menschen und Mutanten wurde Genosha befreit und zum ersten Mutantenstaat der Erde. Nach dem Sieg über die USA stieg Magneto zum Herrscher auf; seitdem bestimmen Mutanten die Weltordnung, und die Menschen sind nur noch eine geduldete Minderheit."
+ },
+ "erde-90214": {
+  "beschreibung": "Eine Welt im Stil des Film noir, in der die Gegenstücke der Übermenschen von Erde-616 schon in den 1920er- und 1930er-Jahren auftreten. Superkräfte sind meist unbekannt oder gar nicht vorhanden. Zu den wenigen Ausnahmen gehören Spider-Man, der seine Kräfte von einem mystischen „Spider God“ erhielt, Black Cat und Daredevil.",
+  "erst": "X-Men Noir #1",
+  "datum": "03.12.2008"
+ },
+ "erde-712": {
+  "grad": "OFF-HB",
+  "status": "zerstört",
+  "beschreibung": "Erde-712, auch Earth-S genannt, ist die Heimat des Squadron Supreme. Ihre Geografie unterscheidet sich stark von der Hauptwelt; Cosmopolis in New Troy entspricht etwa New York. Nachdem Overmind und Null the Living Darkness das Squadron unter ihre Kontrolle gebracht hatten, versank der Planet im Chaos.",
+  "orte": "Cosmopolis, New Troy"
+ },
+ "erde-31916": {
+  "grad": "OFF-HB",
+  "beschreibung": "Heimat einer anderen Version der Squadron Supreme, deren bekanntestes Mitglied Hyperion ist. Bei einer Inkursion stieß diese Welt mit Erde-616 zusammen; die Cabal aus Erde-616 tötete die Squadron Supreme und zerstörte diese Erde."
+ },
+ "erde-982": {
+  "grad": "OFF-HB",
+  "beschreibung": "Im MC2-Universe begann das Zeitalter der Helden etwa 15 Jahre früher als auf Erde-616, daher sind viele alte Helden gealtert oder im Ruhestand. Peter Parker verlor im letzten Kampf gegen Norman Osborn ein Bein, und seine Tochter May tritt als Spider-Girl an seine Stelle. Neue Teams wie A-Next und die Fantastic Five schützen nun die Welt."
+ },
+ "erde-311": {
+  "beschreibung": "Weil Captain America aus der Zukunft von Erde-460 in die Zeit kurz vor der Gründung der Kolonie Roanoke geschickt wurde, tauchten Helden und Schurken des Silver Age schon um 1602 auf. Diese veränderte Geschichte wurde als eigene Welt abgespalten. Dort leben sogar noch Dinosaurier.",
+  "orte": "Roanoke, Latverien, Neue Welt"
+ },
+ "erde-9997": {
+  "grad": "OFF-HB",
+  "beschreibung": "Eine Zukunft rund 30 Jahre nach der Gegenwart des Marvel Universe, in der ein Terrigen-Nebel fast alle Menschen verändert hat. Die Reihe erzählt von Mutationen, von kosmischen Wesen wie den Celestials und Galactus und von einem neuen Paradies, das Mar-Vell erschafft.",
+  "orte": "Attilan, Sentinel City, Savage Land"
+ },
+ "erde-001": {
+  "beschreibung": "Erde-001 ist der Knotenpunkt des Multiverse und war einst die Heimat vieler Götter. Dort liegt Loomworld, ein Tempel, in dem der Master Weaver über das Netz des Lebens und des Schicksals (Web of Life and Destiny) wachte. Die Inheritors um Solus eroberten Loomworld und jagten von dort aus die Spider-Totems des Multiverse, bis eine Armee aus Spider-Avataren die Welt befreite.",
+  "ereignisse": "Spider-Verse (2014): Jagd auf alle Spider-Totems des Multiverse"
+ },
+ "erde-238": {
+  "beschreibung": "Die Crooked World ist eine Erde, auf der der Parlamentsabgeordnete Mad Jim Jaspers ein Verbot der Superhelden durchsetzte. Die von Jaspers geschaffene künstliche Lebensform The Fury tötete binnen zwei Jahren alle Superhelden bis auf Captain UK, die nach Erde-616 floh. Als Jaspers seine Kraft zur Veränderung der Wirklichkeit voll entfesselte, versank die Welt im Chaos des Jaspers' Warp und wurde später zerstört.",
+  "ereignisse": "Die künstliche Lebensform The Fury tötet fast alle Superhelden; Mad Jim Jaspers verzerrt die Realität (Jaspers' Warp); danach wird die Welt zerstört",
+  "orte": "Großbritannien"
+ },
+ "erde-691": {
+  "grad": "OFF-HB",
+  "beschreibung": "Die Zukunftswelt der ursprünglichen Guardians of the Galaxy im 31. Jahrhundert. Hier überfielen die Marsianer die Erde schon 1901 und erneut 2001; im Jahr 3007 vernichteten die Badoon die Kolonien der Menschen und eroberten die Erde. Die Ereignisse sind an feste Jahre gebunden; eine gleitende Zeitskala, bei der sie wie auf Erde-616 mit der Zeit nach vorn rücken, gibt es hier offenbar nicht.",
+  "orte": "Centauri IV, Merkur, Jupiter, Pluto"
+ },
+ "erde-6311": {
+  "beschreibung": "Auch Other-Earth genannt. Bis in die Zeit zwischen 450 und 500 n. Chr. ähnelte die Geschichte der von Erde-616, danach machte die Menschheit große Fortschritte; ein Krieg mit der eigenen Mondkolonie zerstörte den Mond und verwüstete den Planeten. Nathaniel Richards, der Vater von Reed Richards, kam mit einer Zeitmaschine von Erde-616, einte die zersplitterten Gesellschaften und heiratete Cassandra; bis zum Jahr 3000 brachten die Nachkommen der beiden der Welt Frieden und Wohlstand.",
+  "orte": "Luna"
+ },
+ "erde-1298": {
+  "grad": "OFF-HB",
+  "beschreibung": "In diese Welt gelangte Havok (Alex Summers) von Erde-616 durch einen Dimensionsriss und übernahm den Körper seines gerade gestorbenen Gegenstücks. Dieser andere Alex war der einzige Summers auf der Erde, hatte die X-Men mitgegründet und Madelyne Pryor geheiratet. Später geriet Madelyne unter den Einfluss der Goblin Force und wurde zur Goblin Queen, bis ihr Sohn Scott sie befreite."
+ },
+ "erde-4935": {
+  "beschreibung": "Zukunftszeitlinie, in der Apocalypse vom späten 37. bis zum frühen 39. Jahrhundert den größten Teil der Welt beherrschte. Rachel Summers gründete hier den Clan Askani, und Nathan Summers, der „Askani'son“ des Clans, besiegte Apocalypse und kehrte in seine eigene Zeit zurück, wo er zu Cable wurde. Nach Apocalypses Tod kämpften mehrere Gruppen um die Macht, bis sich die New Canaanites durchsetzten.",
+  "orte": "Nordamerika",
+  "erst": "X-Factor #67",
+  "datum": "23.04.1991",
+  "schoepfer": "Jim Lee, Whilce Portacio, Chris Claremont"
+ },
+ "erde-1191": {
+  "beschreibung": "Die Zukunftswelt, aus der Bishop stammt. Nachdem Hope Summers den Mutanten nach dem M-Day neues Leben geschenkt hatte, tötete sie im „Six-Minute War“ eine Million Menschen. Die US-Regierung sperrte daraufhin Mutanten in Lager und ließ sie von Sentinels jagen. Erst nach der blutigen Summers Rebellion begann sie, die Lager aufzulösen.",
+  "ereignisse": "Im „Six-Minute War“ tötet Hope Summers eine Million Menschen, danach werden Mutanten in Lager gesperrt und von Sentinels gejagt; die Summers Rebellion führt zur Auflösung der Lager",
+  "orte": "USA"
+ },
+ "erde-61112": {
+  "beschreibung": "Eine von Erde-616 abgezweigte Welt, in der Ultron die ganze Erde erobert und die Menschheit fast auslöscht. Wolverine reist in die Vergangenheit und tötet Hank Pym, bevor dieser Ultron erschaffen kann. Dadurch entsteht die neue Welt Erde-26111.",
+  "orte": "New York, Savage Land"
+ },
+ "erde-9200": {
+  "beschreibung": "Nach einem Atomkrieg wurde Bruce Banner hier zum Schurken Maestro; zur Zeit der Handlung liegt dieser Krieg hundert Jahre zurück. Der Maestro herrscht über die Stadt Dystopia.",
+  "orte": "Dystopia"
+ },
+ "erde-10011": {
+  "beschreibung": "Im Cancerverse haben die Many-Angled Ones den Tod besiegt. Wendepunkt war Mar-Vells Krebserkrankung: Die Many-Angled Ones erreichten den Sterbenden, und er verwandelte seine engsten Verbündeten in verdorbene Gegenstücke wie die Revengers, die Defenders of the Realm und die Ftaghn Four. Das ganze Universe wurde zu einer aufgeblähten, todlosen Leiche.",
+  "orte": "New York City, Trapezohedron (Hauptquartier der Revengers), Titan, Sanctuary"
+ },
+ "erde-15513": {
+  "beschreibung": "Erde-15513, auch Battlerealm genannt, ist die Wirklichkeit, in der God Emperor Doom seine Battleworld schuf. Nach dem letzten Kampf zwischen Doom und Mister Fantastic wurde die Battleworld zerstört; zurück blieb ein verzerrter Teil von Raum und Zeit voller Iso-8. Dort veranstalteten die Elders of the Universe einen Contest of Champions, aus dem der Maestro als God-King des Battlerealm hervorging.",
+  "orte": "Battleworld, Westchester, Sakaar, Weirdworld",
+  "erst": "Armor Wars #½",
+  "datum": "03.05.2015"
+ },
+ "erde-8311": {
+  "grad": "OFF-HB",
+  "beschreibung": "Larval Earth ist eine Welt vermenschlichter Tiere mit eigenen Superhelden, von denen die meisten Gegenstücke zu Helden von Erde-616 sind. Hier leben Spider-Ham (Peter Porker) und mehrere andere tierische Helden. Ein „Anthropomorphic Field“ soll dafür gesorgt haben, dass Lockjaws Schwester Doc Jaw von einem normalen Hund zu einem sprechenden, menschenähnlichen Hund wurde.",
+  "ereignisse": "Doc Jaw wird von einem normalen Hund zu einem sprechenden, menschenähnlichen Hund; Mooster Fantastic nimmt sie auf und bildet sie aus"
+ },
+ "erde-2301": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Im Mangaverse sorgte der Lightgiver, eine lebende Energiekraft, für die Entstehung intelligenten Lebens. Mephisto machte die Skrulls zu gnadenlosen Kriegern, die Galactus als Anti-Leben-Virus erschufen; die Kree stellten ihm die Captains entgegen. Auf der Erde baute Bruce Banner für die von den Keepers gesteuerte Hydra einen Energy Well, dessen Rückschlag einen weltweiten Stromausfall von 24 Stunden auslöste.",
+  "ereignisse": "Krieg zwischen Skrulls und Kree; weltweiter Stromausfall durch Banners Energy Well",
+  "orte": "Stark Island, Zentralasien"
+ },
+ "erde-8101": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Heimat von Affen-Versionen der Marvel-Helden und -Schurken, sonst Erde-616 recht ähnlich. Schurken, die sich nicht bessern, werden hier zu Tode geprügelt. Captain America wurde durch Baron Blood ersetzt, der die Invaders mit Ausnahme von Simian Torch zu Vampiren machte.",
+  "erst": "Amazing Spider-Man Family #1",
+  "datum": "06.08.2008"
+ },
+ "erde-9602": {
+  "status": "existiert",
+  "beschreibung": "Das Amalgam Universe entstand, als der Living Tribunal und der Spectre die Realitäten von Marvel und DC zusammenführten, damit keine von beiden im Streit zweier kosmischer Wesen, der Brothers, zerstört wurde. Es verband die Geschichte beider Welten, bis der Living Tribunal und der Spectre sie mit Hilfe von Access wieder trennten. Ein Abbild davon besteht in einem Gefäß weiter, das Doctor Strange Access zur Verwahrung gab. Früher trug das Amalgam Universe die Bezeichnung Erde-962.",
+  "ereignisse": "Der Living Tribunal und der Spectre verschmelzen zwei Realitäten; mit Hilfe von Access trennen sie diese später wieder",
+  "erst": "Marvel Versus DC #3",
+  "datum": "22.02.1996"
+ },
+ "erde-7642": {
+  "status": "existiert",
+  "beschreibung": "Die Crossover-Erde, auf der Figuren von Marvel und DC gemeinsam existieren. Auch Figuren anderer Reihen wie Transformers, WildC.A.T.s, Witchblade und Shi gehören dazu. Hier spielen die meisten gemeinsamen Geschichten von Marvel und DC, etwa „Superman vs. The Amazing Spider-Man“.",
+  "helden": "Spider-Man (Peter Parker), Superman, Batman, Hulk, Doctor Doom, Doctor Octopus",
+  "ereignisse": "Superman und Spider-Man kämpfen gegen Lex Luthor und Doctor Octopus; X-Men und Teen Titans besiegen Dark Phoenix, Deathstroke und Darkseid",
+  "orte": "New York, Gotham, Latveria, Apokolips"
+ },
+ "erde-148611": {
+  "beschreibung": "Das New Universe, auch „The World Outside Your Window“ genannt, war ein Experiment von Marvel aus dem Jahr 1986: eine Welt, in der das Leben recht normal verlief, bis das White Event, ein Lichtblitz am Himmel, Menschen mit besonderen Kräften hervorbrachte. Später zerstörte das Black Event die Stadt Pittsburgh, und über Quasar und das Ereignis Starblast kam diese Welt mit Erde-616 in Berührung. Schließlich wurde sie durch eine Inkursion zerstört; nur Blur überlebte und gelangte nach Erde-616.",
+  "orte": "Pittsburgh"
+ },
+ "erde-93060": {
+  "status": "existiert",
+  "beschreibung": "Das Ultraverse ist die gemeinsame Welt der Superhelden-Comics, die Malibu Comics 1993 startete, mit Figuren wie Prime, Hardcase und The Strangers. Nach dem Kauf von Malibu durch Marvel im November 1994 wurde es als Erde-93060 Teil des Multiverse; es folgten Crossover mit Marvel-Figuren bis hin zu „Black September“. Die Reihe endete 1997 mit „Ultraverse: Future Shock“."
+ },
+ "erde-1136": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Protectors aus den Heften von Malibu Comics, aufgebaut auf Figuren aus Golden-Age-Heften von Centaur Publications. 1938 trat mit The Clock der erste kostümierte Held auf, 1939 mit Amazing-Man der erste Held mit Superkräften, hier „Supranormal“ genannt. Ab 1979 tauchten wieder viele neue Supranormale auf, beginnend mit Man of War während der Geiselkrise im Iran.",
+  "ereignisse": "Am 4. Juli 1986 verwüstet eine Schlacht der Supranormalen den Ort Brinkston in Virginia, danach zwingt die Regierung die Helden zum Rückzug; Präsident Brian O'Brien holt sie später als Protectors zurück in den Dienst",
+  "orte": "USA, New York",
+  "erst": "Miss Fury Special Limited Edition #1"
+ },
+ "erde-1287": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimat der Strikeforce Morituri, die gegen die außerirdische Horde kämpft. Auch Maverick von Weapon X stammt von hier, wo er ein führender Agent von S.H.I.E.L.D. war. Nach einer Invasion aus dem All wurde die Welt zu einer Dystopie."
+ },
+ "erde-45828": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Marvel-Imprints Razorline, das von 1993 bis 1995 erschien und vom Filmemacher und Horror-Autor Clive Barker entworfen wurde. Hier spielen die vier miteinander verbundenen Reihen Ectokid, Hokum & Hex, Hyperkind und Saint Sinner.",
+  "helden": "Ectokid (Dexter Mungo), Trip Monroe, Hyperkind, Saint Sinner"
+ },
+ "erde-88194": {
+  "status": "existiert",
+  "beschreibung": "Welt der Shadowline-Reihe von Epic Comics. Unter den Menschen lebt hier im Verborgenen eine fast menschliche Schattenrasse, deren Angehörige dem einzelnen Menschen überlegen sind. Gegen Ende des 20. Jahrhunderts treten Gestalten wie Doctor Zero, Power Line und der Order of St. George offen in das Leben der Menschen, manchmal als Helden, oft als Ungeheuer.",
+  "helden": "Doctor Zero, Power Line, Order of St. George",
+  "ereignisse": "Die verborgene Schattenrasse tritt gegen Ende des 20. Jahrhunderts in die Öffentlichkeit"
+ },
+ "erde-20051": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Welt der Reihe Marvel Adventures, die sich an jüngere Leser richtet. Die Reihe löste die Marvel-Age-Linie ab."
+ },
+ "erde-1218": {
+  "grad": "OFF-Story",
+  "beschreibung": "Die Bezeichnung für unsere reale Welt, in der es keine Superhelden und keine Wesen mit Superkräften gibt. Alle Figuren aus anderen Realitäten gelten hier als erfunden und gehören Marvel Comics. Einige Bewohner des Multiverse, allen voran Deadpool und She-Hulk, versuchen, die vierte Wand zu durchbrechen und mit dieser Welt in Kontakt zu treten.",
+  "ereignisse": "1939 erscheint mit Namor die erste der späteren Marvel-Figuren in einem Comic; Deadpool und She-Hulk versuchen aus ihren Realitäten heraus, mit dieser Welt in Kontakt zu treten",
+  "erst": "New Exiles #3",
+  "datum": "12.03.2008"
+ },
+ "erde-818": {
+  "beschreibung": "Odins Sohn Thor starb bei der Geburt. Odin widmete sich daraufhin der jungen Menschheit und brachte sie durch Frieden und Wissen rasch voran; Menschen lebten mit Göttern zusammen und reisten zu den Sternen. Diese Erde galt als einer der schönsten Orte im Multiverse.",
+  "ereignisse": "Thor starb bei seiner Geburt, darum „adoptierte“ Odin die Menschheit – es entstand „einer der schönsten Orte im Multiverse“; die Multiversal Masters of Evil töteten die Steinzeit-Avengers (1.000.000 v. Chr.), wodurch die Welt überschrieben wurde; Lady Phoenix und Starbrand retteten sie"
+ },
+ "erde-6": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Die Heimatwelt von Captain Britain (Beth Braddock), einem Mitglied des Captain Britain Corps.",
+  "helden": "Captain Britain (Beth Braddock)",
+  "erst": "X of Swords: Destruction #1",
+  "datum": "25.11.2020",
+  "schoepfer": "Jonathan Hickman, Tini Howard"
+ },
+ "erde-305": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimatwelt von Captain Angleterre, einem Mitglied des Captain Britain Corps.",
+  "helden": "Captain Angleterre",
+  "erst": "Mighty World of Marvel (Vol. 2) #13",
+  "datum": "Juni 1984",
+  "schoepfer": "Alan Moore, Alan Davis"
+ },
+ "erde-522": {
+  "status": "existiert",
+  "beschreibung": "Heimat von Captain England, einem Mitglied des Captain Britain Corps.",
+  "helden": "Captain England",
+  "erst": "Daredevils #6",
+  "datum": "Juni 1983",
+  "schoepfer": "Alan Davis, Alan Moore"
+ },
+ "erde-523": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Welt eines neo-elisabethanischen Englands, dessen Reich Amerika und den größten Teil Asiens umfasst und ein goldenes Zeitalter des Friedens und Wohlstands erlebt. Heimat von Captain Albion aus dem Captain Britain Corps.",
+  "helden": "Captain Albion",
+  "orte": "England, Amerika, Asien",
+  "erst": "Daredevils #6",
+  "datum": "Juni 1983",
+  "schoepfer": "Alan Moore, Alan Davis"
+ },
+ "erde-597": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Eine Welt, in der die Nazis den Zweiten Weltkrieg gewonnen haben. Hier lebt die Lightning Force, das finstere Gegenstück zu Excalibur, angeführt von Hauptmann Englande. Ihre Mitglieder haben ähnliche Kräfte wie ihre Vorbilder auf Erde-616, doch in verzerrter und dunkler Form.",
+  "helden": "Hauptmann Englande, Fraulein, Nightcrawler, Shadowcat, Moira MacTaggert, Callisto",
+  "ereignisse": "Die Nazis gewannen den Zweiten Weltkrieg; die Lightning Force reiste nach Erde-616, um Reichsministerin Moira MacTaggert zu befreien, und kämpfte dort gegen Excalibur",
+  "orte": "London, England",
+  "erst": "Excalibur #6",
+  "datum": "01.11.1988",
+  "schoepfer": "Chris Claremont, Alan Davis"
+ },
+ "erde-741": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimatwelt von Captain Empire, dem Vertreter dieser Erde im Captain Britain Corps.",
+  "helden": "Captain Empire",
+  "erst": "Paper Empire (UK) #1",
+  "datum": "1984",
+  "schoepfer": "Alan Moore, Alan Davis"
+ },
+ "erde-744": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimatwelt von Captain Airstrip-One aus dem Captain Britain Corps. Die Welt ähnelt der des Romans „Nineteen Eighty-Four“ (deutsch „1984“) von George Orwell.",
+  "helden": "Captain Airstrip-One",
+  "erst": "Mad Dog (UK) #10",
+  "datum": "1985",
+  "schoepfer": "Alan Moore, Chris Brasted"
+ },
+ "erde-833": {
+  "grad": "OFF-Story",
+  "beschreibung": "Heimatwelt von Spider-UK (William Braddock), einem Mitglied des Captain Britain Corps. Während er mit der Spider-Army gegen die Inheritors kämpfte, wurde seine Welt durch eine Inkursion zerstört. Spider-UK war der einzige bekannte Überlebende, bis er später von Verna getötet wurde.",
+  "helden": "Spider-UK (William Braddock)",
+  "ereignisse": "Die Welt wird durch eine Inkursion zerstört; Spider-UK als letzter Überlebender wird später von Verna getötet",
+  "erst": "Amazing Spider-Man (Vol. 3) #7",
+  "datum": "08.10.2014",
+  "schoepfer": "Dan Slott"
+ },
+ "erde-920": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimatwelt von Captain Commonwealth, einem Mitglied des Captain Britain Corps.",
+  "helden": "Captain Commonwealth",
+  "erst": "Daredevils #7",
+  "datum": "Juli 1983",
+  "schoepfer": "Alan Davis, Alan Moore"
+ },
+ "erde-1189": {
+  "beschreibung": "Eine Erde, die durch einen Atomkrieg und eine Antimaterie-Bombe von Doctor Doom verwüstet wurde. Sie ist die Heimat von Meggan, die hier als Captain Britain zum Captain Britain Corps gehört.",
+  "helden": "Captain Britain (Meggan), Dr. Doom",
+  "ereignisse": "Die Erde wurde durch einen Atomkrieg und Doctor Dooms Antimaterie-Bombe verwüstet; Meggan wurde Captain Britain",
+  "erst": "Excalibur #15",
+  "datum": "15.08.1989",
+  "schoepfer": "Chris Claremont"
+ },
+ "erde-1282": {
+  "status": "existiert",
+  "beschreibung": "Heimatwelt von Captain Cymru aus dem Captain Britain Corps. Die Nummer der Welt verweist auf das Jahr 1282, in dem der letzte walisische König von den Engländern besiegt wurde.",
+  "helden": "Captain Cymru",
+  "erst": "Excalibur #24",
+  "datum": "15.05.1990",
+  "schoepfer": "Chris Claremont"
+ },
+ "erde-1812": {
+  "status": "existiert",
+  "beschreibung": "Eine Welt, in der Napoleon Großbritannien eroberte. Von hier stammt Captain Granbretan, ein Mitglied des Captain Britain Corps.",
+  "helden": "Captain Granbretan",
+  "ereignisse": "Napoleon erobert Großbritannien",
+  "orte": "Großbritannien",
+  "erst": "Captain Britain (Vol. 2) #13",
+  "datum": "Januar 1986",
+  "schoepfer": "Grant Morrison, John Stokes"
+ },
+ "erde-4100": {
+  "status": "existiert",
+  "beschreibung": "Heimatwelt von Centurion Britannus aus dem Captain Britain Corps. Die Nummer geht auf das Jahr zurück, in dem die Römer Britannien verließen.",
+  "helden": "Centurion Britannus",
+  "erst": "Excalibur #24",
+  "datum": "15.05.1990",
+  "schoepfer": "Chris Claremont, Alan Davis"
+ },
+ "erde-5682": {
+  "grad": "OFF-Story",
+  "beschreibung": "Heimatwelt von Captain Lionheart aus dem Captain Britain Corps. Sie wurde bei einer Inkursion zerstört, an der offenbar drei Varianten derselben Erde beteiligt waren.",
+  "helden": "Captain Lionheart",
+  "ereignisse": "Zerstörung der Welt bei einer Inkursion",
+  "erst": "Amazing Spider-Man (Vol. 3) #7",
+  "datum": "08.10.2014",
+  "schoepfer": "Dan Slott, Giuseppe Camuncol"
+ },
+ "erde-6606": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Hier wurde T'Challa zu Chieftain Justice, einem Mitglied des Captain Britain Corps.",
+  "helden": "Chieftain Justice (T'Challa)",
+  "ereignisse": "T'Challa tritt als Chieftain Justice dem Captain Britain Corps bei",
+  "erst": "Excalibur #44",
+  "datum": "17.09.1991",
+  "schoepfer": "Alan Davis"
+ },
+ "erde-12": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimat von Mimic (Calvin Rankin), einem Gründungsmitglied der Exiles. Die Welt ähnelt Erde-616, doch Mutanten und Superhelden sind hier hoch angesehen und werden wie Prominente behandelt. Calvin Rankin gehörte zuerst zur Brotherhood of Evil Mutants, wechselte dann zu den X-Men und wurde ihr Anführer.",
+  "helden": "Mimic (Calvin Rankin), Charles Xavier, X-Men, Avengers, Fantastic Four, Hulk",
+  "ereignisse": "Calvin Rankin kämpft als Mimic zuerst für die Brotherhood of Evil Mutants und wechselt nach seiner Festnahme zu den X-Men",
+  "erst": "Exiles #1",
+  "datum": "06.06.2001",
+  "schoepfer": "Judd Winick, Mike McKone"
+ },
+ "erde-27": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Eine Welt mit vielen Mutanten-Helden, in der Magneto vermutlich die X-Men anführt. Aus seiner Beziehung mit Rogue ging Magnus hervor, der magnetische Kräfte besaß und jeden, den er mit bloßer Haut berührte, in Metall verwandelte. Magnus gehörte zu den ersten Exiles und starb bei ihrem ersten Einsatz.",
+  "helden": "Magnus, Magneto, Rogue, Nightcrawler",
+  "ereignisse": "Magnus starb beim ersten Einsatz der Exiles; viel später wurde sein Leichnam zurückgebracht und Nightcrawler hielt die Trauerrede",
+  "erst": "Exiles #1",
+  "datum": "06.06.2001",
+  "schoepfer": "Tony Bedard, Casey Jones"
+ },
+ "erde-1081": {
+  "status": "existiert",
+  "beschreibung": "Die Geschichte dieser Welt gleicht weitgehend der von Erde-616. Die größten Unterschiede betreffen den Mutanten Morph (Kevin Sidney): Er begann bei den New Mutants, stieg zu den X-Men auf und gehörte kurze Zeit den Avengers an. Später wurde er aus seiner Welt gerissen und Gründungsmitglied der Exiles, die durch die Realitäten reisen.",
+  "helden": "Morph (Kevin Sidney), New Mutants, X-Men, Avengers, Fantastic Four, Stonehenge",
+  "ereignisse": "Die Shi'ar richten die Phoenix Force (als Jean Grey) hin; die Fantastic Four halten Galactus davon ab, die Erde zu zerstören",
+  "erst": "Exiles #1",
+  "datum": "06.06.2001",
+  "schoepfer": "Judd Winick"
+ },
+ "erde-1100": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Diese Welt ist die Heimat von Thunderbird (John Proudstar), einem Mitglied der Exiles.",
+  "helden": "Thunderbird (John Proudstar)",
+  "erst": "Exiles #1",
+  "datum": "06.06.2001",
+  "schoepfer": "Judd Winick"
+ },
+ "erde-2109": {
+  "status": "existiert",
+  "beschreibung": "Die Heimatwelt von Sunfire (Mariko Yashida), einem Mitglied der Exiles.",
+  "helden": "Sunfire (Mariko Yashida)",
+  "erst": "Exiles #2",
+  "datum": "05.07.2001",
+  "schoepfer": "Judd Winick, Mike McKone"
+ },
+ "erde-2189": {
+  "grad": "OFF-Story",
+  "beschreibung": "Heimatwelt von Namora von den Exiles, einer weiblichen Version von Namor mit blauer Haut. Als erste Mutantin unter den Atlantern bestieg sie nach dem Tod von Königin Dorma den Thron von Atlantis. Später eroberte sie die Erde und tötete dabei viele Helden und Schurken, darunter ihren Freund Mister Fantastic.",
+  "helden": "Namora, Professor X, Mister Fantastic, Attuma, Queen Dorma",
+  "ereignisse": "Namora rächt den Mord an Königin Dorma an Attuma und wird Herrscherin von Atlantis; später erobert sie die Erde",
+  "orte": "Atlantis",
+  "erst": "Exiles #47",
+  "datum": "19.05.2004",
+  "schoepfer": "Tony Bedard, Casey Jones"
+ },
+ "erde-5021": {
+  "status": "existiert",
+  "beschreibung": "Heimatwelt des Deadpool, der zum Weapon-X-Team der Realitätsspringer gehörte.",
+  "helden": "Deadpool",
+  "erst": "Exiles #5",
+  "datum": "03.10.2001",
+  "schoepfer": "Judd Winick, Mike McKone, Jim Calafiore"
+ },
+ "erde-172": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimatwelt des Wolverine, der zu den Gründern des durch die Realitäten springenden Teams Weapon X gehörte und auf einer von dessen frühen Missionen starb. Die Exiles brachten seinen Leichnam später nach Japan zurück, wo Mariko Yashida und der Silver Samurai ihn bestatteten. Die Welt ähnelt Erde-616, vor allem bei ihrer Mutantenbevölkerung.",
+  "helden": "Wolverine, Mariko Yashida, Silver Samurai",
+  "ereignisse": "Wolverine starb als Mitglied von Weapon X; Bestattung seines Leichnams in Japan",
+  "orte": "Japan",
+  "erst": "Exiles #83",
+  "datum": "28.06.2006",
+  "schoepfer": "Tony Bedard, Casey Jones"
+ },
+ "erde-772": {
+  "status": "existiert",
+  "beschreibung": "Hier überredete Invisible Girl (Sue Storm) den abgewiesenen Spider-Man zum Bleiben, und die Fantastic Four nahmen ihn auf und nannten sich fortan Fantastic Five. J. Jonah Jameson musste seine Kampagne gegen Spider-Man aufgeben. Später hypnotisierte der vom Puppet Master gesteuerte Namor Sue und brachte sie nach Atlantis, wo sie aus freien Stücken als seine Braut blieb; schließlich kehrte sie an die Oberfläche zurück und heiratete Reed Richards, den Anführer der Gruppe.",
+  "helden": "Spider-Man (Peter Parker), Invisible Girl (Sue Storm), Reed Richards, Namor, Doctor Doom, J. Jonah Jameson",
+  "ereignisse": "Spider-Man tritt den Fantastic Four bei, die zu den Fantastic Five werden; Sue Storm lebt zeitweise bei Namor in Atlantis",
+  "orte": "Mond, Atlantis",
+  "schoepfer": "Roy Thomas, Jim Craig"
+ },
+ "erde-774": {
+  "status": "existiert",
+  "beschreibung": "Hier behielt Bruce Banner nach der Gammabombe als grüner Hulk seinen Verstand. Er überzeugte den Gargoyle, seine Eroberungspläne aufzugeben, versöhnte sich mit General Ross und heiratete Betty Ross.",
+  "helden": "Hulk (Bruce Banner), Rick Jones, Betty Ross, Gargoyle, General Ross, Reed Richards",
+  "ereignisse": "Der Hulk behält Banners Verstand; Bruce und Betty heiraten",
+  "schoepfer": "Roy Thomas, Herb Trimpe"
+ },
+ "erde-776": {
+  "status": "existiert",
+  "beschreibung": "Eine Welt, in der sich die Avengers kurz nach ihrer Gründung im Streit über den Hulk auflösten. Iron Man stattete Rick Jones, Henry Pym und Janet Van Dyne mit eigens gebauten Rüstungen aus, um gegen Hulk und Sub-Mariner anzutreten.",
+  "helden": "Iron Man, Rick Jones, Giant-Man, Wasp, Hulk, Sub-Mariner",
+  "ereignisse": "Nach dem Kampf gegen den Space Phantom zerfallen die Avengers im Streit um den Hulk; Hulk und Sub-Mariner verbünden sich, Iron Man stellt ein Team in Rüstungen gegen sie zusammen",
+  "schoepfer": "Jim Shooter, Gil Kane"
+ },
+ "erde-9904": {
+  "status": "zerstört",
+  "beschreibung": "Bis in die 1950er Jahre verlief die Geschichte wie auf Erde-616. Jimmy Woo vom FBI stellte Marvel Boy, 3-D Man, Gorilla Man, Human Robot und Venus als Avengers zusammen, um Präsident Eisenhower vor dem Yellow Claw zu retten. Immortus löschte diese Realität später mit dem Forever Crystal aus.",
+  "helden": "Marvel Boy, 3-D Man, Gorilla Man, Human Robot, Venus, Jimmy Woo",
+  "ereignisse": "Rettung von Präsident Eisenhower vor dem Yellow Claw; Immortus löscht die Realität aus",
+  "orte": "Vereinigte Staaten, Kalifornien",
+  "schoepfer": "Don Glut, Alan Kupperberg"
+ },
+ "erde-788": {
+  "status": "existiert",
+  "beschreibung": "Jane Foster begleitet Donald Blake nach Norwegen und findet dort selbst den Hammer Mjolnir. Als Thordis vertreibt sie die Kronans und besiegt Loki, der sie um den Hammer bringen will.",
+  "helden": "Thordis (Jane Foster), Donald Blake, Loki, Odin, Warriors Three, Sif",
+  "ereignisse": "Jane Foster findet Mjolnir und wird Thordis; sie schlägt die Invasion der Kronans zurück und besiegt Loki",
+  "orte": "Norwegen, Asgard",
+  "schoepfer": "Don Glut, Rick Hoberg"
+ },
+ "erde-1228": {
+  "status": "existiert",
+  "beschreibung": "Eine What-If-Realität, in der die Mitarbeiter von Marvel Comics zu den Fantastic Four wurden. Ein Gerät der Skrulls, die sich „S People“ nannten, bestrahlte Stan Lee, Sol Brodsky, Jack Kirby und Flo Steinberg mit kosmischer Strahlung: Stan konnte sich dehnen, Flo unsichtbar werden, Sol in Flammen aufgehen, und Jack wurde zu einem Wesen mit Steinhaut. Ihre Abenteuer verarbeiteten sie in einer erfolgreichen Fantastic-Four-Comicreihe.",
+  "helden": "Stan Lee, Jack Kirby, Sol Brodsky, Flo Steinberg",
+  "ereignisse": "Die Skrulls verschickten als „S People“ mechanische Kästen; einer davon verwandelte vier Marvel-Mitarbeiter in die Fantastic Four, die ihre Abenteuer als Comic veröffentlichten",
+  "orte": "Baxter Building",
+  "schoepfer": "Jack Kirby"
+ },
+ "erde-7736": {
+  "status": "existiert",
+  "beschreibung": "Hier rettete Spider-Man Gwen Stacy vor dem Green Goblin und heilte Norman Osborn von seinem Wahn. Zuvor hatte der Goblin aber Beweise für Spider-Mans Identität an J. Jonah Jameson geschickt, sodass Peter direkt nach seiner Hochzeit mit Gwen fliehen musste.",
+  "helden": "Spider-Man, Gwen Stacy, Green Goblin, Harry Osborn, J. Jonah Jameson, Joe Robertson",
+  "ereignisse": "Gwen Stacy überlebt und heiratet Peter; Spider-Mans Identität wird enthüllt und er muss fliehen",
+  "schoepfer": "Tony Isabella, Gil Kane, Frank Giacoia"
+ },
+ "erde-8408": {
+  "status": "existiert",
+  "beschreibung": "In dieser Welt stirbt Onkel Ben nicht. Er verrät schließlich Jameson, wer sich hinter Spider-Man verbirgt.",
+  "helden": "Uncle Ben, Spider-Man, Jameson",
+  "ereignisse": "Onkel Ben überlebt und enthüllt Jameson die geheime Identität von Spider-Man",
+  "schoepfer": "Peter Gillis, Ron Frenz"
+ },
+ "erde-1610B": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der „Spider-Verse“-Filme. Peter Parker beschützte New York hier mehr als zehn Jahre lang als Spider-Man, bis ihn der Kingpin tötete, der mit einem Super Collider in anderen Realitäten nach lebenden Varianten seiner toten Frau und seines toten Sohnes suchte. Miles Morales, von einer radioaktiven Spinne aus Erde-42 gebissen, durchkreuzte gemeinsam mit Spider-Helden aus anderen Realitäten den Plan des Kingpin, besiegte ihn und wurde der neue Spider-Man der Stadt.",
+  "ereignisse": "Kingpins Teilchenbeschleuniger reißt Löcher ins Multiverse; Miles Morales wird der neue Spider-Man",
+  "orte": "New York"
+ },
+ "erde-65": {
+  "beschreibung": "In dieser Welt wurde Gwen Stacy statt Peter Parker von der radioaktiven Spinne gebissen und wurde zu Spider-Woman. Peter wollte so besonders sein wie sie und verwandelte sich in den Lizard. Er starb, Gwen wurde für seinen Tod verantwortlich gemacht und ist seitdem auf der Flucht vor dem Gesetz."
+ },
+ "erde-616B": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimatwelt von Peter B. Parker aus den Spider-Verse-Filmen. Nach zwei Jahrzehnten als Spider-Man verlor er Tante May und ließ sich von Mary Jane scheiden. Nach seinem Abenteuer mit Miles Morales versöhnte er sich mit ihr und wurde Vater einer Tochter namens May.",
+  "ereignisse": "Peter B. Parker wird nach Erde-1610B gezogen und wird Mentor von Miles Morales; Versöhnung mit Mary Jane und Geburt der Tochter May",
+  "orte": "New York",
+  "schoepfer": "Phil Lord, Rodney Rothman"
+ },
+ "erde-928B": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Heimat von Miguel O'Hara, dem Spider-Man 2099 der Spider-Verse-Filme. In „Spider-Man: Across the Spider-Verse“ heißt diese Welt Erde-928. Sie ist aber nicht die Erde-928 der Marvel-2099-Comics, denn Geschichte und Schauplatz unterscheiden sich stark.",
+  "orte": "Nueva York",
+  "erst": "Spider-Man: Into the Spider-Verse",
+  "datum": "14.12.2018",
+  "schoepfer": "Phil Lord, Rodney Rothman"
+ },
+ "erde-42": {
+  "status": "existiert",
+  "beschreibung": "In dieser Welt gab es nie einen Spider-Man, weil die radioaktive Spinne in eine andere Realität gelangte. Ohne ihn breitete sich das Verbrechen aus, die Sinister Six bildeten Kartelle, und Captain Jefferson Morales kam ums Leben. Sein Bruder Aaron zog dessen Sohn Miles groß, der schließlich zum Prowler dieser Welt wurde.",
+  "schoepfer": "Phil Lord, Christopher Miller, Dave Callaham, Dan Slott"
+ },
+ "erde-50101": {
+  "status": "existiert",
+  "beschreibung": "Heimatwelt des indischen Spider-Man. Ein geheimnisvoller Yogi wählte den jungen Pavitr Prabhakar aus, sich dem Bösen entgegenzustellen, und mit spinnenartigen Kräften wurde dieser zu Spider-Man. In Mumbai besiegte er den Geschäftsmann Nalin Oberoi, der die dämonischen Rakshasas auf die Stadt losließ, zerstörte ihr magisches Amulett und verbannte die Horde endgültig.",
+  "helden": "Spider-Man (Pavitr Prabhakar), Nalin Oberoi, Maya Prabhakar, Bhim Prabhakar, Meera Jain, Doctor Octopus",
+  "ereignisse": "Nalin Oberoi lässt die Rakshasas auf Mumbai los; Spider-Man zerstört das magische Amulett und verbannt die Horde endgültig; im Film „Spider-Man: Across the Spider-Verse“ (2023) heißt die Stadt „Mumbattan“ (Mumbai + Manhattan)",
+  "orte": "Mumbai",
+  "schoepfer": "Jeevan Kang, Suresh Seetharaman, Sharad Devarajan"
+ },
+ "erde-138": {
+  "status": "existiert",
+  "beschreibung": "Die Welt von Spider-Punk (Hobie Brown). Hier wurde Oscorp-Chef Ozzy Osborn Präsident der USA und errichtete ein Regime, dessen brutale Polizeitruppe, das Thunderbolt Department, mit V.E.N.O.M. verstärkt wurde. Der Punkrocker Hobie, der durch illegal entsorgte Chemikalien Spinnenkräfte bekommen hatte, gründete die Spider Army und kämpfte gegen Osborn, der schließlich im Kampf fiel. Im Film „Spider-Man: Across the Spider-Verse“ gehört Hobie zur Spider-Society und hilft Miles gegen Miguel O’Hara.",
+  "helden": "Spider-Punk (Hobie Brown), Ozzy Osborn, Captain Anarchy (Karl Morningdew), RiotHeart (Riri Williams), Kamala Khan, Hulk (Robbie Banner)",
+  "ereignisse": "Ozzy Osborn wird Präsident der USA und errichtet ein brutales Regime; Spider-Punk kämpft mit seiner Spider Army gegen ihn, Osborn fällt"
+ },
+ "erde-14512": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Heimat von Peni Parker, bekannt als SP//dr. In dieser futuristischen Welt gehen Helden auf Streife, die sich auf Technik stützen. Oft kommen Spider-Helden aus anderen Realitäten zu Besuch."
+ },
+ "erde-94": {
+  "status": "existiert",
+  "beschreibung": "In dieser Welt starb Ben Reilly nicht durch den Green Goblin, sondern blieb Spider-Man, während Peter Parker seine Kräfte verlor und mit Mary Jane Watson nach Oregon zog. Ben rettete Marla Jameson vor Alistair Smythe und verhinderte, dass Doctor Octopus seinen Körper vollständig übernahm.",
+  "ereignisse": "Ben Reilly bleibt Spider-Man; Peter Parker verliert seine Kräfte und zieht nach Oregon",
+  "orte": "Oregon",
+  "schoepfer": "Dan Slott"
+ },
+ "erde-22191": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Heimat von Spider-Byte (Margo), die im Internet Verbrechen bekämpft und die Online-Gemeinschaft schützt. Die Welt wurde durch eine Inkursion zerstört und von God Emperor Doom auf Battleworld als Domäne Arachnia neu geschaffen. Später stellte Mister Fantastic sie wieder her; ein Großteil der Menschen verbringt dort die meiste Zeit im Cyberspace.",
+  "helden": "Spider-Byte (Margo)",
+  "ereignisse": "Zerstörung durch eine Inkursion; Neuformung als Battleworld-Domäne Arachnia und spätere Wiederherstellung durch Mister Fantastic",
+  "orte": "Arachnia, Cyberspace",
+  "erst": "Vault of Spiders #1",
+  "datum": "31.10.2018",
+  "schoepfer": "Mike Costa, André Lima Araújo"
+ },
+ "erde-312500": {
+  "status": "existiert",
+  "beschreibung": "Nachdem Spider-Man hier Kraven the Hunter getötet hatte, beging er eine lange Reihe von Morden, verlor seinen Platz in seinen Teams, enthüllte Aunt May seine Identität und tötete Doctor Octopus. Jahre später starb er auf der Flucht vor der Polizei, als ein Beamter auf ihn schoss.",
+  "helden": "Spider-Man (Peter Parker), Kraven the Hunter, Aunt May, Doctor Octopus, William Lamont",
+  "ereignisse": "Spider-Man tötet Kraven und Doctor Octopus; Jahre später wird er von der Polizei erschossen",
+  "orte": "New York",
+  "datum": "22.10.2003",
+  "schoepfer": "J. Michael Straczynski, John Romita Jr."
+ },
+ "erde-11": {
+  "status": "existiert",
+  "beschreibung": "Diese Welt aus dem Spider-Verse ist die Heimat von Penelope Parker alias Spider-Girl.",
+  "helden": "Spider-Girl (Penelope Parker)",
+  "schoepfer": "Katie Cook",
+  "typ": "Spider-Verse-Welt"
+ },
+ "erde-803": {
+  "status": "existiert",
+  "beschreibung": "Eine Welt im Jahr 1895, Heimat von May Reilly alias Lady Spider. Hier leben auch die Six Men of Sinestry.",
+  "helden": "Lady Spider (May Reilly), Six Men of Sinestry",
+  "schoepfer": "Robbie Thompson, Denis Medri"
+ },
+ "erde-3145": {
+  "status": "existiert",
+  "beschreibung": "In dieser Welt wurde Ben Parker zu Spider-Man. Nachdem der Emerald Elf seine Frau May und seinen Neffen Peter getötet hatte, gab er die Rolle auf und versteckte sich in einem Bunker vor den Inheritors. Ein Vorfall mit Doctor Octopus löste einen Atomkrieg aus, der die Erde in ein unbewohnbares Ödland verwandelte; später wurden die Inheritors hier eingesperrt.",
+  "helden": "Spider-Man (Ben Parker), Emerald Elf, Doctor Octopus, Ezekiel, Inheritors",
+  "orte": "Sims Towers",
+  "schoepfer": "Dan Slott, Humberto Ramos"
+ },
+ "erde-13": {
+  "status": "existiert",
+  "beschreibung": "Heimat des Cosmic Spider-Man, eines Peter Parker mit der Enigma-Kraft von Captain Universe. Unter seinem Schutz diente die Welt der Spider-Army als sicherer Stützpunkt gegen die Inheritors, bis Solus ihm die Lebenskraft und die Enigma-Kraft aussaugte. Als die Inheritors später erneut angriffen, brachte Miles Morales seine Mitstreiter hierher zurück.",
+  "helden": "Cosmic Spider-Man, Solus, Morlun, Jennix, Miles Morales",
+  "schoepfer": "Dan Slott, Olivier Coipel",
+  "typ": "Spider-Verse-Welt"
+ },
+ "erde-199999": {
+  "grad": "OFF-HB",
+  "beschreibung": "Hauptwelt des Marvel Cinematic Universe, auch „Sacred Timeline“ genannt und in den Filmen selbst als Erde-616 bezeichnet. Hier spielen die meisten Filme und Serien von Marvel Studios seit Iron Man (2008), von der Infinity Saga bis zur Multiverse Saga.",
+  "ereignisse": "Infinity Saga (2008–2019), Thanos' Snap und der Blip (2018–2023), Multiverse Saga; Spider-Man: Brand New Day (31.07.2026) hatte mit 360 Mio. US-$ den größten US-Start aller Zeiten und spielte rund 2,54 Mrd. US-$ ein (Platz 3 der erfolgreichsten Filme)"
+ },
+ "erde-838": {
+  "beschreibung": "Heimat der Illuminati, einer Gruppe aus Professor X, Mister Fantastic, Black Bolt, Captain Marvel (Maria Rambeau) und Captain Carter. Der Stephen Strange dieser Welt löste mit dem Darkhold eine Inkursion aus, wurde nach dem Sieg über Thanos heimlich hingerichtet und durch Baron Mordo ersetzt. Später ergriff die Scarlet Witch von Erde-199999 Besitz von der Wanda dieser Welt und tötete alle Illuminati außer Mordo."
+ },
+ "erde-617": {
+  "grad": "OFF-Story",
+  "extra": "Die Nummer nennt Regisseur Sam Raimi im Audiokommentar, im Film selbst kommt sie nicht vor."
+ },
+ "erde-10005": {
+  "beschreibung": "Die Welt der X-Men-Filme von 20th Century Fox in der Zeitlinie, die entstand, als Wolverine 1973 eine düstere Zukunft verhinderte. Seitdem ist die Existenz der Mutanten öffentlich bekannt, und die X-Men kämpfen gegen Gegner wie En Sabah Nur und die D'bari. Zum Werk: „X-Men“ (2000, Regie Bryan Singer) ist der erste Film der X-Men-Reihe von 20th Century Fox.",
+  "helden": "Deadpool, Wolverine (Logan, „Anker“ der Welt), X-23 (Laura), Professor X, Magneto, Cyclops, Mystique",
+  "ereignisse": "Days of Future Past (2014) schrieb die Zeitlinie um; nach Logans Tod zerfällt die Zeitlinie, und Mr. Paradox von der TVA will das eigenmächtig beschleunigen; Deadpool und eine Wolverine-Variante retten sie (2024)",
+  "orte": "X-Mansion, Milbury Hospital, Ägypten"
+ },
+ "erde-828": {
+  "grad": "OFF-Story",
+  "beschreibung": "Die Heimatwelt der Fantastic Four und von Doctor Doom aus The Fantastic Four: First Steps und den dazugehörigen Comics. Einen Captain America gab es hier im Zweiten Weltkrieg offenbar nie. Die Nummer erinnert an Jack Kirbys Geburtstag, den 28. August 1917."
+ },
+ "erde-1127": {
+  "beschreibung": "Dieser Welt stand eine Inkursion mit Erde-10005 bevor. Die Time Variance Authority (TVA) beobachtete das Ereignis. Zum Werk: „Avengers: Endgame – Encore“ ist die Wiederaufführung von „Avengers: Endgame“ (2019) mit neuen Szenen (ab 25.09.2026). Auf Bildschirmen der TVA sind darin viele Realitäten zu sehen.",
+  "schoepfer": "Christopher Markus, Stephen McFeely"
+ },
+ "erde-82111": {
+  "grad": "DB",
+  "beschreibung": "Die Geschichte verlief wie auf Erde-199999, bis Peggy Carter im Operationsraum von Project Rebirth blieb. Der Nazi-Spion Heinz Kruger zündete daraufhin früher seine Bombe, tötete Dr. Abraham Erskine und verletzte Steve Rogers schwer. Peggy stieg selbst in die Vita-Ray-Kammer und wurde die erste Supersoldatin der Welt.",
+  "ereignisse": "Peggy Carter unterzog sich statt Steve Rogers der Behandlung von Project Rebirth und wurde Captain Carter",
+  "datum": "August 2021",
+  "extra": "Manche Berichte zählen diese Welt zu den Universen, die in „Avengers: Endgame – Encore“ (2026) zerstört wurden. Bestätigt ist das nicht."
+ },
+ "erde-7355": {
+  "status": "zerstört",
+  "beschreibung": "Diese Welt wurde bei einer Inkursion mit Erde-8558 zerstört. Die Time Variance Authority (TVA) beobachtete ihren Untergang. Zum Werk: „Avengers: Endgame – Encore“ ist die Wiederaufführung von „Avengers: Endgame“ (2019) mit neuen Szenen (ab 25.09.2026). Auf Bildschirmen der TVA sind darin viele Realitäten zu sehen.",
+  "ereignisse": "Zerstörung durch eine Inkursion mit Erde-8558, von der TVA beobachtet",
+  "datum": "25.09.2026",
+  "schoepfer": "Christopher Markus, Stephen McFeely"
+ },
+ "welt-wolverine-variante-gelber-anzug": {
+  "beschreibung": "Heimat des „schlechtesten Wolverine“ aus dem Film „Deadpool & Wolverine“. Die X-Men dieser Welt wurden von Menschen getötet."
+ },
+ "welt-endgame-zweige": {
+  "beschreibung": "Zweige, die durch die Zeitreisen in Avengers: Endgame entstanden. Aus ihnen stammen unter anderem der Loki von 2012 sowie Thanos und Gamora von 2014.",
+  "orte": "New York, Asgard, Morag, Vormir"
+ },
+ "welt-chronicom-zeitlinie-agents-of-s-h-i-e-l-d": {
+  "beschreibung": "Eine abgezweigte Zeitlinie aus der siebten Staffel von Agents of S.H.I.E.L.D."
+ },
+ "welt-x-men-welt-aus-the-marvels": {
+  "beschreibung": "Eine Welt der X-Men, die in der Abspannszene von „The Marvels“ zu sehen ist. Monica Rambeau strandet dort und trifft auf Binary (Maria Rambeau) und Beast."
+ },
+ "erde-96283": {
+  "beschreibung": "Welt der Spider-Man-Filme von Sam Raimi aus den Jahren 2002 bis 2007, auch Raimi-Verse genannt. Peter Parker wird von einer genetisch veränderten Spinne gebissen und kämpft als Spider-Man gegen Green Goblin, Doctor Octopus, Sandman und Venom.",
+  "orte": "New York"
+ },
+ "erde-120703": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „The Amazing Spider-Man“ (2012, Regie Marc Webb) ist ein Spider-Man-Film mit Andrew Garfield.",
+  "orte": "New York",
+  "typ": "Filmwelt"
+ },
+ "erde-17315": {
+  "status": "existiert",
+  "beschreibung": "Welt des Films Logan (2017), ein Seitenzweig der X-Men-Filmwelt Erde-10005. Durch Eingriffe von Dr. Zander Rice und der Transigen Corporation werden seit 2004 keine Mutanten mehr geboren, und bis 2029 sind sie fast ausgestorben. Wolverine hält den an Demenz erkrankten Charles Xavier in Mexiko versteckt und hilft schließlich dem Mutantenmädchen Laura auf dem Weg zu einer Zuflucht in Kanada.",
+  "ereignisse": "Ab 2004 wurden keine Mutanten mehr geboren; Charles Xaviers Demenz führte zum Tod der X-Men und ihrer Schüler",
+  "orte": "Mexiko, Alkali Lake, Kanada"
+ },
+ "erde-41633": {
+  "grad": "DB",
+  "beschreibung": "Die Zeitlinie aus „Deadpool 2“ (2018), in der Vanessa Carlysle von dem Verbrecher Sergei Valishnikov ermordet wurde; bis dahin verlief die Geschichte wie auf Erde-10005. Deadpool gründete X-Force, um den Mutanten Firefist vor dem Zeitreisenden Cable zu retten, und reiste am Ende mit Cables Gerät durch die Zeit, um Vanessa zu retten. Bei einer Reise ins Jahr 1979 ließ er außerdem die abzweigende Welt Erde-18315 entstehen.",
+  "ereignisse": "Vanessa Carlysle wurde 2018 von Sergei Valishnikov ermordet; Deadpool gründete X-Force, um Firefist vor Cable zu retten, und reiste später mit Cables Gerät in die Vergangenheit, um Vanessa zu retten",
+  "schoepfer": "David Leitch, Rhett Reese, Paul Wernick, Ryan Reynolds"
+ },
+ "erde-121698": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Fantastic-Four-Filme von Tim Story. Auf einer Raumstation veränderte ein kosmischer Sturm Reed Richards, Susan Storm, Johnny Storm und Ben Grimm, die danach als Fantastic Four gegen Doctor Doom kämpften. Zwei Jahre später kam der Silver Surfer als Diener von Galactus zur Erde, wandte sich aber gegen seinen Meister und verteidigte sie.",
+  "orte": "New York, Latveria, London, Shanghai",
+  "typ": "Filmwelt"
+ },
+ "erde-15866": {
+  "beschreibung": "Die Welt des Films Fantastic Four aus dem Jahr 2015, auch „Fant4stic“ genannt. Die Nummer spielt auf den Kinostart am 6. August 2015 an. Eine von 20th Century Fox geplante Fortsetzung für 2017 wurde Ende 2015 aus dem Startplan gestrichen.",
+  "helden": "Reed Richards, Sue Storm, Johnny Storm, Ben Grimm, Victor von Doom",
+  "ereignisse": "Die Explosion des Quantum Gate verleiht Reed, Sue, Johnny und Ben übermenschliche Kräfte; die vier halten Victor von Doom auf, der die Erde zerstören und nach seinen Vorstellungen neu erschaffen will, und werden danach zu den Fantastic Four",
+  "extra": "Manche Berichte zählen diese Welt zu den Universen, die in „Avengers: Endgame – Encore“ (2026) zerstört wurden. Bestätigt ist das nicht."
+ },
+ "erde-701306": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Welt der Filme Daredevil und Elektra. Der erblindete Anwalt Matt Murdock kämpft in Hell's Kitchen als Daredevil gegen den Kingpin und dessen Auftragsmörder Bullseye; Elektra wird später von ihrem Meister Stick wiederbelebt und ausgebildet.",
+  "orte": "Hell's Kitchen"
+ },
+ "erde-26320": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Blade-Filmreihe mit Wesley Snipes. Der Vampirjäger Blade kämpft dort gegen Deacon Frost, der den Vampirgott La Magra erwecken will, und später gegen weitere Vampirbedrohungen. Zur selben Kontinuität gehören auch die Fernsehserie sowie zwei Videospiele und mehrere Comics."
+ },
+ "erde-400083": {
+  "beschreibung": "Welt des Films „Hulk“ von Ang Lee aus dem Jahr 2003 und des dazugehörigen Videospiels „Hulk“. Das Spiel spielt acht Jahre nach dem Film.",
+  "extra": "Manche Berichte zählen diese Welt zu den Universen, die in „Avengers: Endgame – Encore“ (2026) zerstört wurden. Bestätigt ist das nicht."
+ },
+ "erde-121347": {
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „Ghost Rider“ (2007) ist ein Film mit Nicolas Cage.",
+  "orte": "San Venganza",
+  "typ": "Filmwelt"
+ },
+ "erde-58627": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Films The Punisher aus dem Jahr 1989. Frank Castle ist hier ein gewalttätiger Selbstjustizler, der sich mit einem Mafia-Boss verbündet, um dessen Kinder vor einer Yakuza-Bande zu retten.",
+  "ereignisse": "Frank Castle verbündet sich mit einem Mafia-Boss, um dessen Kinder vor der Yakuza zu retten"
+ },
+ "erde-58732": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Films The Punisher aus dem Jahr 2004. Der frühere Delta-Force-Offizier und FBI-Agent Frank Castle wird zum Punisher, nachdem der Mafia-Boss Howard Saint seine ganze Familie ermorden ließ.",
+  "ereignisse": "Howard Saint lässt Frank Castles Familie ermorden; Castle wird zum Punisher"
+ },
+ "erde-47281": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt des Films Punisher: War Zone. Frank Castle kämpft hier seit fünf Jahren als Punisher gegen die Unterwelt, nachdem seine Familie bei einem Mordanschlag der Mafia starb. Die New Yorker Polizei unterstützt ihn heimlich, Micro versorgt ihn mit Waffen.",
+  "ereignisse": "Castle tötet versehentlich den verdeckten FBI-Agenten Nicky Donnatelli; der entstellte Billy Russoti kehrt als Jigsaw zurück und entführt Donnatellis Familie und Micro",
+  "orte": "New York, Bradstreet Hotel"
+ },
+ "erde-58470": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Films Howard the Duck."
+ },
+ "erde-58460": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Films Man-Thing aus dem Jahr 2005.",
+  "helden": "Man-Thing"
+ },
+ "erde-5724": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Fernsehfilms Nick Fury: Agent of S.H.I.E.L.D. mit David Hasselhoff als Nick Fury."
+ },
+ "erde-700029": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Fernsehfilms Generation X aus dem Jahr 1996.",
+  "orte": "Xavier's School for Gifted Youngsters"
+ },
+ "erde-14123": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt „San Fransokyo“ aus dem Disney-Film „Baymax – Riesiges Robowabohu“ (Big Hero 6, Kinostart USA 7. November 2014, Regie: Don Hall und Chris Williams). Der Film spielt in der Fantasiestadt San Fransokyo und erzählt von Hiro Hamada und seinem Roboter Baymax. Er hat über 657 Millionen Dollar eingespielt.\n\nDie Vorlage ist ein Marvel-Comic: Das Team „Big Hero 6“ haben Steven T. Seagle und Duncan Rouleau erfunden (erster Auftritt 1998 in der Mini-Serie „Sunfire & Big Hero 6“ und in „Alpha Flight“ #17). Im Comic ist es ein japanisches Superhelden-Team der Regierung mit Stützpunkt in einem Freizeitpark. Der Film erfindet fast alles neu und übernimmt nur Namen und Idee. Regisseur Don Hall hat die Marke aus der Marvel-Bibliothek ausgesucht.\n\nZusammenhang mit Marvel: Die Figuren stammen aus einem Marvel-Comic. Der Film gehört aber nicht zum MCU.",
+  "ereignisse": "Lenore Shimamotos Energiemaschine löst 1906 das Erdbeben von San Francisco aus; japanische Einwanderer bauen die Stadt als San Fransokyo wieder auf; weiter geht es in der Serie „Big Hero 6“ und ihren Ablegern",
+  "orte": "San Fransokyo",
+  "schoepfer": "Steven T. Seagle, Duncan Rouleau (Comic, 1998); Don Hall, Chris Williams / Walt Disney Animation Studios (Film)"
+ },
+ "erde-3488": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Animationsfilme „Ultimate Avengers“ und „Ultimate Avengers 2: Rise of the Panther“. Sie ähnelt der Ultimate-Welt (Erde-1610), hat aber auch einige Merkmale von Erde-616. S.H.I.E.L.D. kämpft im Verborgenen gegen die außerirdischen Chitauri, und Captain America führt Nick Furys neues Team, die Avengers, an. Zum Werk: „Ultimate Avengers“ (2006) ist ein animierter Direct-to-Video-Film nach der Comicreihe „The Ultimates“. Zusammen mit Erde-60808 gehört diese Erdnummer zum selben Werk.",
+  "helden": "Captain America (Steve Rogers), Hulk (Bruce Banner), Iron Man (Tony Stark), Thor, Nick Fury, Black Panther",
+  "ereignisse": "Captain America wird aus dem Eis geweckt und führt Nick Furys neue Avengers an; sie wehren einen Angriff der Chitauri auf das Triskelion ab und stoppen den wütenden Hulk",
+  "orte": "Wakanda, Washington, Triskelion"
+ },
+ "erde-10022": {
+  "grad": "OFF-Extern",
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „Planet Hulk“ (2010) ist ein animierter Film über den Hulk auf dem Planeten Sakaar.",
+  "helden": "Hulk",
+  "ereignisse": "Der Hulk landet auf dem Planeten Sakaar",
+  "orte": "Sakaar",
+  "typ": "Filmwelt"
+ },
+ "erde-2772": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Welt des Animationsfilms Doctor Strange: The Sorcerer Supreme. Stephen Strange verlor seine jüngere Schwester April bei einer Operation, gab sich die Schuld und wurde ein gefeierter, aber arroganter Chirurg. Nach einem Autounfall mit schweren Handverletzungen erlernte er in Tibet die Magie, wurde Sorcerer Supreme und besiegte Dormammu.",
+  "helden": "Stephen Strange, Wong, Ancient One, Mordo, Dormammu, Gina Atwater",
+  "ereignisse": "Dormammu versucht, durch den Geist komatöser Kinder in diese Realität einzudringen; Stephen Strange wird Sorcerer Supreme und besiegt ihn",
+  "orte": "Sanctum Sanctorum, Tibet"
+ },
+ "erde-17040": {
+  "grad": "DB",
+  "status": "zerstört",
+  "beschreibung": "Die Welt der Serie „Legion“. Der Mutant und Telepath Amahl Farouk, der Shadow King, nistete sich hier im Geist des kleinen David Haller ein, nachdem dessen Vater Charles Xavier ihn besiegt hatte, und quälte David, der bei der Familie Haller aufwuchs, mit Wahnbildern. Später reiste David mit der Mutantin Switch in die Vergangenheit und verhinderte den Kampf zwischen Xavier und Farouk; dadurch wurde diese Realität ausgelöscht und eine neue Zeitlinie entstand.",
+  "ereignisse": "Charles Xavier besiegte den Shadow King, der sich darauf im Geist von Xaviers Sohn David Haller einnistete; David verhinderte diesen Kampf durch eine Zeitreise und löschte so die Realität aus",
+  "orte": "Marokko"
+ },
+ "erde-17372": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt der Serie The Gifted, in der Mutanten seit mindestens den 1950er-Jahren auftreten und seit Jahrzehnten öffentlich bekannt sind. Am 15. Juli 2013 endete ein friedlicher Marsch für Mutantenrechte in Dallas in einer Katastrophe mit Tausenden Toten, worauf die Rechte der Mutanten in den USA stark eingeschränkt wurden. Die X-Men gründeten den Mutant Underground, verschwanden dann aber ebenso wie die Brotherhood.",
+  "ereignisse": "Ein Marsch für Mutantenrechte in Dallas endete am 15. Juli 2013 mit Tausenden Toten; die X-Men und die Brotherhood verschwanden, und Gesetze gegen Mutanten traten in Kraft",
+  "orte": "Atlanta, Dallas, London, Rio de Janeiro"
+ },
+ "erde-400005": {
+  "status": "existiert",
+  "beschreibung": "Welt der Fernsehserie „The Incredible Hulk“ ab 1978 und ihrer Fernsehfilme, mit Bill Bixby als David Banner und Lou Ferrigno als Hulk. Nach einem missglückten Experiment verwandelt sich der Wissenschaftler David Banner bei Stress oder Wut in den stummen Hulk; für tot gehalten, zieht er unter falschen Namen durch die USA und sucht ein Heilmittel. Auch Thor, Daredevil und Wilson Fisk existieren in dieser Welt.",
+  "ereignisse": "David Banner verwandelt sich nach einem missglückten Experiment in den Hulk und gilt als tot; der Reporter Jack McGee jagt den Hulk",
+  "orte": "USA"
+ },
+ "erde-51778": {
+  "status": "existiert",
+  "beschreibung": "Welt der japanischen Spider-Man-Serie. Der Motocross-Fahrer Takuya Yamashiro wurde von der Iron Cross Army schwer verletzt, doch Garia rettete ihm mit dem Spider Bracelet und dem Spider Extract das Leben. Seitdem kämpft Takuya als Spider-Man mit dem Riesenroboter Leopardon gegen Professor Monster und die Iron Cross Army.",
+  "ereignisse": "Takuya Yamashiro wird nach dem Tod seines Vaters zu Spider-Man; er kämpft gegen die Invasion von Professor Monster"
+ },
+ "erde-1226": {
+  "grad": "OFF-Extern",
+  "status": "1 Staffel · 10 Folgen · ab 21.05.2021 (Hulu)",
+  "beschreibung": "Zum Werk: „M.O.D.O.K.“ (2021, Hulu) ist eine animierte Comedyserie.",
+  "ereignisse": "M.O.D.O.K. musste A.I.M. an das Technologieunternehmen GRUMBL verkaufen und kämpfte darum, die Kontrolle zurückzugewinnen, während er seine Familie zu verlieren drohte",
+  "typ": "Serienwelt"
+ },
+ "erde-6799": {
+  "status": "existiert",
+  "beschreibung": "Die Realität der Zeichentrickserie „Spider-Man“ von 1967. Die Nummer verweist auf das Datum, an dem die erste Folge gesendet wurde."
+ },
+ "erde-8107": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Gemeinsame Realität der Zeichentrickserien Spider-Man (1981), Spider-Man and His Amazing Friends und The Incredible Hulk (1982). Aus zwei Folgen entstanden die Comics Spider-Man and His Amazing Friends #1 und Incredible Hulk versus Quasimodo #1.",
+  "schoepfer": "Jeffrey Scott"
+ },
+ "erde-92131": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Zeichentrickserien X-Men: The Animated Series, Spider-Man (1994) und X-Men '97 sowie einiger Comics dazu. Im alten Ägypten wurde hier En Sabah Nur (Apocalypse) geboren, der erste bekannte Mutant. In den 1990er-Jahren kämpfen die X-Men um Professor Charles Xavier gegen Sentinels, Magneto und Apocalypse und treten für ein friedliches Zusammenleben von Menschen und Mutanten ein.",
+  "ereignisse": "auch Spider-Man: The Animated Series (1994); X-Men '97 ab 20.03.2024, Staffel 2 vom 01.07. bis 12.08.2026",
+  "orte": "Westchester (New York), Genosha, Savage Land, Asteroid M"
+ },
+ "erde-534834": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die gemeinsame Welt der Zeichentrickserien Iron Man, Fantastic Four und The Incredible Hulk aus den 1990er-Jahren. Tony Stark kämpft als Iron Man mit Force Works gegen den Mandarin und Justin Hammer, die Fantastic Four treffen auf Doctor Doom, Namor und die Inhumans, und Bruce Banner wird zum Hulk.",
+  "helden": "Iron Man (Tony Stark), Fantastic Four, Hulk (Bruce Banner), She-Hulk, Mandarin, Doctor Doom",
+  "orte": "Attilan, Atlantis",
+  "schoepfer": "Ron Friedman"
+ },
+ "erde-634962": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt der Zeichentrickserie Silver Surfer. Am Ende drehte Thanos die Zeit bis vor den Urknall zurück; nur er, die gefangene Lady Chaos und der Silver Surfer blieben übrig.",
+  "ereignisse": "Thanos dreht die Zeit bis vor den Urknall zurück",
+  "schoepfer": "Larry Brody"
+ },
+ "erde-730784": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Zeichentrickserie The Avengers: United They Stand. Die zugehörige Comicreihe spielt dagegen auf Erde-730834.",
+  "helden": "Avengers",
+  "schoepfer": "Eric Lewald"
+ },
+ "erde-11052": {
+  "grad": "OFF-HB",
+  "status": "Abgeschlossen · 4 Staffeln · 52 Folgen · 04.11.2000–25.10.2003 (Kids’ WB)",
+  "beschreibung": "Zum Werk: „X-Men: Evolution“ (2000–2003) ist eine animierte Serie, in der die X-Men Teenager sind.",
+  "ereignisse": "Cyclops' Kräfte geraten an der Bayville High School außer Kontrolle; Nightcrawler kommt neu ins X-Mansion und schließt sich nach einem Zusammenstoß mit Toad dem Team an",
+  "orte": "Bayville, X-Mansion",
+  "schoepfer": "Avi Arad, Rick Ungar, Bob Forward",
+  "typ": "Serienwelt"
+ },
+ "erde-760207": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Abzweigung von Erde-96283 nach dem Film Spider-Man (2002): Peter Parker, Harry Osborn und Mary-Jane Watson besuchen gemeinsam das College. Nachdem Spider-Man seine Freundin Indy Daimonji versehentlich schwer verletzt und sich New York gegen ihn wendet, gibt Peter das Heldenleben auf.",
+  "helden": "Spider-Man (Peter Parker), Harry Osborn, Mary-Jane Watson, Indy Daimonji, Kraven the Hunter",
+  "ereignisse": "Peter Parker, Harry Osborn und Mary-Jane Watson gehen gemeinsam aufs College; Peter hört nach einem Unfall mit Indy Daimonji als Spider-Man auf",
+  "orte": "New York",
+  "schoepfer": "Morgan Gendel"
+ },
+ "erde-26496": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Zeichentrickserie The Spectacular Spider-Man. Die Serie durfte außer Spider-Man und seinem Umfeld keine weiteren Marvel-Figuren zeigen. Nach Angaben von Serienentwickler Greg Weisman gibt es dort aber auch die Fantastic Four als berühmte Helden, und Hank Pym ist bereits heimlich als Ant-Man aktiv.",
+  "schoepfer": "Greg Weisman"
+ },
+ "erde-8096": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Gemeinsame Realität der Zeichentrickserien Wolverine and the X-Men und The Avengers: Earth's Mightiest Heroes, dazu Hulk Vs. und Thor: Tales of Asgard. Sie beruht vor allem auf Erde-616, übernimmt aber Züge der Filmfiguren, etwa bei Iron Man, Hulk und Wolverine.",
+  "helden": "Wolverine, Iron Man, Hulk, Thor",
+  "schoepfer": "Greg Johnson, Craig Kyle"
+ },
+ "erde-904913": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Animationsserie Iron Man: Armored Adventures. Tony Stark und seine Freunde sind hier noch Teenager, und Tony wird schon als Jugendlicher zu Iron Man.",
+  "helden": "Iron Man (Tony Stark), Pepper Potts, Rhodey, Mandarin, Obadiah Stane",
+  "ereignisse": "Tony Stark wird bereits als Teenager zu Iron Man",
+  "schoepfer": "Christopher Yost"
+ },
+ "erde-12041": {
+  "grad": "OFF-HB",
+  "status": "Abgeschlossen · 4 Staffeln · 104 Folgen · 01.04.2012–07.01.2017 (Disney XD)",
+  "beschreibung": "Die Welt der Disney-XD-Serie „Der Ultimative Spider-Man“ (ab 01.04.2012). Hier ist Spider-Man Teil von S.H.I.E.L.D.: In Staffel 1 wird er zusammen mit Nova, White Tiger, Iron Fist und Luke Cage angeworben und geht mit ihnen auf die Midtown High School. In Staffel 3 („Web Warriors“) tritt er den Avengers bei, kehrt später zu S.H.I.E.L.D. zurück und stellt die New Warriors zusammen (Ka-Zar, Zabu, Iron Spider, Cloak und Dagger). In Staffel 4 („vs. the Sinister 6“) baut er ein neues Team aus Agent Venom, Iron Spider, Miles Morales und Scarlet Spider (Ben Reilly) auf. Von hier startet Spider-Man auch seine Reisen durch das Multiversum.",
+  "helden": "Spider-Man, Nick Fury, Hulk, Avengers, Agents of S.M.A.S.H., S.H.I.E.L.D.",
+  "ereignisse": "Spider-Man arbeitet für Nick Fury und S.H.I.E.L.D., um zum „Ultimate“ Spider-Man zu werden; die Avengers finden wieder zusammen (Serie „Avengers Assemble“); Hulk gründet die Agents of S.M.A.S.H. (Serie „Hulk and the Agents of S.M.A.S.H.“)",
+  "orte": "New York",
+  "erst": "„Great Power“",
+  "schoepfer": "Marvel Animation und Film Roman (Disney XD)",
+  "typ": "Serienwelt",
+  "extra": "Vorgeschichte des Arcs „The Spider-Verse“ (Staffel 3, Folge 9–12, 31.08.–20.09.2014): Beim Kampf der New Warriors gegen die Thunderbolts entkommt der Green Goblin mit dem Siege Perilous (deutsch „Siegel des Unheils“). Das ist ein mächtiges mystisches Artefakt, das Risse zwischen Universen öffnen kann. Außerdem zwingt er Electro in das Gerät und nutzt ihn als lebende Batterie. Sein Plan: die DNA der Spider-Men aus anderen Welten sammeln. Spider-Man folgt ihm durch sechs Welten: 1) Marvel 2099 (Spider-Man 2099), 2) Welt mit vertauschten Geschlechtern (Spider-Girl), 3) Marvel Noir (Spider-Man Noir), 4) Tierwelt (Spider-Ham), 5) Mittelalterwelt (Spyder-Knight), 6) Ultimate-Welt von Miles Morales. Zurück in seiner Heimatwelt spritzt sich der Green Goblin (Norman Osborn) die gesammelte Spinnen-DNA der sechs Spider-Men und entwickelt sich zum Spider-Goblin, einem Monster mit Spinnen- und Koboldkräften. Spider-Man ruft alle sechs Helden als Web Warriors zu Hilfe, gemeinsam besiegen sie den Spider-Goblin und Electro. Norman Osborn verliert danach die Erinnerung an die Zeit als Green Goblin. Die Folgen in Staffel 4: Doctor Octopus und Baron Mordo holen mit dem Siege Perilous den Ultimate Green Goblin aus Miles' Welt. Er zerstört das Artefakt, Miles und der Goblin bleiben in dieser Welt, und Peter nimmt Miles bei den Web Warriors auf. Die Splitter des Siege Perilous verteilen sich auf viele Welten („Return to the Spider-Verse“, Folge 94–97)."
+ },
+ "erde-17628": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Gemeinsame Welt der Animationsserien Marvel's Guardians of the Galaxy, Marvel's Spider-Man und Avengers: Black Panther's Quest, ergänzt durch Kurzfilme, Comics und Spiele. Die Nummer verweist auf den 28. Juni 2017, an dem die erste Folge von Marvel's Spider-Man Origin online erschien.",
+  "helden": "Guardians of the Galaxy, Spider-Man, Black Panther",
+  "erst": "Marvel Universe Guardians of the Galaxy #1",
+  "datum": "18.02.2015",
+  "schoepfer": "Mairghread Scott, Adam Archer"
+ },
+ "erde-14042": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Anime-Serie „Marvel Disk Wars: The Avengers“ von Toei Animation, die ab dem 2. April 2014 lief. Tony Stark und Dr. Nozomu Akatsuki entwickeln die DISKs, um Superschurken festzuhalten, doch Loki befreit damit die gefangenen Schurken und sperrt Iron Man, Captain America, Thor, Wasp und Hulk in DISKs ein. Nozomus Söhne Akira und Hikaru sowie Edward, Chris und Jessica können die Helden für kurze Zeit herausholen und suchen mit ihnen auf der ganzen Welt nach weiteren DISKs.",
+  "helden": "Akira Akatsuki, Hikaru Akatsuki, Iron Man (Tony Stark), Captain America, Thor, Loki",
+  "orte": "The Raft",
+  "schoepfer": "King Ryū",
+  "typ": "Serienwelt"
+ },
+ "erde-17741": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt der Anime-Serie Marvel Future Avengers. Die Jugendlichen Makoto, Adi und Chloe wurden von Hydra genetisch verändert und aufgezogen, sagten sich aber los, als sie das Böse der Organisation erkannten. Die Avengers retteten sie und nahmen sie als „Future Avengers“ unter ihre Fittiche.",
+  "helden": "Makoto, Adi, Chloe, Avengers",
+  "ereignisse": "Makoto, Adi und Chloe sagten sich von Hydra los; die Avengers nahmen sie als Future Avengers auf",
+  "schoepfer": "Yuzo Sato"
+ },
+ "erde-18878": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Marvel-Rising-Reihe. Nachdem die Kree eine Terrigen-Bombe über der Erde gezündet hatten, entstanden viele neue Inhumans, und Captain Marvel gründete die Secret Warriors. Zur Reihe gehören unter anderem Marvel Rising: Initiation, Marvel Rising: Secret Warriors und Marvel Rising: Chasing Ghosts.",
+  "ereignisse": "Die Kree zünden eine Terrigen-Bombe über der Erde, viele neue Inhumans entstehen; Captain Marvel gründet daraufhin die Secret Warriors",
+  "erst": "Marvel Rising: Initiation, „Ghost Hunter“",
+  "schoepfer": "Mairghread Scott"
+ },
+ "erde-17154": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt der Animationsserie Marvel Super Hero Adventures. Spider-Man hilft hier den New Yorkern bei alltäglichen Problemen und erzählt ihnen, was er bei früheren Einsätzen mit anderen Superhelden gelernt hat.",
+  "helden": "Spider-Man",
+  "erst": "Marvel Super Hero Adventures, Staffel 1, Folge 1",
+  "datum": "Oktober 2017",
+  "schoepfer": "Eugene Son"
+ },
+ "erde-21642": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Disney-Junior-Serie Spidey and His Amazing Friends, auch Disney Jr. Marvel Universe oder Universe-123-ABC genannt. Hier erleben junge Helden wie Spidey und Ghost-Spider ihre Abenteuer, etwa gegen Rhino oder Green Goblin. Auch Iron Man and His Awesome Friends spielt in dieser Welt.",
+  "helden": "Spidey (Peter Parker), Ghost-Spider (Gwen Stacy), Spin (Miles Morales), Iron Man, Rhino, Green Goblin",
+  "ereignisse": "Spidey und Ghost-Spider passen auf den Welpen Sarah auf und stoppen zugleich Rhino, der im Einkaufszentrum wütet"
+ },
+ "erde-32102": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die 13-jährige Lunella Lafayette, ein Supergenie, holt Devil Dinosaur durch einen Zeitstrudel in das heutige New York. Gemeinsam schützen die beiden die Lower East Side der Stadt vor Gefahren.",
+  "ereignisse": "Lunella Lafayette holt Devil Dinosaur durch einen Zeitstrudel in die Gegenwart; gemeinsam beschützen sie die Lower East Side",
+  "orte": "New York, Lower East Side",
+  "schoepfer": "Laurence Fishburne, Helen Sugland, Steve Loter"
+ },
+ "erde-13393": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Eine mögliche Zukunft aus „X-Men: The Animated Series“, in der Apocalypse die Welt erobert hat. Cable reiste in die Vergangenheit, um sie zu verhindern. Trotz vieler Änderungen an der Zeitlinie blieb sie als mögliche Zukunft bestehen.",
+  "helden": "Cable, Apocalypse",
+  "ereignisse": "Apocalypse eroberte die Welt; Cable reiste in die Vergangenheit, um diese Zukunft zu verhindern",
+  "erst": "X-Men: The Animated Series, Staffel 1, Folge 12",
+  "datum": "März 1993",
+  "schoepfer": "Robert Skir, Marty Isenberg"
+ },
+ "erde-31393": {
+  "grad": "OFF-HB",
+  "status": "zerstört",
+  "beschreibung": "Die Zukunftswelt aus der Folge „Days of Future Past“ von X-Men: The Animated Series und Heimat von Bishop. Weil die X-Men das Attentat auf Senator Robert Kelly nicht verhindern konnten, wurden massenhaft Sentinels gebaut, die schließlich die Macht in den USA übernahmen. Mutanten kamen in Lager, und bis auf Wolverine wurden alle X-Men getötet; Bishop reiste schließlich in die Vergangenheit, um das Attentat zu verhindern.",
+  "helden": "Bishop, Wolverine, Forge, Nimrod",
+  "ereignisse": "Attentat auf Senator Robert Kelly und Herrschaft der Sentinels; Bishop reist in die Vergangenheit, um das Attentat zu verhindern",
+  "orte": "USA",
+  "erst": "X-Men: The Animated Series, Staffel 1, Folge 11",
+  "datum": "März 1993",
+  "schoepfer": "Julia Jane Lewald"
+ },
+ "erde-33489": {
+  "grad": "DB",
+  "status": "zerstört",
+  "beschreibung": "In dieser Zeitlinie gelang es Spider-Carnage, das Universe zu zerstören. Als die Explosion die Dimension des Beyonders erreichte, hielt dieser die Zeit an und drehte sie zurück, damit er und Madame Web andere Spider-Men ausbilden konnten. Die Spider-Men hielten Spider-Carnage auf, und diese Zeitlinie wurde ausgelöscht.",
+  "helden": "Spider-Carnage, Beyonder, Madame Web, Spider-Men",
+  "ereignisse": "Spider-Carnage zerstört das Universe; der Beyonder dreht die Zeit zurück, und nach dem Erfolg der Spider-Men wird diese Zeitlinie ausgelöscht",
+  "erst": "Spider-Man, Staffel 5, Folge 12",
+  "datum": "Januar 1998",
+  "schoepfer": "John Semper, James Krieg"
+ },
+ "erde-16827": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "In dieser Welt wurde Peter Parker machthungrig und als Wolf Spider zum Verbrecher. Er nutzte seine Spinnenkräfte für eigene Zwecke und schaltete jeden aus, der für Heldentum und Verantwortung stand.",
+  "helden": "Wolf Spider (Peter Parker), Miles Morales",
+  "ereignisse": "Peter Parker wurde machthungrig und als Wolf Spider zum Verbrecher",
+  "erst": "Ultimate Spider-Man, Staffel 4, Folge 19",
+  "datum": "17.09.2016",
+  "schoepfer": "Kevin Burke, Chris Wyatt"
+ },
+ "erde-19454": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Eine Realität, in der Arthur Douglas zum Superhelden Drax-Man wurde. Drax von den Guardians of the Galaxy aus Erde-17628 durchlebte dieses Leben.",
+  "helden": "Drax-Man (Arthur Douglas), Drax",
+  "ereignisse": "Arthur Douglas wird zum Superhelden Drax-Man",
+  "erst": "Marvel's Guardians of the Galaxy, Staffel 3, Folge 14",
+  "datum": "Mai 2019",
+  "schoepfer": "David McDermott"
+ },
+ "erde-1048": {
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „Marvel's Spider-Man“ (2018, Insomniac Games) ist ein Open-World-Actionspiel für PlayStation, in dem Peter Parker als erfahrener Spider-Man New York beschützt.",
+  "helden": "Peter Parker, Miles Morales, Venom, Kraven, Wolverine",
+  "orte": "New York (Manhattan), The Raft, Museum of Modern Art",
+  "typ": "Spielwelt"
+ },
+ "erde-6109": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Spiele Marvel: Ultimate Alliance und Marvel: Ultimate Alliance 2. Nick Fury stellt das Heldenteam Ultimate Alliance zusammen, das Doctor Doom und die Masters of Evil besiegt. Nach dem Civil War stoppt das Team die Gruppe Fold.",
+  "helden": "Nick Fury, Ultimate Alliance, Doctor Doom, Masters of Evil, Fold",
+  "ereignisse": "Die Ultimate Alliance besiegt Doctor Doom und die Masters of Evil; nach dem Civil War besiegt sie die Fold"
+ },
+ "erde-24106": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt aus dem Videospiel Marvel: Ultimate Alliance, eine Abzweigung von Erde-6109. Die Gruppe um Nick Fury nutzt den Dark Uru Hammer nicht, um Odin aus seiner magischen Gefangenschaft im Labor von Castle Doom zu befreien. Später verweigert Odin seinem Sohn Thor und dessen Freunden die Hilfe gegen Thanos, der die Erde für Jahrhunderte versklavt.",
+  "helden": "Thanos, Odin, Thor",
+  "ereignisse": "Odin wird nicht aus Dooms Gefangenschaft befreit; Thanos versklavt die Erde für Jahrhunderte",
+  "orte": "Castle Doom",
+  "erst": "Marvel: Ultimate Alliance",
+  "schoepfer": "Robert Love"
+ },
+ "erde-7964": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt der Videospiele X-Men Legends und X-Men Legends II. Die junge Mutantin Alison Crestmere wird von der Brotherhood entführt, von Wolverine und Cyclops gerettet und als Magma bei den X-Men ausgebildet. Die X-Men kämpfen gegen Magneto, die Brotherhood und die Sentinels bis zum Finale auf Asteroid M; Monate später verbünden sie sich mit der Brotherhood gegen Apocalypse.",
+  "helden": "Magma (Alison Crestmere), Wolverine, Cyclops, Magneto, Mystique, Master Mold",
+  "ereignisse": "Die Brotherhood befreit Magneto; die X-Men stellen Magneto und Master Mold auf Asteroid M",
+  "orte": "Xavier Institute, Russland, Asteroid M"
+ },
+ "erde-30847": {
+  "status": "existiert",
+  "beschreibung": "Welt der Kampfspielreihe Marvel vs. Capcom, in der Figuren von Marvel und Capcom zusammenleben. Manche Spiele erklären dagegen, dass beide Welten getrennt und nur durch einen Riss verbunden sind.",
+  "helden": "Captain America, Onslaught, Abyss, Galactus, Ultron Sigma"
+ },
+ "erde-13122": {
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „LEGO Marvel Super Heroes“ (2013, Traveller's Tales) ist ein LEGO-Actionspiel mit Marvel-Helden in New York.",
+  "helden": "Iron Man, Captain America, Thor, Hulk, Loki, Doctor Doom",
+  "orte": "New York, England",
+  "typ": "Spielwelt"
+ },
+ "erde-12131": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „Marvel: Avengers Alliance“ (2012, Playdom) war ein rundenbasiertes Taktikspiel für Facebook.",
+  "helden": "S.H.I.E.L.D.",
+  "ereignisse": "Ein rätselhafter Puls traf die Erde und hinterließ das kräfteverstärkende Material Isotope-8 (Iso-8); S.H.I.E.L.D. bildete eine Allianz von Helden, um das Iso-8 vor den Superschurken zu sichern",
+  "typ": "Spielwelt"
+ },
+ "erde-13178": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „Marvel Puzzle Quest“ (2013, D3 Go!) ist ein Puzzle-Rollenspiel, in dem man Teams aus Marvel-Helden aufbaut.",
+  "helden": "Norman Osborn, Daken, Yelena Belova, Venom, Sentry, Hood",
+  "ereignisse": "Norman Osborn nutzt einen Ausbruch des Isotops Iso-8, um Chef der nationalen Sicherheit der USA zu werden; seine mit Iso-8 gestärkten H.A.M.M.E.R.-Soldaten greifen den Avengers Tower an",
+  "typ": "Spielwelt"
+ },
+ "erde-13625": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt des Videospiels „Deadpool“ (2013, High Moon Studios). Deadpool spielt darin die Hauptrolle in einem eigenen Abenteuer.",
+  "helden": "Deadpool, Cable, Wolverine, Rogue, Mr. Sinister, Death",
+  "ereignisse": "Deadpool zwang High Moon Studios mit Sprengstoff, ein Spiel über ihn zu machen; danach jagte er den korrupten Medienmogul Chance White und tötete später auf Genosha Mr. Sinister",
+  "orte": "Genosha",
+  "typ": "Spielwelt"
+ },
+ "erde-20824": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die gemeinsame Welt der Spiele X-Men: Mutant Academy, X-Men: Next Dimension, Spider-Man (2000) und Spider-Man 2: Enter Electro. In Enter Electro treten die X-Men im Aussehen von X-Men: Mutant Academy 2 auf.",
+  "helden": "Spider-Man (Peter Parker), X-Men, Human Torch, Black Cat, Doctor Octopus, Electro",
+  "ereignisse": "Spider-Man besiegt Doctor Octopus, der mit Carnage hinter dem Nebel über New York steckt; Electro stiehlt das Bio-Nexus-Gerät und verwandelt sich mit dem Saphir Zeus' Tear in ein Wesen aus reiner Energie",
+  "orte": "New York",
+  "erst": "X-Men: Mutant Academy",
+  "datum": "Juli 2000"
+ },
+ "erde-33734": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der beiden Videospiele um Spider-Man und Venom, beginnend mit „Spider-Man and Venom: Maximum Carnage“. Die Ereignisse verlaufen ähnlich wie die Geschichte Maximum Carnage auf Erde-616.",
+  "helden": "Spider-Man, Venom",
+  "ereignisse": "Eine eigene Fassung der Ereignisse von Maximum Carnage"
+ },
+ "erde-50701": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt des Videospiels „Marvel Nemesis: Rise of the Imperfects“. Die als Vorgeschichte beworbene Comicreihe „Marvel Nemesis: The Imperfects“ passt wegen mehrerer Widersprüche nicht dazu und spielt auf Erde-616.",
+  "erst": "Marvel Nemesis: Rise of the Imperfects"
+ },
+ "erde-71002": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt des Spiels Spider-Man: Friend or Foe. Sie zweigt von Erde-96283 ab; anders als dort sind Green Goblin, Doctor Octopus, New Goblin und Venom nicht gestorben.",
+  "helden": "Spider-Man, Green Goblin, Doctor Octopus, New Goblin, Venom",
+  "ereignisse": "Spider-Man kämpft im Auftrag von S.H.I.E.L.D. gegen die Invasion von P.H.A.N.T.O.M.; dabei verbündet er sich mit anderen Helden und früheren Gegnern"
+ },
+ "erde-50116": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt des Videospiels „The Punisher“ von 2005, das lose an den gleichnamigen Film von 2004 anknüpft. Der Punisher zerschlägt hier die Mafiafamilie Gnucci, tötet Bushwacker und wirft Ma Gnucci aus dem obersten Stock ihrer Villa. Danach vereitelt er mit Nick Fury die Atomwaffenpläne von General Kreigkopf und kämpft gegen den Kingpin, die Yakuza-Gruppe Eternal Sun und Jigsaw.",
+  "helden": "Punisher (Frank Castle), Nick Fury, Ma Gnucci, Bushwacker, General Kreigkopf, Jigsaw",
+  "ereignisse": "Der Punisher zerschlägt die Mafiafamilie Gnucci und tötet Bushwacker; mit Nick Fury verhindert er auf Grand Nixon Island den Start einer Atomwaffe",
+  "orte": "New York, Central Park Zoo, Grand Nixon Island, Ryker's Island"
+ },
+ "erde-21178": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt des Spiels Marvel's Guardians of the Galaxy. Das Wesen Magus wollte alle Bewohner dazu bringen, „The Promise“ anzunehmen, und so das gesamte Universe „verschlingen“. Die Guardians of the Galaxy schlossen es im Seelenstein ein.",
+  "ereignisse": "Magus versuchte, das Universe über „The Promise“ zu verschlingen; die Guardians of the Galaxy sperrten ihn im Seelenstein ein"
+ },
+ "erde-38264": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt des Videospiels Marvel's Avengers und der dazugehörigen Comics, eines Romans und einer Kurzgeschichte. Schon 1210 v. Chr. kämpfte die Sorcerer Supreme Shaushka mit Verbündeten gegen den Zodiac; in der Gegenwart entdeckte der S.H.I.E.L.D.-Forscher George Tarleton Terrigen-Kristalle in der Bucht von San Francisco. Nach der Katastrophe beim Fest „A-Day“, die den Avengers angelastet wurde, löste sich das Team auf, bis Kamala Khan es rund fünf Jahre später wieder zusammenführte.",
+  "ereignisse": "1210 v. Chr. besiegten Shaushka und ihre Gruppe den Zodiac um Atherwan; in der Gegenwart fand George Tarleton Terrigen-Kristalle in der Bucht von San Francisco",
+  "orte": "San Francisco, Wakanda"
+ },
+ "erde-415": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Eine Welt, in der Captain America nie im Eis eingefroren wurde. Er heiratete Peggy Carter, und ihre Tochter Sharon Rogers wurde später selbst Captain America. Die Nummer 415 verweist auf den Start des Spiels Marvel Future Fight im April 2015.",
+  "ereignisse": "Captain America wurde nie eingefroren und heiratete Peggy Carter; ihre Tochter Sharon Rogers wurde später selbst Captain America"
+ },
+ "erde-210": {
+  "grad": "OFF-Story",
+  "beschreibung": "Die Heimatwelt von Thanos im Spiel Marvel Future Revolution. Im Kampf gegen Spider-Man, Iron Man, Star-Lord und andere entdeckte Thanos die bei der Convergence entstandene Primary Earth und zog los, um sie zu erobern.",
+  "helden": "Thanos, Spider-Man, Iron Man, Star-Lord",
+  "ereignisse": "Im Kampf gegen Spider-Man, Iron Man und Star-Lord entdeckte Thanos die bei der Convergence entstandene Primary Earth und brach auf, um sie zu erobern"
+ },
+ "erde-105": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „Marvel Realm of Champions“ ist ein Mobilspiel von Kabam im Umfeld von „Marvel Contest of Champions“. Zusammen mit Erde-685, Erde-848, Erde-12235 und Erde-13456 gehört diese Erdnummer zum selben Werk. Erde-105 ist die Heimat des Ancient One, einer Version von Stephen Strange.",
+  "helden": "Ancient One (Stephen Strange)",
+  "ereignisse": "Die Isle of Agamotto zerbricht und spaltet sich in mehrere Realitäten auf; der Stephen Strange dieser Welt nimmt den Namen Ancient One an",
+  "typ": "Spielwelt"
+ },
+ "erde-11429": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Zum Werk: „Marvel Super Hero Squad Online“ (2011) ist ein kostenloses Online-Spiel im Cartoon-Stil. Zusammen mit Erde-19299, Erde-24192 und Erde-48224 gehört diese Erdnummer zum selben Werk. In dieser Welt wurde Spider-Man zum Attentäter ausgebildet, ähnlich wie auf Erde-8351.",
+  "helden": "Spider-Man",
+  "ereignisse": "Spider-Man wurde zum Attentäter ausgebildet",
+  "typ": "Spielwelt"
+ },
+ "erde-358": {
+  "grad": "OFF-Extern",
+  "status": "existiert",
+  "beschreibung": "Die Welt des Kampfspiels Marvel Tōkon: Fighting Souls. Der Promoter veranstaltet die Challenge of the Champion, in der fünf Teams um das Schicksal der Erde kämpfen; der Sieger darf gegen den Champion of the Universe antreten. Zu den Teams gehören die Fighting Avengers, die Unbreakable X-Men, die Amazing Guardians und die Samurai Outriders."
+ },
+ "erde-11714": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt des Broadway-Musicals „Spider-Man: Turn Off the Dark“ (Musik von Bono und The Edge).",
+  "helden": "Peter Parker, Green Goblin, Mary Jane Watson",
+  "ereignisse": "Peter Parker wurde von einer radioaktiven Spinne gebissen und erhielt Spinnenkräfte; der Green Goblin versammelte sechs Schurken, und Peter musste Mary Jane Watson aus seiner Gewalt retten"
+ },
+ "erde-13618": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt von „Rogue Touch“. Rogue reist hier mit einem Mann namens Touch quer durch das Land, der aus einer 10.000 Jahre entfernten Zukunft (Erde-32244) in die Vergangenheit gekommen ist. Beide fliehen vor Touchs Familie, die es auf Rogues Kräfte abgesehen hat.",
+  "helden": "Rogue, Touch",
+  "ereignisse": "Rogue reist mit Touch, der aus einer Zukunft in 10.000 Jahren stammt, quer durch das Land; beide fliehen vor Touchs Familie, die es auf Rogues Kräfte abgesehen hat",
+  "erst": "Rogue Touch",
+  "datum": "18.06.2013",
+  "schoepfer": "Christine Woodward"
+ },
+ "erde-31310": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt des Romans „Mary Jane: The Novel“. Peter Parker und Mary Jane besuchen die Midtown High, Mary Jane will Tänzerin werden. Gemeinsam gehen sie einem Komplott von Norman Osborn nach, der an den Schülern das experimentelle Sportgetränk OZ testet.",
+  "helden": "Mary Jane Watson, Peter Parker, Harry Osborn, Liz Allan, Norman Osborn",
+  "ereignisse": "Peter und Mary Jane gehen einem Komplott von Norman Osborn nach, der das Sportgetränk OZ an Schülern der Midtown High testet",
+  "orte": "Midtown High",
+  "erst": "Mary Jane: The Novel",
+  "datum": "02.07.2003",
+  "schoepfer": "Judith O'Brien"
+ },
+ "erde-17226": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Welt der Romane um Squirrel Girl, beginnend mit Unbeatable Squirrel Girl: Squirrel Meets World. Doreen Green kommt in Kalifornien mit einem Eichhörnchenschwanz zur Welt und zieht mit vierzehn Jahren nach Shady Oaks in New Jersey. Dort freundet sie sich mit dem Eichhörnchen Tippy-Toe und mit Ana Sofía Romero an und wird zur Heldin Squirrel Girl.",
+  "helden": "Squirrel Girl (Doreen Green), Tippy-Toe, Ana Sofía Romero, Monkey Joe",
+  "ereignisse": "Doreen Green zog nach Shady Oaks und wurde dort als Squirrel Girl zur Heldin",
+  "orte": "Kalifornien, Shady Oaks (New Jersey)",
+  "erst": "Unbeatable Squirrel Girl: Squirrel Meets World",
+  "datum": "07.02.2017",
+  "schoepfer": "Shannon Hale, Dean Hale"
+ },
+ "erde-3588": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Werbe-Comics von Taco Bell. Bis zum Jahr 2011 gleicht sie offenbar in allem der Hauptwelt Erde-616; hier hielten die Fantastic Four den Hulk auf, als er durch New York tobte.",
+  "helden": "Fantastic Four, Hulk",
+  "ereignisse": "Die Fantastic Four stoppen den Hulk, der durch New York tobt",
+  "orte": "New York",
+  "erst": "Avengers (Taco Bell) #1",
+  "datum": "April 2009",
+  "schoepfer": "Joe Caramagna, Cory Hamscher"
+ },
+ "erde-33900": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Marvel-Comics, die exklusiv für AAFES, die Läden der US-Streitkräfte, erschienen. Ihre Geschichte verlief sehr ähnlich wie auf Erde-616: Captain America wurde nach dem Zweiten Weltkrieg von den Avengers gefunden und ihr Anführer, und nach dem Civil War übernahm Bucky die Rolle von Captain America.",
+  "helden": "Captain America, Bucky, Invaders, Avengers, New Avengers, X-Men",
+  "ereignisse": "Die Invaders kämpfen im Zweiten Weltkrieg an der Seite der Alliierten; nach dem Civil War gilt Steve Rogers als tot und Bucky wird Captain America",
+  "orte": "US-Westküste",
+  "erst": "AAFES #1",
+  "datum": "Mai 2005",
+  "schoepfer": "Brian Michael Bendis, Dan Jurgens"
+ },
+ "erde-9": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimat von Saturnyne. Der Spirit of Forgiveness befreite diese Welt von Konsequenzen; über diese Krise beriet das Captain Britain Corps.",
+  "helden": "Saturnyne, Spirit of Forgiveness, Avant Guard, Dimples",
+  "ereignisse": "Der Spirit of Forgiveness befreit die Welt von Konsequenzen",
+  "erst": "Mighty World of Marvel (Vol. 2) #13",
+  "datum": "Juni 1984",
+  "schoepfer": "Dave Thorpe, Alan Davis"
+ },
+ "erde-267": {
+  "status": "existiert",
+  "beschreibung": "In dieser Realität, einem abweichenden Gegenstück zu Erde-86501, beschloss Kang, die Avengers mit einer Atombombe zu töten. In einer gestohlenen Iron-Man-Rüstung übergab er beim Empfang für das neue Avengers-Mitglied Colossus Präsident Ronald Reagan die Bombe in einer Kiste, die beim Öffnen explodierte. Die USA hielten die Explosion für einen sowjetischen Angriff und schlugen zurück; im folgenden Atomkrieg starben alle Menschen, und Kang wurde vom Council of Kangs hingerichtet.",
+  "helden": "Kang the Conqueror, Avengers, Colossus, Tony Stark, Ronald Reagan",
+  "ereignisse": "Als Iron Man verkleidet tötet Kang die Avengers beim Empfang in der Avengers Mansion mit einer Atombombe; ein weltweiter Atomkrieg löscht danach die Menschheit aus",
+  "orte": "Avengers Mansion, New York",
+  "datum": "11.02.1986",
+  "schoepfer": "Roger Stern, John Buscema, Tom Palmer"
+ },
+ "erde-555": {
+  "status": "existiert",
+  "beschreibung": "Neufassung des New Universe aus der Reihe newuniversal. Die USA haben sich weitgehend abgeschottet, die Sowjetunion besteht bis ins 21. Jahrhundert, und China führt bei der Besiedlung des Weltraums. Am 2. März 2006 wirkte das White Event als kosmischer Auslöser und veränderte die Welt.",
+  "helden": "Kenneth Connell (Starbrand), Izanami Randall (Nightmask), John Tensen (Justice), Jennifer Swann (Cipher)",
+  "ereignisse": "Das White Event am 2. März 2006 war weltweit zu sehen; in Lettland kam die erste Stadt der Menschheit, Zardath, zum Vorschein",
+  "orte": "USA, Sowjetunion, San Francisco, Lettland",
+  "datum": "06.12.2006",
+  "schoepfer": "Warren Ellis, Salvador Larroca"
+ },
+ "erde-665": {
+  "status": "existiert",
+  "beschreibung": "Die Parodie-Welt aus Not Brand Echh, auch Marble Universe genannt. Ihre Bewohner sind Parodien bekannter Marvel-Helden, etwa Forbush Man, Ironed Man, Spidey-Man und Knock Furious von S.H.E.E.S.H.",
+  "helden": "Forbush Man, Gnat Man, Rotten, Knock Furious, Ironed Man, Spidey-Man",
+  "datum": "02.05.1967",
+  "schoepfer": "Stan Lee, Jack Kirby"
+ },
+ "erde-666": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Eine Welt, in der alle Bewohner Untote sind: Vampire, Werwölfe, Mumien und andere übernatürliche Wesen teilen sich die Herrschaft. Die größten Helden der Gruppen schützen die Welt als Avengers of the Undead. Brother Voodoo versteckte hier die Kugel Orb of Necromancy, mit der die Untoten den Untod über alle Realitäten bringen wollten.",
+  "helden": "Brother Voodoo, Avengers of the Undead",
+  "ereignisse": "Brother Voodoo versteckt die Kugel Orb of Necromancy in Shuma-Goraths Ego Maze; die Untoten planen, den Untod über alle Realitäten zu verbreiten",
+  "orte": "Ego Maze, Center Tower",
+  "datum": "24.10.2012",
+  "schoepfer": "Rick Remender, Andy Kuhn"
+ },
+ "erde-715": {
+  "status": "verschmolzen",
+  "beschreibung": "Erde-715, bekannt als Femizonia, galt einst als mögliche Zukunft von Erde-616. Nach einem verheerenden Krieg übernahmen Frauen die Macht in Nordamerika, gründeten die United Sisterhood Alliance und unterwarfen die Männer. Von hier stammt Thundra.",
+  "helden": "Thundra, Queen Vega, Princess Lyra, Mogon, Syrani",
+  "ereignisse": "Ein Krieg mit Massenvernichtungswaffen machte 95 Prozent der Frauen unfruchtbar; danach errichteten Frauen in Nordamerika die United Sisterhood Alliance",
+  "orte": "Femizonia, Nordamerika",
+  "datum": "19.01.1971",
+  "schoepfer": "Stan Lee, John Romita Sr."
+ },
+ "erde-721": {
+  "status": "existiert",
+  "beschreibung": "Auch Earth-A genannt: Hier wurde Reed Richards zum steinernen Thing und Ben Grimm zum dehnbaren Mr. Fantastic. Fast niemand sonst besitzt Superkräfte. Arkon verstrickte diese Welt in einen Plan, drei Welten in Atomkriegen gegeneinander antreten zu lassen.",
+  "helden": "Reed Richards (Thing), Ben Grimm (Mr. Fantastic), Arkon",
+  "ereignisse": "Arkon will drei Welten in Atomkriege treiben; Bewohner von Erde-721 ersetzen heimlich Menschen mit Superkräften von Erde-616",
+  "datum": "26.10.1971",
+  "schoepfer": "Archie Goodwin, John Buscema"
+ },
+ "erde-889": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Eine vordigitale Welt, die von außerdimensionalen Mutanten unter Agent X-13 annektiert werden soll. Beschützt wird sie von der X-Society, einer Gruppe von Mutanten, die als Abenteurer und beratende Detektive arbeiten. Kalifornien heißt hier New Albion.",
+  "helden": "X-Society, Beast, Cyclops, Emma Frost, Wolverine, Agent X-13",
+  "ereignisse": "Agent X-13 setzt nach seiner Niederlage ein Luftschiff in Brand; die X-Society wird beschuldigt, Sentinels werden zur Bewachung eingesetzt",
+  "orte": "New Albion (Kalifornien)",
+  "datum": "29.10.2008",
+  "schoepfer": "Warren Ellis, Adi Granov"
+ },
+ "erde-944": {
+  "status": "Erde zerstört",
+  "beschreibung": "Heimatwelt des Dark Raider, einer Version von Reed Richards. Galactus verschlang diese Erde; Reed überlebte und gibt sich selbst die Schuld daran.",
+  "helden": "Dark Raider (Reed Richards), Galactus",
+  "ereignisse": "Galactus verschlingt die Erde; Reed Richards überlebt als Dark Raider",
+  "datum": "22.02.1994",
+  "schoepfer": "Tom DeFalco, Paul Ryan"
+ },
+ "erde-1120": {
+  "beschreibung": "Thanos löschte mit der Null-Life-Bombe alles Leben in der Milchstraße aus, bevor Captain Mar-Vell ihn aufhielt. Der Magus wurde mit der Ebony Blade getötet. Genis-Vell von Erde-616 besuchte diese Welt kurz durch ein Portal.",
+  "helden": "Captain Mar-Vell, Thanos, Black Knight, Magus",
+  "ereignisse": "Thanos löscht mit der Null-Life-Bombe alles Leben in der Milchstraße aus, bevor Captain Mar-Vell ihn aufhält; der Magus stirbt durch die Ebony Blade",
+  "orte": "Milchstraße, Sanctuary",
+  "erst": "Captain Marvel (Vol. 4) #11",
+  "datum": "20.09.2000",
+  "schoepfer": "Peter David",
+  "typ": "Comic-Realität"
+ },
+ "erde-2319": {
+  "grad": "OFF-Story",
+  "status": "Erde zerstört",
+  "beschreibung": "Eine Welt, in der ein „Fourth Age of Apocalypse“ mit dem Zerfall der Phoenix-Eier endete. Magneto schuf daraufhin die schwebende Insel Tian als sicheren Ort für sein Volk, doch sie wurde von Sentinels angegriffen. Als eine Inkursion drohte, rief Mister Fantastic die Illuminati zusammen, aber die Mapmakers töteten sie und die Mutanten und zerstörten die Erde.",
+  "helden": "Magneto, Mister Fantastic, Illuminati",
+  "ereignisse": "Magneto schuf die schwebende Insel Tian als Zuflucht für sein Volk; bei einer Inkursion töteten die Mapmakers die Illuminati und die Mutanten",
+  "orte": "Tian",
+  "datum": "05.02.2014",
+  "schoepfer": "Jonathan Hickman, Simone Bianchi"
+ },
+ "erde-3931": {
+  "status": "existiert",
+  "beschreibung": "Welt, in der die Avengers Vampire sind. Ihre Geschichte zweigt mit Captain America #254 von der bekannten Geschichte ab.",
+  "helden": "Avengers",
+  "ereignisse": "Die Avengers sind zu Vampiren geworden",
+  "datum": "20.08.2003",
+  "schoepfer": "Judd Winick, Jim Calafiore"
+ },
+ "erde-4011": {
+  "status": "existiert",
+  "beschreibung": "Welt der Comicserie „Wolverine: The End“.",
+  "helden": "Wolverine",
+  "erst": "Wolverine: The End #1",
+  "datum": "05.11.2003",
+  "schoepfer": "Paul Jenkins, Claudio Castellini"
+ },
+ "erde-4280": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "In dieser Welt zwingen wahnsinnige Celestials Reed Richards, sie zum Council of Reeds zu führen.",
+  "helden": "Reed Richards",
+  "ereignisse": "Die wahnsinnigen Celestials zwingen Reed Richards, sie zum Council of Reeds zu führen",
+  "erst": "Fantastic Four (Vol. 3) #571",
+  "datum": "23.09.2009",
+  "schoepfer": "Jonathan Hickman, Dale Eaglesham"
+ },
+ "erde-5311": {
+  "status": "existiert",
+  "beschreibung": "Eine Märchenwelt, die Kitty Pryde unbewusst erschuf, als sie der jungen Illyana Rasputin eine Gutenachtgeschichte mit Figuren nach dem Vorbild der X-Men erzählte. Die Welt ähnelt der Erde im Mittelalter und wird von menschenähnlichen Wesen, Bamfs und Pinis bewohnt. Nightcrawler gelangt über den Well at the Center of Time hierher und trifft auf die Bamfs und auf Piraten-Versionen von Kitty Pryde und Colossus.",
+  "helden": "Nightcrawler, Kitty Pryde, Colossus, Bamfs",
+  "ereignisse": "Kitty Pryde erschafft die Welt durch eine Gutenachtgeschichte; Nightcrawler besucht sie über den Well at the Center of Time",
+  "datum": "13.10.1981",
+  "schoepfer": "Chris Claremont, Dave Cockrum"
+ },
+ "erde-5555": {
+  "status": "existiert",
+  "beschreibung": "Die Erde im Jahr 8162: Ihre Bahn rückt immer näher an die Sonne, die Meere trocknen aus, und wer es sich leisten kann, verlässt den Planeten. Der World Development Council hielt die Bevölkerung mit dem Gladiatorenspiel Game ruhig, dessen bestes Team Dragon's Claws war.",
+  "helden": "Dragon's Claws, Evil Dead, Death's Head, Josiah W. Dogbolter",
+  "ereignisse": "Nach dem Ende des Game 8158 dienten frühere Spieler bei N.U.R.S.E.; Dragon's Claws und Evil Dead stürzten die korrupte Matron",
+  "orte": "Großbritannien, 'Pool (Liverpool), Frankreich, Los Angeles Resettlement",
+  "erst": "Dragon's Claws #1",
+  "datum": "31.05.1988",
+  "schoepfer": "Simon Furman, Geoff Senior"
+ },
+ "erde-5556": {
+  "status": "existiert",
+  "beschreibung": "Welt der Doctor-Who-Comics von Marvel UK, dem zeitreisenden Doctor gut bekannt. In einer ihrer Zukünfte stellten Merlyn und Arthur Catavolcus eine Falle und töteten ihn mit der Fusionsvorrichtung Dragon.",
+  "helden": "The Doctor, Merlyn, Arthur, Catavolcus",
+  "ereignisse": "Merlyn und Arthur töteten Catavolcus mit der Fusionsvorrichtung Dragon; der Doctor half ihnen, der Explosion zu entkommen",
+  "datum": "11.10.1979",
+  "schoepfer": "Pat Mills, John Wagner, Dave Gibbons"
+ },
+ "erde-7085": {
+  "status": "existiert",
+  "beschreibung": "In dieser Welt landet Ashley J. Williams nach seiner Flucht von Erde-2149. Sie ist von Werwölfen mit Superkräften befallen; die Ereignisse scheinen denen auf Erde-2149 zu gleichen, nur mit Werwölfen statt Zombies.",
+  "helden": "Ashley J. Williams",
+  "ereignisse": "Werwölfe mit Superkräften überrennen die Welt; Ashley J. Williams landet hier nach seiner Flucht von Erde-2149",
+  "datum": "05.07.2007",
+  "schoepfer": "John Layman, Fabiano Neves, Fernando Blanco, Sean Phillips"
+ },
+ "erde-7484": {
+  "status": "existiert",
+  "beschreibung": "Heimat von Deathlok dem Zerstörer, einst Luther Manning. Roxxons Nth Command schaffte hier die großen Heldenteams in feindliche Welten fort, wo die meisten Helden sofort starben. Ein Putschversuch von Roxxon scheiterte, das US-Militär zerfiel in verfeindete Gruppen, und nach wenigen Jahren lag der größte Teil der Welt in Trümmern.",
+  "helden": "Deathlok the Demolisher (Luther Manning), Godwulf, Hellinger, Timestream",
+  "ereignisse": "Avengers, Fantastic Four, Defenders und X-Men werden durch die „Operation Purge“ beseitigt; später zerstört ein Atomkrieg große Teile der Welt",
+  "orte": "USA",
+  "datum": "14.05.1974",
+  "schoepfer": "Rich Buckler, Doug Moench"
+ },
+ "erde-8410": {
+  "status": "zerstört",
+  "beschreibung": "Eine Zukunftswelt im Jahr 2020: Nach dem rätselhaften Verschwinden vieler Helden in den 1980er-Jahren haben Großkonzerne wie Baintronics, A.I.M., Trasktech und Stark International die Macht übernommen. Nationen gibt es nicht mehr, Roboter haben die Arbeiter ersetzt, und gefährliche Virtual-Reality-Spiele vom Schwarzmarkt haben viele Menschen süchtig gemacht. Die Welt ist die Heimat von Iron Man 2020 und Death's Head II, und hier erwacht Machine Man zum Kampf gegen Baintronics.",
+  "helden": "Machine Man, Iron Man 2020, Death's Head II (Minion), Spider-Girl 2020, Wild Thing (Nikki Doyle), Death Wreck",
+  "ereignisse": "Viele Helden verschwinden in den 1980er-Jahren, und Großkonzerne übernehmen die Herrschaft über die Welt; Machine Man erwacht und kämpft gegen Baintronics",
+  "datum": "26.06.1984",
+  "schoepfer": "Tom DeFalco, Herb Trimpe"
+ },
+ "erde-8591": {
+  "status": "existiert",
+  "beschreibung": "Eine Realität, in der Kulan Gath mit dem Master Spell eine Kuppel über Manhattan legt und alles darin in eine Gestalt aus ferner Vorzeit verwandelt. Die Avengers und die X-Men halten ihn auf; Dr. Strange dreht mit Magiks Hilfe die Zeit bis vor den Zauber zurück.",
+  "helden": "Kulan Gath, Spider-Man, Avengers, X-Men, Magik, Dr. Strange",
+  "ereignisse": "Kulan Gaths Zauber verwandelt Manhattan in eine Welt der Vorzeit; Dr. Strange dreht die Zeit zurück",
+  "orte": "Manhattan",
+  "erst": "Uncanny X-Men #190",
+  "datum": "06.11.1984",
+  "schoepfer": "Chris Claremont, John Romita Jr."
+ },
+ "erde-10071": {
+  "grad": "DB",
+  "status": "zerstört",
+  "beschreibung": "In der Zukunft dieser Welt wurde Ultron so mächtig, dass niemand ihn aufhalten konnte, und er tötete den Großteil der Menschheit. Zu den Überlebenden gehörten Iron Man, der Maestro und die Next Avengers. Ein Kang aus einer anderen Zeitlinie holte immer neue Armeen aus der Zeit gerissener Helden heran, um Ultron zu besiegen; dabei zerfiel die Realität, und die Welt wurde schließlich zerstört.",
+  "helden": "Ultron, Iron Man, Maestro, Spider-Girl, Next Avengers, Kang",
+  "ereignisse": "Ultron löscht den Großteil der Menschheit aus; Kangs Zeitarmeen bringen die Realität zum Zerfall",
+  "erst": "Avengers (Vol. 4) #1",
+  "datum": "19.05.2010",
+  "schoepfer": "Brian Michael Bendis, John Romita Jr.",
+  "typ": "Comic-Realität"
+ },
+ "erde-11326": {
+  "status": "zerstört",
+  "beschreibung": "Die Welt von „Age of X“: Nachdem die Kräfte eines jungen Mutantenmädchens Albany zerstört und rund 600.000 Menschen getötet hatten, ließ die US-Regierung die Exonims bauen, Roboter zur Jagd auf Mutanten, und Magneto schuf für die letzten Mutanten die Zuflucht Fortress X. In Wahrheit war diese Realität erst höchstens sieben Tage alt: Eine neue Persönlichkeit von David Haller hatte sie in Gestalt von Moira Kinross durch Veränderung der Wirklichkeit erschaffen. David stellte den alten Zustand wieder her, doch die Welt bestand weiter, bis Inkursionen sie zerstörten.",
+  "helden": "Magneto, Legacy (Anna-Marie Darkhölme), Gambit, Basilisk (Scott Summers), Katherine Pryde, David Haller",
+  "ereignisse": "Albany wird durch die Kräfte eines Mutantenmädchens zerstört, danach jagen die Exonims die Mutanten („The Decimation“); Menschen belagern Fortress X, die letzte Zuflucht der Mutanten",
+  "orte": "Fortress X, Albany, Alcatraz, Washington D.C.",
+  "erst": "Age of X: Alpha #1",
+  "datum": "26.01.2011",
+  "schoepfer": "Mike Carey, Clay Mann",
+  "typ": "Comic-Realität"
+ },
+ "erde-13034": {
+  "status": "zerstört",
+  "beschreibung": "Heimatwelt von Hyperion, der von einer sterbenden Welt hierher floh und von „Father“ zu einem Helden mit festen Werten erzogen wurde. Mit dem Squadron Supreme gestaltete er die Welt neu, doch trotz aller Bemühungen wurde sie beim Zusammenstoß mit einem anderen Universe zerstört.",
+  "helden": "Hyperion, Squadron Supreme",
+  "ereignisse": "Hyperion und das Squadron Supreme gestalten die Welt neu; sie wird beim Zusammenstoß zweier Realitäten zerstört",
+  "datum": "30.01.2013",
+  "schoepfer": "Jonathan Hickman, Adam Kubert",
+  "typ": "Comic-Realität"
+ },
+ "erde-13133": {
+  "grad": "DB",
+  "status": "zerstört",
+  "beschreibung": "Eine Zeitlinie, in der der Celestial Exitar the Executioner durch die Machenschaften der Apocalypse Twins die Erde zerstörte; zuvor wurden alle Mutanten auf Planet X gebracht. Kang the Conqueror schickte das Bewusstsein der Avengers Unity Division in ihre früheren Körper, sodass sie Exitar töten und die Zerstörung verhindern konnten. Damit hörte diese Zeitlinie auf zu existieren.",
+  "helden": "Apocalypse Twins, Exitar the Executioner, Avengers Unity Division, Kang the Conqueror",
+  "ereignisse": "Exitar zerstört die Erde, nachdem alle Mutanten auf Planet X gebracht wurden; die Avengers Unity Division verhindert dies in der Vergangenheit, und die Zeitlinie vergeht",
+  "orte": "Planet X",
+  "datum": "23.10.2013",
+  "schoepfer": "Rick Remender, Daniel Acuña",
+  "typ": "Comic-Realität"
+ },
+ "erde-14412": {
+  "status": "existiert",
+  "beschreibung": "Die ferne Zukunft von Erde-616, in der Thor als All-Father über Asgard und die anderen Reiche herrscht. Nachdem Loki die Menschheit ausgelöscht hatte, um Thor leiden zu lassen, kämpfte King Thor unter anderem 900 Jahre lang gegen die Black Berserkers von Gorr the God Butcher. Ereignisse auf Erde-616 wirkten sich auf die Geschichte dieser Zeitlinie aus, bis diese Verbindung offenbar abriss.",
+  "helden": "King Thor, Loki, Gorr the God Butcher, Goddesses of Thunder, Victor von Doom, Logan",
+  "ereignisse": "Loki löscht die Menschheit aus; King Thor besiegt Gorr mit Hilfe zweier jüngerer Thors von Erde-616",
+  "orte": "Asgard",
+  "datum": "14.11.2012",
+  "schoepfer": "Jason Aaron, Esad Ribić"
+ },
+ "erde-16853": {
+  "grad": "DB",
+  "status": "Erde zerstört",
+  "beschreibung": "Eine Realität, die Ulysses in einer Vision sah. Sie zeigte, wie die Erde durch den Celestial Destructor vernichtet wird.",
+  "helden": "Celestial Destructor",
+  "ereignisse": "Die Erde wurde vom Celestial Destructor zerstört",
+  "datum": "01.06.2016",
+  "schoepfer": "Brian Michael Bendis"
+ },
+ "erde-19529": {
+  "grad": "DB",
+  "status": "existiert",
+  "beschreibung": "In dieser Welt beginnen Spider-Man und viele andere Marvel-Helden ihre Laufbahn in dem Jahr, in dem sie erstmals erschienen sind, und altern in Echtzeit. Tony Stark mischt als Iron Man im Vietnamkrieg mit, was zum Russischen Krieg führt; später nutzt Doctor Doom den Streit unter den Helden, um die Erde zu übernehmen. 2019 opfert sich der 72-jährige Peter Parker zusammen mit dem Venom-Symbionten, um Dooms Technik zu zerstören.",
+  "helden": "Spider-Man (Peter Parker), Iron Man (Tony Stark), Doctor Doom, Venom",
+  "ereignisse": "Der Vietnamkrieg zieht sich in die Länge, 1984 beginnt mit der Zerstörung von Allentown der Russische Krieg; nach dem Superhuman Registration Act übernimmt Doctor Doom die Erde, bis Peter Parker sich 2019 opfert",
+  "orte": "Vietnam, Allentown, Battleworld",
+  "erst": "Spider-Man: Life Story #1",
+  "datum": "20.03.2019",
+  "schoepfer": "Chip Zdarsky, Mark Bagley"
+ },
+ "erde-21050": {
+  "status": "zerstört",
+  "beschreibung": "Eine eigene Marvel-Zombies-Welt, getrennt von Erde-2149. Ihre Zombies entdeckten die Welt der Marvel Apes und fielen dort ein. Als Gorilla Girl in der Zeit zurückreiste, um diese Ereignisse zu verhindern, wurde die Welt offenbar ausgelöscht.",
+  "helden": "Mister Fantastic, Giant-Man, Wasp, Gorilla Girl, Ape-X, Spider-Monkey",
+  "ereignisse": "Die Zombies dieser Welt entdeckten die Welt der Marvel Apes und fielen dort ein; durch Gorilla Girls Zeitreise wurde der Krieg rückgängig gemacht und die Welt offenbar ausgelöscht",
+  "erst": "Marvel Apes: Speedball Special #1",
+  "datum": "11.03.2009",
+  "schoepfer": "Karl Kesel, Ramon Bachs"
+ },
+ "erde-22249": {
+  "status": "existiert",
+  "beschreibung": "Heimat eines Doctor Strange, der mit einem Symbionten verbunden ist, und Schauplatz des Kriegs zwischen den Venoms und den Poisons.",
+  "helden": "Doctor Strange (mit Symbiont)",
+  "ereignisse": "Krieg zwischen den Venoms und den Poisons",
+  "datum": "28.06.2017",
+  "schoepfer": "Cullen Bunn, Iban Coello"
+ },
+ "erde-23291": {
+  "status": "zerstört",
+  "beschreibung": "Diese Wirklichkeit ging bei den Inkursionen unter. God Emperor Doom rettete ihre Überreste und machte sie zur Battleworld-Domäne 2099, dem Schauplatz von Secret Wars 2099.",
+  "ereignisse": "Die Welt ging bei den Inkursionen unter; ihre Reste wurden zur Battleworld-Domäne 2099",
+  "orte": "Domäne 2099 (Battleworld)",
+  "schoepfer": "Tim Seeley, Jodi Nishijima"
+ },
+ "erde-26111": {
+  "status": "zerstört",
+  "beschreibung": "Diese Zeitlinie entstand, als Wolverine und die Invisible Woman in die Vergangenheit reisten und Henry Pym töteten, um den Aufstieg von Ultron zu verhindern. Ohne Pym zerfielen die Avengers, der Kree-Skrull-Krieg erreichte die Erde, und die Zauberin Morgan le Fay eroberte die halbe Welt. New York, das von einer Flotte fliegender Träger geschützt wurde, ging bei ihrem Angriff unter; in Age of Ultron #9 wurde die Realität wieder ausgelöscht.",
+  "helden": "Tony Stark, Morgan le Fay, Defenders, Charles Xavier, Emma Frost",
+  "ereignisse": "Nach dem Mord an Henry Pym zerfallen die Avengers und der Kree-Skrull-Krieg erreicht die Erde; die Zeitlinie wird in Age of Ultron #9 ausgelöscht",
+  "orte": "Savage Land, New York",
+  "datum": "17.04.2013",
+  "schoepfer": "Brian Michael Bendis, Brandon Peterson"
+ },
+ "erde-47920": {
+  "grad": "DB",
+  "status": "verschmolzen",
+  "beschreibung": "Ursprüngliche Heimatwelt von Howard the Duck vor einer Realitätsverzerrung, bewohnt von vermenschlichten Tieren wie Enten, Mäusen und Hunden. Nightcrawler und Vanisher aus Erde-616 sahen sie einmal kurz. Später verschmolz sie mit Erde-791021 zur Welt Duckworld.",
+  "helden": "Howard the Duck",
+  "ereignisse": "Verschmelzung mit Erde-791021 zu Duckworld",
+  "datum": "11.09.1973",
+  "schoepfer": "Steve Gerber, Val Mayerik"
+ },
+ "erde-61311": {
+  "grad": "DB",
+  "status": "zerstört",
+  "beschreibung": "Zeitlinie, die der lebende Kosmische Würfel Kobik erschuf. Darin wurde Steve Rogers schon als Kind von Elisa Sinclair zu Hydra gezwungen und diente später als Captain America heimlich Hydra. Am Ende machte Kobik alle Änderungen an der Geschichte wieder rückgängig.",
+  "helden": "Kobik, Steve Rogers, Elisa Sinclair, Kraken, Isaac Newton, Hydra",
+  "ereignisse": "Steve Rogers wird 1926 im Alter von sechs Jahren zu Hydra gezwungen; als Captain America spioniert er im Zweiten Weltkrieg für Hydra",
+  "orte": "Ashomia (Japan)",
+  "datum": "25.05.2016",
+  "schoepfer": "Nick Spencer, Jesús Saíz"
+ },
+ "erde-69901": {
+  "status": "existiert",
+  "beschreibung": "Abgezweigte Fassungen von Erde-691, in denen Korvac die Menschheit vor dem Badoon-Reich rettet und danach wie ein Diktator herrscht. Ein aus seiner Zeit gerissener Captain America führt eine Rebellion an, worauf Korvac die Zeitlinie angeblich auslöscht und neu beginnt. Nur Korvac und sein Adjutant Primax behalten die Erinnerung.",
+  "helden": "Korvac, Captain America, Primax",
+  "ereignisse": "Korvac rettet die Menschheit vor den Badoon und herrscht als Diktator; Neustart der Zeitlinie nach Captain Americas Rebellion",
+  "schoepfer": "Mark Waid"
+ },
+ "erde-71166": {
+  "status": "existiert",
+  "beschreibung": "Verheerende Mutantenkriege zerstörten die Erde fast und löschten die Mutanten offenbar nahezu aus. Danach führten Reed Richards und die Fantastic Four die anderen Superhelden beim Wiederaufbau an und machten die Welt zu einer technischen Utopie. Die Menschheit besiedelt fast alle Planeten des Sonnensystems, das sich freiwillig gegen die Galaxis abschottet.",
+  "helden": "Reed Richards, Fantastic Four",
+  "ereignisse": "Mutantenkriege verwüsten die Erde; die Fantastic Four bauen sie zur Utopie um und stellen das Sonnensystem unter Quarantäne",
+  "orte": "Sonnensystem",
+  "erst": "Fantastic Four: The End #1",
+  "datum": "01.11.2006",
+  "schoepfer": "Alan Davis"
+ },
+ "erde-688B": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Sony-Filme mit Figuren aus den Spider-Man-Comics, etwa „Venom“, „Morbius“ und „Madame Web“. Im Jahr 2018 verbindet sich der Reporter Eddie Brock in San Francisco mit dem Symbionten Venom und vereitelt mit ihm die Invasion der Symbionten unter Riot. Später opfert sich Venom, um die Rückkehr von Knull, dem Schöpfer der Symbionten, zu verhindern.",
+  "orte": "San Francisco, New York, Ravencroft Institute, Klyntar"
+ },
+ "erde-86445": {
+  "status": "existiert",
+  "beschreibung": "Eigene Realität der Animationsserie „Your Friendly Neighborhood Spider-Man“, eine abgewandelte Version von Erde-199999. Peter Parker wird von einer Super-Spinne gebissen und als Spider-Man von Norman Osborn statt von Tony Stark gefördert. Dabei gerät er mit der Manfredi-Verbrecherfamilie aneinander.",
+  "ereignisse": "Peter Parker wird von einer Super-Spinne gebissen und zu Spider-Man; er gerät in Konflikt mit der Manfredi-Verbrecherfamilie; Staffel 2 startet am 13.01.2027",
+  "orte": "New York"
+ },
+ "erde-89521": {
+  "status": "existiert",
+  "beschreibung": "Diese Welt glich Erde-199999, bis Janet Van Dyne aus dem Quantum Realm geholt wurde: Ein Virus hatte sie dort zum Zombie gemacht, und sie steckte Hank Pym an. Innerhalb weniger Stunden verbreiteten beide das Virus auf der Erde, und auch die Avengers wurden zu Zombies. Eine kleine Gruppe von Überlebenden, darunter Spider-Man, Bucky Barnes und Okoye, suchte nach einem Heilmittel, das Vision mit dem Mind Stone gefunden hatte.",
+  "ereignisse": "Ausbruch des Zombie-Virus nach der Rettung von Janet Van Dyne; Vision findet mit dem Mind Stone ein Heilmittel",
+  "orte": "Camp Lehigh, Wakanda, Sanctum Sanctorum",
+  "schoepfer": "Matthew Chauncey"
+ },
+ "erde-21818": {
+  "status": "existiert",
+  "beschreibung": "Als die Ravagers zur Erde reisten, um Peter Quill, den Sohn von Ego, abzuholen, nahmen sie das falsche Kind mit: den jungen T'Challa, der daraufhin zum Star-Lord wurde. Eine eigene Serie um diesen Star-Lord war in Entwicklung, wurde nach dem Tod von Chadwick Boseman aber auf Eis gelegt.",
+  "helden": "Star-Lord (T'Challa), Ego, Ravagers",
+  "ereignisse": "Die Ravagers holen statt Egos Sohn den jungen T'Challa ab, der zum Star-Lord wird",
+  "datum": "August 2021"
+ },
+ "erde-51825": {
+  "status": "existiert",
+  "beschreibung": "Nach dem Tod von Hope van Dyne bei einem SHIELD-Einsatz rächte sich Hank Pym und tötete die Kandidaten für Nick Furys Avengers nacheinander. Loki nutzte die Lage, um sich zum Herrscher der Erde zu erklären, bis Fury mit Captain Marvel, Captain America und einer Black Widow aus einer anderen Realität gegen ihn vorging.",
+  "helden": "Nick Fury, Hank Pym, Loki, Captain Marvel, Captain America, Black Widow",
+  "ereignisse": "Hank Pym tötet die künftigen Avengers; Loki erklärt sich zum Herrscher der Erde",
+  "datum": "August 2021"
+ },
+ "erde-91233": {
+  "status": "zerstört",
+  "beschreibung": "Diese Welt ähnelt Erde-199999, doch beim Autounfall werden nicht Stephen Stranges Hände zerstört, sondern Christine Palmer kommt ums Leben. Bei dem Versuch, ihren Tod rückgängig zu machen, wird Strange zum Strange Supreme und lässt sein Universe zusammenbrechen. Später entsteht die Welt durch seine Forge neu, ohne dass er selbst in ihr geboren wird.",
+  "helden": "Strange Supreme (Stephen Strange), Christine Palmer, Ancient One",
+  "ereignisse": "Christine Palmer stirbt beim Unfall; Strange Supreme bricht den absoluten Punkt und bringt das Universe zum Einsturz; später fällt er in die Forge, die seine Welt neu erschafft",
+  "datum": "September 2021"
+ },
+ "erde-32938": {
+  "status": "existiert",
+  "beschreibung": "Die Geschichte verlief ähnlich wie auf Erde-199999, bis Erik „Killmonger“ Stevens Tony Stark in Afghanistan vor einem Hinterhalt der Ten Rings rettete. Killmonger wurde Sicherheitschef von Stark Industries, ermordete später T'Challa und James Rhodes, um den USA die Schuld zu geben, und tötete auch Stark, was er als Angriff Wakandas tarnte. General Ross mobilisierte daraufhin das Militär für einen Krieg mit Wakanda.",
+  "helden": "Killmonger (Erik Stevens), Tony Stark, T'Challa, James Rhodes, Ulysses Klaue, General Ross",
+  "ereignisse": "Killmonger rettet Tony Stark in Afghanistan; er tötet T'Challa, James Rhodes und Stark und treibt die USA in einen Krieg mit Wakanda",
+  "orte": "Afghanistan, Wakanda",
+  "datum": "September 2021"
+ },
+ "erde-72124": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Folge „What If... Thor Were an Only Child?“ aus What If...?. Odin gab Loki den Frost Giants zurück, statt ihn zu adoptieren; so wuchs Thor ohne Bruder auf und wurde zum Gott der Partys statt zum Gott des Donners.",
+  "helden": "Thor, Odin, Jane Foster, Maria Hill, Nick Fury, Howard the Duck",
+  "ereignisse": "Odin adoptiert Loki nicht; Thor wächst ohne Bruder auf und wird zum Gott der Partys",
+  "datum": "September 2021"
+ },
+ "erde-29929": {
+  "status": "existiert",
+  "beschreibung": "In dieser Welt gelang es Ultron, sein Bewusstsein in seinen synthetischen Körper zu laden. Er tötete die meisten Avengers, nahm Thanos die Infinity-Steine ab und wandte sich danach gegen das ganze Multiverse, bis Arnim Zola seine KI löschte. Black Widow, das letzte lebende Wesen dieser Welt, wechselte anschließend in eine andere Welt.",
+  "helden": "Ultron, Black Widow, Arnim Zola, Thanos, Avengers",
+  "ereignisse": "Ultron tötet die meisten Avengers und Thanos, nimmt die Infinity-Steine an sich und greift das Multiverse an; Arnim Zola löscht später seine KI",
+  "datum": "September 2021"
+ },
+ "erde-TRN1089": {
+  "status": "existiert",
+  "beschreibung": "Die Geschichte verlief wie auf Erde-199999, bis Yondu den jungen Peter Quill seinem Vater Ego auslieferte, statt ihn selbst großzuziehen. Unter Egos Einfluss zerstörte Peter mehrere Planeten, darunter Asgard.",
+  "helden": "Peter Quill, Yondu, Ego",
+  "ereignisse": "Yondu liefert Peter Quill an Ego aus; Peter zerstört mehrere Planeten, darunter Asgard",
+  "orte": "Asgard",
+  "datum": "Dezember 2023"
+ },
+ "erde-625": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Die Geschichte verlief wie im MCU, bis Ronan the Accuser Thanos verriet. Die zurückgelassene Nebula wurde vom Nova Corps gerettet und ausgebildet. Sie deckte eine Verschwörung auf, die den Schutzschild um Xandar senken sollte, und besiegte Ronan.",
+  "helden": "Nebula, Ronan the Accuser, Thanos, Nova Corps",
+  "ereignisse": "Nebula wird Mitglied des Nova Corps; sie vereitelt einen Angriff auf Xandar und besiegt Ronan",
+  "orte": "Xandar",
+  "erst": "What If…?, Staffel 2, Folge 1",
+  "datum": "Dezember 2023"
+ },
+ "erde-43166": {
+  "status": "existiert",
+  "beschreibung": "Bis zu Surturs verfrühtem Angriff auf Asgard glich diese Welt Erde-199999. Danach stürzte der Tesseract in einen See im Land der Haudenosaunee im vorkolonialen Amerika und gab dem Wasser besondere Kräfte. Die Mohawk-Frau Kahhori fiel im späten 15. Jahrhundert auf der Flucht vor spanischen Konquistadoren in diesen See, gelangte durch ein Portal in die „Sky World“ und erhielt neue Kräfte.",
+  "helden": "Kahhori, Wáhta, Atahraks, Rodrigo Alphonso Gonzolo, Königin Isabella, Surtur",
+  "ereignisse": "Surtur löst Ragnarök früher aus und der Tesseract landet in Amerika; Kahhori erhält auf der Flucht vor den Konquistadoren durch den See Kräfte",
+  "orte": "Asgard, Haudenosaunee-Konföderation, Sky World",
+  "datum": "Dezember 2023"
+ },
+ "erde-TRN1092": {
+  "status": "existiert",
+  "beschreibung": "Die Geschichte dieser Welt verlief ähnlich wie auf Erde-199999, bis Odin Hela ohne ihre Kräfte auf die Erde verbannte, statt sie nur in Hel einzuschließen. Auf der Erde fand sie die Zehn Ringe.",
+  "helden": "Hela, Odin",
+  "ereignisse": "Odin verbannt Hela ohne ihre Kräfte auf die Erde",
+  "datum": "Dezember 2023"
+ },
+ "erde-TRN1093": {
+  "status": "existiert",
+  "beschreibung": "Die Geschichte verlief wie auf Erde-199999, bis Captain America in der Schlacht um Wakanda versehentlich den Zeitstein traf. Die Störung zog viele Helden und Schurken der Gegenwart in das England des frühen 17. Jahrhunderts. Wanda Merlin öffnete später ein Portal in ein anderes Universe und entführte Captain Peggy Carter, damit sie gegen die häufigen Inkursionen hilft.",
+  "helden": "Captain America, Thanos, Wanda Merlin, Captain Peggy Carter",
+  "ereignisse": "Captain America trifft im Kampf gegen Thanos den Zeitstein; Helden und Schurken landen im England des 17. Jahrhunderts",
+  "orte": "Wakanda, England",
+  "datum": "Dezember 2023"
+ },
+ "erde-TRN1492": {
+  "status": "existiert",
+  "beschreibung": "Agatha Harkness wurde im Goldenen Zeitalter Hollywoods Schauspielerin, um mit einem Ritual die Macht des Celestials Tiamut abzuschöpfen. Mit den Kräften der Eternals und Tiamuts stieg sie zur Celestial auf und besiegte Arishem, verzichtete danach aber auf ihre Macht.",
+  "helden": "Agatha Harkness, Kingo, Howard Stark, Edwin Jarvis, Arishem, Tiamut",
+  "ereignisse": "Agatha wird zur Celestial und besiegt Arishem; danach gibt sie ihre Macht auf",
+  "orte": "Hollywood",
+  "datum": "Dezember 2024"
+ },
+ "erde-517": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Das Battlerealm aus Marvel Contest of Champions entstand, als ein Celestial auf der Flucht aus seinem sterbenden Universe abstürzte und mehrere Dimensionen zu einem neuen Reich verschmolz. Dort veranstalteten der Master und später die Elders wie der Collector und der Grandmaster ihre Kämpfe der Champions.",
+  "helden": "Collector (Taneleer Tivan), Grandmaster (En Dwi Gast), Carina Tivan, Maestro, Summoner, Ægon",
+  "ereignisse": "Ein Celestial stürzt ab und verschmilzt mehrere Dimensionen zum Battlerealm; der Summoner, die Avengers und weitere Verbündete töten im Infinity War Thanos",
+  "orte": "Battlerealm"
+ },
+ "erde-TRN1446": {
+  "status": "existiert",
+  "beschreibung": "Die zusammenbrechende Zeitlinie aus Marvel Rivals. Nach dem Tod von Stephen Strange im ersten Dämonenkrieg wurde Wanda Maximoff zur Sorceress Supreme, während Apocalypse mit Hilfe von Magik selbst zum Gott aufsteigen wollte. Die Timestream Entanglement, ausgelöst von Doctor Doom und seinem Gegenstück aus dem Jahr 2099 aus anderen Welten, droht diese Welt zu zerreißen."
+ },
+ "erde-22145": {
+  "grad": "OFF-Extern",
+  "status": "existiert",
+  "beschreibung": "Die Welt des Spiels „Marvel's Midnight Suns“. Hydra erweckte Lilith, die Mutter der Dämonen, wieder zum Leben. Lilith wollte ihren Herrn Chthon auf die Erde holen. Die Avengers verbündeten sich daraufhin mit den Midnight Suns, Kämpfern mit Erfahrung im Übernatürlichen, die den Hunter wieder zum Leben erweckten: Liliths verstoßenes Kind und die einzige Person, von der man weiß, dass sie Lilith je besiegt hat.",
+  "helden": "Hunter, Lilith, Chthon, Midnight Suns, Avengers",
+  "ereignisse": "Hydra erweckt Lilith wieder zum Leben; die Midnight Suns verbünden sich mit den Avengers und erwecken den Hunter, um sie aufzuhalten"
+ },
+ "erde-78149": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Spiels Marvel Strike Force, auch Nexus genannt. Ende 2017 griff Ultimus mit seinen Truppen die Erde an, und die Organisation S.T.R.I.K.E. sammelte Helden und Schurken gegen ihn.",
+  "helden": "Spider-Man, Luke Cage, Punisher, Crossbones, Elektra, Ultimus",
+  "ereignisse": "Ultimus greift Ende 2017 die Erde an; S.T.R.I.K.E. verhindert mit Spider-Man, Luke Cage und Punisher, dass Kingpins Söldner interdimensionale Kugeln an Ultimus schicken"
+ },
+ "erde-TRN765": {
+  "status": "existiert",
+  "beschreibung": "Die Infinity-Steine gerieten in die Hände vieler Schurken. Zahlreiche Helden schlossen sich daraufhin zur Ultimate Alliance zusammen, um die Steine zu sichern, bevor Thanos sie bekommt.",
+  "helden": "Ultimate Alliance, Thanos",
+  "ereignisse": "Helden bilden die Ultimate Alliance, um die Infinity-Steine vor Thanos zu sichern"
+ },
+ "welt-aeltere-filme": {
+  "beschreibung": "Sammeleintrag für die beiden älteren Realfilme Captain America (1990) und The Fantastic Four (1994).",
+  "helden": "Captain America, Fantastic Four"
+ },
+ "erde-751263": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Zeichentrickserie Spider-Man Unlimited, ähnlich Erde-92131. Peter Parker folgt John Jameson und den Symbionten Venom und Carnage auf die Gegenerde, wo der High Evolutionary mit seinen Tiermenschen herrscht. Dort kämpft Spider-Man an der Seite des menschlichen Widerstands.",
+  "helden": "Spider-Man (Peter Parker), Venom, Carnage, High Evolutionary, John Jameson, Green Goblin (Hector Jones)",
+  "ereignisse": "Peter Parker gelangt auf die Gegenerde; Kampf gegen den High Evolutionary und die Symbionten",
+  "orte": "Gegenerde, New York",
+  "datum": "Oktober 1999"
+ },
+ "erde-135263": {
+  "grad": "OFF-HB",
+  "status": "Abgeschlossen · 1 Staffel · 26 Folgen · 02.09.2006–25.02.2010",
+  "beschreibung": "Zum Werk: „Fantastic Four: World's Greatest Heroes“ (2006–2007) ist eine animierte Serie.",
+  "helden": "Fantastic Four",
+  "datum": "September 2006",
+  "typ": "Serienwelt"
+ },
+ "erde-91119": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Zeichentrickserie The Super Hero Squad Show und der zugehörigen Spiele wie Marvel Super Hero Squad: The Video Game und Marvel Super Hero Squad Online. Die Comicreihe hat mit Erde-11911 eine eigene Nummer.",
+  "helden": "Iron Man, Thor, Wolverine, Hulk, Silver Surfer, Falcon",
+  "ereignisse": "Iron Man hindert Doctor Doom daran, das Infinity Sword an sich zu bringen, das dabei zerbricht; Living Laser wird in der Serie „Ultimate Spider-Man“ in diese Welt verbannt",
+  "orte": "Super Hero City",
+  "datum": "2009"
+ },
+ "erde-652975": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Welt des Zeichentrick-Pilotfilms Pryde of the X-Men, den Marvel Productions 1989 für NBC drehte. Die Serie wurde nie bestellt, die Folge lief aber im Rahmen von Marvel Action Universe. 1991 erschien ein Arcade-Spiel nach dieser Vorlage.",
+  "helden": "Cyclops, Wolverine, Colossus, Storm, Nightcrawler, Kitty Pryde",
+  "datum": "September 1989"
+ },
+ "erde-101001": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Reihe „Marvel Anime“ mit den Serien „Iron Man“, „Wolverine“, „X-Men“ und „Blade“ (2010–2011). Das Studio Madhouse schuf sie in Zusammenarbeit mit Marvel Studios.",
+  "helden": "Iron Man, Wolverine, X-Men, Blade",
+  "datum": "2010",
+  "typ": "Serienwelt"
+ },
+ "erde-TRN836": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der Serie Helstrom. Anfangs wurde sie dem Marvel Cinematic Universe zugerechnet, Showrunner Paul Zbyszewski stellte später klar, dass sie davon getrennt ist.",
+  "datum": "Oktober 2020"
+ },
+ "erde-730911": {
+  "status": "existiert",
+  "beschreibung": "Die Welt des Fernsehfilms Spider-Man von 1977 und der darauf folgenden Fernsehserie. Im ersten Film trägt ein Mann ein T-Shirt mit dem Schild von Captain America; demnach gibt es Captain America hier entweder wirklich, oder er ist als erfundene Figur bekannt.",
+  "helden": "Spider-Man"
+ },
+ "erde-600043": {
+  "status": "existiert",
+  "beschreibung": "Die Welt der beiden Captain-America-Fernsehfilme von 1979. Steve Rogers lebt hier als junger Mann Ende der 1970er-Jahre; sein verstorbener Vater war ein Supersoldat mit dem Spitznamen Captain America. Als Steve lebensgefährlich verletzt ist, rettet ihn ein Serum aus den Drüsen seines Vaters und verleiht ihm Kräfte, mit denen er als neuer Captain America auftritt.",
+  "helden": "Captain America (Steve Rogers), Miguel, Simon Mills, Wendy Day",
+  "ereignisse": "Steve Rogers erhält 1979 ein Serum und wird der neue Captain America; er besiegt den Terroristen Miguel, der eine Waffe für rasches Altern entwickeln ließ",
+  "orte": "Portland",
+  "datum": "19.01.1979"
+ },
+ "erde-96173": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Welt des Fernsehfilms „Dr. Strange“ aus dem Jahr 1978, der bei CBS lief.",
+  "helden": "Doctor Strange",
+  "datum": "06.09.1978"
+ },
+ "erde-555326": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Welt des Animationsfilms Next Avengers: Heroes of Tomorrow. Nachdem sechs der zehn Avengers im Kampf gegen Ultron gestorben waren, zog Tony Stark ihre Kinder fast dreizehn Jahre lang in einem Versteck in der Arktis auf. Als Ultron sie entdeckte, traten die Kinder als neue Avengers gegen ihn an.",
+  "helden": "James Rogers, Torunn, Azari, Henry Pym Jr., Francis Barton, Ultron",
+  "ereignisse": "Ultron tötete die meisten Avengers; ihre Kinder wuchsen bei Tony Stark auf und stellten sich später Ultron",
+  "orte": "Arktis",
+  "datum": "02.09.2008"
+ },
+ "welt-thor-tales-of-asgard": {
+  "beschreibung": "Die Welt des Animationsfilms „Thor: Tales of Asgard“ aus dem Jahr 2011."
+ },
+ "welt-avengers-confidential-black-widow-punisher": {
+  "beschreibung": "Welt des Anime-Films Avengers Confidential: Black Widow & Punisher (2014).",
+  "helden": "Black Widow, Punisher"
+ },
+ "erde-999": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimat der Special Legion of Machine Avengers Executive und von Spider-Cat.",
+  "helden": "Special Legion of Machine Avengers Executive, Spider-Cat",
+  "ereignisse": "Die Special Legion of Machine Avengers Executive drang in Erde-616 ein; Spider-Cats Essenz wurde von Bora aus der Gruppe der Inheritors verzehrt",
+  "erst": "Spider-Island: I Love New York City #1",
+  "datum": "07.09.2011"
+ },
+ "erde-7831": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Eine abweichende Gegen-Erde, auf der sich die Menschen in einer urzeitlichen Welt voller Dinosaurier entwickelten. Der High Evolutionary schuf dort die Beastials, die später beschlossen, die Herrschaft über die Menschen zu übernehmen. Spider-Man (Peter Parker) strandete auf diesem Planeten, als er John Jameson zu Hilfe kam, und starb später mit mehreren Knights of Wundagore im Kampf gegen den Inheritor Daemos.",
+  "helden": "Spider-Man (Peter Parker), John Jameson, High Evolutionary, Venom, Carnage, Knights of Wundagore",
+  "ereignisse": "Spider-Man strandet auf Counter-Earth und schließt sich dem Widerstand gegen den High Evolutionary an; der Inheritor Daemos tötet Spider-Man und mehrere Knights of Wundagore",
+  "orte": "Counter-Earth, Castle Wundagore"
+ },
+ "erde-11580": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Diese Welt unterschied sich ursprünglich kaum von vielen anderen wie Erde-616. Bei einem Besuch in den Horizon Labs fiel Peter Parker in einen Bottich voller mutierter Spinnen, die sein Bewusstsein aufnahmen und so zu Spiders-Man wurden. Als die Goblin Queen New York eroberte, stellte sich Spiders-Man ihr und ihren Handlangern entgegen.",
+  "helden": "Spiders-Man (Peter Parker), Goblin Queen",
+  "ereignisse": "Peter Parker fiel in einen Bottich mutierter Spinnen und wurde zu Spiders-Man; die Goblin Queen eroberte New York City",
+  "orte": "New York",
+  "erst": "Vault of Spiders #2",
+  "datum": "14.11.2018",
+  "typ": "Spider-Verse-Welt"
+ },
+ "erde-44145": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Heimat von Spider-Nor-man, einer Version von Norman Osborn als Spider-Man. Oscorp gehört hier unter seiner Führung zu den mächtigsten Konzernen der Welt.",
+  "helden": "Norman Osborn (Spider-Nor-man)",
+  "ereignisse": "Harry Osborn stellt sich als gepanzerter Kobold gegen Norman und zerschlägt den Cosmic Cube",
+  "erst": "Edge of Spider-Geddon #4",
+  "datum": "26.09.2018"
+ },
+ "erde-31913": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Eine Welt im Stil des Wilden Westens, deren Spider-Man ein Cowboy mit einem Spider-Horse namens Widow ist. Als Symbionten die Erde überfielen, erhielt dieser Spider-Man, auch Ponderosa Parker genannt, Hilfe von Anansi the Spider God, der dafür die Gruppe Web Warriors zusammenstellte.",
+  "helden": "Web-Slinger (Patrick O'Hara), Widow, Anansi the Spider God",
+  "ereignisse": "Invasion der Symbionten; Anansi the Spider God stellt die Web Warriors zusammen",
+  "erst": "Amazing Spider-Man (Vol. 3) #9",
+  "datum": "05.11.2014"
+ },
+ "erde-70105": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "In dieser Welt wird Doktor Abraham Erskine 24 Stunden früher getötet, sodass Project: Rebirth nie vollendet wird. Steve Rogers wird darum kein Super-Soldat, sondern meldet sich für das Iron-Man-Projekt, dessen Rüstung fest mit dem Herzen ihres Trägers verbunden ist.",
+  "helden": "Iron Man (Steve Rogers), Hulk (Peter Parker), Spider-Man (Bruce Banner), Reed Richards, Abraham Erskine",
+  "ereignisse": "Abraham Erskine wird vor der Vollendung von Project: Rebirth getötet; Steve Rogers wird Träger der Iron-Man-Rüstung",
+  "datum": "08.11.2006"
+ },
+ "erde-51412": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Realität, in der der grausame Junge Patton Parnel von einer verstrahlten Spinne gebissen wurde und zu einem Monster mit Spinnenkräften wurde.",
+  "helden": "Patton Parnel",
+  "ereignisse": "Patton Parnel wird nach dem Biss einer verstrahlten Spinne zum Monster",
+  "erst": "Edge of Spider-Verse #4",
+  "datum": "01.10.2014"
+ },
+ "erde-70237": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Viele Jahre in der Zukunft hat der gealterte Peter Parker sein Leben als Spider-Man aufgegeben und arbeitet in einem Blumenladen, Mary Jane Watson ist gestorben. Helden und Schurken gehören der Vergangenheit an, und in New York gibt es eine gnadenlose Polizeitruppe namens Reign.",
+  "helden": "Spider-Man (Peter Parker), Mary Jane Watson, Kitty-Cat (Katherine Morales), Bürgermeister Walters",
+  "ereignisse": "Bürgermeister Walters kündigt das Schutzsystem WEBB für New York an; Spider-Man wird von Daemos getötet, kehrt ins Leben zurück, wird von der Reign gefangen und von Kitty-Cat befreit",
+  "orte": "New York",
+  "datum": "06.12.2006"
+ },
+ "erde-21205": {
+  "grad": "OFF-Story",
+  "status": "existiert",
+  "beschreibung": "Diese Welt glich Erde-616 bis zum Tod von Gwen Stacy. Aus Wut tötete Spider-Man den Green Goblin, legte seine Identität ab und wurde selbst zum Goblin. Als die Inheritors Jagd auf ihn machten, opferte er sich für eine Spider-Woman aus einer anderen Welt, eine andere Gwen Stacy.",
+  "helden": "Goblin (Peter Parker), Green Goblin, Gwen Stacy, Spider-Woman, Inheritors",
+  "ereignisse": "Nach Gwen Stacys Tod tötete Spider-Man den Green Goblin und wurde selbst zum Goblin; im Kampf gegen die Inheritors opferte er sich für eine Spider-Woman aus einer anderen Welt",
+  "erst": "Spider-Verse Team-Up #2",
+  "datum": "10.12.2014"
+ },
+ "erde-3123": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "In dieser Welt wurde Aunt May von der radioaktiven Spinne gebissen und so zu Spider-Ma'am.",
+  "helden": "Aunt May (Spider-Ma'am)",
+  "ereignisse": "Aunt May wird von der radioaktiven Spinne gebissen",
+  "erst": "What If? #23",
+  "datum": "22.07.1980"
+ },
+ "erde-161": {
+  "grad": "OFF-Extern",
+  "status": "existiert",
+  "beschreibung": "Die Welt von Chris Claremonts X-Men Forever, die die Geschichte der X-Men nach X-Men (Vol. 2) #3 so fortsetzt, als hätte Claremont die Reihe nie abgegeben. Fast alle Mutanten leiden hier am „Mutant Burn Out“: Ihre Kräfte zehren den Körper auf, sodass sie im Schnitt wohl nicht älter als 60 Jahre werden. Außerdem ist Wolverine wohl der leibliche Sohn von Sabretooth, und Mr. Sinister ist ein fast unsterblicher Mutant im Körper eines Jungen.",
+  "helden": "X-Men, Wolverine, Sabretooth, Storm, Mr. Sinister, Nick Fury",
+  "ereignisse": "Mutanten sterben durch den „Mutant Burn Out“ meist früh",
+  "orte": "X-Mansion, Wakanda, Genosha, Asteroid M"
+ },
+ "erde-41001": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Welt der Comic-Trilogie „X-Men: The End“ (2004–2006) von Chris Claremont und Sean Chen. Hier gibt es auch eine Version der Stepford Cuckoos, die „Spikes“ heißen und jeweils anders aussehen.",
+  "ereignisse": "Die Geschichte verläuft offenbar fast genauso wie auf Erde-616, ein Ereignis wie der M-Day blieb aber aus",
+  "datum": "2004–2006"
+ },
+ "erde-18119": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Hier überlebte Jean Grey, und der Civil War der Superhelden wurde verhindert. So blieb die Ehe von Peter Parker und Mary Jane Watson bestehen, und ihre Tochter Annie kam zur Welt. Nach der Zerstörung durch eine Inkursion lebte die Welt als Regency auf Battleworld weiter und wurde nach dem Neuaufbau des Multiverse durch Mister Fantastic vollständig wiederhergestellt.",
+  "helden": "Spider-Man (Peter Parker), Mary Jane Watson, Annie, Jean Grey",
+  "ereignisse": "Der Civil War wird verhindert, Peter Parker und Mary Jane bleiben verheiratet; nach einer Inkursion lebt die Welt als Regency auf Battleworld weiter und entsteht später neu",
+  "orte": "Regency (Battleworld)"
+ },
+ "erde-2081": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Geschichte dieser Erde verlief offenbar wie die von Erde-616, bis ein Terroranschlag Vergeltungsschläge der Regierungen auslöste. Daraus entstand ein Krieg, der in einem atomaren Inferno endete, das nur der Hulk überlebte.",
+  "helden": "Hulk",
+  "ereignisse": "Ein Terroranschlag führt zu einem Atomkrieg, den nur der Hulk überlebt",
+  "erst": "Ultimate Hulk (Buch); als Comic: Incredible Hulk: The End #1 (2002)",
+  "datum": "26.06.2002 (Comic)"
+ },
+ "welt-fantastic-four-1234": {
+  "beschreibung": "Welt der Miniserie Fantastic Four: 1234 (2001/2002).",
+  "helden": "Fantastic Four"
+ },
+ "erde-12101": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Hier brachten die X-Men Deadpool zu Dr. Benjamin Brighton, dem Psycho-Man, um ihn von seinem Wahnsinn zu heilen. Brighton wollte ihn jedoch einer Gehirnwäsche unterziehen; die Behandlung zerstörte stattdessen Deadpools innere Stimmen und ersetzte sie durch eine einzige, die das ganze Universe für eine Lüge hielt und ihn zum Töten antrieb. Deadpool tötete daraufhin zahllose Helden und Schurken und reiste über den Nexus of All Realities ins Multiverse.",
+  "helden": "Deadpool, Psycho-Man, X-Men",
+  "ereignisse": "Deadpool tötet zahllose Helden und Schurken und reist über den Nexus of All Realities ins Multiverse",
+  "datum": "01.08.2012",
+  "typ": "Comic-Realität"
+ },
+ "erde-95126": {
+  "status": "existiert",
+  "beschreibung": "Nachdem Frank Castle seine Familie mitten in einem Kampf von Superwesen verloren hatte, begann er, jedes Superwesen der Erde zu jagen und zu töten. Zuletzt tötete er Daredevil, den er einst gerettet hatte, als dieser noch ein Kind war, und nahm sich danach selbst das Leben.",
+  "helden": "Punisher (Frank Castle), Daredevil",
+  "ereignisse": "Der Punisher jagt und tötet die Superwesen der Erde; nach Daredevils Tod nimmt er sich das Leben",
+  "erst": "Punisher Kills the Marvel Universe #1",
+  "datum": "21.12.1995"
+ },
+ "erde-11080": {
+  "status": "existiert",
+  "beschreibung": "Eine Seuche verwandelt Menschen in Kannibalen. Spider-Man ist der erste bekannte Fall und beansprucht mit seinem Stamm, zu dem auch Black Widow, Deadpool und Scorpion gehören, Manhattan für sich. Dann heuert er den Punisher Frank Castle an, den King of Death (Wilson Fisk) zu töten und Mary Jane aus dessen Gewalt zurückzuholen. Castle erfüllt den Auftrag und erschießt den infizierten Spider-Man danach trotzdem.",
+  "helden": "Punisher (Frank Castle), Wolverine, Spider-Man (Peter Parker), King of Death (Wilson Fisk), Deadpool, Doctor Doom",
+  "ereignisse": "Die Chemikalie Survivor 118 gelangt in das Wasser von New York und löst eine weltweite Seuche aus; der Punisher tötet den King of Death und Spider-Man",
+  "orte": "New York City, Baxter Building, New Jersey, Nordpol",
+  "datum": "2010"
+ },
+ "erde-200111": {
+  "grad": "OFF-HB",
+  "status": "zerstört",
+  "beschreibung": "Gewalttätige Welt ohne Superhelden, in der die MAX-Geschichten um Punisher und Nick Fury spielen. Frank Castle bestraft hier Verbrecher mit allen Mitteln als Rache für den Mord an seiner Familie, und Nick Fury kämpfte im Kalten Krieg gegen Hydra. Nach der Zerstörung durch eine Inkursion formte God Emperor Doom aus den Resten die Domäne Far East auf Battleworld.",
+  "helden": "Frank Castle (Punisher), Nick Fury",
+  "ereignisse": "Frank Castles Rachefeldzug gegen Verbrecher; Zerstörung durch eine Inkursion, die Reste wurden zur Battleworld-Domäne Far East",
+  "erst": "Fury (Vol. 2) #1",
+  "datum": "12.09.2001"
+ },
+ "erde-7712": {
+  "grad": "OFF-HB",
+  "status": "zerstört",
+  "beschreibung": "Hier erhielten die Fantastic Four durch die kosmische Strahlung ganz andere Kräfte: Reed Richards wurde zum Gehirn Big Brain, Sue Storm zur dehnbaren Ultra-Woman, Johnny Storm zum Roboter Mandroid und Ben Grimm zum geflügelten Dragonfly. Von ihrem Sitz im Baxter Building kämpften sie gegen Gegner wie Sub-Mariner, Mole Man und Dr. Doom. Die Welt wurde später zerstört.",
+  "helden": "Big Brain (Reed Richards), Ultra-Woman (Susan Storm), Mandroid (Johnny Storm), Dragonfly (Ben Grimm), Dr. Doom",
+  "ereignisse": "Die Fantastic Four erhalten andere Kräfte; Kämpfe gegen Dr. Doom, Sub-Mariner und Mole Man",
+  "orte": "New York, Latverien",
+  "datum": "27.09.1977"
+ },
+ "erde-9047": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Das Humorverse, auch Marble Universe genannt, ist eine Selbstparodie von Marvel Comics und zum Teil der ganzen Comicbranche. Hier spielen die Parodien aus What The--?! und die kleinen Geschichten in den Eckkästen auf den Titelseiten von Marvel Age. Auch vom Battlerealm aus war die Welt erreichbar.",
+  "ereignisse": "Black Widow, Captain America, Winter Soldier und Rocket Raccoon suchen hier über das Battlerealm Verbündete gegen Thanos und werden vom Chair vertrieben"
+ },
+ "erde-9591": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Düsteres Gegenstück zur Hauptwelt, in der fast jeder Ursprung eines Helden in einer Tragödie endete. Reed Richards' Testflug tötete die ganze Besatzung, Mutanten werden in einem Gefängnis in Texas festgehalten, und Bruce Banner wurde zu einer Masse aus Tumoren. Phil Sheldon suchte nach dem Ereignis, das die Welt so entgleisen ließ, starb aber an dem Virus, das auch Peter Parker befallen hatte.",
+  "helden": "Phil Sheldon, President X, Peter Parker, Bruce Banner, Mar-Vell, Nick Fury",
+  "ereignisse": "Reed Richards' Testflug endet tödlich für alle an Bord; die Avengers sterben bei einem Aufstand für die Abspaltung Kaliforniens",
+  "orte": "Texas, Kalifornien",
+  "datum": "20.06.1995"
+ },
+ "erde-9105": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "In dieser Welt wurde Moses vom Zauberer des Pharaos besiegt und getötet. Durch den Ka Stone wurde der Zauberer zum unsterblichen Sphinx, lenkte mit seiner Frau über Jahrtausende die Zivilisation und überließ ihr am Ende den Stein und die Macht. Mutanten-Rebellen wie Cannonball, Firestar und Marvel Man kämpften gegen die Avengers dieser Erde, bis die neue Sphinx ihre Veränderung der Welt rückgängig machte.",
+  "helden": "Sphinx, Cannonball, Firestar, Marvel Man (Vance Astrovik), Commander Logan, Avengers",
+  "ereignisse": "Der Zauberer des Pharaos besiegte Moses und wurde zum Sphinx; in einem Weltkrieg warf die Asian-Pacific Union Atombomben auf New Memphis",
+  "orte": "United States of Assyria, New Memphis, Maqaman Island, New Hebridas",
+  "erst": "New Warriors #11",
+  "datum": "26.03.1991"
+ },
+ "erde-9939": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Diese Erde entstand, als Baron Strucker der Fünfte in die Vergangenheit von Erde-616 reiste und mit Magie und Technik die meisten Helden besiegte; er wurde zum Monster Charnel. Nach Charnels Niederlage löschte eine chronale Welle die Realität im Jahr 2020 aus. Später befreite Hank Pym von Erde-616 die gefangene Zeitlinie und verbannte Monica Rappaccini und ihr Team dorthin.",
+  "helden": "Charnel, Death's Head, Death Metal, Death³",
+  "ereignisse": "Death³ besiegt Charnel, und eine chronale Welle löscht die Realität 2020 aus; Hank Pym befreit die Zeitlinie später wieder",
+  "erst": "Death's Head II #4",
+  "datum": "21.04.1992"
+ },
+ "erde-8545": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Eine Welt, in der das Legacy-Virus die Mutanten heimsuchte. Um seinen Freund Douglas Ramsey zu retten, verschmolz der Technarch Warlock mit ihm; das Virus veränderte sich dadurch, befiel nun auch Nichtmutanten und machte die Infizierten zu sogenannten Vi-Locks, angeführt von Forge. Die Exiles retteten die Welt, indem sie die Asgardier holten, deren Heilkräfte ein vorhandenes Serum zum Heilmittel verstärkten.",
+  "helden": "Douglas Ramsey, Warlock, Forge, Exiles",
+  "ereignisse": "Das mutierte Legacy-Virus verwandelt fast alle Lebewesen in Vi-Locks; mit Hilfe der Asgardier entsteht ein Heilmittel",
+  "erst": "Exiles #20",
+  "datum": "04.12.2002"
+ },
+ "erde-8009": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Eine Abwandlung von Thundras Heimatwelt Erde-715, in die die Machans nie einfielen. Die United Sisterhood Republic kämpft hier gegen wilde Männer, die sich ihr widersetzen. Die Welt wurde Thundras neue Heimat und ist auch die Heimat ihrer Tochter Lyra.",
+  "helden": "Thundra, Lyra",
+  "ereignisse": "Die United Sisterhood Republic kämpft gegen die Männer, die sich ihr widersetzen; Thundra findet hier eine neue Heimat",
+  "erst": "Marvel Two-In-One #67",
+  "datum": "03.06.1980"
+ },
+ "erde-78411": {
+  "grad": "OFF-HB",
+  "status": "existiert",
+  "beschreibung": "Die Heimatwelt von Devil Dinosaur und Moon Boy. Devron und Gamiel brachten einst den Hulk dorthin und ließen ihn gegen Devil Dinosaur kämpfen.",
+  "helden": "Devil Dinosaur, Moon Boy, Hulk",
+  "ereignisse": "Der Hulk wird in diese Welt gebracht und gegen Devil Dinosaur gestellt",
+  "datum": "17.01.1978"
+ },
+ "erde-91274": {
+  "status": "existiert",
+  "beschreibung": "Die gemeinsame Welt der Marvel-Comicreihen „G.I. Joe“ (ab 1982, Autor Larry Hama) und „The Transformers“ (ab September 1984). Beide Spielzeugmarken gehören Hasbro. Die US-Transformers-Reihe lief 80 Hefte bis Juli 1991. Die Handlung von Heft 1 entwarf Bill Mantlo, Ralph Macchio schrieb das Skript und Frank Springer zeichnete. Später schrieben Bob Budiansky und Simon Furman die Reihe. Marvel hat beide Marken in gemeinsamen Geschichten zusammengeführt.\n\nHinter der Marke: Hasbro kaufte die Spielzeuge „Micro Change“ und „Diaclone“ von Takara und ließ Marvel die Hintergrundgeschichte erfinden.\n\nZusammenhang mit Marvel: Marvel hat die Comics zu beiden Marken herausgegeben. Die Welt gehört nicht zum Marvel-Universe.",
+  "helden": "Optimus Prime, Autobots, Decepticons, G.I. Joe, Cobra, Circuit Breaker (Josie Beller)",
+  "ereignisse": "Urzeitlicher Kampf zwischen Primus und Unicron; Primus formt sein Gefängnis zum Planeten Cybertron, der Heimat der Transformers",
+  "orte": "Cybertron, Erde, Nebulos",
+  "datum": "G.I. Joe: 1982 · Transformers: September 1984",
+  "schoepfer": "Larry Hama, Bob Budiansky, Simon Furman / Marvel (Hasbro, Takara)"
+ }
+}

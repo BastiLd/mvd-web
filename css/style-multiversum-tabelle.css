@@ -89,6 +89,12 @@
 .mt-details dl { display: grid; grid-template-columns: minmax(130px, auto) 1fr; gap: 4px 16px; margin: 4px 0; max-width: 1100px; }
 .mt-details dt { color: #9fb0d6; }
 .mt-details dd { margin: 0; color: #e6ebf8; }
+/* Handy: Die Angaben einer offenen Zeile bleiben im sichtbaren Bereich (sonst wären lange Beschreibungen rechts abgeschnitten) */
+@media (max-width: 700px) {
+  .mt-details dl { position: sticky; left: 12px; width: calc(100vw - 64px); max-width: calc(100vw - 64px); grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+  .mt-details dt { margin-top: 8px; font-size: 0.82rem; }
+  .mt-details dd { overflow-wrap: anywhere; }
+}
 .mt-leer { padding: 24px; text-align: center; color: #9fb0d6; }
 
 .mt-z { white-space: nowrap; }

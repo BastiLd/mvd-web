@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="css/style-multiversum.css?v=u3">
 <link rel="stylesheet" href="css/style-multiversum-wand.css?v=u2">
 <link rel="stylesheet" href="css/style-yggdrasil.css?v=u2">
+<link rel="stylesheet" href="css/version-wahl.css?v=1">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -176,6 +177,8 @@
 
     <div class="mv-toast" id="mv-toast" role="status" aria-live="polite"></div>
     <div class="mv-flash" id="mv-flash" aria-hidden="true"></div>
+    <!-- Schalter „Live-Version | Letzte Version“ (js/version-wahl.js) -->
+    <div class="vs vs--karte" id="version-schalter"></div>
     <p class="mv-legal">© 2026 MUDE · Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>
   </main>
 
@@ -185,16 +188,18 @@
   <script defer src="js/story-data.js"></script>
   <script defer src="js/creators.js"></script>
   <script defer src="js/community-welten.js"></script>
-  <script defer src="js/multiversum-daten.js?v=ohnesammel1"></script>
+  <script defer src="js/multiversum-daten.js?v=23122026a"></script>
   <script defer src="js/welten-bilder-mehr.js?v=ganz2"></script>
   <script defer src="js/welten-bilder.js?v=u2"></script>
   <script defer src="js/mv-kosmos.shader.js"></script>
   <script defer src="js/webgl-huelle.js"></script>
   <script defer src="js/mude-klang.js"></script>
   <script defer src="js/mv-koerper.js?v=u2"></script>
-  <script defer src="js/multiversum-karte-mehr.js?v=w3"></script>
-  <script defer src="js/multiversum.js?v=w5"></script>
-  <script defer src="js/multiversum-wand.js?v=u4"></script>
+  <script defer src="js/multiversum-karte-mehr.js?v=23122026a"></script>
+  <!-- „Letzte Version“: legt die festen Dateien aus js/letzte-version/ über die Live-Daten (kein defer!) -->
+  <script src="js/version-wahl.js?v=1" data-letzte="multiversum-daten.js multiversum-karte-mehr.js"></script>
+  <script defer src="js/multiversum.js?v=w6"></script>
+  <script defer src="js/multiversum-wand.js?v=u5"></script>
   <script defer src="js/yggdrasil-intro.js?v=u2"></script>
   <script defer src="js/countdown.js"></script>
 </body>

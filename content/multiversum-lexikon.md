@@ -1,6 +1,6 @@
 # Das große Marvel-Multiversum-Lexikon
 
-**Alle Erden, Universen, Planeten, Reiche und Dimensionen aus Comics, Filmen, Serien und Spielen – Stand: 28. November 2026**
+**Alle Erden, Universen, Planeten, Reiche und Dimensionen aus Comics, Filmen, Serien und Spielen – Stand: 23. Dezember 2026**
 
 Dieses Lexikon enthält **224 Realitäten/Erden**, **46 Planeten und Welten**, **44 Reiche und Dimensionen**, **14 Orte auf der Erde**, **22 kosmische Wesen und Wächter**, die **MCU-Liste mit 70 Filmen und Serien** und eine **Zeitleiste von 1939 bis 2027**.
 
@@ -54,9 +54,9 @@ Dieses Lexikon enthält **224 Realitäten/Erden**, **46 Planeten und Welten**, *
 | Kürzel | Bedeutung | Beispiel |
 |---|---|---|
 | OFF-Story | Nummer steht direkt im Comic, Film oder Spiel | Earth-616 (Daredevils #7), Earth-838 (Film-Dialog), Earth-10005 (Deadpool & Wolverine) |
-| OFF-HB | Nummer aus einem Official Handbook oder dem offiziellen Online-Anhang | Earth-199999, Earth-96283, Earth-120703 |
+| OFF-HB | Nummer aus einem Official Handbook oder einem anderen offiziellen Nachschlagewerk von Marvel | Earth-199999, Earth-96283 |
 | OFF-Extern | von Regie oder Studio genannt, aber nicht im Werk selbst | Earth-828 (Matt Shakman), Earth-617 (Sam Raimi im Audiokommentar) |
-| DB | inoffizielle Zuordnung der Fan-Wiki Marvel Database | alle „Earth-TRN…“-Nummern, What-If-Welten |
+| DB | inoffizielle Zuordnung der Fan-Wiki Marvel Database oder des Fan-Verzeichnisses „Appendix to the Handbook of the Marvel Universe“ | alle „Earth-TRN…“-Nummern, Earth-120703 |
 | unbenannt / ohne Nummer | Welt existiert, hat aber (noch) keine Nummer | Wolverine-Variante aus Deadpool & Wolverine, Marvel Rivals |
 
 Die Marvel Database vergibt eine „Earth-TRN…“-Nummer nur für interne Zwecke. Sobald Marvel eine offizielle Nummer nennt, wird die TRN stillgelegt und nie wieder vergeben (Beispiel: SP//dr war Earth-TRN451, heute Earth-14512). Autor Dan Slott schrieb 2014 während Spider-Verse, Nummern aus Wikis und Handbüchern zählten nur, wenn sie in Geschichten genannt werden – Marvel hat Widersprüche aber in beide Richtungen aufgelöst.
@@ -124,7 +124,7 @@ Welten, aus denen Teammitglieder stammen, und die klassischen „Was wäre, wenn
 
 | Nummer | Name | Medium | Typ | Erstauftritt | Release-Datum | Status | Quelle | Extra-Info |
 |---|---|---|---|---|---|---|---|---|
-| Earth-6 | Captain-Britain-Corps: Beth Braddock | Comic | Corps-Welt | – | – | – | OFF-HB | Hier ist Betsy Braddocks Schwester Beth der Captain Britain (laut Bericht). |
+| Earth-6 | Captain-Britain-Corps: Beth Braddock | Comic | Corps-Welt | – | – | – | OFF-HB | Hier ist Betsy Braddocks Schwester Beth der Captain Britain. |
 | Earth-305 | Captain-Britain-Corps: Captain Angleterre | Comic | Corps-Welt | – | – | – | OFF-HB | – |
 | Earth-522 | Captain-Britain-Corps: Captain England | Comic | Corps-Welt | – | – | – | OFF-HB | – |
 | Earth-523 | Captain-Britain-Corps: Captain Albion | Comic | Corps-Welt | – | – | – | OFF-HB | – |
@@ -190,8 +190,8 @@ Das Marvel Cinematic Universe und alle Welten, die in den MCU-Filmen und -Serien
 | Earth-10005 | Welt der Fox-X-Men | Film | 20th Century Fox; Deadpool & Wolverine: Regie Shawn Levy | frühere Fox-Filmwelt, heute Teil des MCU-Multiversums | X-Men (Film) | 14.07.2000 (Nummer im Film: Deadpool & Wolverine, 26.07.2024) | in Gefahr: Inkursion mit Earth-1127 (Avengers: Endgame – Encore, 2026) | Deadpool, Wolverine (Logan, †2029 – „Anker“ der Welt), X-23 (Laura), Professor X, Magneto, Cyclops, Mystique | Days of Future Past (2014) schrieb die Zeitlinie um; nach Logans Tod wollte die TVA die Welt löschen; Deadpool und eine Wolverine-Variante retten sie (2024) | – | die revidierte Zeitlinie hieß in der Marvel Database Earth-TRN414; die alte DoFP-Zukunft führt sie als Earth-41578 | OFF-Story | Fox-Filme dieser Welt: X-Men (2000), X2 (2003), Der letzte Widerstand (2006), X-Men Origins: Wolverine (2009), Erste Entscheidung (2011), Wolverine: Weg des Kriegers (2013), Zukunft ist Vergangenheit (2014), Deadpool (2016), Apocalypse (2016), Deadpool 2 (2018), Dark Phoenix (2019), The New Mutants (2020). |
 | Earth-828 | Welt der Fantastic Four (Retro-1960er) | Film | Regie Matt Shakman; Drehbuch Josh Friedman, Eric Pearson, Jeff Kaplan, Ian Springer | retro-futuristische 1960er-Welt | The Fantastic Four: First Steps | 25.07.2025 | intakt – in Avengers: Doomsday wieder dabei | Mister Fantastic (Pedro Pascal), Invisible Woman (Vanessa Kirby), Human Torch (Joseph Quinn), The Thing (Ebon Moss-Bachrach), H.E.R.B.I.E., Franklin Richards; Galactus (Ralph Ineson), Silver Surfer (Shalla-Bal, Julia Garner) | Die Fantastic Four sind die einzigen Helden ihrer Welt; Galactus will die Erde verschlingen; Franklin wird geboren | New York, Baxter Building, Galactus' Weltschiff | – | OFF-Extern | Marvel.com: 828 ist „a direct nod to Kirby's birthday of Aug. 28“ – Jack Kirby wurde am 28.08.1917 geboren. Tie-in-Comic: Fantastic Four: First Steps #1 (Juli 2025). |
 | Earth-1127 | Unbekannte Welt im Inkursions-Krieg | Film | – | Parallelwelt (noch unbekannt) | Avengers: Endgame – Encore (TVA-Szene) | Wiederaufführung ab 25.09.2026 | Inkursion mit Earth-10005 – beide Welten beschießen sich mit Raketen | – | Die TVA (Mobius, Ouroboros, Casey) sieht die „Nummer-1“-Inkursion, danach Tausende weitere: „Das Multiversum kollabiert“ | – | – | OFF-Story | – |
-| Earth-82111 | What If…?-Welt von Captain Carter | TV | – | – | What If…? (Serie) | 2021 | laut TVA-Monitor in Avengers: Endgame – Encore (2026) zerstört | Captain Carter (Peggy Carter) | – | – | – | OFF-Story | – |
-| Earth-7355 / Earth-8558 | Inkursions-Paar auf dem TVA-Monitor | Film | – | – | Avengers: Endgame – Encore | 2026 | gefährdet | – | – | – | – | OFF-Story | Nur im Recherchebericht genannt, nicht unabhängig bestätigt. |
+| Earth-82111 | What If…?-Welt von Captain Carter | TV | – | – | What If…? (Serie) | 2021 | existiert | Captain Carter (Peggy Carter) | – | – | – | OFF-Story | – |
+| Earth-7355 / Earth-8558 | Inkursions-Paar auf dem TVA-Monitor | Film | – | – | Avengers: Endgame – Encore | 2026 | zerstört (Inkursion) | – | – | – | – | OFF-Story | – |
 | Welt der Wolverine-Variante (gelber Anzug) | Heimat des „schlechtesten Wolverine“ | Film | – | – | Deadpool & Wolverine | 26.07.2024 | – | Wolverine im gelben Comic-Anzug | Die X-Men wurden dort von Menschen getötet | – | – | unbenannt | – |
 | What-If-Welten | Welten aus der Serie What If…? | TV | Marvel Studios Animation (A. C. Bradley, Bryan Andrews) | viele Parallelwelten | What If…? | 11.08.2021 (Staffel 1) bis 2024 (Staffel 3) | – | Captain Carter, Star-Lord T'Challa, Strange Supreme, Killmonger, Party-Thor, Infinity Ultron, Kahhori; der Watcher (Uatu); Guardians of the Multiverse | – | – | – | DB | Laut Bericht vergibt die Marvel Database u. a. Earth-21818, Earth-29929, Earth-51825 und Earth-32938. |
 | Zombie-Welt (What If…? / Marvel Zombies) | Zombie-Welt des MCU | TV | – | – | What If… Zombies?! (S1E5); Serie Marvel Zombies | 2021; 24.09.2025 | – | Kamala Khan, Riri Williams, Kate Bishop, Yelena Belova, Blade Knight; Wanda als Zombie-Königin | – | – | – | DB | – |
@@ -211,10 +211,10 @@ Sony-, Fox-, Universal- und ältere Filme mit ihren offiziellen oder Wiki-Nummer
 | Earth-17315 | Logan | Film | 20th Century Fox, Regie James Mangold | Logan | 03.03.2017 | – | Logan, Laura (X-23), Charles Xavier | – | – | DB | In Deadpool & Wolverine gilt Logans Tod als „Anker“ von Earth-10005 – die Quellen sind hier uneinig. |
 | Earth-41633 / 18315 / 66250 | Zeitreise-Zweige aus Deadpool 2 | Film | – | Deadpool 2 | 18.05.2018 | – | Deadpool, Cable | – | – | OFF-HB | – |
 | Earth-121698 | Fantastic-Four-Filme von Tim Story | Film | 20th Century Fox, Regie Tim Story | Fantastic Four | 08.07.2005 | – | Reed Richards (Ioan Gruffudd), Sue Storm (Jessica Alba), Johnny Storm (Chris Evans), Ben Grimm (Michael Chiklis), Doctor Doom | Fantastic Four (2005) und Rise of the Silver Surfer (15.06.2007); Chris Evans' Johnny Storm taucht in Deadpool & Wolverine in der Void auf | – | DB | – |
-| Earth-15866 | Fantastic Four von Josh Trank („Fant4stic“) | Film | 20th Century Fox, Regie Josh Trank | Fantastic Four | 07.08.2015 (Premiere 04.08.) | laut TVA-Monitor in Avengers: Endgame – Encore zerstört | Miles Teller, Kate Mara, Michael B. Jordan, Jamie Bell | – | vorher Earth-TRN554 (Marvel Database); in manchen Berichten zur Encore-Szene als „15886“ geschrieben | DB | – |
+| Earth-15866 | Fantastic Four von Josh Trank („Fant4stic“) | Film | 20th Century Fox, Regie Josh Trank | Fantastic Four | 07.08.2015 (Premiere 04.08.) | existiert | Miles Teller, Kate Mara, Michael B. Jordan, Jamie Bell | – | vorher Earth-TRN554 (Marvel Database); in manchen Berichten zur Encore-Szene als „15886“ geschrieben | DB | – |
 | Earth-701306 | Daredevil- und Elektra-Filme | Film | 20th Century Fox, Regie Mark Steven Johnson (Daredevil) | Daredevil | 14.02.2003 | – | Daredevil (Ben Affleck), Elektra (Jennifer Garner), Bullseye, Kingpin | Daredevil (2003), Elektra (2005); Jennifer Garners Elektra kehrt in Deadpool & Wolverine zurück | – | DB | – |
 | Earth-26320 | Blade-Trilogie | Film | New Line Cinema | Blade | 21.08.1998 | – | Blade (Wesley Snipes) | Blade (1998), Blade II (2002), Blade: Trinity (2004), Blade: The Series (2006); Snipes' Blade kehrt in Deadpool & Wolverine zurück | – | OFF-HB | – |
-| Earth-400083 | Hulk von Ang Lee | Film | Universal, Regie Ang Lee | Hulk | 20.06.2003 | laut TVA-Monitor in Avengers: Endgame – Encore zerstört (Berichte teils widersprüchlich) | Bruce Banner (Eric Bana) | – | – | OFF-HB | – |
+| Earth-400083 | Hulk von Ang Lee | Film | Universal, Regie Ang Lee | Hulk | 20.06.2003 | existiert | Bruce Banner (Eric Bana) | – | – | OFF-HB | – |
 | Earth-121347 | Ghost-Rider-Filme | Film | Sony/Columbia | Ghost Rider | 16.02.2007 | – | Ghost Rider (Nicolas Cage) | Ghost Rider (2007), Spirit of Vengeance (2012) | – | OFF-HB | – |
 | Earth-58627 | The Punisher (1989) | Film | Regie Mark Goldblatt | The Punisher | 05.10.1989 | – | Punisher (Dolph Lundgren) | – | – | OFF-HB | – |
 | Earth-58732 | The Punisher (2004) | Film | Regie Jonathan Hensleigh | The Punisher | 16.04.2004 | – | Punisher (Thomas Jane) | – | – | OFF-HB | – |
@@ -292,7 +292,7 @@ Spiele mit eigener Erde – von X-Men Legends bis Marvel Tōkon. (25 Einträge)
 | Earth-415 | Marvel Future Fight | Spiel | Netmarble | – | Marvel Future Fight | 2015 | Sharon Rogers als Captain America | – | – | OFF-HB | – |
 | Earth-210 / Earth-5468 | Marvel Future Revolution | Spiel | Netmarble | – | Marvel Future Revolution | 2021 | – | – | – | OFF-HB | – |
 | Battlerealm-Splitterwelten | Marvel Contest of Champions | Spiel | Kabam | – | Marvel Contest of Champions | 10.12.2014 | – | Earth-15513 (Battleworld) wurde zum Battlerealm; Splitter u. a. Earth-6188, 13404, 2344, 6696, 23 | – | OFF-HB | – |
-| Earth-105 / 685 / 848 / 12235 / 13456 | Marvel Realm of Champions | Spiel | Kabam | – | Marvel Realm of Champions | 2020 | – | – | – | OFF-HB | Welten von Strange und der Ancient One (laut Bericht). |
+| Earth-105 / 685 / 848 / 12235 / 13456 | Marvel Realm of Champions | Spiel | Kabam | – | Marvel Realm of Champions | 2020 | – | – | – | OFF-HB | Welten von Strange und der Ancient One. |
 | Earth-11429 / 19299 / 24192 / 48224 | Super Hero Squad Online | Spiel | Gazillion | – | Super Hero Squad Online | 2011 | – | – | – | OFF-HB | – |
 | Earth-358 | Marvel Tōkon: Fighting Souls | Spiel | Arc System Works / PlayStation Studios / Marvel Games | Anime-Kampfspiel-Welt (4 gegen 4) | Marvel Tōkon: First Strike #1 (Tie-in-Comic); Spiel | 06.08.2026 | Teams aus Helden und Schurken, Deadpool, Green Goblin | Der „Champion of the Universe“ zerstört Welten, die er für unwürdig hält (darunter die der Shi'ar), und schickt einen „Promoter“ zur Erde, der ein Turnier organisiert | – | OFF-Story | – |
 | Marvel Rivals (Chronoverse) | Marvel Rivals – Welten der Timestream Entanglement | Spiel | NetEase Games / Marvel Games | verschmolzene Zeitlinien („Chronoverse“) | Marvel Rivals | 06.12.2024 | über 40 spielbare Helden, z. B. Spider-Man, Peni Parker, Venom, Storm, Magneto; Doctor Doom und Doom 2099 als Gegenspieler | Doom (Gegenwart) und Doom 2099 stoßen bei Zeit-Experimenten zusammen; die „Timestream Entanglement“ verschmilzt Zeitlinien. Antrieb ist Chronovium, der veränderte Saft des Weltenbaums. Season 11 „Doomsday“ läuft seit 13.11.2026. | Yggsgard, Tokyo 2099, Empire of Eternal Night (Midtown, Central Park), Hellfire Gala (Krakoa, Arakko), Intergalactic Empire of Wakanda, Hydra Charteris Base: Hell's Heaven, Klyntar, K'un-Lun: Heart of Heaven, Museum of Contemplation, God Quarry, Incursion Point | ohne Nummer | Keine offizielle Earth-Nummer bekannt. Saisons siehe eigene Tabelle. |
@@ -320,7 +320,7 @@ Noch mehr Welten in Kurzform – Nummer, Inhalt, Erstauftritt. (36 Einträge)
 
 | Nummer | Name | Medium | Erstauftritt | Quelle |
 |---|---|---|---|---|
-| Earth-9 | Saturnynes Welt (laut Bericht) | Comic | Marvel Super-Heroes (UK) #380 (1981) | OFF-HB |
+| Earth-9 | Saturnynes Welt | Comic | Marvel Super-Heroes (UK) #380 (1981) | OFF-HB |
 | Earth-267 | Kang tötet die Avengers | Comic | Avengers #267 (1986) | OFF-HB |
 | Earth-555 | newuniversal (Neustart des New Universe) | Comic | newuniversal #1 (2007) | OFF-HB |
 | Earth-665 | Forbush-Man / Not Brand Echh (Parodie) | Comic | Not Brand Echh #1 (1967) | OFF-HB |
@@ -677,11 +677,11 @@ US-Starttermine; deutsche Titel, wo sie sich unterscheiden. Alle spielen auf der
 | Wonder Man | Serie | 27.01.2026 | – |
 | Daredevil: Born Again (Staffel 2) | Serie | März 2026 | – |
 | The Punisher: One Last Kill | Special | 2026 | – |
-| X-Men '97 (Staffel 2) | Serie | 2026 (geplant: Sommer) | Earth-92131 |
+| X-Men '97 (Staffel 2) | Serie | 01.07.2026 (bis 12.08.2026) | Earth-92131 |
 | Spider-Man: Brand New Day | Film | 31.07.2026 | Phase 6 – größter US-Start aller Zeiten (360 Mio. $) |
 | Avengers: Endgame – Encore | Wiederaufführung | 25.09.2026 | neue Szenen: TVA sieht Inkursionen (Earth-10005 gegen Earth-1127) |
 | VisionQuest | Serie | 2026 | Abschluss der WandaVision-Trilogie |
-| Your Friendly Neighborhood Spider-Man (Staffel 2) | Serie | 2026 (geplant: Herbst) | – |
+| Your Friendly Neighborhood Spider-Man (Staffel 2) | Serie | 13.01.2027 | Earth-86445 |
 | Avengers: Doomsday | Film | 18.12.2026 | Phase 6 – Doctor Doom; 616, 828 und 10005 treffen aufeinander; PG-13 |
 | Avengers: Secret Wars | Film | 17.12.2027 | Phase 6 – geplant |
 
@@ -693,10 +693,9 @@ Die Wiederaufführung (ab 25.09.2026) zeigt in der TVA, wie Tausende Inkursionen
 |---|---|---|
 | Earth-10005 | Fox-X-Men-Welt | Inkursion „Nummer 1“ mit Earth-1127 – beide Seiten feuern Raketen |
 | Earth-1127 | unbekannte Welt | kollidiert mit Earth-10005 |
-| Earth-400083 | Hulk von Ang Lee (2003) | als zerstört markiert (Berichte teils widersprüchlich) |
-| Earth-15866 | Fantastic Four von Josh Trank (2015) | zerstört (in Berichten teils „15886“ geschrieben) |
-| Earth-82111 | What If…? – Captain Carter | zerstört |
-| Earth-7355 / Earth-8558 | Inkursions-Paar | nur im Recherchebericht genannt, nicht unabhängig bestätigt |
+| Earth-7355 / Earth-8558 | Inkursions-Paar | beide durch ihre Inkursion zerstört |
+
+Manche Berichte zählen auch Earth-400083 (Hulk von Ang Lee), Earth-15866 (Fantastic Four von Josh Trank) und Earth-82111 (Captain Carter) zu den zerstörten Welten. Bestätigt ist das nicht.
 
 ## Marvel Rivals: alle Saisons
 

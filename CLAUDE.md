@@ -123,7 +123,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   ihre Orte. Alle anderen Spiele (Erde-8xxx bis 5xxxx, Abschnitt „Videospiele“) noch durchgehen: welche Planeten
   und Orte kommen vor, was passiert dort, welche Mission und welches Kapitel (nur mit Quelle, z. B. Wikipedia).
 - **Reihenfolge der Daten:** js/multiversum-daten.js wird aus content/multiversum-lexikon.md gebaut
-  (`python3 tools/build-multiversum-daten.py`). Nie die .js von Hand ändern.
+  (`python3 tools/build-multiversum-daten.py`). Nie die .js von Hand ändern. Der Ordner „Daten“ neben dem Repository ist
+  älter als content/ und wird nur noch mit `--aus-daten-ordner` geholt (sonst gingen neue Planeten und Orte verloren).
 
 ## Das große Ziel: das Marvel-Multiversum für die Hosentasche (Stand 14.12.2026, wörtlich vom Nutzer gewünscht)
 - Der Nutzer will **die beste Liste**, keinen „Rotz". Jeder Mensch soll sich beim Ansehen eines Universums keine Fragen
@@ -161,12 +162,18 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   belegte Nummer finde: nichts erfinden, in dieser Reihenfolge handeln: (1) in der Fandom-Liste suchen, (2) im Chat suchen,
   (3) dem Nutzer die Welt nennen und fragen. Leere „Neuer Eintrag"-Welten nicht einfach löschen, erst fragen.
 - **Markierungen in der Liste** (Feld `beleg`):
-  - `belegt` = „✓ offiziell" (grün): nur wenn Marvel die Nummer wirklich bestätigt hat und ich es selbst belegen kann
-    (Film, Serie, Spiel, Wikipedia). Dann steht **kein** „Fandom" dabei.
+  - `belegt` = „✓ offiziell" (grün): Marvel hat die Nummer selbst genannt – im Comic, Film, in der Serie oder im Spiel, im
+    Official Handbook (auch in der gedruckten Liste „Alternate Earths" der Hardcover-Bände 2 bis 5) oder einem anderen
+    offiziellen Nachschlagewerk, auf marvel.com oder durch Regie/Studio. Das Feld `quelle` beginnt dann mit „Nummer: <Werk>".
+    Der „Appendix to the Handbook of the Marvel Universe" (marvunapp.com) ist trotz des Namens eine Fan-Seite und zählt NICHT.
   - `fandom` = „⚠ inoffiziell" **und** „● Fandom" (zuerst inoffiziell, dann Fandom): Nummer steht nur in der Fandom-Liste
     (Marvel Database) oder ich bin nicht sicher. Fandom ist von hier gesperrt (HTTP 403); „offiziell" kann ich nur
     mit einer eigenen Quelle vergeben. Google-KI-Antworten zählen nicht als Beleg.
-  - `inoffiziell` = „⚠ inoffiziell": Lückenfüller (TRN = vorläufige Nummer).
+  - `inoffiziell` = „⚠ inoffiziell": alles, wofür es keinen solchen Beleg gibt (Nutzer, 19.12.2026), und jede TRN-Nummer
+    (vorläufige Nummer, nie offiziell).
+  - Stand 23.12.2026: Alle 4122 Welten sind geprüft (1681 offiziell, 2418 inoffiziell, 3 MUDE-Welten, 20 Sammel-Einträge ohne
+    Markierung). `fandom` trägt keine Welt mehr; nur neue, noch ungeprüfte Welten bekommen es. Liste mit Fundstelle je Nummer:
+    Excel „Erdennummern-Pruefung-2026-12-23.xlsx" im Ordner `mude` (nicht im Repository).
 - **Nie doppelt:** Im Titel steht nie zusätzlich „(inoffiziell)" in Klammern. Die rote/gelbe Markierung reicht.
 - Jede Nummer wird vor dem Eintragen mit der Fandom-Liste (Datei mit allen ~4087 Nummern) verglichen: Passt der Name zur
   Nummer? Stimmt etwas nicht, dem Nutzer Bescheid sagen und nichts ändern.
@@ -225,7 +232,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   „Echte Spiele“ (art=echt) sind in der Erden-Liste UND im eigenen Reiter. Die 3D-Karte und `js/multiversum-daten.js` bleiben unberührt; neue Welten haben deshalb keinen „Karte“-Knopf.
 - Die Reiter „Wusstest du?“, „Zeitabweichungen“ und „Echte Spiele“ stehen in `js/multiversum-welten.js` (erzeugt mit `python3 tools/export-welten-reiter.py <datei.json>`,
   dieselbe Datei wie oben). Sie ordnen sich selbst (Marke, Serie/Staffel, Spiel); neue Marken in der Tabelle MARKEN des Werkzeugs ergänzen.
-- Spalte „Offiziell“: belegt = „offiziell“, fandom = „inoffiziell · Fandom“, inoffiziell = „inoffiziell“. Leere Angaben („Nicht bekannt“) werden nicht gezeigt.
+- Spalte „Offiziell“: belegt = „offiziell (im Werk)“, „offiziell (Handbuch)“ oder „offiziell (extern)“ – das rechnet `tools/offiziell_grad.py` aus dem Feld `quelle` aus (eine Regel für Tabelle und Karte).
+  inoffiziell = „inoffiziell“, fandom = „inoffiziell · Fandom“. Leere Angaben („Nicht bekannt“) werden nicht gezeigt.
 - MUDE-eigene Erden auf der Karte: 3131M („Montrigors Familien-Welt“, früher 3131; die echte Erde-3131 ist „Marville #1“), 404, 0815.
   (404 und 0815 sind Spaß-Erden nur für die Karte: nicht in Tabelle und Bearbeitungs-Seite.)
   Eigene Erden nie auf eine Nummer legen, die in der Fandom-Liste steht (Buchstabe hinten wie bei 616B/1610B).
@@ -307,6 +315,21 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Hulk and the Agents of S.M.A.S.H.), gehören in den Tab **Zeitabweichungen** (Feld `art` = `zeitabw`) und stehen nicht
   im Haupttab „Erden“. Kommt so eine neue Welt dazu, gleich so einordnen (Bearbeitungsseite und Webseite).
 - Das Wort „Abzweigung“ nicht für solche Welten verwenden: Es sind eigene Universen. In der Tabelle heißt es „Gehört zu“.
-- Nach jeder Änderung in der Weltenbearbeitung: neuen Dump holen, `tools/export-welten-fuer-tabelle.py` und
-  `tools/export-welten-reiter.py` laufen lassen, Versionsnummern in multiversum-tabelle.html erhöhen, committen, pushen.
+- Nach jeder Änderung in der Weltenbearbeitung: neuen Dump holen (Liste aus {"id", "data"}) und mit derselben Datei alle vier
+  Werkzeuge in dieser Reihenfolge laufen lassen: `tools/build-multiversum-daten.py --welten <dump.json>` (Hauptliste: Die
+  Weltenbearbeitung hat Vorrang vor dem Lexikon, die Abweichungen stehen in content/multiversum-weltenbearbeitung.json),
+  `tools/export-welten-fuer-tabelle.py <dump.json>`, `tools/export-welten-reiter.py <dump.json>`, `tools/build-karte-mehr.py <dump.json>`.
+  Dann die Versionsnummern (`?v=`) in multiversum-tabelle.html und multiversum.html erhöhen (multiversum-daten.js auch in
+  bildnachweise.html und multiversum-spiegel.html), committen, pushen.
+
+## Live-Version und Letzte Version (Nutzer, 23.12.2026)
+- Multiversum-Tabelle und Multiversum-Karte haben den Schalter „Live-Version | Letzte Version“. Es gibt immer genau diese zwei Versionen.
+- **Die „Letzte Version“ ist fest:** der Stand vom 23.12.2026, vor der großen Prüfung aller Erdennummern. Wörtlich vom Nutzer: „diese
+  Version, die jetzt die letzte Version wird, bleibt immer die letzte Version“. Spätere Änderungen gehen NUR in die Live-Version; die
+  vorige Live-Version wird NICHT zur neuen „Letzten Version“.
+- Die Dateien in `js/letzte-version/` **nie ändern, nie neu erzeugen, nie ersetzen, nie löschen**. Kein Werkzeug schreibt dorthin.
+  Sicherung außerhalb des Repositorys: Ordner `mude/Letzte-Version-2026-12-23` (Daten der Webseite und alle Welten der Weltenbearbeitung).
+- Technik: `js/version-wahl.js` steht auf beiden Seiten nach den Daten-Skripten und direkt vor dem Skript der Seite. In der „Letzten Version“ lädt es
+  die Dateien aus `js/letzte-version/` über die Live-Daten (Attribut `data-letzte`). Aussehen, Bilder und Bedienung sind in beiden Versionen gleich.
+- Wer an multiversum.js, multiversum-tabelle.js oder den Daten etwas umbaut, prüft beide Versionen (Adresse mit `?version=letzte` und `?version=live`).
 

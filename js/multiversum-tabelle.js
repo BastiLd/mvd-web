@@ -24,7 +24,9 @@
     spider: ["Spider-Verse", ""], "anim-modern": ["Serien", "Animationsserie"], "anim-retro": ["Serien", "Retro & Klassiker"], "anim-kids": ["Serien", "Kids & Junior"],
     realserien: ["Serien", "Realserie"], filme: ["Filme", "außerhalb des MCU"], spiele: ["Videospiele", ""], medien: ["Weitere Medien", ""]
   };
-  var GRAD = { "OFF-Story": "offiziell (im Werk)", "OFF-HB": "offiziell (Handbuch)", "OFF-Extern": "offiziell (extern)", DB: "Fan-Wiki", ohne: "ohne Nummer",
+  // „Letzte Version“ (Schalter, js/version-wahl.js): der feste Stand vom 23.12.2026 – dort hieß „inoffiziell“ in der Hauptliste noch „Fan-Wiki“
+  var LETZTE = !!(window.MUDE_VERSION && window.MUDE_VERSION.letzte);
+  var GRAD = { "OFF-Story": "offiziell (im Werk)", "OFF-HB": "offiziell (Handbuch)", "OFF-Extern": "offiziell (extern)", DB: LETZTE ? "Fan-Wiki" : "inoffiziell", ohne: "ohne Nummer",
     belegt: "offiziell", fandom: "inoffiziell · Fandom", inoffiziell: "inoffiziell" };
   var ZUSTAND = { aktiv: "aktiv", zerstoert: "zerstört", unbekannt: "unbekannt" };
   var SONDER = [["dunkel", "Dunkle Dimension"], ["tva", "TVA"], ["quanten", "Quantenebene"], ["anderswelt", "Anderswelt"], ["nexus", "Omniversal Nexus"]];
@@ -34,7 +36,7 @@
     return {
       erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, bk: e.n ? "" : (e.i || String(e.ti || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")), untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e, auftritte: e.au,
       schoepfer: e.s, datum: e.d, jahr: e.j, status: e.st, helden: e.h, ereignisse: e.ev, orte: e.o, alt: e.a, extra: e.x, beschreibung: e.bs,
-      grad: e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : "", karte: !!e.k
+      grad: e.q || e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : (!LETZTE && /^(existiert|aktiv|intakt)/i.test(e.st || "") ? "aktiv" : ""), karte: !!e.k
     };
   });
   var uniName = {};
