@@ -693,67 +693,23 @@
      oder gleiche Filmreihe, gleiche Figur (z. B. ein Punisher-Foto für ein Punisher-Spiel). Nur auf der Spiegelwand und in
      der Suche – im Info-Fenster und in der Tabelle nicht (dort gehört ein Bild nur zu seiner Welt). Wert = Datei in
      assets/welten/ (ohne .webp). Bekommt eine Welt ein eigenes Bild, gilt automatisch das eigene. */
-  var LEIHBILD = {
-    // Videospiele
-    "erde-45561": "b/erde-1610-1",              // Ultimate Spider-Man (Spiel) → Ultimate Spider-Man
-    "erde-31690": "erde-199999-foto",           // Marvel Heroes → Avengers-Cosplay-Gruppe
-    "erde-21913": "b/erde-96283-2",             // Spiele zu den Raimi-Filmen → Raimi-Spider-Man-Welt
-    "erde-61463": "b/erde-96283-3",             // Spider-Man 2 (PC) → Raimi-Spider-Man-Welt
-    "erde-41940": "erde-616-foto",              // Spider-Man Unlimited (Spiel) → klassischer Spider-Man
-    "erde-41269": "b/erde-26320-1",             // Blade: Trinity (Spiel) → Blade-Trilogie
-    "erde-90126": "erde-58732",                 // The Punisher (Spiel, 1990) → Punisher-Cosplay
-    "erde-91738": "erde-95126",                 // The Punisher: The Ultimate Payback → Punisher-Cosplay
-    "erde-90613": "erde-161",                   // X-Men II: The Fall of the Mutants → X-Men-Cosplay-Gruppe
-    "erde-61122": "b/erde-13122-1",             // LEGO Marvel's Avengers → LEGO Marvel
-    "erde-49376": "erde-15513-foto",            // Dr. Doom's Revenge → Doctor-Doom-Cosplay
-    "erde-813191": "erde-616B",                 // The Amazing Spider-Man vs. The Kingpin → Spider-Man-Cosplay
-    "erde-831911": "erde-18119",
-    "erde-931811": "erde-96283-foto",
-    "erde-19293": "erde-295-foto",              // X-Men: Reign of Apocalypse → Apocalypse-Cosplay
-    "erde-79228": "erde-295-foto",              // X-Men: The Ravages of Apocalypse → Apocalypse-Cosplay
-    // Serien
-    "erde-600026": "b/erde-6799-2",             // The Marvel Super Heroes (1966) → Zeichentrick derselben Zeit (1967)
-    "erde-700089": "b/erde-828-2",              // Fantastic Four (1967) → Fantastic Four (Retro-1960er)
-    "erde-78909": "erde-828-foto",              // Fantastic Four (1978) → Fantastic-Four-Cosplay
-    "erde-700459": "erde-928B",                 // Spider-Woman (1979) → Spider-Woman-Cosplay
-    "erde-700974": "erde-772",                  // Fred & Barney Meet the Thing → Cosplay mit The Thing
-    "erde-38119": "b/erde-33489-1",             // Spider-Man: TAS-Welten → Spider-Carnage-Welt (Spider-Man: TAS)
-    "erde-39811": "b/erde-33489-2",
-    "erde-31198": "b/erde-33489-1",
-    "erde-95325": "b/erde-33489-2",
-    "erde-11983": "b/erde-33489-1",
-    "erde-95099": "b/erde-31393-1",             // X-Men: TAS – Zeitalter von Apocalypse → Days of Future Past in X-Men: TAS
-    "erde-121893": "b/erde-13393-1",            // X-Men: TAS – Bishop und Cable → Cables Zukunft (X-Men: TAS)
-    "erde-89020": "b/erde-8096-1",              // Wolverine and the X-Men – Zukunft → Wolverine and the X-Men
-    "erde-70915": "b/erde-135263-1",            // Fantastic Four: World's Greatest Heroes (Folge) → dieselbe Serie
-    // Filme
-    "erde-41578": "b/erde-10005-1",             // Ursprüngliche Zeitlinie der X-Men-Filme → Fox-X-Men
-    "erde-600001": "b/erde-600043-1",           // Captain America (1944) → Captain America (1979)
-    "erde-697064": "b/welt-aeltere-filme-1",    // Captain America → Captain America (1990) und The Fantastic Four (1994)
-    "erde-94000": "b/welt-aeltere-filme-2",     // Fantastic Four → dieselbe Sammel-Welt
-    "erde-71170": "b/welt-thor-tales-of-asgard-1", // Mighty Thor: Battle Royale → Thor: Tales of Asgard
-    "erde-16828": "erde-72124-foto",            // Team Thor → Thor-Cosplay
-    // MCU
-    "erde-8911": "erde-6311",                   // Quantumania – Kangs Krieg → Kang-Cosplay
-    "erde-66345": "b/erde-41633-1",             // Deadpool & Wolverine – Kidpool → Deadpool-2-Welten
-    "erde-1438": "b/erde-199999-1",             // Avengers: Doomsday – Tony-Stark-Variante → MCU-Hauptwelt
-    "erde-TRN1364": "b/erde-91233-2",           // What If... Loki Was Worthy? → What If…?
-    // Spider-Verse (Cameos der Spider-Society aus „Across the Spider-Verse“)
-    "erde-1161": "b/erde-928B-1",
-    "erde-66": "b/erde-928B-2",
-    "erde-9500": "b/erde-928B-3",
-    "erde-19119": "b/erde-616B-2",
-    "erde-20023": "b/erde-616B-3",
-    // Weitere Medien
-    "erde-351": "b/erde-91233-1",               // What If…? – An Immersive Story → What If…?
-    "erde-657": "b/erde-91233-3",
-    "erde-724": "b/erde-29929-1",
-    "erde-926": "b/erde-82111-1",
-    "erde-77013": "erde-1218-foto",             // Spider-Man-Zeitungscomic → Comicladen mit Spider-Man
-    "erde-77606": "erde-58470",                 // Howard-the-Duck-Zeitungscomic → Howard auf einem Comic-Druck
-    "erde-96115": "b/welt-podcasts-1",          // BBC-Hörspiel → Marvel-Hörspiele/Podcasts
-    "erde-56438": "erde-6311"                   // Marvel Multiverse RPG: Cataclysm of Kang → Kang-Cosplay
+  // 23.12.2026 (Nutzer): KEINE Leihbilder – jede Welt zeigt nur ihre eigenen Bilder aus der Tabelle/Weltenbearbeitung.
+  // Hat eine Welt keins, bleibt sie eine farbige Galaxie. (Die Tabelle bleibt leer, die Abfragen stören nicht.)
+  var LEIHBILD = {};
+  // Eigene Bilder, die in der Weltenbearbeitung unter einem anderen Namen liegen (Spider-Society-Cameos aus
+  // „Across the Spider-Verse“): die Welt mit Nummer bekommt genau diese Bilder – sonst stünde sie ohne Bild da.
+  var EIGENE_BILDER_UNTER = {
+    "erde-19119": "welt-film-spider-cop",
+    "erde-66": "welt-film-spider-rex",
+    "erde-20023": "welt-film-sun-spider",
+    "erde-TRN1943": "welt-marvel-1943-rise-of-hydra"
   };
+  (function eigeneBilderVerknuepfen() {
+    var M = window.MUDE_WELTBILDER_MEHR || [];
+    Object.keys(EIGENE_BILDER_UNTER).forEach(function (wid) {
+      M.forEach(function (e) { if (e.id === EIGENE_BILDER_UNTER[wid] && !e.k) { e.k = wid; } });
+    });
+  })();
 
   function buildReal() {
     if (!DATA) { return; }
@@ -6164,12 +6120,15 @@
     return deutsch(h);
   }
 
+  var schubladeZuletzt = null;
   function renderDrawerCard() {
     if (!drawerEl) { return; }
     var D = openD || selD;
     if (!D) { drawerEl.hidden = true; drawerEl.innerHTML = ""; document.body.classList.remove("mv-schublade-offen"); return; }
     drawerEl.innerHTML = drawerCardHtml(D, !openD);
     drawerEl.hidden = false;
+    // 23.12.2026 (Nutzer): eine andere Welt beginnt immer ganz oben, nicht dort, wo man bei der vorigen war
+    if (D !== schubladeZuletzt) { drawerEl.scrollTop = 0; schubladeZuletzt = D; }
     document.body.classList.toggle("mv-schublade-offen", !!openD);
   }
 

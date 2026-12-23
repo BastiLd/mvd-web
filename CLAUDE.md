@@ -286,8 +286,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   kleinen Fassungen aus `klein/b/` wird abgeschnitten, Hochformat zeigt eher das obere Drittel – `bildRahmen` in js/multiversum-wand.js).
   ALLE Erden aus dem Tab „Erden“ der Tabelle, die zu Videospielen, Filmen, Serien, Spider-Verse, MCU oder den Hauptuniversen gehören, stehen auf der
   Wand: tools/build-karte-mehr.py ergänzt sie automatisch aus js/multiversum-erden-mehr.js (`--nur-auto` ohne Export; Ausnahmen `KEINE_MARVEL_WELT`,
-  Spiele/Filme aus „Weitere Medien“ in `ZUSATZ`). Nach jedem neuen Tabellen-Export das Skript laufen lassen. Welten ganz ohne Bild bekommen auf der
-  Wand ein Leihbild einer verwandten Welt (`LEIHBILD` in js/multiversum.js, nicht im Info-Fenster/in der Tabelle).
+  Spiele/Filme aus „Weitere Medien“ in `ZUSATZ`). Nach jedem neuen Tabellen-Export das Skript laufen lassen. KEINE Leihbilder (Nutzer 23.12.2026): jede
+  Welt zeigt nur IHRE EIGENEN Bilder aus der Tabelle/Weltenbearbeitung, nie das Bild einer anderen Welt; ohne Bild bleibt sie eine farbige Galaxie.
+  Liegen die eigenen Bilder unter einem anderen Namen (z. B. `welt-film-spider-cop` für Erde-19119), verknüpft `EIGENE_BILDER_UNTER` in
+  js/multiversum.js sie. Die Schublade beginnt bei jeder anderen Welt wieder ganz oben.
 - **Spider-Verse-Bezirk:** nur Erden aus „Into the Spider-Verse“/„Across the Spider-Verse“ (Liste `SPIDERVERSE_FILM` in js/multiversum.js, Quellen: Wikipedia,
   Gizmodo-Cameo-Liste) plus Noir, Spider-Ham und Der ultimative Spider-Man (Erde-12041, Wunsch – kommt in den Filmen nicht vor).
 - **Mausrad:** Standard umgedreht (hoch = hinein) auf der ganzen Multiversum-Seite; Knopf `#mv-rad` unten rechts schaltet um (`window.MUDE_RAD`).
