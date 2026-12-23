@@ -1124,13 +1124,7 @@
   // jeder Creator zweimal, damit die Namen öfter auftauchen
   var NAMEN = [];
   ((window.MUDE_CREATORS && window.MUDE_CREATORS.liste) || []).forEach(function (cr) {
-    var nm = { name: cr.name, alias: cr.alias || "", rolle: cr.rolle || "", avatar: null };
-    if (cr.avatar) {
-      var im = new Image();
-      im.crossOrigin = "anonymous";
-      im.onload = function () { nm.avatar = im; };
-      im.src = cr.avatar;
-    }
+    var nm = { name: cr.name, alias: cr.alias || "", rolle: cr.rolle || "", avatar: null, src: cr.avatar || "" };
     NAMEN.push(nm);
   });
 
@@ -1168,7 +1162,7 @@
     g.addColorStop(1, farbe ? "#1e3a8a" : "#3b0a1e");
     ctx.fillStyle = g;
     ctx.fillRect(x, y, size, size);
-    var mx = x + size / 2, r = size * 0.15, my = y + size * 0.36;
+    var mx = x + size / 2, r = size * 0.21, my = y + size * 0.34;   // 23.12.2026: Kanalbild größer, damit man es im Splitter erkennt
     ctx.save();
     ctx.beginPath();
     ctx.arc(mx, my, r, 0, Math.PI * 2);
@@ -1189,16 +1183,16 @@
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#fbbf24";
     ctx.font = "600 " + Math.round(size * 0.05) + "px Barlow, Arial, sans-serif";
-    ctx.fillText("CREATOR", mx, y + size * 0.57);
+    ctx.fillText("CREATOR", mx, y + size * 0.63);
     ctx.font = Math.round(size * 0.1) + "px Bangers, Anton, Impact, sans-serif";
     ctx.lineWidth = size * 0.016;
     ctx.strokeStyle = "#e2231a";
-    ctx.strokeText(nm.name, mx, y + size * 0.68, size * 0.46);
+    ctx.strokeText(nm.name, mx, y + size * 0.74, size * 0.46);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(nm.name, mx, y + size * 0.68, size * 0.46);
+    ctx.fillText(nm.name, mx, y + size * 0.74, size * 0.46);
     ctx.fillStyle = "#bae6fd";
     ctx.font = "600 " + Math.round(size * 0.045) + "px Barlow, Arial, sans-serif";
-    if (nm.alias) { ctx.fillText(nm.alias, mx, y + size * 0.76, size * 0.56); }
+    if (nm.alias) { ctx.fillText(nm.alias, mx, y + size * 0.815, size * 0.56); }
     ctx.textAlign = "start";
   }
 
@@ -1271,7 +1265,10 @@
   }
 
   function loadImages() {
-    var left = SOURCES.length + COMICS.length;
+    // 23.12.2026: Die Kanalbilder der Creator zählen mit – vorher wurde der Atlas manchmal gebaut,
+    // bevor das Bild da war, und in der Creator-Karte stand nur ein leerer Kreis.
+    var mitBild = NAMEN.filter(function (nm) { return nm.src; });
+    var left = SOURCES.length + COMICS.length + mitBild.length;
     var settled = false;
     function done() {
       if (settled) { return; }
@@ -1303,6 +1300,13 @@
       };
       img.onerror = function () { if (--left === 0) { done(); } };
       img.src = src;
+    });
+    mitBild.forEach(function (nm) {
+      var im = new Image();
+      if (/^https?:/.test(nm.src)) { im.crossOrigin = "anonymous"; }
+      im.onload = function () { nm.avatar = im; if (--left === 0) { done(); } };
+      im.onerror = function () { if (--left === 0) { done(); } };
+      im.src = nm.src;
     });
     window.setTimeout(done, 4000);
   }
