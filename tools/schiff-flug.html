@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Raumschiff – Flug zum Prüfen</title>
+<!-- Werkzeug (nicht verlinkt): lässt das Schiff aus js/schiff-3d.js wie auf der Seite fliegen.
+     ?doom=1 = Doomsday-Farben, ?teile=pfad.js,pfad2.js = Teile zum Ausprobieren (setzen MUDE_SCHIFF3D.bau.…). -->
+<style>
+  html, body { margin: 0; height: 100%; background: #060a16; color: #e8ecf2; font: 14px/1.3 system-ui, sans-serif; overflow: hidden; }
+  .leiste { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; }
+  .leiste button { background: #182030; color: #e8ecf2; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="leiste"><button data-f="rand">Rand</button><button data-f="band">Quer</button><button data-f="ecke">Ecke</button><button data-f="nah">Nah</button></div>
+<script src="../js/leistung.js"></script>
+<script src="../js/vendor/three.min.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), t = Date.now();
+  if (q.get("doom")) { document.documentElement.classList.add("doomsday"); }
+  var liste = ["../js/schiff-3d.js"].concat((q.get("teile") || "").split(",").filter(Boolean));
+  (function lade() {
+    var s = liste.shift();
+    if (!s) { fertig(); return; }
+    var e = document.createElement("script"); e.src = s + "?t=" + t; e.onload = lade; e.onerror = function () { console.error("fehlt: " + s); }; document.head.appendChild(e);
+  })();
+  function fertig() {
+    var S = window.S = window.MUDE_SCHIFF3D.start({ rich: true });
+    document.querySelector(".leiste").addEventListener("click", function (e) { if (e.target.dataset.f) { S.flug(e.target.dataset.f); } });
+    // Standbild als JPG an eine lokale Annahme schicken: BILDER("name", [{art:"rand", t:.5}, …], spalten)
+    window.BILDER = async function (name, liste, spalten, port, ausschnitt) {
+      var sp = spalten || 2, b = 960, h = Math.round(b * innerHeight / innerWidth), c = document.createElement("canvas"), x, aus = [];
+      c.width = b * sp; c.height = h * Math.ceil(liste.length / sp); x = c.getContext("2d"); x.font = "20px system-ui";
+      liste.forEach(function (o, i) {
+        var X = (i % sp) * b, Y = Math.floor(i / sp) * h, r = S.standbild(o), W = S.canvas.width, H = S.canvas.height;
+        x.fillStyle = "#060a16"; x.fillRect(X, Y, b, h);
+        var z = o.zoom || 1, k = W / innerWidth, th = Math.tan(18 * Math.PI / 180);
+        // Mitte des Schiffs im Bild (für zoom)
+        var mx = z > 1 ? W / 2 + r.pos[0] / -r.pos[2] / th * H / 2 : W / 2, my = z > 1 ? H / 2 - r.pos[1] / -r.pos[2] / th * H / 2 : H / 2;
+        x.save(); x.beginPath(); x.rect(X, Y, b, h); x.clip();
+        x.drawImage(S.canvas, mx - W / z / 2, my - H / z / 2, W / z, H / z, X, Y, b, h); x.restore();
+        x.fillStyle = "#cfd8ea"; x.fillText(JSON.stringify(o), X + 12, Y + 26); aus.push(r);
+      });
+      await fetch("http://127.0.0.1:" + (port || 8177) + "/" + name, { method: "POST", body: c.toDataURL("image/jpeg", 0.92) });
+      return aus;
+    };
+  }
+})();
+</script>
+</body>
+</html>

@@ -20,16 +20,17 @@
 </style>
 </head>
 <body>
-<div class="titel">Raumschiff – Ansicht <small id="name">Vorne</small></div>
+<div class="titel">Raumschiff – Ansicht <small id="name">Vorne leicht schräg</small></div>
 <canvas id="c"></canvas>
 <div class="leiste" id="leiste">
+  <button data-a="vorbild">Leicht schräg</button>
   <button data-a="vorne">Vorne</button>
   <button data-a="seite">Seite</button>
   <button data-a="oben">Oben</button>
   <button data-a="unten">Unten</button>
   <button data-a="heck">Heck</button>
-  <button data-a="cockpit">Cockpit</button>
-  <button data-a="triebwerke">Triebwerke</button>
+  <button data-a="cockpit">Glas</button>
+  <button data-a="triebwerke">Gondel</button>
   <button data-a="schraeg">Schräg</button>
   <button data-m="normal" class="an">Normal</button>
   <button data-m="doom">Doomsday</button>
@@ -61,14 +62,15 @@ window.schiffAnsichtStart = function () {
   // Kamera um einen Zielpunkt: Winkel um die Hochachse (az), Höhe (el), Abstand (ab)
   var ziel = new THREE.Vector3(0, 0.2, 0), az = 0, el = 0.2, ab = 13;
   var ANSICHTEN = {
-    vorne:      { az: 0,            el: 0.14, ab: 9,  ziel: [0, 0.2, 0],     name: "Vorne" },
-    seite:      { az: Math.PI / 2,  el: 0.06, ab: 10,  ziel: [0, 0.2, -0.3],  name: "Seite" },
-    oben:       { az: 0.0001,       el: 1.5,  ab: 13.5,  ziel: [0, 0, -0.3],    name: "Oben" },
-    unten:      { az: 0.0001,       el: -1.5, ab: 13.5,  ziel: [0, 0, -0.3],    name: "Unten" },
-    heck:       { az: Math.PI,      el: 0.22, ab: 9,  ziel: [0, 0.3, 0],     name: "Heck" },
-    cockpit:    { az: 0.5,          el: 0.42, ab: 3.6, ziel: [0, 0.85, 1.25], name: "Cockpit (Glas und Pilot)" },
-    triebwerke: { az: Math.PI - 0.55, el: 0.3, ab: 4.8, ziel: [0.9, 0.6, -3.1], name: "Triebwerke hinten oben" },
-    schraeg:    { az: 2.5,          el: 0.45, ab: 10,  ziel: [0, 0.2, -0.3],  name: "Schräg von hinten oben" }
+    vorbild:    { az: 0.3,          el: 0.3,  ab: 11,  ziel: [0, 0.1, 0],     name: "Vorne leicht schräg" },
+    vorne:      { az: 0,            el: 0.14, ab: 12,  ziel: [0, 0.2, 0],     name: "Vorne" },
+    seite:      { az: Math.PI / 2,  el: 0.06, ab: 11,  ziel: [0, 0.2, 0],     name: "Seite" },
+    oben:       { az: 0.0001,       el: 1.5,  ab: 13,  ziel: [0, 0, 0],       name: "Oben" },
+    unten:      { az: 0.0001,       el: -1.5, ab: 13,  ziel: [0, 0, 0],       name: "Unten" },
+    heck:       { az: Math.PI,      el: 0.22, ab: 12,  ziel: [0, 0.2, 0],     name: "Heck" },
+    cockpit:    { az: 0.6,          el: 0.75, ab: 6,   ziel: [0, 0.7, 0.3],   name: "Glasstreifen oben" },
+    triebwerke: { az: 0.45,         el: 0.15, ab: 4.2, ziel: [2.4, 0.1, 0.2], name: "Gondel mit Licht" },
+    schraeg:    { az: 0.75,         el: 0.4,  ab: 11,  ziel: [0, 0.1, 0],     name: "Schräg von vorne oben" }
   };
   function ansicht(n) {
     var a = ANSICHTEN[n]; if (!a) { return; }
@@ -135,7 +137,7 @@ window.schiffAnsichtStart = function () {
 
   groesse();
   bauen();
-  ansicht("vorne");
+  ansicht("vorbild");
   requestAnimationFrame(lauf);
 };
 </script>
