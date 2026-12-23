@@ -333,3 +333,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   die Dateien aus `js/letzte-version/` über die Live-Daten (Attribut `data-letzte`). Aussehen, Bilder und Bedienung sind in beiden Versionen gleich.
 - Wer an multiversum.js, multiversum-tabelle.js oder den Daten etwas umbaut, prüft beide Versionen (Adresse mit `?version=letzte` und `?version=live`).
 
+
+## Community-Seite: ganz oben nur die Erde (Nutzer, 23.12.2026)
+- Ist man ganz hochgescrollt, sieht man NUR die Erde im schwarzen All (und die Navigation): nichts von der Seite darunter, kein Glas, kein
+  Farbnebel, keine Raketen und kein Raumschiff. Erst nach dem Flug bis zur Stadt kommt der Rest der Seite.
+- Technik: `.cm-anflug__buehne` ist schwarz und deckend, der untere Rand wird erst ab 90 % des Flugs weich (`--cm-rand`). Solange sie deckt,
+  gilt `window.MUDE_HIMMEL_ZU = true` (`cosmos-v3.js` malt nicht, `schiff-3d.js` startet kein Schiff) und `.cm-oben` versteckt „Social-Icons“.
+- Bei `?v=` immer eine Nummer nehmen, die es noch nie gab (z. B. `k1223a`): Alte Nummern liegen noch im Zwischenspeicher der Browser.

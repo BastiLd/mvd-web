@@ -41,7 +41,7 @@
 // immer die neueste Fassung des Schiffs laden (kein Zwischenspeicher)
 (function () {
   var s = document.createElement("script");
-  s.src = "../js/schiff-3d.js?t=" + Date.now();
+  s.src = (new URLSearchParams(location.search).get("schiff") || "../js/schiff-3d.js") + "?t=" + Date.now();
   s.onload = function () { window.schiffAnsichtStart(); };
   document.head.appendChild(s);
 })();
@@ -132,7 +132,21 @@ window.schiffAnsichtStart = function () {
   // für Bilder per Skript: SCHIFF_ANSICHT.zeige("seite", true)
   window.SCHIFF_ANSICHT = {
     zeige: function (n, d) { if (!!d !== doom) { doom = !!d; bauen(); } ansicht(n); return n; },
-    ansichten: Object.keys(ANSICHTEN)
+    ansichten: Object.keys(ANSICHTEN),
+    // freie Kamera: frei(Winkel ringsum, Höhe, Abstand, [Zielpunkt])
+    frei: function (a, e, abst, z) { az = a; el = e; ab = abst; ziel.fromArray(z || [0, 0, 0]); zeichne(); return true; },
+    // Bilder als JPG an eine lokale Annahme schicken: liste = ["vorne", {a, e, ab, z, name}, …]
+    bilder: async function (datei, liste, spalten, d, port) {
+      if (!!d !== doom) { doom = !!d; bauen(); }
+      var sp = spalten || 2, b = 960, h = Math.round(b * window.innerHeight / window.innerWidth), c = document.createElement("canvas"), x;
+      c.width = b * sp; c.height = h * Math.ceil(liste.length / sp); x = c.getContext("2d"); x.font = "20px system-ui"; x.imageSmoothingQuality = "high";
+      liste.forEach(function (o, i) {
+        if (typeof o === "string") { ansicht(o); } else { az = o.a; el = o.e; ab = o.ab; ziel.fromArray(o.z || [0, 0, 0]); zeichne(); }
+        x.drawImage(canvas, (i % sp) * b, Math.floor(i / sp) * h, b, h);
+        x.fillStyle = "#cfd8ea"; x.fillText(typeof o === "string" ? ANSICHTEN[o].name : (o.name || ""), (i % sp) * b + 14, Math.floor(i / sp) * h + 28);
+      });
+      return (await fetch("http://127.0.0.1:" + (port || 8177) + "/" + datei, { method: "POST", body: c.toDataURL("image/jpeg", 0.92) })).status;
+    }
   };
 
   groesse();

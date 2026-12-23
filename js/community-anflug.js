@@ -100,6 +100,20 @@
     return weg > 0 ? clamp(-r.top / weg, 0, 1) : 0;
   }
 
+  // Die Bühne deckt den Sternenhimmel der Seite ganz zu (ganz oben sieht man nur die Erde im Schwarz). Erst am Ende
+  // des Flugs wird ihr unterer Rand weich. Solange sie deckt, malt der Hintergrund nicht und es startet kein Raumschiff
+  // (MUDE_HIMMEL_ZU, gelesen von js/cosmos-v3.js und js/schiff-3d.js).
+  var buehneEl = sec.querySelector(".cm-anflug__buehne"), randAlt = -1, deckend = null;
+  function rand() {
+    var w = Math.round(130 * glatt(0.9, 1, p)) / 10, zu = !ruhig && sichtbar && p >= 0 && w === 0;
+    if (w !== randAlt) {
+      randAlt = w;
+      buehneEl.style.setProperty("--cm-rand", w + "%");
+      buehneEl.classList.toggle("cm-anflug__buehne--weich", w > 0);
+    }
+    if (zu !== deckend) { deckend = zu; window.MUDE_HIMMEL_ZU = zu; document.documentElement.classList.toggle("cm-oben", zu); }
+  }
+
   var p = -1, sichtbar = false, laeuft = false;
   function zeichne() {
     var von = 0, f;
@@ -130,7 +144,7 @@
     // ein Hauch Trägheit, damit es beim Mausrad nicht ruckelt
     var neu = p < 0 ? ziel : p + (ziel - p) * 0.35;
     if (Math.abs(ziel - neu) < 0.0005) { neu = ziel; }
-    if (neu !== p || schmutzig) { p = neu; schmutzig = false; zeichne(); }
+    if (neu !== p || schmutzig) { p = neu; schmutzig = false; zeichne(); rand(); }
   }
   function weck() {
     if (sichtbar && !laeuft) { laeuft = true; window.requestAnimationFrame(bild); }
@@ -250,6 +264,8 @@
     });
   }
   starteWelt();
+  // Seite beginnt oben: gleich beim Laden nur die Erde (nicht erst nach dem ersten Bild)
+  if (!ruhig && window.scrollY < 10) { document.documentElement.classList.add("cm-oben"); window.MUDE_HIMMEL_ZU = true; }
 
   // Erst laden, wenn man in die Nähe kommt; zeichnen nur, solange der Abschnitt zu sehen ist
   if ("IntersectionObserver" in window) {
@@ -258,7 +274,7 @@
     }, { rootMargin: "150% 0px" }).observe(sec);
     new IntersectionObserver(function (e) {
       sichtbar = e[0].isIntersecting;
-      if (sichtbar) { groesse(); weck(); }
+      if (sichtbar) { groesse(); weck(); } else { rand(); }
     }).observe(sec);
   } else {
     gestartet = sichtbar = true;

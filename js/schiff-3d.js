@@ -823,7 +823,7 @@
       var warte = sek !== undefined ? sek : (rich ? rn(10, 22) : rn(32, 65));
       timer = window.setTimeout(function () {
         if (!an || aktiv) { return; }
-        if (document.hidden) { planen(4); return; }
+        if (document.hidden || window.MUDE_HIMMEL_ZU) { planen(4); return; }   // verdeckt (Community: Anflug auf die Erde)
         flugStarten();
       }, warte * 1000);
     }
@@ -871,6 +871,21 @@
         for (f.zeit = Math.max(0, ziel - 2.5); f.zeit < ziel; f.zeit += 1 / 60) { zeit += 1 / 60; pose(f, 1 / 60); }
         renderer.render(scene, camera);
         return { art: f.art, sek: +ziel.toFixed(2), gesamt: +f.gesamt.toFixed(2), pos: schiff.position.toArray() };
+      },
+      // zum Messen: rechnet einen ganzen Flug durch und wartet nach jedem Bild auf die Grafikkarte (ms je Bild)
+      tempo: function (art) {
+        an = false; aktiv = false; window.clearTimeout(timer); window.cancelAnimationFrame(raf);
+        feuer.leeren(); warp.leeren();
+        var f = neuerFlug(art), gl = renderer.getContext(), px = new Uint8Array(4), werte = [], t0;
+        zeit = 0;
+        for (f.zeit = 0; f.zeit < f.gesamt; f.zeit += 1 / 20) {
+          zeit += 1 / 20; t0 = performance.now();
+          pose(f, 1 / 20); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          werte.push({ s: +f.zeit.toFixed(2), ms: +(performance.now() - t0).toFixed(2) });
+        }
+        werte.shift();
+        var nur = werte.map(function (w) { return w.ms; }).sort(function (a, b) { return a - b; });
+        return { bilder: nur.length, median: nur[nur.length >> 1], p95: nur[Math.floor(nur.length * 0.95)], max: nur[nur.length - 1], schlimmste: werte.sort(function (a, b) { return b.ms - a.ms; }).slice(0, 3) };
       },
       canvas: canvas,
       info: function () { return { stufe: stufe, dreiecke: renderer.info.render.triangles, aufrufe: renderer.info.render.calls, dpr: renderer.getPixelRatio() }; }

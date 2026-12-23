@@ -542,7 +542,9 @@ a.cm-link::after {
 
 /* ------------------------------------------------------------------ Anflug auf die MUDE-Welt
    js/community-anflug.js: Das Bild bleibt stehen, das Scrollen spielt den Flug ab.
-   Oben und unten geht es weich in den Sternenhimmel der Seite über. */
+   23.12.2026: Ganz oben sieht man NUR die Erde im schwarzen All – die Bühne ist bis zum Rand deckend, darunter
+   scheint nichts durch (kein Glas, kein Farbnebel, keine Raketen). Erst am Ende des Flugs wird der untere Rand
+   weich (--cm-rand, setzt js/community-anflug.js) und geht in den Sternenhimmel der Seite über. */
 .cm-anflug {
   position: relative;
   height: 300vh;                 /* 21.12.2026: 300 statt 240 – der Anflug auf die gerechnete Welt braucht mehr Weg */
@@ -553,9 +555,14 @@ a.cm-link::after {
   top: 0;
   height: 100vh;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%);
+  background: #000;
 }
+.cm-anflug__buehne--weich {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cm-rand, 0%)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cm-rand, 0%)), transparent 100%);
+}
+/* solange die Erde den ganzen Bildschirm füllt: auch der Knopf „Social-Icons“ bleibt weg */
+.cm-oben .icon-toggle { opacity: 0; visibility: hidden; pointer-events: none; }
 
 .cm-anflug__bild {
   display: block;
@@ -579,5 +586,5 @@ html:not(.js) .cm-anflug { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .cm-anflug { height: auto; }
-  .cm-anflug__buehne { position: relative; height: 70vh; }
+  .cm-anflug__buehne { position: relative; height: 100vh; }
 }
