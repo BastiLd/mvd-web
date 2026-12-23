@@ -53,8 +53,8 @@ AUTO_GRUPPEN = {
 # auf der Karte ist: (kat, unter, Untertitel, Medium, Größe, Beschreibung)
 # 23.12.2026 (Nutzer): nichts aus „Weitere Medien“ auf die Wand – nur Erden aus Filmen, Serien und Spielen.
 ZUSATZ = {}
-# Stehen in der Tabelle unter „Erden“, sind aber keine Marvel-Welten (Serien anderer Marken, nur von Marvel produziert
-# oder erwähnt) – nicht auf die Karte. Gehören eher in den Tab „Wusstest du?“ (in der Weltenbearbeitung umstellen).
+# Keine Marvel-Welten, seit 23.12.2026 im Tab „Wusstest du?“ (Serien anderer Marken, nur von Marvel produziert
+# oder erwähnt) – nicht auf die Karte.
 KEINE_MARVEL_WELT = {"83930", "91391"}
 
 # (Nummer, kat, unter, Untertitel auf der Karte, Medium oder None, Größe, Beschreibung oder None)
