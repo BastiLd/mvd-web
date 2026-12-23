@@ -655,30 +655,105 @@
   function karteMehr() {
     karteFiltern();
     var liste = (window.MUDE_KARTE_MEHR || []).filter(function (e) { return e && !NICHT_AUF_KARTE[String(e.nr)]; }), schon = {};
-    DATA.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { schon[n] = 1; }); });
+    DATA.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { schon[n] = 1; }); if (!u.nr && u.id) { schon[u.id] = 1; } });
     liste.forEach(function (e) {
-      if (!e || !e.nr || schon[e.nr] || !KAT[e.kat]) { return; }
-      schon[e.nr] = 1;
-      DATA.universen.push({
-        nr: e.nr, nrs: [e.nr], titel: "Earth-" + e.nr, id: "erde-" + e.nr, erde: "Erde-" + e.nr,
+      // Welten ohne Nummer (z. B. einzelne Spider-Verse-Figuren) kommen mit ihrer ID – wie die Sammel-Einträge des Lexikons
+      var key = e && (e.nr || e.id);
+      if (!key || schon[key] || !KAT[e.kat]) { return; }
+      schon[key] = 1;
+      var u = {
         name: e.name, untertitel: e.untertitel, kat: e.kat, unter: e.unter, medium: e.medium,
         schoepfer: e.schoepfer || "", typ: e.typ || "", erst: e.erst || "", datum: e.datum || "", status: e.status || "",
         helden: e.helden || "", ereignisse: e.ereignisse || "", orte: e.orte || "", beschreibung: e.beschreibung || "",
         grad: e.grad || "DB", zustand: e.zustand || "unbekannt", groesse: e.groesse || 0.3, jahr: e.jahr || null,
         mk: [], auch: [], db: "", extra: "", mehr: true
-      });
-      mehrIds["erde-" + e.nr] = 1;
+      };
+      if (e.nr) { u.nr = e.nr; u.nrs = [e.nr]; u.titel = "Earth-" + e.nr; u.id = "erde-" + e.nr; u.erde = "Erde-" + e.nr; }
+      else { u.id = e.id; u.titel = e.titel || e.name; u.erde = e.titel || e.name; }
+      DATA.universen.push(u);
+      mehrIds[u.id] = 1;
     });
     // Bilder: W.fuer kennt nur Welten aus js/welten-bilder.js. Für die zusätzlichen Erden nimmt es das beste Bild
     // aus der Weltenbearbeitung (W.alle, js/welten-bilder-mehr.js) – so zeigen auch Spiegelwand und Suche ihr Bild.
+    // Hat eine Welt gar kein eigenes Bild, leiht sie sich eines (LEIHBILD) – „leih: true“, nur für Spiegelwand und Suche.
     var Wb = window.MUDE_WELTBILDER;
     if (Wb && Wb.fuer && Wb.alle && !Wb.fuer.mehr) {
-      var fuerAlt = Wb.fuer;
-      Wb.fuer = function (id) { return fuerAlt(id) || (mehrIds[id] ? Wb.alle(id)[0] || null : null); };
+      var fuerAlt = Wb.fuer, leihCache = {};
+      Wb.fuer = function (id) {
+        var b = fuerAlt(id) || (mehrIds[id] ? Wb.alle(id)[0] || null : null);
+        if (!b && LEIHBILD[id]) { b = leihCache[id] || (leihCache[id] = { id: id, datei: LEIHBILD[id], alt: "", leih: true }); }
+        return b;
+      };
       Wb.fuer.mehr = true;
     }
   }
   var mehrIds = {};
+  /* Leihbilder (Nutzer, 23.12.2026): Jede Welt auf der Spiegelwand soll ein passendes Bild haben. Hat eine Welt gar keins
+     (weder aus der Weltenbearbeitung noch Foto noch KI-Bild), zeigt die Wand das Bild einer verwandten Welt: gleiche Serie
+     oder gleiche Filmreihe, gleiche Figur (z. B. ein Punisher-Foto für ein Punisher-Spiel). Nur auf der Spiegelwand und in
+     der Suche – im Info-Fenster und in der Tabelle nicht (dort gehört ein Bild nur zu seiner Welt). Wert = Datei in
+     assets/welten/ (ohne .webp). Bekommt eine Welt ein eigenes Bild, gilt automatisch das eigene. */
+  var LEIHBILD = {
+    // Videospiele
+    "erde-45561": "b/erde-1610-1",              // Ultimate Spider-Man (Spiel) → Ultimate Spider-Man
+    "erde-31690": "erde-199999-foto",           // Marvel Heroes → Avengers-Cosplay-Gruppe
+    "erde-21913": "b/erde-96283-2",             // Spiele zu den Raimi-Filmen → Raimi-Spider-Man-Welt
+    "erde-61463": "b/erde-96283-3",             // Spider-Man 2 (PC) → Raimi-Spider-Man-Welt
+    "erde-41940": "erde-616-foto",              // Spider-Man Unlimited (Spiel) → klassischer Spider-Man
+    "erde-41269": "b/erde-26320-1",             // Blade: Trinity (Spiel) → Blade-Trilogie
+    "erde-90126": "erde-58732",                 // The Punisher (Spiel, 1990) → Punisher-Cosplay
+    "erde-91738": "erde-95126",                 // The Punisher: The Ultimate Payback → Punisher-Cosplay
+    "erde-90613": "erde-161",                   // X-Men II: The Fall of the Mutants → X-Men-Cosplay-Gruppe
+    "erde-61122": "b/erde-13122-1",             // LEGO Marvel's Avengers → LEGO Marvel
+    "erde-49376": "erde-15513-foto",            // Dr. Doom's Revenge → Doctor-Doom-Cosplay
+    "erde-813191": "erde-616B",                 // The Amazing Spider-Man vs. The Kingpin → Spider-Man-Cosplay
+    "erde-831911": "erde-18119",
+    "erde-931811": "erde-96283-foto",
+    "erde-19293": "erde-295-foto",              // X-Men: Reign of Apocalypse → Apocalypse-Cosplay
+    "erde-79228": "erde-295-foto",              // X-Men: The Ravages of Apocalypse → Apocalypse-Cosplay
+    // Serien
+    "erde-600026": "b/erde-6799-2",             // The Marvel Super Heroes (1966) → Zeichentrick derselben Zeit (1967)
+    "erde-700089": "b/erde-828-2",              // Fantastic Four (1967) → Fantastic Four (Retro-1960er)
+    "erde-78909": "erde-828-foto",              // Fantastic Four (1978) → Fantastic-Four-Cosplay
+    "erde-700459": "erde-928B",                 // Spider-Woman (1979) → Spider-Woman-Cosplay
+    "erde-700974": "erde-772",                  // Fred & Barney Meet the Thing → Cosplay mit The Thing
+    "erde-38119": "b/erde-33489-1",             // Spider-Man: TAS-Welten → Spider-Carnage-Welt (Spider-Man: TAS)
+    "erde-39811": "b/erde-33489-2",
+    "erde-31198": "b/erde-33489-1",
+    "erde-95325": "b/erde-33489-2",
+    "erde-11983": "b/erde-33489-1",
+    "erde-95099": "b/erde-31393-1",             // X-Men: TAS – Zeitalter von Apocalypse → Days of Future Past in X-Men: TAS
+    "erde-121893": "b/erde-13393-1",            // X-Men: TAS – Bishop und Cable → Cables Zukunft (X-Men: TAS)
+    "erde-89020": "b/erde-8096-1",              // Wolverine and the X-Men – Zukunft → Wolverine and the X-Men
+    "erde-70915": "b/erde-135263-1",            // Fantastic Four: World's Greatest Heroes (Folge) → dieselbe Serie
+    // Filme
+    "erde-41578": "b/erde-10005-1",             // Ursprüngliche Zeitlinie der X-Men-Filme → Fox-X-Men
+    "erde-600001": "b/erde-600043-1",           // Captain America (1944) → Captain America (1979)
+    "erde-697064": "b/welt-aeltere-filme-1",    // Captain America → Captain America (1990) und The Fantastic Four (1994)
+    "erde-94000": "b/welt-aeltere-filme-2",     // Fantastic Four → dieselbe Sammel-Welt
+    "erde-71170": "b/welt-thor-tales-of-asgard-1", // Mighty Thor: Battle Royale → Thor: Tales of Asgard
+    "erde-16828": "erde-72124-foto",            // Team Thor → Thor-Cosplay
+    // MCU
+    "erde-8911": "erde-6311",                   // Quantumania – Kangs Krieg → Kang-Cosplay
+    "erde-66345": "b/erde-41633-1",             // Deadpool & Wolverine – Kidpool → Deadpool-2-Welten
+    "erde-1438": "b/erde-199999-1",             // Avengers: Doomsday – Tony-Stark-Variante → MCU-Hauptwelt
+    "erde-TRN1364": "b/erde-91233-2",           // What If... Loki Was Worthy? → What If…?
+    // Spider-Verse (Cameos der Spider-Society aus „Across the Spider-Verse“)
+    "erde-1161": "b/erde-928B-1",
+    "erde-66": "b/erde-928B-2",
+    "erde-9500": "b/erde-928B-3",
+    "erde-19119": "b/erde-616B-2",
+    "erde-20023": "b/erde-616B-3",
+    // Weitere Medien
+    "erde-351": "b/erde-91233-1",               // What If…? – An Immersive Story → What If…?
+    "erde-657": "b/erde-91233-3",
+    "erde-724": "b/erde-29929-1",
+    "erde-926": "b/erde-82111-1",
+    "erde-77013": "erde-1218-foto",             // Spider-Man-Zeitungscomic → Comicladen mit Spider-Man
+    "erde-77606": "erde-58470",                 // Howard-the-Duck-Zeitungscomic → Howard auf einem Comic-Druck
+    "erde-96115": "b/welt-podcasts-1",          // BBC-Hörspiel → Marvel-Hörspiele/Podcasts
+    "erde-56438": "erde-6311"                   // Marvel Multiverse RPG: Cataclysm of Kang → Kang-Cosplay
+  };
 
   function buildReal() {
     if (!DATA) { return; }
@@ -826,14 +901,17 @@
   var SPIDERVERSE_FILM = { "1610B": 1, "616B": 1, "65": 1, "928B": 1, "42": 1, "50101": 1, "138": 1, "14512": 1, "94": 1,
     "31913": 1, "22191": 1, "999": 1, "312500": 1, "803": 1,
     // aus der Weltenbearbeitung (Erstauftritt „Across the Spider-Verse“): Jessica Drew, „Ditkoverse“, Miguels Tochter
-    "332": 1, "1161": 1, "23693": 1 };
+    "332": 1, "1161": 1, "23693": 1,
+    // weitere Spider-Society-Cameos aus „Across the Spider-Verse“ (Weltenbearbeitung, 23.12.2026) – auch ohne Nummer (nach ID)
+    "66": 1, "9500": 1, "19119": 1, "20023": 1, "welt-film-bag-man": 1, "welt-film-cyborg-spider-woman": 1, "welt-film-julia-carpenter": 1,
+    "welt-film-spider-mobile": 1, "welt-film-spider-plushie": 1, "welt-film-spider-therapist": 1, "welt-film-spider-uk": 1 };
   // dazu: Spider-Man Noir und Spider-Ham (Hauptfiguren in „Into the Spider-Verse“, sonst bei den Comics) und
   // „Der ultimative Spider-Man“ (Wunsch des Nutzers)
   var SPIDERVERSE_DAZU = { "12041": 1, "90214": 1, "8311": 1 };
   function bezirkVon(o) {
     var b = BEZIRK_VON[o.real.unter] || "comics", nr = String(o.real.nr || "");
     if (SPIDERVERSE_DAZU[nr]) { return "spider"; }
-    if (b === "spider" && SPIDERVERSE_FILM && !SPIDERVERSE_FILM[nr]) {
+    if (b === "spider" && SPIDERVERSE_FILM && !SPIDERVERSE_FILM[nr] && !SPIDERVERSE_FILM[o.real.id]) {
       var m = String(o.real.medium || "").toLowerCase();
       return /film/.test(m) ? "filme" : (/tv|serie/.test(m) ? "serien" : (/spiel/.test(m) ? "spiele" : "comics"));
     }
@@ -3076,6 +3154,7 @@
     else if (o.id === "delta-38-e") { bid = o.id; }   // MittelKaps MUDE-Planet
     else if (o.special && !o.real) { bid = "erde-" + o.special; }   // MUDE-eigene Erden (wie in der Schublade)
     if (bid) { b = (W.alle && W.alle(bid)[0]) || W.fuer(bid); }
+    if (b && b.leih) { b = null; }      // Leihbild (nur für die Spiegelwand) – hier nicht
     if (!b) { return koerperBildHtml(o); }
     // Keine Zeile mehr unter dem Bild (Wunsch 14.12.): Fotograf und Lizenz der
     // echten Fotos stehen vollständig auf der Seite Bildnachweise.

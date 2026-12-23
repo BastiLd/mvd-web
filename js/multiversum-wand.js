@@ -238,6 +238,37 @@
     grosse[id] = im;
     return null;
   }
+  // Der Teil eines Bilds ohne den dunklen Rand [x, y, Breite, Höhe] (in Pixeln des Bilds). Die kleinen Fassungen der Bilder aus
+  // der Weltenbearbeitung (klein/b/) sind 384 x 384 mit dunklem Rand (Farbe #04050c) um das eigentliche Bild. Einmal je Bild
+  // auf einer kleinen Leinwand gemessen und gemerkt; Bilder ohne solchen Rand bleiben ganz.
+  var rahmenTest = null;
+  function bildRahmen(im) {
+    if (im._rahmen) { return im._rahmen; }
+    var nw = im.naturalWidth, nh = im.naturalHeight, r = [0, 0, nw, nh];
+    if (String(im.src).indexOf("/b/") >= 0) {
+      try {
+        var N = 96;
+        if (!rahmenTest) { rahmenTest = document.createElement("canvas"); rahmenTest.width = rahmenTest.height = N; }
+        var tc = rahmenTest.getContext("2d", { willReadFrequently: true });
+        tc.clearRect(0, 0, N, N);
+        tc.drawImage(im, 0, 0, N, N);
+        var px = tc.getImageData(0, 0, N, N).data;
+        var rand = function (i) { return px[i] < 14 && px[i + 1] < 15 && px[i + 2] < 24 && Math.abs(px[i + 2] - px[i]) < 16; };
+        var zeileLeer = function (y) { for (var x = 0; x < N; x++) { if (!rand((y * N + x) * 4)) { return false; } } return true; };
+        var spalteLeer = function (x) { for (var y = 0; y < N; y++) { if (!rand((y * N + x) * 4)) { return false; } } return true; };
+        var t = 0, b = N - 1, l = 0, rr = N - 1;
+        while (t < b && zeileLeer(t)) { t++; }
+        while (b > t && zeileLeer(b)) { b--; }
+        while (l < rr && spalteLeer(l)) { l++; }
+        while (rr > l && spalteLeer(rr)) { rr--; }
+        // eine Bildzeile Sicherheit (Kanten sind beim Verkleinern weich)
+        t = Math.min(t + 1, b); b = Math.max(b - 1, t); l = Math.min(l + 1, rr); rr = Math.max(rr - 1, l);
+        if (rr - l > N * 0.2 && b - t > N * 0.2) { r = [l / N * nw, t / N * nh, (rr - l + 1) / N * nw, (b - t + 1) / N * nh]; }
+      } catch (e) { /* Bild von fremder Adresse: dann ganz */ }
+    }
+    im._rahmen = r;
+    return r;
+  }
   function mvRng(saat) { var s = saat >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
   /* ------------------------------------------------------------------ Freier Platz auf dem Bildschirm
@@ -1007,11 +1038,13 @@
           var gb = bildGross(c.welt.bild);
           if (gb && Math.max(gb.naturalWidth, gb.naturalHeight) > Math.max(im.naturalWidth, im.naturalHeight)) { im = gb; }
         }
-        // Bilder aus der Weltenbearbeitung (Ordner b/) und nicht quadratische Bilder: das GANZE Bild, nichts abgeschnitten
-        var quadrat = Math.abs(im.naturalWidth / im.naturalHeight - 1) < 0.06 && String(im.src).indexOf("/b/") < 0;
-        var s2 = quadrat ? Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.04 : Math.min(w / im.naturalWidth, h / im.naturalHeight) * 0.92;
-        if (!quadrat) { ctx.fillStyle = "#05060c"; ctx.fillRect(x0, y0, w, h); }
-        ctx.drawImage(im, mx - im.naturalWidth * s2 / 2, my - im.naturalHeight * s2 / 2, im.naturalWidth * s2, im.naturalHeight * s2);
+        // Das Bild FÜLLT den ganzen Riss (Nutzer, 23.12.2026) – keine dunklen Ränder mehr. Die kleinen Fassungen aus der
+        // Weltenbearbeitung (klein/b/, 384 x 384) haben den dunklen Rand schon im Bild: er wird erst abgeschnitten (bildRahmen).
+        // Hochformat: eher das obere Drittel zeigen, damit Gesichter und Titel drin bleiben; sonst die Mitte.
+        var rb = bildRahmen(im), s2 = Math.max(w / rb[2], h / rb[3]) * 1.02;
+        var dw = rb[2] * s2, dh = rb[3] * s2;
+        var dy = rb[3] > rb[2] * 1.08 ? y0 + (h - dh) * 0.3 : my - dh / 2;
+        ctx.drawImage(im, rb[0], rb[1], rb[2], rb[3], mx - dw / 2, dy, dw, dh);
       } else {
         // ohne Bild (Creator, Community, eigene Welten): eine Galaxie in seiner Farbe
         var r = Math.max(w, h) * 0.7, gg = ctx.createRadialGradient(mx, my, 0, mx, my, r);

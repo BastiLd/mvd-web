@@ -9,13 +9,22 @@ Welche Nummern dazukommen, steht unten in AUSWAHL (von Hand gepflegt, keine Mass
 
 Aufruf:
   python tools/build-karte-mehr.py <export.json> [--aenderungen <Erdennummern-Aenderungen.json>]
+  python tools/build-karte-mehr.py --nur-auto
 
   <export.json>      Export der Weltenbearbeitung (z. B. mude-weltenbearbeitung-export.json)
   --aenderungen      Prüfliste mit neueren Werten (Felder id, feld, neu); wird über den Export gelegt.
+  --nur-auto         ohne Export: die AUSWAHL-Einträge der vorhandenen js/multiversum-karte-mehr.js bleiben,
+                     nur die automatischen Einträge (siehe unten) werden neu gebaut.
 
 Nur Angaben, die im Export bzw. in der Prüfliste stehen, kommen in die Datei. Fehlt eine Nummer
 im Export oder liegt sie schon im Lexikon (js/multiversum-daten.js), wird sie übersprungen und gemeldet.
 Die erzeugte .js nicht von Hand ändern – hier anpassen und das Skript neu starten.
+
+VOLLSTÄNDIG (Nutzer, 23.12.2026): Zusätzlich zur AUSWAHL kommen AUTOMATISCH alle Erden aus dem Tab „Erden“
+der Multiversum-Tabelle (js/multiversum-erden-mehr.js, dieselben Daten wie die Tabelle) auf die Karte und die
+Spiegelwand, die zu Videospielen, Filmen, Serien, Spider-Verse, MCU oder den Hauptuniversen gehören und noch
+nicht drauf sind (Feld "auto": true). Comics und „Weitere Medien“ nur über AUSWAHL bzw. ZUSATZ.
+Was in NICHT_AUF_KARTE (js/multiversum.js, Tabs „Zeitabweichungen“/„Wusstest du?“) steht, bleibt draußen.
 """
 import json
 import os
@@ -26,6 +35,38 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.dirname(HIER)
 ZIEL = os.path.join(WURZEL, "js", "multiversum-karte-mehr.js")
 LEXIKON_JS = os.path.join(WURZEL, "js", "multiversum-daten.js")
+ERDEN_MEHR_JS = os.path.join(WURZEL, "js", "multiversum-erden-mehr.js")
+KARTE_JS = os.path.join(WURZEL, "js", "multiversum.js")
+
+# Gruppen der Tabelle (Feld g in js/multiversum-erden-mehr.js), deren Erden ALLE auf die Karte kommen: (kat, unter)
+AUTO_GRUPPEN = {
+    "Videospiele": ("spiel", "spiele"),
+    "Filme (außerhalb MCU)": ("film", "filme"),
+    "Serien & Animation": ("serie", "anim-modern"),
+    "Spider-Verse": ("spider", "spider"),
+    "MCU & What If…?": ("mcu", "mcu-zweige"),
+    "Hauptuniversen": ("haupt", "comic-haupt"),
+}
+# In der Tabelle unter „Weitere Medien“, es sind aber Videospiele, Filme oder weitere Welten eines Werks, das schon
+# auf der Karte ist: (kat, unter, Untertitel, Medium, Größe, Beschreibung)
+ZUSATZ = {
+    "91738": ("spiel", "spiele", "The Punisher: The Ultimate Payback (Spiel)", "Videospiel", 0.26,
+              "Die Welt des Spiels „The Punisher: The Ultimate Payback“."),
+    "831911": ("spiel", "spiele", "The Amazing Spider-Man vs. The Kingpin (Spiel)", "Videospiel", 0.24,
+               "Eine weitere Welt aus dem Spiel „The Amazing Spider-Man vs. The Kingpin“."),
+    "931811": ("spiel", "spiele", "The Amazing Spider-Man vs. The Kingpin (Spiel)", "Videospiel", 0.24,
+               "Eine weitere Welt aus dem Spiel „The Amazing Spider-Man vs. The Kingpin“."),
+    "16828": ("film", "filme", "Team Thor (Kurzfilme)", "Film", 0.26, "Die Welt aus „Team Thor“."),
+    "657": ("medien", "medien", "What If…? – An Immersive Story", None, 0.26,
+            "Eine weitere Welt aus „What If…? – An Immersive Story“."),
+    "724": ("medien", "medien", "What If…? – An Immersive Story", None, 0.26,
+            "Eine weitere Welt aus „What If…? – An Immersive Story“."),
+    "926": ("medien", "medien", "What If…? – An Immersive Story", None, 0.26,
+            "Eine weitere Welt aus „What If…? – An Immersive Story“."),
+}
+# Stehen in der Tabelle unter „Erden“, sind aber keine Marvel-Welten (Serien anderer Marken, nur von Marvel produziert
+# oder erwähnt) – nicht auf die Karte. Gehören eher in den Tab „Wusstest du?“ (in der Weltenbearbeitung umstellen).
+KEINE_MARVEL_WELT = {"83930", "91391"}
 
 # (Nummer, kat, unter, Untertitel auf der Karte, Medium oder None, Größe, Beschreibung oder None)
 # kat/unter wie in js/multiversum.js (DISTRICT_DEF / BEZIRK_VON / FEIN).
@@ -185,14 +226,79 @@ def jahr_von(*texte):
     return None
 
 
-def main(argv):
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    export = argv[1]
-    aenderungen = None
-    if "--aenderungen" in argv:
-        aenderungen = argv[argv.index("--aenderungen") + 1]
+def nicht_auf_karte():
+    """Nummern aus NICHT_AUF_KARTE in js/multiversum.js (Tabs „Zeitabweichungen“ und „Wusstest du?“)."""
+    text = open(KARTE_JS, encoding="utf-8").read()
+    m = re.search(r"var NICHT_AUF_KARTE = \{([^}]*)\}", text)
+    return set(re.findall(r'"([^"]+)"\s*:', m.group(1))) if m else set()
+
+
+def erden_mehr():
+    """Die Erden der Multiversum-Tabelle aus js/multiversum-erden-mehr.js (Feld „erden“)."""
+    text = open(ERDEN_MEHR_JS, encoding="utf-8").read()
+    i = text.index("erden:[") + len("erden:")
+    return json.JSONDecoder().raw_decode(text, i)[0]
+
+
+def auto_eintraege(schon):
+    """Alle Erden der Tabelle aus AUTO_GRUPPEN (und ZUSATZ), die noch nicht auf der Karte sind."""
+    raus, nak = [], nicht_auf_karte()
+    for e in erden_mehr():
+        nr = str(e.get("n") or "")
+        zusatz = ZUSATZ.get(nr) if nr else None
+        if not zusatz and e.get("g") not in AUTO_GRUPPEN:
+            continue
+        if nr in KEINE_MARVEL_WELT:
+            continue
+        if e.get("k"):                       # MUDE-eigene Welt mit eigenem Punkt auf der Karte
+            continue
+        schluessel = nr or e.get("i") or ""
+        if not schluessel or schluessel in schon or (nr and nr in nak):
+            continue
+        schon.add(schluessel)
+        if zusatz:
+            kat, unter, unt, medium, groesse, beschr = zusatz
+        else:
+            kat, unter = AUTO_GRUPPEN[e["g"]]
+            # Name wie in der Tabelle angezeigt: ohne „(Spider-Verse)“ und ohne die Welt-Klammer („(Noir-Welt)“, „(Tierwelt)“)
+            unt = re.sub(r"\s*\((Spider-Verse|[^()]*[Ww]elt[^()]*)\)\s*$", "", sauber(e.get("na"))) or sauber(e.get("ti"))
+            medium, beschr = None, None
+            groesse = 0.26 if kat == "spider" else 0.28
+        erst = sauber(e.get("e")) or sauber(e.get("au"))
+        datum = sauber(e.get("d"))
+        status = sauber(e.get("st"))
+        w = {"beschreibung": e.get("bs"), "beleg": e.get("b"), "quelle": ""}
+        eintrag = {
+            "name": unt,
+            "untertitel": unt,
+            "kat": kat,
+            "unter": unter,
+            "medium": medium or sauber(e.get("me")) or MEDIUM[kat],
+            "erst": erst,
+            "datum": datum,
+            "schoepfer": sauber(e.get("s")),
+            "helden": sauber(e.get("h")),
+            "ereignisse": sauber(e.get("ev")),
+            "orte": sauber(e.get("o")),
+            "typ": sauber(e.get("t")),
+            "status": status,
+            "zustand": zustand_von(status),
+            "beschreibung": beschr or beschreibung_von(w, erst),
+            "beleg": e.get("b") or "",
+            "grad": grad_von(w),
+            "jahr": e.get("j") or jahr_von(datum, erst),
+            "groesse": groesse,
+            "auto": True,
+        }
+        if nr:
+            eintrag = dict({"nr": nr}, **eintrag)
+        else:                                # Welt ohne Nummer: wie die Sammel-Einträge des Lexikons (id + Titel)
+            eintrag = dict({"id": e.get("i"), "titel": sauber(e.get("ti"))}, **eintrag)
+        raus.append(eintrag)
+    return raus
+
+
+def auswahl_aus_export(export, aenderungen, lex):
     daten = json.load(open(export, encoding="utf-8"))
     welten = {w["id"]: dict(w) for w in daten["welten"]}
     if aenderungen:
@@ -204,7 +310,6 @@ def main(argv):
     for w in welten.values():
         if w.get("nr"):
             nach_nr.setdefault(str(w["nr"]), w)
-    lex = lexikon_nummern()
 
     raus, fehlt, doppelt, gesehen = [], [], [], set()
     for nr, kat, unter, unt, medium, groesse, beschr in AUSWAHL:
@@ -244,15 +349,39 @@ def main(argv):
             "jahr": jahr_von(datum, erst),
             "groesse": groesse,
         })
+    return raus, fehlt, doppelt
+
+
+def main(argv):
+    lex = lexikon_nummern()
+    fehlt, doppelt = [], []
+    if "--nur-auto" in argv:
+        # ohne Export: die AUSWAHL-Einträge der vorhandenen Datei behalten
+        text = open(ZIEL, encoding="utf-8").read()
+        i = text.index("window.MUDE_KARTE_MEHR = ") + len("window.MUDE_KARTE_MEHR = ")
+        raus = [e for e in json.JSONDecoder().raw_decode(text, i)[0] if not e.get("auto")]
+    elif len(argv) >= 2:
+        aenderungen = argv[argv.index("--aenderungen") + 1] if "--aenderungen" in argv else None
+        raus, fehlt, doppelt = auswahl_aus_export(argv[1], aenderungen, lex)
+    else:
+        print(__doc__)
+        return 2
+    schon = set(lex) | {e.get("nr") or e.get("id") for e in raus}
+    auto = auto_eintraege(schon)
+    raus += auto
 
     kopf = ("/* Automatisch erzeugt von tools/build-karte-mehr.py aus der Weltenbearbeitung (Export + Prüfliste).\n"
-            "   Weitere Erden für die Multiversum-Karte (ausgewählt, siehe AUSWAHL im Skript). Nicht von Hand ändern. */\n")
+            "   Weitere Erden für die Multiversum-Karte (ausgewählt, siehe AUSWAHL im Skript; \"auto\" = automatisch aus\n"
+            "   js/multiversum-erden-mehr.js, alle Film-, Serien-, Spiel- und Spider-Verse-Erden). Nicht von Hand ändern. */\n")
     with open(ZIEL, "w", encoding="utf-8", newline="\n") as f:
         f.write(kopf + "window.MUDE_KARTE_MEHR = " + json.dumps(raus, ensure_ascii=False, indent=0) + ";\n")
     zahl = {}
     for e in raus:
         zahl[e["kat"]] = zahl.get(e["kat"], 0) + 1
     print("geschrieben:", ZIEL, "–", len(raus), "Erden", zahl)
+    print("automatisch ergänzt:", len(auto))
+    for e in auto:
+        print("  +", e.get("nr") or e.get("id"), "·", e["kat"], "·", e["untertitel"])
     if fehlt:
         print("nicht im Export (übersprungen):", ", ".join(fehlt))
     if doppelt:
