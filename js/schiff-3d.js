@@ -1257,10 +1257,10 @@
       krumm.lerp(aus, 1 - Math.exp(-14 * dt)).normalize(); dreh = krumm.angleTo(aus) * 14;
       // Tempo des Schiffs (für den Rauch); beim Sprung rast es: dann kein Rauch und keine Funken
       if (bekannt && dt > 0) { tempo.subVectors(zustand[0].jetzt, zustand[0].vorher).divideScalar(dt); } else { tempo.set(0, 0, 0); }
-      var v = tempo.length(), ruhig = 1 - stufig(6, 18, v);
+      var v = tempo.length(), ruhig = 1 - stufig(18, 42, v);
       traege.copy(tempo); if (v > 7) { traege.multiplyScalar(7 / v); }
-      // Das Schiff fliegt oft nicht genau dorthin, wohin die Nase zeigt. Der Rauch wird deshalb quer zum Strahl fast ganz
-      // mitgezogen (sonst knickt die Fahne ab), längs nur halb (nur im ruhigen Flug, nicht beim Sprung)
+      // Der Rauch wird längs des Strahls halb mitgezogen (sonst reißt die Fahne ab), quer dazu fast ganz
+      // (nur im ruhigen Flug, nicht beim Sprung)
       quer.copy(aus).multiplyScalar(tempo.dot(aus));
       hilf.copy(tempo).multiplyScalar(0.9).addScaledVector(quer, -0.4).multiplyScalar(ruhig); wind.lerp(hilf, 1 - Math.exp(-3 * dt));
       // Zeigt das Heck zu uns (vor dem Absprung), bläst es den Rauch zur Kamera: dann weniger davon
@@ -1826,107 +1826,130 @@
     function rn(a, b) { return a + Math.random() * (b - a); }
     function vz() { return Math.random() < 0.5 ? -1 : 1; }
 
-    // Alle Bahnen bleiben am Rand: |sx| >= 0,5 (äußere Drittel) oder |sy| >= 0,6 (ganz oben/unten). Nie durch die Mitte.
-    // az/el = aus welcher Richtung man das Schiff sieht (Bogenmaß): az 0 = genau von vorne, π = genau von hinten,
-    // el = Blick von oben. So sieht man immer die Oberseite mit dem Glasstreifen, nie nur den Bauch.
+    /* Der Flug (23.12.2026 neu): Die Nase zeigt IMMER genau in Flugrichtung, das Feuer schiebt also wirklich nach vorn.
+       Es ist EINE durchgehende Bahn: geradeaus aus dem Sprung auf uns zu (bremsend, wenig Schub), eine Kurve, dann
+       geradeaus mit vollem Schub wieder in die Tiefe und in den Sprung. Auch während der Sprünge gleitet das Schiff auf
+       dieser Bahn weiter, es bleibt nie stehen und dreht sich nie auf der Stelle.
+       Die Bahn liegt in einer Ebene (nach vorn = her, Kurve nach = quer, oben = auf), die so gekippt ist, dass man
+       von schräg oben auf die Oberseite mit dem Glasstreifen schaut. Danach wird sie als Ganzes so verschoben, dass
+       sie im äußeren Drittel des Bilds bleibt (ZONE) und nie vor dem Logo liegt.
+         tief = Abstand der Kurve von der Kamera, kurve = kleinster Kurvenradius, an/ab = gerade Strecken davor/danach */
     var ARTEN = {
-      // im linken oder rechten Drittel, dabei von uns weg oder auf uns zu
-      rand: function () {
-        var s = vz(), weg = Math.random() < 0.3, d0 = weg ? rn(18, 23) : rn(34, 42), d2 = weg ? rn(34, 42) : rn(18, 23), u = weg ? 1 : -1;
-        return { dauer: rn(5, 6.5), az: (weg ? rn(2.2, 2.6) : rn(0.55, 0.95)) * -s, el: rn(0.36, 0.6), punkte: [P(s * rn(0.58, 0.72), -0.5 * u, d0), P(s * rn(0.6, 0.72), 0.05 * u, (d0 + d2) / 2), P(s * rn(0.58, 0.7), 0.55 * u, d2)] };
-      },
-      // ganz oben oder ganz unten quer durch
-      band: function () {
-        var s = vz(), v = vz() * rn(0.78, 0.86), d = rn(28, 36);
-        return { dauer: rn(5.5, 7), az: rn(0.95, 1.25) * s, el: rn(0.3, 0.5), punkte: [P(-0.92 * s, v, d * 1.1), P(-0.3 * s, v + vz() * 0.03, d), P(0.35 * s, v, d * 0.95), P(0.92 * s, v - Math.sign(v) * 0.04, d * 1.05)] };
-      },
-      // Bogen in einer Ecke
-      ecke: function () {
-        var s = vz(), u = vz(), d = rn(24, 32);
-        return { dauer: rn(5, 6.5), az: rn(0.6, 1.0) * -s, el: rn(0.36, 0.6), punkte: [P(s * 0.8, u * 0.2, d * 1.15), P(s * 0.64, u * 0.45, d), P(s * 0.68, u * 0.72, d * 0.88), P(s * 0.8, u * 0.64, d * 1.05)] };
-      },
-      // nah am Rand vorbei und nach vorn in die Tiefe (man sieht die Triebwerke)
-      nah: function () {
-        var s = vz(), y = rn(-0.4, 0.4);
-        return { dauer: rn(4.5, 5.5), az: rn(2.3, 2.7) * -s, el: rn(0.3, 0.5), punkte: [P(s * 0.74, y - 0.1, 14), P(s * 0.68, y, 20), P(s * 0.62, y + 0.05, 32)] };
-      }
+      rand: { tief: [26, 29], kurve: [3.0, 3.4], an: [10, 13], ab: [14, 18], gewicht: 0.45 },
+      nah:  { tief: [21, 23], kurve: [2.5, 2.8], an: [10, 13], ab: [15, 19], gewicht: 0.25 },
+      fern: { tief: [33, 38], kurve: [3.8, 4.5], an: [10, 13], ab: [14, 18], gewicht: 0.15 },
+      hoch: { tief: [27, 30], kurve: [3.2, 3.7], an: [9, 11], ab: [14, 17], gewicht: 0.15, steil: true }
     };
-    var GEWICHT = [["rand", 0.42], ["band", 0.18], ["ecke", 0.26], ["nah", 0.14]];
+    var ZONE = { innen: 0.48, aussen: 0.92, unten: [-0.68, -0.52] };
     function zufallsArt() {
-      var x = Math.random(), s = 0;
-      for (var i = 0; i < GEWICHT.length; i++) { s += GEWICHT[i][1]; if (x < s) { return GEWICHT[i][0]; } }
+      var x = Math.random(), s = 0, k;
+      for (k in ARTEN) { s += ARTEN[k].gewicht; if (x < s) { return k; } }
       return "rand";
     }
 
     var T_AN = 0.9, T_AB = 0.95, T_NACH = 0.75;   // Sekunden: Sprung herein, Sprung hinaus, Nachleuchten
-    var T_REIN = 0.9, T_WENDE = 1.4;               // Sekunden: nach der Ankunft eindrehen, vor dem Sprung wegdrehen
     var flug = null, aktiv = false, an = true, raf = 0, letzte = 0, zeit = 0, timer = 0;
     var tor = L && L.tor ? L.tor(L.cfg.fps || 60) : null;
+    var BAHN_N = 200;
 
     function neuerFlug(art) {
       groesse();
-      var a = ARTEN[art] ? art : zufallsArt();
-      var f = ARTEN[a]();
-      f.art = a;
-      f.kurveObj = new THREE.CatmullRomCurve3(f.punkte, false, "centripetal");
-      f.skala = rn(0.42, 0.5);
-      f.wob = Math.random() * TAU;
-      f.p0 = f.kurveObj.getPointAt(0); f.p1 = f.kurveObj.getPointAt(1);
-      // Sprünge gehen in die Tiefe (wie in einen Hyperraum-Tunnel): an derselben Bildstelle, leicht nach außen –
-      // so kreuzt das Schiff nie die Bildmitte
-      f.anDir = tiefe(f.p0); f.abDir = tiefe(f.p1);
+      var a = ARTEN[art] ? art : zufallsArt(), w = ARTEN[a], f = { art: a, zeit: 0, skala: rn(0.42, 0.5), wob: Math.random() * TAU }, i;
+      var seite = vz();
+      // Fluchtpunkt der Sprünge im Bild (dorther kommt es, dorthin geht es): außen oben. Gewendet wird unten im Bild:
+      // je weiter beides auseinander liegt, desto mehr sieht man von der Oberseite.
+      var flucht = P(seite * rn(0.7, 0.82), rn(0.74, 0.84), 1).normalize();
+      var her = flucht.clone().negate();
+      // auf = Richtung, aus der man am meisten von der Oberseite sieht; dann ist die Ebene noch etwas gekippt,
+      // damit die Kurve im Bild auch hoch oder runter geht
+      var zurKam = P(seite * 0.66, -0.5, 1).normalize().negate();
+      var auf = zurKam.addScaledVector(her, -zurKam.dot(her)).normalize();
+      auf.applyAxisAngle(her, vz() * (w.steil ? rn(0.5, 0.7) : rn(0.1, 0.4)));
+      var quer = new V3().crossVectors(auf, her).multiplyScalar(vz());
+      var weit = Math.PI + rn(-0.1, 0.1);                       // Kurve: fast genau kehrt
+      var radius = rn(w.kurve[0], w.kurve[1]), lAn = rn(w.an[0], w.an[1]), lKurve = weit * radius * 1.5, lAb = rn(w.ab[0], w.ab[1]), lang = lAn + lKurve + lAb;
+      // Bahn Punkt für Punkt: Blickrichtung dreht weich ein und aus, der Ort folgt der Nase
+      var orte = [], nasen = [], zeiten = [], drehung = [], schuebe = [], ds = lang / BAHN_N, o = new V3(), n = new V3(), t = 0;
+      var vAn = rn(8.5, 10), vKurve = rn(5.2, 6) * Math.sqrt(radius / 3.2), vAb = rn(13, 16);
+      for (i = 0; i <= BAHN_N; i++) {
+        var weg = i * ds, u = (weg - lAn) / lKurve, winkel = weit * stufig(0, 1, u);
+        n.copy(her).multiplyScalar(Math.cos(winkel)).addScaledVector(quer, Math.sin(winkel));
+        orte.push(o.clone()); nasen.push(n.clone()); zeiten.push(t);
+        drehung.push(u > 0 && u < 1 ? 4 * u * (1 - u) : 0);
+        var gas = stufig(lAn + 0.5 * lKurve, lAn + lKurve + 0.6 * lAb, weg);
+        var v = vAn + (vKurve - vAn) * stufig(0, lAn + 0.15 * lKurve, weg) + (vAb - vKurve) * gas;
+        schuebe.push(0.42 + 0.13 * stufig(0, lAn, weg) + 0.45 * stufig(lAn + 0.38 * lKurve, lAn + 0.75 * lKurve, weg));
+        o.addScaledVector(n, ds); t += ds / v;
+      }
+      // ganze Bahn in die Zone am Bildrand schieben; passt sie nicht hinein, rückt sie weiter weg
+      var th = Math.tan(camera.fov * Math.PI / 360), tief = rn(w.tief[0], w.tief[1]), mitte = new V3(), nah = -1e9, probe;
+      for (i = 0; i <= BAHN_N; i++) { nah = Math.max(nah, orte[i].z); }
+      mitte.set(seite * 0.66 * tief * th * camera.aspect, -0.5 * tief * th, -tief - nah);
+      var unten = rn(ZONE.unten[0], ZONE.unten[1]);
+      for (probe = 0; probe < 40; probe++) {
+        var x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+        for (i = 0; i <= BAHN_N; i += 4) {
+          var d = -(orte[i].z + mitte.z), sx = (orte[i].x + mitte.x) / d / th / camera.aspect * seite, sy = (orte[i].y + mitte.y) / d / th;
+          x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+        }
+        if (x1 - x0 > ZONE.aussen - ZONE.innen) { mitte.z -= 1; tief += 1; }
+        var fx = Math.max(ZONE.innen - x0, 0) + Math.min(ZONE.aussen - x1, 0), fy = unten - y0;
+        if (Math.abs(fx) < 0.004 && Math.abs(fy) < 0.004) { break; }
+        mitte.x += seite * fx * tief * th * camera.aspect; mitte.y += fy * tief * th;
+      }
+      for (i = 0; i <= BAHN_N; i++) { orte[i].add(mitte); }
+      f.orte = orte; f.nasen = nasen; f.zeiten = zeiten; f.drehung = drehung; f.schuebe = schuebe; f.auf = auf; f.innen = quer;
+      // rechts des Schiffs am Anfang = auf × her; liegt die Kurve auf dieser Seite, senkt es die rechte Seite
+      f.neig = (new V3().crossVectors(auf, her).dot(quer) > 0 ? -1 : 1) * 0.12;
+      f.vAn = vAn; f.vAb = vAb; f.dauer = t = zeiten[BAHN_N];
+      f.anDir = her.clone().negate(); f.abDir = nasen[BAHN_N].clone();
       f.gesamt = T_AN + f.dauer + T_AB;
-      f.zeit = 0;
       warp.neu();
       return f;
     }
 
-    // Fluchtpunkt des Sprungs: am selben Rand, etwas weiter außen und zur halben Höhe hin – so sieht man Flugweg und Schweif
-    function tiefe(p) {
-      var th = -p.z * Math.tan(camera.fov * Math.PI / 360), x = p.x / th / camera.aspect, y = p.y / th;
-      return P((x < 0 ? -1 : 1) * Math.min(0.86, Math.max(0.74, Math.abs(x) * 1.1)), y - (y < 0 ? -1 : 1) * 0.42 * Math.min(1, camera.aspect), 1).normalize();
-    }
-
-    // Lagen als Drehung: Nase in eine Richtung / so gedreht, dass man es aus (az, el) sieht
-    var OBEN = new V3(0, 1, 0), NULL = new V3(), mat = new THREE.Matrix4(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qC = new THREE.Quaternion();
-    var zurK = new V3(), rechts = new V3(), hoch = new V3(), ort = new V3(), nase = new V3(), ACHSE_X = new V3(1, 0, 0), ACHSE_Y = new V3(0, 1, 0);
-    function nasenLage(richtung, q) { mat.lookAt(richtung, NULL, OBEN); return q.setFromRotationMatrix(mat); }
-    function blickLage(p, az, el, q) {
-      zurK.subVectors(camera.position, p).normalize();
-      rechts.crossVectors(OBEN, zurK).normalize(); hoch.crossVectors(zurK, rechts);
-      mat.makeBasis(rechts, hoch, zurK);
-      q.setFromRotationMatrix(mat);
-      q.multiply(qC.setFromAxisAngle(ACHSE_X, el)).multiply(qC.setFromAxisAngle(ACHSE_Y, az));
-      return q;
+    // Stelle der Bahn zur Zeit t (Sekunden seit Ende des Sprungs herein). Davor und danach geht es geradeaus weiter.
+    var ort = new V3(), nase = new V3(), sprungOrt = new V3(), hoch = new V3(), rechts = new V3(), mat = new THREE.Matrix4();
+    var stelle = { drehung: 0, schub: 0 };
+    function aufBahn(f, t) {
+      if (t <= 0) { stelle.drehung = 0; stelle.schub = f.schuebe[0]; nase.copy(f.nasen[0]); return ort.copy(f.orte[0]).addScaledVector(nase, t * f.vAn); }
+      if (t >= f.dauer) { stelle.drehung = 0; stelle.schub = 1; nase.copy(f.nasen[BAHN_N]); return ort.copy(f.orte[BAHN_N]).addScaledVector(nase, (t - f.dauer) * f.vAb); }
+      var lo = 0, hi = BAHN_N, m;
+      while (hi - lo > 1) { m = (lo + hi) >> 1; if (f.zeiten[m] > t) { hi = m; } else { lo = m; } }
+      var q = (t - f.zeiten[lo]) / (f.zeiten[hi] - f.zeiten[lo]);
+      stelle.drehung = f.drehung[lo] + (f.drehung[hi] - f.drehung[lo]) * q;
+      stelle.schub = f.schuebe[lo] + (f.schuebe[hi] - f.schuebe[lo]) * q;
+      nase.copy(f.nasen[lo]).lerp(f.nasen[hi], q).normalize();
+      return ort.copy(f.orte[lo]).lerp(f.orte[hi], q);
     }
 
     // Zustand zur Flugzeit f.zeit (Sekunden)
     function pose(f, dt) {
       var z = f.zeit, tEnde = T_AN + f.dauer, streck = 1, phase = "flug", k = 0, nach = 0, sprung = 0;
+      aufBahn(f, z - T_AN);
       if (z < T_AN) {
-        // Sprung herein: aus großer Entfernung, stark gestreckt (nur nach hinten), schnell abbremsend
+        // Sprung herein: aus großer Entfernung auf der verlängerten Bahn, stark gestreckt (nur nach hinten), schnell abbremsend
         k = z / T_AN; phase = "rein"; sprung = 1 - k;
         streck = 1 + 4 * Math.pow(1 - k, 2);
-        ort.copy(f.p0).addScaledVector(f.anDir, 260 * Math.pow(1 - k, 3) + 3.5 * f.skala * (streck - 1));
+        sprungOrt.copy(ort);
+        ort.addScaledVector(f.anDir, 260 * Math.pow(1 - k, 3) + 3.5 * f.skala * (streck - 1));
       } else if (z < tEnde) {
         k = (z - T_AN) / f.dauer; nach = Math.max(0, 1 - (z - T_AN) / T_NACH);
-        f.kurveObj.getPointAt(Math.min(0.9999, k), ort);
+        sprungOrt.copy(f.orte[0]);
       } else {
-        // Sprung hinaus: zieht sich gestreckt weg und verschwindet
+        // Sprung hinaus: immer schneller geradeaus, gestreckt, und weg
         k = Math.min(1, (z - tEnde) / T_AB); phase = "raus"; sprung = k;
         streck = 1 + 6 * k * k;
-        ort.copy(f.p1).addScaledVector(f.abDir, 320 * Math.pow(k, 2.6) + 3.5 * f.skala * (streck - 1));
+        sprungOrt.copy(ort);
+        ort.addScaledVector(f.abDir, 320 * Math.pow(k, 2.6) + 3.5 * f.skala * (streck - 1));
       }
-      // Lage: nach der Ankunft in die Flug-Lage eindrehen, vor dem Sprung in die Tiefe wegdrehen (mit Schräglage)
-      var ein = stufig(T_AN * 0.7, T_AN + T_REIN, z), wende = stufig(tEnde - T_WENDE, tEnde, z);
-      nasenLage(nase.copy(f.anDir).negate(), qA);
-      blickLage(ort, f.az + Math.sin(zeit * 0.5 + f.wob) * 0.08, f.el + Math.sin(zeit * 0.7 + f.wob * 2) * 0.05, qB);
-      qA.slerp(qB, ein);
-      if (wende > 0) { nasenLage(f.abDir, qB); qA.slerp(qB, wende); }
       schiff.position.copy(ort);
-      schiff.position.y += Math.sin(zeit * 1.7 + f.wob) * 0.08;
-      schiff.quaternion.copy(qA);
-      schiff.rotateZ(Math.sin(zeit * 0.9 + f.wob) * 0.07 + Math.sign(f.az) * 0.55 * Math.sin(Math.PI * wende) - Math.sign(f.az) * 0.35 * Math.sin(Math.PI * ein));
+      // Lage: Nase in Flugrichtung, oben = Ebene der Bahn, in der Kurve leicht nach innen geneigt; dazu ein Hauch Zittern
+      rechts.crossVectors(f.auf, nase).normalize(); hoch.crossVectors(nase, rechts);
+      mat.makeBasis(rechts, hoch, nase);
+      schiff.quaternion.setFromRotationMatrix(mat);
+      schiff.rotateZ(f.neig * stelle.drehung + Math.sin(zeit * 0.9 + f.wob) * 0.03);
+      schiff.rotateX(Math.sin(zeit * 1.3 + f.wob) * 0.012);
       // im Sprung wird das Schiff zur Lichtlinie: es geht im Licht auf und ist weg
       var duenn = BAU.warp.dicke(phase, k);
       schiff.visible = duenn > 0.02;
@@ -1935,8 +1958,8 @@
       schiff.updateMatrixWorld(true);
 
       welt.lichter(camera, zeit);
-      feuer.setze({ dt: dt, zeit: zeit, schub: (phase === "flug" ? 0.75 + 0.25 * wende : 1) * duenn, sprung: sprung });
-      warp.setze({ phase: phase, k: k, nach: nach, ort: phase === "raus" ? f.p1 : f.p0, richtung: phase === "raus" ? f.abDir : f.anDir, groesse: f.skala, zeit: zeit, dt: dt });
+      feuer.setze({ dt: dt, zeit: zeit, schub: (phase === "flug" ? stelle.schub : 1) * duenn, sprung: sprung });
+      warp.setze({ phase: phase, k: k, nach: nach, ort: sprungOrt, richtung: phase === "raus" ? f.abDir : f.anDir, groesse: f.skala, zeit: zeit, dt: dt });
       // Canvas: zu Beginn schnell einblenden, am Ende ausblenden
       canvas.style.opacity = Math.max(0, Math.min(1, z / 0.12, (f.gesamt - z) / 0.12)).toFixed(3);
     }
@@ -2028,6 +2051,32 @@
         for (f.zeit = Math.max(0, ziel - 2.5); f.zeit < ziel; f.zeit += 1 / 60) { zeit += 1 / 60; pose(f, 1 / 60); }
         renderer.render(scene, camera);
         return { art: f.art, sek: +ziel.toFixed(2), gesamt: +f.gesamt.toFixed(2), pos: schiff.position.toArray() };
+      },
+      // zum Prüfen der Bewegung: ganzer Flug ohne Bild. abweichung = größter Winkel (Grad) zwischen Nase und Flugrichtung,
+      // drehrate = schnellste Drehung (Grad je Sekunde), zone = Bildbereich im normalen Flug, oben = Blick auf die Oberseite (Grad)
+      bewegung: function (art) {
+        an = false; aktiv = false; window.clearTimeout(timer); window.cancelAnimationFrame(raf);
+        feuer.leeren(); warp.leeren();
+        var f = neuerFlug(art), alt = new V3(), jetzt = new V3(), n = new V3(), nAlt = new V3(), k = new V3(), th = Math.tan(camera.fov * Math.PI / 360), da = false, e = { art: f.art, dauer: +f.dauer.toFixed(1), abweichung: 0, drehrate: 0, ruck: 0, x: [9, -9], y: [9, -9], obenMin: 90, tempo: [99, 0], bild: [] }, vAlt = 0;
+        for (f.zeit = 0; f.zeit < f.gesamt; f.zeit += 1 / 60) {
+          zeit += 1 / 60; pose(f, 1 / 60);
+          jetzt.copy(schiff.position); schiff.getWorldDirection(n);
+          if (da) {
+            k.subVectors(jetzt, alt); var v = k.length() * 60;
+            e.abweichung = Math.max(e.abweichung, k.angleTo(n) * 57.3); e.drehrate = Math.max(e.drehrate, n.angleTo(nAlt) * 57.3 * 60);
+            if (f.zeit > T_AN && f.zeit < T_AN + f.dauer) {
+              var sx = jetzt.x / -jetzt.z / th / camera.aspect, sy = jetzt.y / -jetzt.z / th;
+              e.x = [Math.min(e.x[0], sx), Math.max(e.x[1], sx)]; e.y = [Math.min(e.y[0], sy), Math.max(e.y[1], sy)]; e.tempo = [Math.min(e.tempo[0], v), Math.max(e.tempo[1], v)];
+              if (vAlt) { e.ruck = Math.max(e.ruck, Math.abs(v - vAlt)); } vAlt = v;
+              k.set(0, 1, 0).applyQuaternion(schiff.quaternion); e.obenMin = Math.min(e.obenMin, 90 - k.angleTo(jetzt.clone().negate()) * 57.3);
+            }
+          }
+          alt.copy(jetzt); nAlt.copy(n); da = true;
+        }
+        ["abweichung", "drehrate", "ruck", "obenMin"].forEach(function (q) { e[q] = +e[q].toFixed(2); });
+        ["x", "y", "tempo"].forEach(function (q) { e[q] = e[q].map(function (w) { return +w.toFixed(2); }); });
+        delete e.bild; feuer.leeren(); warp.leeren();
+        return e;
       },
       // zum Messen: rechnet einen ganzen Flug durch und wartet nach jedem Bild auf die Grafikkarte (ms je Bild)
       tempo: function (art) {

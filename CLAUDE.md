@@ -345,5 +345,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - So soll es aussehen: lange, eher schmale Kapsel mit flachem, schmalem Glasstreifen oben (keine Kuppel, kein Pilot), zwei Raketen dicht am Rumpf.
   Nicht glatt und perfekt, sondern abgenutzt (Brandstelle, Einschlag, Kratzer, Flickplatten). Echtes Feuer mit Rauch, kein blaues Plasma.
 - Es fliegt neben dem Logo, nie davor, kommt und geht mit dem Hyperraum-Sprung in Marvel-Farben; im Doomsday-Look alles in Grün.
+- **Bewegung:** Die Nase zeigt immer in Flugrichtung, das Feuer schiebt nach vorn. Kein Rutschen zur Seite, kein Drehen auf der Stelle: geradeaus aus dem
+  Sprung, Kurve, mit vollem Schub geradeaus in den Sprung. Prüfen mit `S.bewegung("rand")` (Abweichung unter 5 Grad).
 - Datei `js/schiff-3d.js` (Rumpf, Antrieb, Hyperraum, Flug). Prüfen mit `tools/schiff-ansicht.html` (drehen) und `tools/schiff-flug.html` (fliegen).
   Die Rumpfform steht doppelt da (`feld()` und `form()` im Shader): immer beide zusammen ändern.
