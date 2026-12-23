@@ -1,0 +1,59 @@
+/* ==========================================================================
+   MUDE – Schalter „Live-Version | Letzte Version“ (js/version-wahl.js)
+   Auf der Multiversum-Tabelle neben dem Titel, auf der Multiversum-Karte unten links.
+   ========================================================================== */
+.vs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(9, 14, 36, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.25);
+}
+.vs:empty { display: none; }
+.vs__knopf {
+  min-height: 34px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #cbd5f0;
+  font: 600 0.84rem Barlow, Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.vs__knopf[aria-pressed="true"] { background: linear-gradient(90deg, #e2231a, #b91c1c); color: #fff; cursor: default; }
+html.doomsday .vs__knopf[aria-pressed="true"] { background: linear-gradient(90deg, #0c7a3a, #095c2c); }
+.version-letzte .vs { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.7); }
+html.version-letzte .vs__knopf[aria-pressed="true"] { background: #fbbf24; color: #1c1503; }
+.vs__knopf:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+.vs__stand { padding: 0 12px 0 6px; font: 500 0.8rem Barlow, Arial, sans-serif; color: #fbbf24; white-space: nowrap; }
+@media (hover: hover) { .vs__knopf[aria-pressed="false"]:hover { background: rgba(255, 255, 255, 0.08); color: #fff; } }
+@media (pointer: coarse) { .vs__knopf { min-height: 40px; } }
+
+/* Tabelle: rechts neben dem Titel, auf schmalen Bildschirmen unter der Zeile „Stand“ */
+.mt-kopf { position: relative; }
+.mt-kopf .vs { position: absolute; top: 14px; right: 0; }
+@media (max-width: 900px) { .mt-kopf .vs { position: static; margin-top: 12px; } }
+@media (max-width: 480px) {
+  .mt-kopf .vs { flex-wrap: wrap; border-radius: 24px; }
+  .mt-kopf .vs__knopf { flex: 1 1 auto; }
+  .mt-kopf .vs__stand { flex: 1 0 100%; padding: 0 0 4px; text-align: center; }
+}
+
+/* Karte: unten links über der kleinen Rechtezeile */
+.vs--karte {
+  position: absolute;
+  z-index: 5;
+  left: clamp(10px, 2.5vw, 24px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.vs--karte { padding: 2px; }
+.vs--karte .vs__knopf { min-height: 34px; padding: 4px 13px; font-size: 0.78rem; }
+.vs--karte .vs__stand { display: none; }
+/* Ist die Schublade einer Welt offen, braucht sie den Platz unten links */
+.mv-drawer:not([hidden]) ~ .vs--karte { display: none; }
+@media (max-width: 700px) { .vs--karte { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); } }   /* gleiche Höhe wie „Alle Risse“ */

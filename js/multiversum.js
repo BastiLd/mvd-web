@@ -1644,7 +1644,7 @@
   var FILTER_KEY = "mude-multiversum-filter-2";
   var STATUS = [["aktiv", "aktiv"], ["zerstoert", "zerstört"], ["unbekannt", "unbekannt"]];
   var GRADE = [["OFF-Story", "Nummer steht direkt im Comic, Film oder Spiel"], ["OFF-HB", "Nummer aus einem offiziellen Handbuch"],
-    ["OFF-Extern", "von Regie oder Studio genannt, nicht im Werk selbst"], ["DB", "Zuordnung der Fan-Wiki Marvel Database"],
+    ["OFF-Extern", "von Marvel, Regie oder Studio genannt, nicht im Werk selbst"], ["DB", "nicht offiziell: Nummer aus der Fan-Wiki Marvel Database oder einem Fan-Verzeichnis"],
     ["ohne", "Welt hat (noch) keine Nummer"]];
   var HASH_NAMES = { haupt: "hauptuniversen", comic: "comics", spider: "spider-verse", mcu: "mcu", film: "filme", serie: "serien",
     spiel: "videospiele", medien: "medien", planet: "planeten", reich: "reiche", wesen: "wesen", mude: "mude", zufall: "zufall" };

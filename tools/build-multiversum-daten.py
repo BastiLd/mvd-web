@@ -5,11 +5,22 @@ Aufruf (im Ordner "MVD Web"):
 
     python tools/build-multiversum-daten.py             # bauen
     python tools/build-multiversum-daten.py --bericht   # zusätzlich zeigen, was mit jedem Eintrag passiert ist
+    python tools/build-multiversum-daten.py --welten <welten.json>
+                                                        # nach Änderungen in der Weltenbearbeitung: deren Angaben übernehmen
 
 Quellen (alle im Ordner content/):
 
-  multiversum-lexikon.md           Bastis Lexikon – die HAUPTQUELLE. Seine Angaben
-                                   haben immer Vorrang.
+  multiversum-lexikon.md           Bastis Lexikon – die HAUPTQUELLE. Welche Welten es
+                                   gibt, wie sie heißen und wohin sie gehören, steht hier.
+  multiversum-weltenbearbeitung.json
+                                   Angaben der Weltenbearbeitung zu genau diesen Welten,
+                                   aber nur, wo sie vom Lexikon abweichen (Offiziell-Grad,
+                                   Status, Beschreibung, Helden, Ereignisse, Orte,
+                                   Erstauftritt, Datum, Schöpfer, Typ, Extra). Sie haben
+                                   VORRANG: Weltenbearbeitung und Webseite zeigen immer
+                                   dasselbe (Nutzer, 21.12.2026). Nicht von Hand ändern –
+                                   „--welten“ schreibt die Datei neu. <welten.json> ist
+                                   dieselbe Datei wie bei tools/export-welten-fuer-tabelle.py.
   multiversum-mittelkap.json       MittelKaps Datenbank (DEFAULT_UNIVERSES) – die
                                    ERGÄNZUNG. Seine Beschreibungen kommen als
                                    zusätzlicher Text dazu, nichts wird ersetzt.
@@ -19,8 +30,10 @@ Quellen (alle im Ordner content/):
                                    eingetragen (KORREKTUREN) – wer dort etwas
                                    ändert, ändert es bitte auch hier.
 
-Liegt neben dem Repo der Ordner "Daten" (so wie bei Basti), werden die drei
-Dateien daraus vorher frisch nach content/ geholt.
+Mit „--aus-daten-ordner“ werden die drei Dateien vorher aus dem Ordner "Daten" neben
+dem Repo nach content/ geholt (so wie bei Basti). Früher ging das von selbst. Seit
+content/ neuer ist als dieser Ordner (Orte und Planeten vom Dezember 2026), würde das
+neue Einträge löschen – darum nur noch auf Wunsch (23.12.2026).
 
 Was herauskommt (js/multiversum-daten.js, window.MUDE_MULTIVERSUM):
 
@@ -46,11 +59,14 @@ import re
 import shutil
 import sys
 
+from offiziell_grad import nummer_quelle, offiziell_grad
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 LEXIKON = CONTENT / "multiversum-lexikon.md"
 MITTELKAP = CONTENT / "multiversum-mittelkap.json"
 DATENBANK = CONTENT / "multiversum-marvel-database.json"
+WELTENBEARBEITUNG = CONTENT / "multiversum-weltenbearbeitung.json"
 ZIEL = ROOT / "js" / "multiversum-daten.js"
 AUSSEN = ROOT.parent / "Daten"
 
@@ -61,6 +77,7 @@ except AttributeError:
     pass
 
 BERICHT = "--bericht" in sys.argv
+WELTEN_DUMP = pathlib.Path(sys.argv[sys.argv.index("--welten") + 1]) if "--welten" in sys.argv else None
 NR = r"(?:TRN)?\d+[A-Z]?"
 
 
@@ -390,8 +407,8 @@ def sauber(wiki):
 
 
 def hol_aktuelle_quellen():
-    """Liegt der Ordner "Daten" neben dem Repo, werden die Quellen von dort geholt."""
-    if not AUSSEN.is_dir():
+    """Nur mit --aus-daten-ordner: die Quellen aus dem Ordner "Daten" neben dem Repo holen."""
+    if "--aus-daten-ordner" not in sys.argv or not AUSSEN.is_dir():
         return
     paare = [("Marvel-Multiversum-Lexikon.md", LEXIKON),
              ("marvel-database-abgleich.json", DATENBANK),
@@ -707,7 +724,68 @@ def nimm_mittelkap(uni, mk, log):
 
 
 # ============================================================================
-# 4. Alles fertig machen
+# 4. Angaben der Weltenbearbeitung (haben Vorrang vor dem Lexikon)
+# ============================================================================
+WB_FELDER = ("status", "beschreibung", "helden", "ereignisse", "orte", "erst", "datum", "schoepfer", "typ", "extra")
+WB_LEER = {"", "nicht bekannt", "keiner bekannt", "keine bekannt", "unbekannt"}
+# Interne Notizen kommen nie auf die Webseite (gleiche Liste wie in tools/export-welten-fuer-tabelle.py)
+WB_INTERN = re.compile(r"Fandom-Liste|Nummer laut|ins Deutsche|übersetzt|Marvel-Welten-Liste|nicht geprüft|noch zu prüfen", re.I)
+WB_FLOSKEL = re.compile(r"^(Comic|Spiel|Sonstiges)-Welt\. Erster Auftritt: [^.]*\.$")
+
+
+def wb_wert(w, feld):
+    t = str(w.get(feld) or "").strip()
+    if t.lower() in WB_LEER or (feld == "beschreibung" and WB_FLOSKEL.match(t)):
+        return ""
+    return t
+
+
+def wb_grad(w, grad):
+    """Offiziell-Grad nach der Weltenbearbeitung (Markierung und Quelle, siehe tools/offiziell_grad.py)."""
+    beleg = w.get("beleg") or ""
+    if beleg == "belegt" and grad.startswith("OFF") and not nummer_quelle(w.get("quelle")).startswith("Nummer:"):
+        return grad          # offiziell, aber ohne genaue Fundstelle: es gilt die Angabe des Lexikons
+    return offiziell_grad(beleg, w.get("quelle")) if beleg in ("belegt", "inoffiziell", "fandom") and grad != "ohne" else grad
+
+
+def lies_weltenbearbeitung(uni):
+    """Kennung der Welt -> abweichende Angaben. Mit --welten frisch aus dem Dump, sonst aus content/."""
+    if not WELTEN_DUMP:
+        return json.loads(WELTENBEARBEITUNG.read_text(encoding="utf-8")) if WELTENBEARBEITUNG.exists() else {}
+    welten = {z["id"]: z["data"] for z in json.loads(WELTEN_DUMP.read_text(encoding="utf-8"))}
+    nach_nr = {}
+    for kennung, w in welten.items():
+        if w.get("nr"):
+            nach_nr.setdefault(str(w["nr"]), w)
+
+    def gleich(a, b):
+        return re.sub(r"\s+", " ", a.replace("Earth-", "Erde-")).strip() == re.sub(r"\s+", " ", b.replace("Earth-", "Erde-")).strip()
+
+    neu = {}
+    for e in uni.values():
+        w = nach_nr.get(e["nr"]) if e["nr"] else welten.get(e["id"])
+        if not w:
+            continue
+        anders = {}
+        grad = wb_grad(w, e["grad"])
+        if grad != e["grad"]:
+            anders["grad"] = grad
+        for feld in WB_FELDER:
+            t = wb_wert(w, feld)
+            if t and not gleich(t, e.get(feld) or ""):
+                if WB_INTERN.search(t):
+                    print(f"interner Hinweis im Text, nicht übernommen: {e['id']} · {feld}")
+                    continue
+                anders[feld] = t
+        if anders:
+            neu[e["id"]] = anders
+    WELTENBEARBEITUNG.write_text(json.dumps(neu, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"Weltenbearbeitung: {len(neu)} Welten der Hauptliste mit abweichenden Angaben -> content/{WELTENBEARBEITUNG.name}")
+    return neu
+
+
+# ============================================================================
+# 5. Alles fertig machen
 # ============================================================================
 def heimat(text):
     keys = []
@@ -772,6 +850,7 @@ def main():
     # ---- Kategorie, Status, Marvel Database, Extras ----
     uni["x:hyborisches-zeitalter-conan-der-barbar"]["kat"] = "comic"
     uni["x:hyborisches-zeitalter-conan-der-barbar"]["medium"] = "Comic"
+    textpunkte, db_stand = {}, {}
     for key, e in uni.items():
         e["id"] = ("erde-" + e["nr"]) if e["nr"] else ("welt-" + re.sub(r"^welt-(der-)?", "", key[2:]))
         e["kat"] = "haupt" if key in HAUPT else (e.get("kat") or ABSCHNITT_KAT[e["abschnitt"]])
@@ -779,14 +858,29 @@ def main():
             e["auch"] = [k for k in AUCH[key] if k != e["kat"]]
         d = db.get("Earth-" + e["nr"]) if e["nr"] else None
         db_status = ""
+        # Die Galaxien bleiben so groß, wie sie nach dem Lexikon sind (sonst sähe die Karte nach jeder Textänderung anders aus)
+        textpunkte[key] = anzahl(e["helden"]) + anzahl(e["ereignisse"])
         if d and not d.get("redirect"):
             db_status = d.get("Status", "") if d.get("Status") in ("Existing", "Destroyed", "Merged") else ""
             titel = sauber(d.get("Title", ""))
             if titel:
                 e["db"] = titel
+        db_stand[key] = db_status
         e["zustand"] = zustand(e["status"], db_status)
         if not e["status"] and db_status:
             e["dbstatus"] = {"Existing": "existiert", "Destroyed": "zerstört", "Merged": "verschmolzen"}[db_status]
+
+    # ---- Angaben der Weltenbearbeitung ----
+    wb = lies_weltenbearbeitung(uni)
+    for key, e in uni.items():
+        anders = wb.get(e["id"])
+        if not anders:
+            continue
+        e.update(anders)
+        if anders.get("status"):
+            e["zustand"] = zustand(e["status"], db_stand[key])
+            e.pop("dbstatus", None)
+        log.append(f"Weltenbearbeitung: {e['id']} – {', '.join(anders)}")
 
     for z in extras["namen"]:
         heute = z["Heute"]
@@ -868,7 +962,7 @@ def main():
         if grund:
             e["unlogisch"] = grund
         n_kinder = len(kinder.get(key, []))
-        punkte = 2 * n_kinder + anzahl(e["helden"]) + anzahl(e["ereignisse"]) + (2 if e["mk"] else 0) + (4 if e.get("liste") else 0)
+        punkte = 2 * n_kinder + textpunkte[key] + (2 if e["mk"] else 0) + (4 if e.get("liste") else 0)
         e["groesse"] = round(min(1.0, (punkte / 40) ** 0.5), 2)
         j = jahr(e)
         if j:

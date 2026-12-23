@@ -276,7 +276,7 @@
      Universum darunter liegen: Das Mosaik bekommt das größte freie Rechteck dazwischen. Jedes Hindernis
      wird an der Seite abgeschnitten, die am wenigsten Platz kostet. */
   var frei = { l: 0, t: 0, r: 0, b: 0 };   // Abstände des freien Rechtecks zum Rand (CSS-Pixel)
-  var HINDERNISSE = "#topbar, .mv-hud--top > .mv-hud__box, #mv-search, #mv-schalter > *, .mv-hud--bottom > *, .mv-zoom > *, .mv-legal";
+  var HINDERNISSE = "#topbar, .mv-hud--top > .mv-hud__box, #mv-search, #mv-schalter > *, .mv-hud--bottom > *, .mv-zoom > *, .mv-legal, .vs--karte";
   function freiMessen() {
     if (!W || !H) { return frei; }
     var cr = canvas.getBoundingClientRect(), rand = 8, hin = [], oben0 = 0;

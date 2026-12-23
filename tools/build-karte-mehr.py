@@ -31,6 +31,8 @@ import os
 import re
 import sys
 
+from offiziell_grad import offiziell_grad
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.dirname(HIER)
 ZIEL = os.path.join(WURZEL, "js", "multiversum-karte-mehr.js")
@@ -189,11 +191,8 @@ def beschreibung_von(w, erst):
 
 
 def grad_von(w):
-    b = (w.get("beleg") or "").lower()
-    if b == "belegt":
-        q = (w.get("quelle") or "").lower()
-        return "OFF-HB" if ("handbuch" in q or "handbook" in q or "appendix" in q) else "OFF-Story"
-    return "DB"
+    """Offiziell-Grad aus Markierung und Quelle (eine Regel für alle: tools/offiziell_grad.py)."""
+    return w.get("grad") or offiziell_grad((w.get("beleg") or "").lower(), w.get("quelle"))
 
 
 def zustand_von(status):
@@ -254,7 +253,7 @@ def auto_eintraege(schon):
         erst = sauber(e.get("e")) or sauber(e.get("au"))
         datum = sauber(e.get("d"))
         status = sauber(e.get("st"))
-        w = {"beschreibung": e.get("bs"), "beleg": e.get("b"), "quelle": ""}
+        w = {"beschreibung": e.get("bs"), "beleg": e.get("b"), "quelle": "", "grad": e.get("q")}
         eintrag = {
             "name": unt,
             "untertitel": unt,
@@ -287,7 +286,9 @@ def auto_eintraege(schon):
 
 def auswahl_aus_export(export, aenderungen, lex):
     daten = json.load(open(export, encoding="utf-8"))
-    welten = {w["id"]: dict(w) for w in daten["welten"]}
+    # zwei Formen: Export {"welten": [...]} oder derselbe Dump wie bei den anderen Werkzeugen ([{"id": ..., "data": {...}}, ...])
+    liste = daten["welten"] if isinstance(daten, dict) else [dict(z["data"], id=z["id"]) for z in daten]
+    welten = {w["id"]: dict(w) for w in liste}
     if aenderungen:
         for a in json.load(open(aenderungen, encoding="utf-8")):
             w = welten.get(a.get("id"))

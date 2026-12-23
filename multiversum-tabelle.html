@@ -29,8 +29,9 @@
 <link rel="stylesheet" href="css/style-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/style-multiversum-tabelle.css">
+<link rel="stylesheet" href="css/style-multiversum-tabelle.css?v=2">
 <link rel="stylesheet" href="css/style-multiversum-welten.css?v=rad1">
+<link rel="stylesheet" href="css/version-wahl.css?v=1">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -86,13 +87,14 @@
   <script defer src="js/doomsday.js"></script>
   <!-- V3:KOPF:END -->
 
-  <!-- Die Multiversum-Tabelle: dieselben Daten wie die Karte (js/multiversum-daten.js?v=ohnesammel1),
-       hier zum Durchgehen. Gefüllt von js/multiversum-tabelle.js?v=u6. -->
+  <!-- Die Multiversum-Tabelle: dieselben Daten wie die Karte (js/multiversum-daten.js?v=23122026a),
+       hier zum Durchgehen. Gefüllt von js/multiversum-tabelle.js?v=u7. -->
   <main class="mt" id="main">
     <header class="mt-kopf">
       <h1 class="mt-titel">Multiversum-<span class="hl">Tabelle</span></h1>
       <p class="mt-intro">Alles aus dem Multiversum auf einen Blick: jede Erde, jeder Planet, jedes Reich, jeder Ort und jedes kosmische Wesen – zum Suchen, Sortieren und Durchgehen. Ein Klick auf eine Zeile zeigt alle Angaben, „Karte“ fliegt direkt hin.</p>
       <p class="mt-stand" id="mt-stand"></p>
+      <div class="vs" id="version-schalter"></div>
     </header>
 
     <div class="mt-tabs" role="tablist" aria-label="Was soll die Tabelle zeigen?" id="mt-tabs"></div>
@@ -161,12 +163,14 @@
 
   <script defer src="js/app.js"></script>
   <script defer src="js/main-v2.js"></script>
-  <script defer src="js/multiversum-daten.js?v=ohnesammel1"></script>
+  <script defer src="js/multiversum-daten.js?v=23122026a"></script>
   <script defer src="js/welten-bilder-mehr.js?v=ganz2"></script>
   <script defer src="js/welten-bilder.js?v=u2"></script>
-  <script defer src="js/multiversum-erden-mehr.js?v=21122026d"></script>
-  <script defer src="js/multiversum-welten.js?v=21122026"></script>
-  <script defer src="js/multiversum-tabelle.js?v=u6"></script>
+  <script defer src="js/multiversum-erden-mehr.js?v=23122026a"></script>
+  <script defer src="js/multiversum-welten.js?v=23122026a"></script>
+  <!-- Schalter „Live-Version | Letzte Version“: legt bei „Letzte Version“ die festen Dateien aus js/letzte-version/ über die Live-Daten (kein defer!) -->
+  <script src="js/version-wahl.js?v=1" data-letzte="multiversum-daten.js multiversum-erden-mehr.js multiversum-welten.js"></script>
+  <script defer src="js/multiversum-tabelle.js?v=u7"></script>
   <script defer src="js/countdown.js"></script>
 </body>
 </html>
