@@ -645,7 +645,8 @@
      Weltenbearbeitung): ausgewählte Spiele, Serien, Filme, MCU-, Spider-Verse- und Medien-Welten und wenige Comics. */
   // Nicht auf die Karte (Wunsch 21.12.2026): alles, was in der Multiversum-Tabelle unter „Zeitabweichungen“ oder
   // „Wusstest du?“ steht (js/multiversum-welten.js, art zeitabw/wusstest) – auf die Karte kommt nur, was unter „Erden“ steht.
-  var NICHT_AUF_KARTE = { "91274": 1, "7355": 1, "14123": 1, "24106": 1, "415": 1, "210": 1, "105": 1, "11429": 1,
+  // 70915: nur eine einzelne Folge (Fantastic Four: World's Greatest Heroes) – gilt als Zeitabweichung (Nutzer 23.12.2026)
+  var NICHT_AUF_KARTE = { "70915": 1, "91274": 1, "7355": 1, "14123": 1, "24106": 1, "415": 1, "210": 1, "105": 1, "11429": 1,
     "10955": 1, "29593": 1, "42949": 1, "68926": 1, "79203": 1 };
   function karteFiltern() {
     DATA.universen = DATA.universen.filter(function (u) {

@@ -286,7 +286,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   kleinen Fassungen aus `klein/b/` wird abgeschnitten, Hochformat zeigt eher das obere Drittel – `bildRahmen` in js/multiversum-wand.js).
   ALLE Erden aus dem Tab „Erden“ der Tabelle, die zu Videospielen, Filmen, Serien, Spider-Verse, MCU oder den Hauptuniversen gehören, stehen auf der
   Wand: tools/build-karte-mehr.py ergänzt sie automatisch aus js/multiversum-erden-mehr.js (`--nur-auto` ohne Export; Ausnahmen `KEINE_MARVEL_WELT`,
-  Spiele/Filme aus „Weitere Medien“ in `ZUSATZ`). Nach jedem neuen Tabellen-Export das Skript laufen lassen. KEINE Leihbilder (Nutzer 23.12.2026): jede
+  `ZUSATZ` ist leer – nichts aus „Weitere Medien“, Nutzer 23.12.2026; einzelne Folgen wie 70915 stehen in `NICHT_AUF_KARTE`). Nach jedem neuen Tabellen-Export das Skript laufen lassen. KEINE Leihbilder (Nutzer 23.12.2026): jede
   Welt zeigt nur IHRE EIGENEN Bilder aus der Tabelle/Weltenbearbeitung, nie das Bild einer anderen Welt; ohne Bild bleibt sie eine farbige Galaxie.
   Liegen die eigenen Bilder unter einem anderen Namen (z. B. `welt-film-spider-cop` für Erde-19119), verknüpft `EIGENE_BILDER_UNTER` in
   js/multiversum.js sie. Die Schublade beginnt bei jeder anderen Welt wieder ganz oben.

@@ -49,21 +49,8 @@ AUTO_GRUPPEN = {
 }
 # In der Tabelle unter „Weitere Medien“, es sind aber Videospiele, Filme oder weitere Welten eines Werks, das schon
 # auf der Karte ist: (kat, unter, Untertitel, Medium, Größe, Beschreibung)
-ZUSATZ = {
-    "91738": ("spiel", "spiele", "The Punisher: The Ultimate Payback (Spiel)", "Videospiel", 0.26,
-              "Die Welt des Spiels „The Punisher: The Ultimate Payback“."),
-    "831911": ("spiel", "spiele", "The Amazing Spider-Man vs. The Kingpin (Spiel)", "Videospiel", 0.24,
-               "Eine weitere Welt aus dem Spiel „The Amazing Spider-Man vs. The Kingpin“."),
-    "931811": ("spiel", "spiele", "The Amazing Spider-Man vs. The Kingpin (Spiel)", "Videospiel", 0.24,
-               "Eine weitere Welt aus dem Spiel „The Amazing Spider-Man vs. The Kingpin“."),
-    "16828": ("film", "filme", "Team Thor (Kurzfilme)", "Film", 0.26, "Die Welt aus „Team Thor“."),
-    "657": ("medien", "medien", "What If…? – An Immersive Story", None, 0.26,
-            "Eine weitere Welt aus „What If…? – An Immersive Story“."),
-    "724": ("medien", "medien", "What If…? – An Immersive Story", None, 0.26,
-            "Eine weitere Welt aus „What If…? – An Immersive Story“."),
-    "926": ("medien", "medien", "What If…? – An Immersive Story", None, 0.26,
-            "Eine weitere Welt aus „What If…? – An Immersive Story“."),
-}
+# 23.12.2026 (Nutzer): nichts aus „Weitere Medien“ auf die Wand – nur Erden aus Filmen, Serien und Spielen.
+ZUSATZ = {}
 # Stehen in der Tabelle unter „Erden“, sind aber keine Marvel-Welten (Serien anderer Marken, nur von Marvel produziert
 # oder erwähnt) – nicht auf die Karte. Gehören eher in den Tab „Wusstest du?“ (in der Weltenbearbeitung umstellen).
 KEINE_MARVEL_WELT = {"83930", "91391"}
