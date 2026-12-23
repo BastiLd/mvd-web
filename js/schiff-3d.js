@@ -4,13 +4,16 @@
    Eine lange, breite Kapsel, die schon viel erlebt hat (Wünsche vom 23.12.2026):
    heller, abgewetzter Lack über blankem Metall, Bauch dunkel; oben in der Mitte
    ein flacher, schmaler Glasstreifen längs (keine Kuppel, kein Pilot). Der Rumpf
-   ist nicht rundgelutscht: flaches Deck, schräge Schulter, Flanke, harte Kante
-   rundherum. Links und rechts sitzt an einem kurzen Arm je ein Raketen-Triebwerk:
-   vorne ein dunkler Lufteinlass mit Schaufeln, hinten eine Glockendüse aus
-   angelaufenem, verrußtem Metall. Alles wird hier im Browser gebaut:
+   ist nicht rundgelutscht: flaches Deck, abfallende Haube mit stumpfer Nase, schräge
+   Schulter, harte Kante rundherum, hohes, gerade abgeschnittenes Heck. Vorne links ist
+   eine Ecke ausgebrochen, hinten rechts steht ein Blech ab. Links und rechts sitzt an
+   einem kurzen Arm je ein Raketen-Triebwerk: vorne ein dunkler Lufteinlass mit
+   Schaufeln, hinten eine Glockendüse aus angelaufenem, verrußtem Metall.
+   Alles wird hier im Browser gebaut:
      · Rumpfform als Feld (Schnitt aus flachen Flächen mit knappen Rundungen, siehe
-       feld()); dieselbe Formel steht im Shader (form()) – dadurch sind Kanten und
-       Glanz in jeder Größe scharf, auch mit wenigen Dreiecken
+       feld()). Der Shader rechnet mit derselben Form (form(), gebaut aus denselben
+       Tabellen PLAN, DECK, BAUCH) – dadurch sind Kanten und Glanz in jeder Größe
+       scharf, auch mit wenigen Dreiecken
      · Platten, Fugen, Schriftfeld „MUDE“ und die Spuren (NARBEN: Brandstelle,
        Einschlag, Flickplatten, Beulen, Ruß) rechnet der Shader aus dem Ort am Schiff;
        links und rechts absichtlich verschieden
@@ -188,26 +191,45 @@
   }
 
   /* =============================================================== GEOMETRIE
-     Nase = +z, Heck = -z, oben = +y. Rumpf 4,3 breit und 6,9 lang, mit Triebwerken 6,4 breit. */
+     Nase = +z, Heck = -z, oben = +y. Rumpf 4,2 breit und 6,5 lang, mit Triebwerken 6,4 breit. */
 
-  // Rumpfform: < 0 innen, > 0 außen. Schnitt aus Deck, schräger Schulter, Flanke und Bauch; die Übergänge
-  // sind nur knapp gerundet. ACHTUNG: dieselbe Formel steht als form() im Shader (DETAIL).
-  var FORM = { vorn: 3.2, hint: 3.65, breit: 2.13, deck: 0.86, bauch: 0.8, schulter: 0.4 };
+  // Rumpfform: < 0 innen, > 0 außen. Schnitt aus lauter flachen Flächen mit knappen Rundungen: Grundriss (PLAN),
+  // Deck mit abfallender Haube vorne, schräge Schulter, Flanke, Bauch. Die Nase ist flach und stumpf, das Heck
+  // hoch und gerade abgeschnitten – so sieht man auch klein, wo vorne ist.
+  // Alle Zahlen stehen in Tabellen; der Shader (form() in DETAIL) wird daraus gebaut und bleibt so immer gleich.
+  var FORM = { deck: 0.86, bauch: 0.8, schulter: 0.4 };
+  // Grundriss: Flächen [nx, nz, Abstand, Rundung zur vorigen, Wölbung] für |x| und z
+  var PLAN = [
+    [0.9945, 0.1045, 2.026, 0, 0], [0.9945, -0.1045, 2.183, 0.3, 0],      // Seiten: am breitesten hinter der Mitte
+    [0.8253, 0.5647, 2.728, 0.4, 0], [0.8575, -0.5145, 2.967, 0.3, 0],    // Ecken vorne und hinten
+    [0, 1, 3.15, 0.26, 0.035], [0, -1, 3.36, 0.2, 0.015]                  // Nase, Heck
+  ];
+  // Deck und Bauch: zusätzliche Schrägen [ny, nz, Abstand, Rundung] – vorne, hinten
+  var DECK = [[0.94, 0.342, 1.492, 0.1], [0.985, -0.1736, 1.246, 0.12]], BAUCH = [[-0.95, 0.31, 1.349, 0.2], [-0.97, -0.243, 1.335, 0.2]];
+  // Ausgebrochene Ecke vorne links an der harten Kante: x, y, z, Radius
+  var BRUCH = [-1.86, 0.0, 2.2, 0.34];
   function weichMax(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; }
   function kanteHoehe(z) { return -0.08 - 0.05 * stufig(0.8, 3, z); }
   function feld(x, y, z) {
-    var zl = Math.abs(z) / (z > 0 ? FORM.vorn : FORM.hint), q = Math.pow(zl, 2.6), f = q * zl;
-    var g = (Math.pow(Math.pow(Math.abs(x) / FORM.breit, 2.6) + q, 1 / 2.6) - 1) * 2.4, yk = y - kanteHoehe(z);
-    var deck = y - FORM.deck + 0.6 * f + 0.02 * x * x, bauch = -y - FORM.bauch + 0.52 * f + 0.03 * x * x;
-    var flanke = weichMax(g + 0.22 * yk, g - 0.5 * yk, 0.03);
-    var s = 1 - 0.6 * q;   // vorne und hinten wird die Schräge kleiner, damit Nase und Heck stumpf bleiben
-    var o = weichMax(weichMax(flanke, 0.62 * g + 0.78 * deck + FORM.schulter * s, 0.05), deck, 0.05);
-    return weichMax(weichMax(o, 0.62 * g + 0.78 * bauch + 0.3 * s, 0.12), bauch, 0.2);
+    var ax = Math.abs(x), xx = x * x, yk = y - kanteHoehe(z), g = PLAN[0][0] * ax + PLAN[0][1] * z - PLAN[0][2], i, e;
+    for (i = 1; i < 6; i++) { e = PLAN[i]; g = weichMax(g, e[0] * ax + e[1] * z - e[2] + e[4] * xx, e[3]); }
+    var deck = y - FORM.deck, bauch = -y - FORM.bauch;
+    for (i = 0; i < 2; i++) { e = DECK[i]; deck = weichMax(deck, e[0] * y + e[1] * z - e[2], e[3]); e = BAUCH[i]; bauch = weichMax(bauch, e[0] * y + e[1] * z - e[2], e[3]); }
+    deck += 0.02 * xx; bauch += 0.03 * xx;
+    var fo = weichMax(g + 0.22 * yk, g - 0.5 * yk, 0.03);
+    var s = 1 - 0.55 * stufig(1.2, 3, z) - 0.35 * stufig(1.8, 3.2, -z);   // vorne und hinten wird die Schräge kleiner
+    var f = weichMax(weichMax(fo, 0.62 * g + 0.78 * deck + FORM.schulter * s, 0.05), deck, 0.05);
+    f = weichMax(weichMax(f, 0.62 * g + 0.78 * bauch + 0.3 * s, 0.12), bauch, 0.2);
+    if (x < -1.2 && z > 1.6 && z < 2.9) {
+      var dx = x - BRUCH[0], dy = (y - BRUCH[1]) * 1.25, dz = z - BRUCH[2];
+      f = Math.max(f, BRUCH[3] - Math.sqrt(dx * dx + dy * dy + dz * dz * 0.5) + 0.05 * Math.sin(dz * 17 + 1) * Math.sin(dy * 9 + 0.5));
+    }
+    return f;
   }
   // Beulen im Blech: [x, y, z, Radius, Tiefe]. Gelten für die Form (Umriss) und im Shader (Licht).
   var BEULEN = [
-    [-1.92, 0.42, 0.85, 0.4, 0.13], [1.7, 0.55, -2.25, 0.5, 0.13], [-1.0, 0.7, -2.45, 0.42, 0.08],
-    [1.05, 0.5, 2.55, 0.36, 0.08], [2.08, 0.1, 1.2, 0.3, 0.09], [-1.5, 0.0, 2.35, 0.3, 0.1]
+    [-2.02, 0.3, 0.75, 0.42, 0.14], [1.72, 0.45, -2.85, 0.46, 0.17], [-1.0, 0.78, -2.5, 0.42, 0.08],
+    [1.5, 0.35, 2.4, 0.36, 0.1], [-0.98, 0.86, 1.14, 0.4, 0.1], [-0.55, 0.3, 3.1, 0.34, 0.08]
   ];
   // Glasstreifen von oben gesehen: abgerundetes Rechteck, Mitte bei z = GLAS.z (b/l = halbe Breite/Länge)
   var GLAS = { z: 0.3, b: 0.42, l: 1.5, r: 0.3 };
@@ -326,10 +348,30 @@
   }
 
   // Triebwerke: Mitte (x, y, z), Radius der Hülle; duese = Ebene des Düsenrands (z am Schiff), dr = Radius dort
-  var GONDEL = { x: 2.76, y: 0.06, z: -0.3, r: 0.47, duese: -1.8, dr: 0.36 };
+  var GONDEL = { x: 2.74, y: 0.06, z: -0.3, r: 0.47, duese: -1.8, dr: 0.36 };
+
+  // Loses Blech rechts hinten auf der Schulter: vorne noch angenietet, hinten aufgebogen. [z vorne, z hinten, Winkel unten, Winkel oben]
+  // Der Winkel zählt um die Längslinie x = 1, y = 0. Gehört zum Rumpf (gleicher Lack), hat aber eigene Normalen (hell = 0).
+  var BLECH = [-1.5, -2.3, 0.5, 1.02];
+  function baueBlech() {
+    var m = 7, reihen = 9;
+    function auf(z, w, hebt, p) {
+      var c = Math.cos(w), si = Math.sin(w), lo = 0.2, hi = 1.7, i, t;
+      for (i = 0; i < 14; i++) { t = (lo + hi) / 2; if (feld(1 + c * t, si * t, z) > 0) { hi = t; } else { lo = t; } }
+      p.set(1 + c * (lo + hebt), si * (lo + hebt), z);
+    }
+    var g = merke(gitter(2 * m + 2, reihen + 1, function (u, v, p, q, i, j) {
+      var unten = i > m, k = unten ? Math.max(0, 2 * m + 1 - i) : i, a = k / m, l = Math.min(reihen, j) / reihen;
+      if (i === 2 * m + 2) { unten = false; a = 0; }
+      var zh = BLECH[1] + 0.07 * Math.sin(a * 11 + 1) + 0.05 * Math.sin(a * 23), auflage = 0.012 + 0.17 * Math.pow(l, 1.8) * (1.2 - 0.75 * a);
+      auf(BLECH[0] + (zh - BLECH[0]) * l, BLECH[2] + (BLECH[3] - BLECH[2]) * a, auflage + (j > reihen ? -0.012 : (unten ? -0.045 : 0)), p);
+    }, false, false), 0, 1), h = g.attributes.aT;
+    for (var n = 0; n < h.count; n++) { if (n % (2 * m + 3) > m && n % (2 * m + 3) < 2 * m + 2) { h.setX(n, 0.3); } }   // Rückseite: blankes Metall
+    return g;
+  }
 
   function baueRumpf(stufe) {
-    var teile = [], rumpf, nu = [80, 112, 144][stufe], nv = [36, 48, 60][stufe], seg = [24, 32, 44][stufe], fein = [2, 2, 3][stufe], i;
+    var teile = [], rumpf, nu = [96, 132, 176][stufe], nv = [36, 48, 60][stufe], seg = [24, 32, 44][stufe], fein = [2, 2, 3][stufe], i;
 
     // Metall: vom Glasrand bis unter den Bauch. Eine Reihe des Gitters liegt genau auf der harten Kante.
     var rand = [], kante = [], h = new V3(), jk = Math.round(nv * 0.62);
@@ -343,15 +385,16 @@
       var ph = j <= jk ? rand[i] + (kante[i] - rand[i]) * j / jk : kante[i] + (Math.PI - kante[i]) * (j - jk) / (nv - jk);
       rumpfPunkt(u * TAU, ph, p);
     }, true), 1, 1);
+    rumpf = verbinde([rumpf, baueBlech()]);
 
     // Kleinteile oben hinten: Sockel mit kurzem, verbogenem Mast (hat auch schon etwas abbekommen)
     function rohr(punkte, r, seite, laengs) {
       var k = new THREE.CatmullRomCurve3(punkte.map(function (p) { return new V3(p[0], p[1], p[2]); })), g = new THREE.TubeGeometry(k, laengs, r, seite, false);
       teile.push(merke(g, 0.5, 0.6));
     }
-    rohr([[-0.52, 0.7, -2.02], [-0.52, 0.84, -2.02]], 0.11, 10, 1);
-    teile.push(merke(new THREE.CircleGeometry(0.11, 10).rotateX(-Math.PI / 2).translate(-0.52, 0.84, -2.02), 0.5, 0.6));
-    rohr([[-0.52, 0.8, -2.02], [-0.52, 1.02, -2.05], [-0.49, 1.14, -2.16], [-0.42, 1.18, -2.36]], 0.026, 6, 9);
+    rohr([[-0.52, 0.7, -2.02], [-0.52, 0.86, -2.02]], 0.13, 10, 1);
+    teile.push(merke(new THREE.CircleGeometry(0.13, 10).rotateX(-Math.PI / 2).translate(-0.52, 0.86, -2.02), 0.5, 0.6));
+    rohr([[-0.52, 0.8, -2.02], [-0.52, 0.98, -2.05], [-0.5, 1.06, -2.13], [-0.46, 1.08, -2.27]], 0.05, 7, 8);
 
     var duesen = [];
     [-1, 1].forEach(function (s) {
@@ -362,9 +405,12 @@
         var hh = 0.1 + 0.07 * e * e, tt = 0.4 + 0.16 * e * e, c = Math.cos(a), si = Math.sin(a);
         p.set(x * s, 0.03 + 0.03 * v + Math.sign(si) * Math.pow(Math.abs(si), 0.45) * hh, -0.35 + Math.sign(c) * Math.pow(Math.abs(c), 0.45) * tt);
       }, true, s < 0), 0.6, 0.6));
-      // zwei Treibstoffleitungen vor und hinter dem Arm (rechts eine davon geflickt und weiter ausgebogen)
-      rohr([[1.95 * s, 0.1, 0.16], [2.14 * s, 0.17, 0.2], [2.36 * s, 0.12, 0.12]], 0.028, 6, 6);
-      rohr([[1.93 * s, 0.12, -0.92], [2.12 * s, 0.2 + (s > 0 ? 0.07 : 0), -0.98], [2.38 * s, 0.14, -0.86]], 0.036, 6, 6);
+      // zwei Treibstoffleitungen mit Flansch vor und hinter dem Arm (rechts die hintere geflickt und weiter ausgebogen)
+      rohr([[1.9 * s, 0.1, 0.17], [2.14 * s, 0.2, 0.2], [2.4 * s, 0.13, 0.13]], 0.055, 7, 7);
+      rohr([[1.95 * s, 0.13, -0.92], [2.16 * s, 0.24 + (s > 0 ? 0.05 : 0), -0.96], [2.42 * s, 0.15, -0.86]], 0.06, 7, 7);
+      [[1.98, 0.13, 0.175], [2.05, 0.18, -0.93]].forEach(function (o) {
+        teile.push(merke(new THREE.CylinderGeometry(0.1, 0.12, 0.09, 12).rotateZ(-Math.PI / 2 * s).translate(o[0] * s, o[1], o[2]), 0.5, 0.6));
+      });
       // Hülle: abgenutzte Lippe vorne, zylindrischer Körper, hinten eingezogen
       teile.push(drehteil([[0.35, 0.6], [0.375, 0.645], [0.415, 0.625], [0.455, 0.46], [0.47, 0.2], [0.47, -0.45], [0.455, -0.66], [0.4, -0.86], [0.33, -0.96], [0.23, -0.98]], seg, fein, gx, gy, gz, 1, 0.8));
       // Lufteinlass: dunkles Rohr, Rückwand, Nabe und Schaufeln
@@ -390,26 +436,28 @@
   function baueGlas(stufe) {
     var nu = [48, 72, 96][stufe], rand = [];
     for (var i = 0; i <= nu; i++) { rand.push(glasRand(i / nu * TAU)); }
-    return gitter(nu, 8, function (u, v, p, q, i) { rumpfPunkt(u * TAU, rand[i] * v, p); q[0] = u; q[1] = v; }, true);
+    // letzter Ring: etwas unter das Blech gezogen, damit zwischen Glas und Rahmen nie eine Ritze aufblitzt
+    return gitter(nu, 9, function (u, v, p, q, i, j) { rumpfPunkt(u * TAU, rand[i] * (j > 8 ? 1.03 : j / 8), p); if (j > 8) { p.y -= 0.03; } q[0] = u; q[1] = Math.min(1, j / 8); }, true);
   }
   /* ================================================================== SHADER
      vO = Ort am Schiff, vT = (hell, Art), vN = Normale der einfachen Teile.
      Alle Spuren stehen hier als feste Orte (NARBEN) – links und rechts absichtlich verschieden. */
   function gl(x) { return x.toFixed(3); }
+  function ebene(e, a) { return "(" + gl(e[0]) + " * " + a + " + " + gl(e[1]) + " * p.z - " + gl(e[2]) + ")"; }
   var NARBEN = {
-    brand: [1.12, -1.12, 0.62],        // Brandstelle oben rechts neben dem Glas: x, z, Radius
-    treffer: [-1.05, 1.28, 0.2],       // Einschlag vorne links: x, z, Radius
+    brand: [1.06, -0.95, 0.56],        // Brandstelle oben rechts neben dem Glas: x, z, Radius
+    treffer: [-0.98, 1.14, 0.3],       // Einschlag vorne links: x, z, Radius
     flickA: [0.98, 0.98, 0.3, 0.44, 0.05],   // Flickplatte vorne rechts: x, z, halbe Breite, halbe Länge, Drehung
     flickB: [-0.98, -1.12, 0.36, 0.34, -0.07] // Flickplatte hinten links
   };
   var DETAIL = [
     "varying vec3 vO; varying vec2 vT; varying vec3 vN;",
     "uniform mat3 normalMatrix;",
-    "uniform vec3 uRimA; uniform vec3 uRimB; uniform float uRimK; uniform vec3 uGlut; uniform float uZeit;",
+    "uniform vec3 uRimA; uniform vec3 uRimB; uniform float uRimK; uniform vec3 uGlut; uniform float uZeit; uniform float uDoom;",
     "uniform vec3 uLack; uniform vec3 uBauch; uniform vec3 uAkzent; uniform vec3 uFlickA; uniform vec3 uFlickB;",
     "uniform sampler2D uName; uniform sampler2D uRau; uniform sampler2D uSpur;",
     // Zwischenergebnisse von hoehe() für die Farbe
-    "float gLod, gSeite, gVorn, gFuge, gNah, gNr, gFahne, gAb, gKante, gSchulter, gNiet, gBlase; vec2 gFlick, gBrand; vec4 gTreffer;",
+    "float gLod, gSeite, gVorn, gFuge, gNah, gNr, gFahne, gAb, gKante, gNiet, gBlase, gBruch, gLoch, gHaufen, gLuecke; vec2 gSchulter, gFlick, gBrand; vec4 gTreffer;",
     "float zz(float n){ return fract(sin(n * 12.9898) * 43758.5453); }",
     // Linie der halben Breite b im Abstand d (px = Größe eines Bildpunkts am Schiff): bleibt auch klein ruhig
     "float linie(float d, float b, float px){ return clamp((b - abs(d)) / px + .5, 0., 1.) * min(1., 2. * b / px); }",
@@ -426,29 +474,34 @@
     "vec4 rau(vec3 p, float s){ float l = gLod + log2(s) - 1.; return mix(textureLod(uRau, vonOben(p) * s, l), textureLod(uRau, vec2(p.y, p.z) * s + .37, l), gSeite); }",
     "vec4 spur(vec3 p, vec2 s){ float l = gLod + log2(s.x); return mix(textureLod(uSpur, vonOben(p) * s, l), textureLod(uSpur, vec2(p.y, p.z) * s + .41, l), gSeite); }",
     // Einschlag: Abstand vom Krater (1 = Rand), mit gezacktem, unregelmäßigem Umriss
-    "float krater(vec2 t, float n){ float w = atan(t.y, t.x); return length(t * vec2(1.2, .85)) / (" + gl(NARBEN.treffer[2]) + " * (1. + .22 * sin(w * 2. + .6) + .12 * sin(w * 5. + 2.) + .1 * sin(w * 11.) + .9 * (n - .5))); }",
+    "float krater(vec2 t, float n){ float w = atan(t.y, t.x); return length(t * vec2(1.45, .85)) / (" + gl(NARBEN.treffer[2]) + " * (1. + .2 * sin(w * 2. + .6) + .16 * sin(w * 5. + 2.) + .1 * sin(w * 11.) + 1.2 * (n - .5))); }",
     "float wMax(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return max(a, b) + h * h * k * .25; }",
     // Rumpfform wie feld() oben. Merkt sich, wie nah eine Kante ist (gKante) und wo die schräge Schulter liegt
     "float form(vec3 p){",
-    "  float zl = abs(p.z) / (p.z > 0. ? " + gl(FORM.vorn) + " : " + gl(FORM.hint) + "), q = pow(zl, 2.6), fl = q * zl;",
-    "  float g = (pow(pow(abs(p.x) / " + gl(FORM.breit) + ", 2.6) + q, 1. / 2.6) - 1.) * 2.4, yk = p.y - kanteH(p.z), xx = p.x * p.x;",
-    "  float deck = p.y - " + gl(FORM.deck) + " + .6 * fl + .02 * xx, bauch = -p.y - " + gl(FORM.bauch) + " + .52 * fl + .03 * xx;",
+    "  float ax = abs(p.x), xx = p.x * p.x, yk = p.y - kanteH(p.z), e, v, g = " + ebene(PLAN[0], "ax") + "; gKante = 0.;",
+    PLAN.slice(1).map(function (e, i) { return "  e = " + ebene(e, "ax") + (e[4] ? " + " + gl(e[4]) + " * xx" : "") + ";" + (i ? " gKante = max(gKante, 1. - abs(e - g) * 9.);" : "") + " g = wMax(g, e, " + gl(e[3]) + ");"; }).join("\n"),
+    "  float deck = p.y - " + gl(FORM.deck) + ", bauch = -p.y - " + gl(FORM.bauch) + "; v = " + ebene(DECK[0], "p.y") + "; float haube = 1. - abs(v - deck) * 11.;",
+    "  deck = wMax(deck, v, " + gl(DECK[0][3]) + "); deck = wMax(deck, " + ebene(DECK[1], "p.y") + ", " + gl(DECK[1][3]) + ") + .02 * xx;",
+    "  bauch = wMax(bauch, " + ebene(BAUCH[0], "p.y") + ", " + gl(BAUCH[0][3]) + "); bauch = wMax(bauch, " + ebene(BAUCH[1], "p.y") + ", " + gl(BAUCH[1][3]) + ") + .03 * xx;",
     "  float fo = g + .22 * yk, flanke = wMax(fo, g - .5 * yk, .03);",
-    "  float s = 1. - .6 * q, sch = .62 * g + .78 * deck + " + gl(FORM.schulter) + " * s, schu = .62 * g + .78 * bauch + .3 * s;",
-    "  gKante = max(max(1. - abs(yk) * 11., 1. - abs(sch - deck) * 14.), 1. - abs(sch - fo) * 14.);",
-    "  gSchulter = min(sch - deck, sch - fo);",
-    "  float f = wMax(wMax(wMax(wMax(flanke, sch, .05), deck, .05), schu, .12), bauch, .2);",
+    "  float s = 1. - .55 * smoothstep(1.2, 3., p.z) - .35 * smoothstep(1.8, 3.2, -p.z), sch = .62 * g + .78 * deck + " + gl(FORM.schulter) + " * s, schu = .62 * g + .78 * bauch + .3 * s;",
+    // Ecken im Grundriss zählen nur an der Flanke, der Knick der Haube nur auf dem Deck
+    "  gKante = max(max(gKante * step(max(sch, deck), fo), haube * step(max(sch, fo), deck)), max(max(1. - abs(yk) * 11., 1. - abs(sch - deck) * 14.), 1. - abs(sch - fo) * 14.));",
+    "  gSchulter = vec2(sch - deck, sch - fo);",
+    "  float f = wMax(wMax(wMax(wMax(flanke, sch, .05), deck, .05), schu, .12), bauch, .2); gBruch = -9.;",
+    "  if (p.x < -1.2 && p.z > 1.6 && p.z < 2.9) { vec3 d = (p - vec3(" + BRUCH.slice(0, 3).map(gl).join(", ") + ")) * vec3(1., 1.25, 1.);",
+    "    float br = " + gl(BRUCH[3]) + " - sqrt(d.x * d.x + d.y * d.y + d.z * d.z * .5) + .05 * sin(d.z * 17. + 1.) * sin(d.y * 9. + .5); gBruch = br - f; f = max(f, br); }",
     BEULEN.map(function (b) { return "  { vec3 d = p - vec3(" + gl(b[0]) + ", " + gl(b[1]) + ", " + gl(b[2]) + "); f += " + gl(b[4]) + " * exp(dot(d, d) * " + gl(-1.6 / b[3] / b[3]) + "); }"; }).join("\n"),
     "  return f;",
     "}",
     // Höhe der Oberfläche über der Form; legt nebenbei Fugen, Platten und Abplatzer fest
     "float hoehe(vec3 p, float art, float px){",
     "  float h = 0., r, d = 9., ax = abs(p.x), li = step(p.x, 0.), n = rau(p, .62).g, fein = 1. - smoothstep(.012, .04, px);",
-    "  gFuge = 0.; gNah = 9.; gFahne = 0.; gNr = 0.; gNiet = 0.; gBlase = 0.; gFlick = vec2(9.); gAb = 0.; gBrand = vec2(9.); gTreffer = vec4(9., 0., 0., 0.);",
+    "  gFuge = 0.; gNah = 9.; gFahne = 0.; gNr = 0.; gNiet = 0.; gBlase = 0.; gFlick = vec2(9.); gAb = 0.; gBrand = vec2(9.); gTreffer = vec4(9., 0., 9., 0.); gLoch = 9.;",
     "  if (RUMPF) {",
     "    float yk = p.y - kanteH(p.z), oben = step(0., yk), gd = glasD(p);",
     // Platten: innen (Deck) und außen (Schulter und Flanke), Querfugen links und rechts an anderen Stellen
-    "    float aussen = step(1.34, ax), nase = p.z - 2.04 - .1 * ax * ax, ende = p.z + 2.75;",
+    "    float aussen = step(1.34, ax), nase = p.z - 2.04 - .04 * ax * ax, ende = p.z + 2.75;",
     "    vec3 dz = p.z - mix(vec3(-1.66), mix(vec3(1.32, -.28, -1.72), vec3(.98, -.8, -2.2), li), aussen);",
     "    float dq = min(min(min(abs(dz.x), abs(dz.y)), abs(dz.z)), min(abs(nase), abs(ende))), dl = abs(ax - 1.34);",
     "    gNr = nase > 0. ? 60. : (ende < 0. ? 61. : dot(step(vec3(0.), dz), vec3(1.)) + 5. * aussen + 11. * (dz.y < 0. && aussen < .5 ? step(.3, p.x) + 2. : li));",
@@ -464,7 +517,7 @@
     "    r = linie(yk + .05, .013, px); gFuge = max(gFuge, r * .9); h -= rille(yk + .05, .013, px) * .025;",
     // Glasrahmen: Dichtung, erhabener Ring, Fuge
     "    gFuge = max(gFuge, drin(gd - .022, px));",
-    "    h += .02 * smoothstep(.018, .04, gd) * (1. - smoothstep(.1, .125, gd));",
+    "    h += .02 * mix(1., .3, smoothstep(.014, .04, px)) * smoothstep(.018, .018 + max(.022, px * 1.6), gd) * (1. - smoothstep(.1, .1 + max(.025, px * 1.6), gd));",
     "    r = linie(gd - .135, .009, px); gFuge = max(gFuge, r * .85); h -= rille(gd - .135, .009, px) * .016; gNah = min(gNah, abs(gd - .1) + .015);",
     // Flickplatten mit Nieten: sitzen auf dem Blech
     "    vec2 fA = drehe(p.xz - vec2(" + gl(NARBEN.flickA[0]) + ", " + gl(NARBEN.flickA[1]) + "), " + gl(NARBEN.flickA[4]) + "), fB = drehe(p.xz - vec2(" + gl(NARBEN.flickB[0]) + ", " + gl(NARBEN.flickB[1]) + "), " + gl(NARBEN.flickB[4]) + ");",
@@ -478,25 +531,31 @@
     "      if (df < 0.) { float rd = length(vec2(nr.x, nr.y)); gNiet = (1. - smoothstep(.012, .02, rd)) * fein; h += gNiet * .01; gNah = min(gNah, -df + .01); }",
     "    }",
     // Kerben an der Seite, Heckschlitz mit Lamellen, Lufteinlass am Bauch
-    "    if (ax > 1.5 && p.z > 1.3) { for (int i = 0; i < 3; i++) { float fi = float(i);",
-    "      r = oben * drin(kasten(vec2(p.z - 1.56 - .15 * fi - .5 * (p.y - .12), p.y - .12), vec2(.034, .1), .015), px); gFuge = max(gFuge, r * .95); h -= r * .03; } }",
-    "    float hs = kasten(vec2(p.x, p.y - .06), vec2(.8, .075), .03);",
-    "    if (p.z < -2.6) { r = drin(hs, px); float la = smoothstep(.06, .16, abs(fract(p.x * 7.) - .5)); gFuge = max(gFuge, r * mix(.45, 1., la)); h -= r * .05 * mix(.3, 1., la); gNah = min(gNah, abs(hs) + .01); }",
-    "    if (oben < .5 && p.z > 1.) { float ei = kasten(vec2(p.x + .6 + .7 * (p.y + .42), p.y + .42), vec2(.34, .05), .02); r = drin(ei, px); gFuge = max(gFuge, r * (.8 + .2 * step(.5, fract(p.x * 9.)))); h -= r * .03; }",
+    "    if (ax > 1.5 && p.z > .7 && p.z < 1.7) { float kz = p.z - .98 - .5 * (p.y - .1); kz -= .15 * clamp(floor(kz / .15 + .5), 0., 2.);",
+    "      r = oben * drin(kasten(vec2(kz, p.y - .1), vec2(.036, .1), .015), px); gFuge = max(gFuge, r * .95); h -= r * .03; }",
+    // Gitter im Heck: aus der Nähe einzelne Lamellen, klein nur noch ein ruhiger dunkler Schlitz mit hellem Rand
+    "    float hs = kasten(vec2(p.x, p.y - .12), vec2(.84, .1), .03), fern = smoothstep(.012, .03, px);",
+    "    if (p.z < -3.) { r = drin(hs, px); float la = mix(smoothstep(.1, .1 + max(.08, px * 7.), abs(fract(p.x * 4.5) - .5)), .85, fern); gFuge = max(gFuge, r * mix(.35, 1., la)); h -= r * .05 * mix(.25, 1., la) * (1. - .6 * fern); h += .012 * drin(abs(hs - .035) - .022, px); gNah = min(gNah, abs(hs) + .01); }",
+    "    if (oben < .5 && p.z > 2.) { float ei = kasten(vec2(p.x - .45 + .7 * (p.y + .42), p.y + .42), vec2(.34, .05), .02); r = drin(ei, px); gFuge = max(gFuge, r * (.8 + .2 * step(.5, fract(p.x * 9.)))); h -= r * .03; }",
     // Einschlag: Krater mit aufgeworfenem, gezacktem Rand, dahinter eine Schramme nach hinten
     "    vec2 t = p.xz - vec2(" + gl(NARBEN.treffer[0]) + ", " + gl(NARBEN.treffer[1]) + ");",
-    "    if (p.y > .2 && abs(t.x) < .5 && t.y < .5 && t.y > -1.6) {",
-    "      float kn = rau(p, 1.3).g, wi = atan(t.y, t.x), rr = krater(t, kn);",
-    "      h -= (.07 - .03 * kn) * (1. - smoothstep(.25, .95, rr)); h += .03 * exp(-pow((rr - 1.1) / .2, 2.)) * (.55 + .3 * sin(wi * 4. + 1.) + .25 * sin(wi * 9.));",
-    "      float br = .15 * (1. - smoothstep(.0, 1.35, -t.y)) * smoothstep(.02, .12, -t.y), qx = t.x + .06 * t.y, ri = textureLod(uSpur, vec2(qx * 1.3 + .2, p.z * .05), max(gLod, 0.)).g;",
-    "      h -= (.012 + .03 * ri) * (1. - smoothstep(br * .6, br + .01, abs(qx))) * step(.001, br); gTreffer = vec4(rr, br, qx, ri);",
+    "    if (p.y > .2 && abs(t.x) < .62 && t.y < .7 && t.y > -1.9) {",
+    "      float kn = rau(p, 1.3).g, rr = krater(t, kn), kq = (rr - 1.05) / .24, hinten = 1. - smoothstep(-.2, .16, t.y + .5 * abs(t.x) - .1), riss = length(t * vec2(4.2 + 3. * kn, 1.05) + vec2(.25 * sin(t.y * 14.), .04));",
+    "      h -= .035 * (1. - smoothstep(.15, 1., rr)) + .06 * (1. - smoothstep(.12, .2, riss)); h += .04 * exp(-kq * kq) * hinten * (.35 + 1.1 * kn) * mix(1., .35, smoothstep(.012, .04, px));",
+    // Schramme dahinter: Trümmerteil ist nach hinten weggerutscht
+    "      float br = .17 * (1. - smoothstep(.0, 1.6, -t.y)) * smoothstep(.02, .2, -t.y), qx = t.x + .06 * t.y + .03 * sin(t.y * 5.), ri = textureLod(uSpur, vec2(qx * 1.3 + .2, p.z * .05), max(gLod, 0.)).g;",
+    "      h -= (.01 + .024 * ri) * (1. - smoothstep(br * .6, br + .01 + px, abs(qx))) * step(.001, br); gTreffer = vec4(rr, br, riss, ri);",
     "    }",
+    // Loch unter dem losen Blech
+    "    if (vT.x > .5 && p.x > 1.2 && p.z < -1.3 && p.z > -2.6) { gLoch = kasten(vec2(atan(p.y, p.x - 1.) - " + gl((BLECH[2] + BLECH[3]) / 2) + ", p.z - (" + gl(BLECH[1] + 0.29) + ")), vec2(" + gl((BLECH[3] - BLECH[2]) / 2 - 0.04) + ", .27), .02); h -= .03 * drin(gLoch, max(px, .02)); }",
     // Blasen im Lack rund um die Brandstelle
     "    vec2 b = (p.xz - vec2(" + gl(NARBEN.brand[0]) + ", " + gl(NARBEN.brand[1]) + ")) / " + gl(NARBEN.brand[2]) + ";",
     "    float bl = length(b * vec2(1., b.y < 0. ? .6 : 1.)); gBrand = p.y > .1 ? b : vec2(9.);",
     "    if (p.y > .2 && bl < 2.) { gBlase = (1. - smoothstep(.75, 1.5, bl)) * smoothstep(.2, .5, bl); h += gBlase * .016 * smoothstep(.4, .9, rau(p, 1.7).g); }",
     // Abplatzer: vor allem an Kanten, Fugen, Rahmen und an der Nase
-    "    float ansatz = .3 * clamp(gKante, 0., 1.) + .2 * exp(-gNah * 16.) + .1 * smoothstep(2.5, 3.1, p.z) - .1 * (1. - smoothstep(0., .12, kasten(p.xz - vec2(.34, 2.5), vec2(.6, .2), .05))) + .1 * (rau(p, .21).r - .5);",
+    // in Gruppen: wo die großen Wolken hell sind viel, daneben fast nichts; auf der Haube wenig
+    "    float haube = smoothstep(2., 2.3, p.z) * step(.2, p.y);",
+    "    float ansatz = .32 * clamp(gKante, 0., 1.) + .16 * exp(-gNah * 18.) - .16 * haube * (1. - clamp(gKante, 0., 1.)) + .3 * gHaufen + .6 * exp(min(gBruch, 0.) * 14.) + .3 * exp(-max(gLoch, 0.) * 16.);",
     "    gAb = n + ansatz * mix(.75, 1., oben) - (1. - oben) * .06;",
     "  } else if (LACK) {",
     // Triebwerkshülle: Ringfugen, Nieten, Riss im Lack an der Lippe
@@ -514,14 +573,16 @@
     // Düse außen: drei Verstärkungsringe
     "    float zd = p.z - " + gl(GONDEL.duese) + "; h += .016 * max(max(1. - abs(zd - .5) / .02, 1. - abs(zd - .33) / .018), max(1. - abs(zd - .14) / .018, 0.));",
     "  }",
-    "  float ab = smoothstep(.78 - px * 1.5, .81 + px * 2.2, gAb); h -= ab * .006 * (1. - smoothstep(.006, .03, px));",
+    "  float ab = smoothstep(.78 - px * 1.5, .81 + px * 2.2, gAb); h -= ab * .0035 * gLuecke * (1. - smoothstep(.006, .03, px));",
     "  h += (rau(p, 2.6).b - .5) * .0011 * fein;",
     "  return h;",
     "}",
-    // Farbe von heißem, angelaufenem Stahl: t = 0 kalt … 1 sehr heiß (Stroh, Bronze, Violett, Blau, grau)
+    // Farbe von heißem, angelaufenem Stahl: t = 0 kalt … 1 sehr heiß (Stroh, Bronze, Braun, ein schmaler matter
+    // Streifen Violett und Blau, dann schwarzgrau). Im Doomsday-Look grünlich-bronzen.
     "vec3 anlauf(float t){",
-    "  vec3 c = mix(vec3(.50, .47, .43), vec3(.62, .47, .24), smoothstep(.05, .25, t)); c = mix(c, vec3(.44, .22, .10), smoothstep(.25, .45, t));",
-    "  c = mix(c, vec3(.26, .13, .30), smoothstep(.45, .62, t)); c = mix(c, vec3(.13, .20, .42), smoothstep(.62, .8, t)); return mix(c, vec3(.24, .25, .27), smoothstep(.82, 1., t)); }"
+    "  vec3 c = mix(vec3(.46, .43, .39), vec3(.54, .42, .24), smoothstep(.05, .25, t)); c = mix(c, vec3(.36, .20, .10), smoothstep(.25, .45, t));",
+    "  c = mix(c, vec3(.20, .13, .17), smoothstep(.54, .62, t)); c = mix(c, vec3(.14, .17, .23), smoothstep(.64, .7, t)); c = mix(c, vec3(.095, .08, .07), smoothstep(.72, .84, t));",
+    "  return mix(c, dot(c, vec3(.35, .5, .15)) * vec3(.98, 1.1, .74), uDoom * .75); }"
   ].join("\n");
 
   // Farbe, Rauheit, Metall: von unten nach oben wie in echt – Blech, Grundierung, Lack, Schmutz, Ruß
@@ -531,8 +592,10 @@
     "gSeite = 0.; gVorn = 0.;",
     // Steigung aus vier Nachbarpunkten (der letzte ist der Ort selbst – seine Zwischenergebnisse gelten für die Farbe)
     "float e = max(px * .8, .003), f0 = 0., h0 = 0.; vec3 gF = vec3(0.), gH = vec3(0.);",
-    "if (RUMPF) { for (int i = 0; i < 4; i++) { vec3 o = vec3(i == 0, i == 1, i == 2); f0 = form(vO + o * e); gF += o * f0; } nO = normalize(gF - f0); }",
+    "if (RUMPF) { for (int i = 0; i < 4; i++) { vec3 o = vec3(i == 0, i == 1, i == 2); f0 = form(vO + o * e); gF += o * f0; } if (hell > .5) { nO = normalize(gF - f0); } else { gBruch = -9.; } }",
     "gVorn = RUMPF ? 0. : step(.8, abs(nO.z)); gSeite = (1. - gVorn) * smoothstep(.5, .8, abs(nO.x) / max(length(nO.xy), .001));",
+    // ändert sich langsam: einmal je Bildpunkt reicht
+    "gHaufen = rau(vO, .21).r - .5; gLuecke = smoothstep(.35, .65, rau(vO, 1.1).a);",
     "for (int i = 0; i < 4; i++) { vec3 o = vec3(i == 0, i == 1, i == 2); h0 = hoehe(vO + o * e, art, px); gH += o * h0; }",
     "gH = (gH - h0) / e; gH -= nO * dot(gH, nO);",
     "vec3 nD = nO - gH;",
@@ -540,69 +603,83 @@
     "vec4 st = spur(vO, vec2(.55, .4)), sg = spur(vO + 3.7, vec2(.21, .13));",
     "float ab = smoothstep(.78 - px * 1.5, .81 + px * 2.2, gAb), blank = smoothstep(.83 - px * 1.5, .86 + px * 2.2, gAb);",
     "vec3 stahl = vec3(.33, .315, .30) * (.55 + .8 * ko.b), grund = vec3(.15, .128, .092);",
-    "vec3 farbe; float rauh, metall, schatten = 1.; vec3 glut = vec3(0.);",
+    "vec3 farbe; float rauh, metall, schatten = 1., rand = 1.; vec3 glut = vec3(0.);",
     "float ax = abs(vO.x), re = step(0., vO.x);",
     "if (LACK) {",
     "  const bool rumpf = RUMPF;",
     "  float yk = vO.y - kanteH(vO.z), oben = rumpf ? smoothstep(-.012, .012, yk) : 1., zg = vO.z - " + gl(GONDEL.z) + ";",
     // Lack: jede Platte etwas anders ausgeblichen, dazu Wolken; jede Platte liegt auch minimal schief
     "  float z1 = gNr == 60. ? .3 : zz(gNr + 3.), z2 = zz(gNr + 7.7), z3 = zz(gNr + 19.);",
-    "  nD += vec3(z2 - .5, 0., z3 - .5) * (rumpf ? .07 : .03);",
-    "  farbe = mix(uBauch, uLack * mix(.5, 1.12, z1), oben);",
+    "  nD += vec3(z2 - .5, 0., z3 - .5) * (rumpf ? .085 : .03);",
+    "  farbe = mix(uBauch * mix(.55, 1.7, z1), uLack * mix(.5, 1.12, z1), oben);",
     "  farbe *= .66 + .62 * wo.r; farbe = mix(farbe, farbe * vec3(.86, .74, .58), smoothstep(.45, .8, wo.a) * .8 * (1. - smoothstep(1.6, 3., vO.z))); if (rumpf) { farbe *= mix(1., .55, (1. - smoothstep(-3., .2, vO.z)) * oben); }",
-    "  rauh = .58 + .3 * (ko.g - .5) + .12 * (wo.r - .5); metall = .08;",
-    // Farbstreifen auf der Schulter bzw. Ring am Triebwerk – verblichen
-    "  float wx = max(px, .006), akz = rumpf ? smoothstep(.05, .05 + wx, gSchulter) * drin(-2.72 - vO.z, wx) * drin(vO.z - 1.98, wx) * drin(.03 - abs(vO.z - 1.62), wx) : drin(abs(zg - .24) - .12, wx);",
+    "  rauh = mix(.84, .6, oben) + .3 * (ko.g - .5) + .2 * (wo.r - .5); metall = .06;",
+    // Farbstreifen auf der Schulter bzw. Ring am Triebwerk – verblichen, nach vorne abgerieben, links fehlt ein Stück (ersetztes Blech)
+    "  float wx = max(px, .006), akz = rumpf ? drin(abs(gSchulter.x - .2) - .115, wx) * step(0., gSchulter.y) * drin(-2.72 - vO.z, wx) * drin(vO.z - 1.98, wx) * (1. - (1. - re) * step(-2.2, vO.z) * step(vO.z, -.8)) : drin(abs(zg - .24) - .12, wx);",
+    "  if (rumpf) { akz *= 1. - smoothstep(.42, .6, wo.r * .5 + ko.r * .28 + .3 * smoothstep(.1, 1.8, vO.z) - .06); }",
     "  farbe = mix(farbe, uAkzent * (.75 + .55 * wo.r + .25 * ko.r), akz * (.96 - .3 * smoothstep(.55, .8, wo.a)) * (1. - .75 * smoothstep(.57, .65, ko.r * .6 + wo.r * .4)));",
     "  if (rumpf) {",
     // Flickplatten: ohne Streifen, anderer Ton
     "    float inA = drin(gFlick.x, max(px, .008)), inB = drin(gFlick.y, max(px, .008));",
     "    farbe = mix(farbe, uFlickA * (.8 + .4 * wo.r), inA); farbe = mix(farbe, uFlickB * (.8 + .4 * ko.r), inB); rauh = mix(rauh, .42, inB); metall = mix(metall, .7, inB); akz *= 1. - max(inA, inB);",
-    // helles Feld mit Schriftzug vorne auf der Nase
-    "    vec2 nf = vec2(vO.x - .34, vO.z - 2.5 - .04 * vO.x); float feldD = kasten(vec2(nf.x + .35 * nf.y, nf.y), vec2(.62, .2), .06), feld = drin(feldD, max(px, .012)) * step(.05, vO.y);",
-    "    farbe = mix(farbe, uLack * 1.32, feld * .9); farbe *= 1. - .5 * linie(feldD, .008, px) * step(.05, vO.y);",
-    "    vec2 nu = vec2(nf.x / 1.04 + .5, -nf.y / .34 + .5); if (nu.x > 0. && nu.x < 1. && nu.y > 0. && nu.y < 1. && vO.y > .05) { farbe = mix(farbe, vec3(.035, .035, .04), textureLod(uName, nu, max(0., gLod - .1)).r * feld * (.94 - .5 * smoothstep(.5, .75, ko.g))); }",
+    // Haube: Farbfeld mit hellem Schriftzug, Umriss folgt der Form der Nase. Klein bleibt die Schrift ganz, aus der Nähe ist sie abgewetzt
+    "    vec2 nf = vec2(vO.x, vO.z - 2.48); float feldD = max(abs(nf.y) - .325, (abs(nf.x) - 1.06 + .5 * nf.y) * .9), feld = drin(feldD, max(px, .012)) * step(.05, vO.y), klein = smoothstep(.012, .03, px);",
+    "    farbe = mix(farbe, uAkzent * (.8 + .5 * wo.r + .3 * ko.r), feld * (.97 - .55 * smoothstep(.6, .68, ko.r * .55 + wo.a * .45) * (1. - .6 * klein)));",
+    "    vec2 nu = vec2(nf.x / 1.8 + .5, -nf.y / .62 + .5); if (nu.x > 0. && nu.x < 1. && nu.y > 0. && nu.y < 1. && vO.y > .05) { farbe = mix(farbe, uLack * 1.35 * (.8 + .4 * ko.r), textureLod(uName, nu, max(0., gLod - .8)).r * feld * (.97 - .6 * smoothstep(.52, .7, ko.g) * (1. - klein))); }",
     "  }",
     // Schmutz: läuft aus den Fugen nach hinten, sammelt sich darin
     "  float dreck = gFahne * smoothstep(.05, .55, sg.g + st.g * .5) * .85 + .5 * exp(-gNah * 18.) * (.4 + wo.a) + .45 * smoothstep(.5, .8, wo.a) * ko.r + .08 * smoothstep(.2, .7, st.g);",
     "  farbe = mix(farbe, vec3(.075, .058, .042), clamp(dreck, 0., .8) * mix(.4, 1., oben)); rauh += dreck * .15;",
     // Kratzer in Gruppen, nur in manchen Bereichen
-    "  float kr = st.r * smoothstep(.46, .62, wo.r + .12 * akz) ; farbe = mix(farbe, stahl, kr * .7); metall = mix(metall, .8, kr * .7);",
+    "  float kr = st.r * smoothstep(.46, .62, wo.r + .12 * akz + .3 * (rumpf ? smoothstep(2., 2.3, vO.z) : 0.)) ; farbe = mix(farbe, stahl, kr * .7); metall = mix(metall, .8, kr * .7);",
     "  float pu = st.b * (1. - smoothstep(.02, .05, px)); farbe = mix(farbe, vec3(.05), pu * .7);",
     // Abplatzer: erst Grundierung, dann blankes Blech
     "  farbe = mix(farbe, grund * (.7 + .6 * ko.r), ab * .9); farbe = mix(farbe, stahl, blank); metall = mix(metall, .92, blank); rauh = mix(rauh, .34 + .3 * ko.g, blank);",
     "  farbe = mix(farbe, stahl * .8, gNiet * .7); metall = mix(metall, .8, gNiet * .7);",
+    "  if (rumpf && hell > .05 && hell < .95) { farbe = mix(farbe, stahl * .5, smoothstep(.05, .2, hell)); metall = .8; }",
     "  if (rumpf) {",
     // Einschlag und Schramme: blankes, verbogenes Blech, in der Mitte schwarz
-    "    float rr = gTreffer.x, br = gTreffer.y, qx = gTreffer.z, ri = gTreffer.w, ty = vO.z - " + gl(NARBEN.treffer[1]) + ";",
-    "    float sm = step(.001, br) * (1. - smoothstep(br * .75, br + .012 + px, abs(qx) + .05 * (ko.g - .5))) * smoothstep(.0, .35, ri + .5 - .35 * (1. - smoothstep(-1.3, -.4, ty)));",
-    "    float kra = (1. - smoothstep(1.35, 1.6, rr + .5 * (ko.g - .5)));",
-    "    farbe = mix(farbe, grund * .7, (1. - smoothstep(1.6, 1.95, rr + .7 * (ko.g - .5))) * .8);",
-    "    farbe = mix(farbe, stahl * 1.15, max(sm, kra)); metall = mix(metall, .9, max(sm, kra)); rauh = mix(rauh, .42 + .3 * ri, max(sm, kra));",
-    "    farbe = mix(farbe, vec3(.012), 1. - smoothstep(.3, .8, rr)); schatten *= 1. - .7 * (1. - smoothstep(.2, .85, rr));",
-    // Brandstelle: Mitte verkohlt, außen herum angelaufenes Metall, verbrannter Lack, Rußfahne nach hinten
-    "    vec2 b = gBrand;",
-    "    float bl = length(b * vec2(1., b.y < 0. ? .6 : 1.)) + (wo.r - .5) * .7 + (ko.g - .5) * .35;",
-    "    float br1 = 1. - smoothstep(1., 1.5, bl), br2 = (1. - smoothstep(.62, .9, bl)), kohle = 1. - smoothstep(.42, .82, bl);",
-    "    farbe = mix(farbe, farbe * vec3(.42, .27, .16), br1); farbe = mix(farbe, anlauf(clamp(1.02 - bl * .9, 0., .8)) * .5, br2 * .75); metall = mix(metall, .7, br2 * .8);",
-    "    farbe = mix(farbe, vec3(.012, .011, .010) * (1. + 2.5 * ko.g), kohle * .97); metall *= 1. - kohle; rauh = mix(rauh, .95, kohle); schatten *= 1. - .55 * kohle;",
+    "    float rr = gTreffer.x, br = gTreffer.y, riss = gTreffer.z, ri = gTreffer.w; vec2 t = vO.xz - vec2(" + gl(NARBEN.treffer[0]) + ", " + gl(NARBEN.treffer[1]) + ");",
+    "    float qx = t.x + .06 * t.y + .03 * sin(t.y * 5.), hinten = 1. - smoothstep(-.2, .16, t.y + .5 * abs(t.x) - .1);",
+    "    float sm = step(.001, br) * (1. - smoothstep(br * .75, br + .012 + px, abs(qx) + .06 * (ko.g - .5))) * smoothstep(.0, .35, ri + .5 - .45 * smoothstep(.5, 1.5, -t.y));",
+    "    float kra = (1. - smoothstep(1.05, 1.3, rr + .7 * (ko.g - .5))) * mix(.4, 1., hinten);",
+    "    farbe = mix(farbe, grund * .8, (1. - smoothstep(1.35, 1.7, rr + .8 * (ko.g - .5))) * .85);",
+    "    farbe = mix(farbe, stahl * mix(.42, .68, hinten), max(sm, kra)); metall = mix(metall, .85, max(sm, kra)); rauh = mix(rauh, .46 + .3 * ri, max(sm, kra));",
+    "    farbe = mix(farbe, farbe * .35, 1. - smoothstep(.2, .75, rr)); farbe = mix(farbe, vec3(.01), 1. - smoothstep(.13, .19 + px, riss)); schatten *= 1. - .5 * (1. - smoothstep(.1, .3, riss));",
+    // Brandstelle: zerrissener Umriss, nach hinten ausgezogen (Fahrtwind). Verkohlt, dazwischen blanke Blechinseln, außen verbrannter Lack
+    "    vec2 b = gBrand + (vec2(wo.r, wo.a) - .5) * 1.5 + (vec2(ko.r, ko.g) - .5) * .5;",
+    "    float hin = max(-b.y, 0.), bl = length(vec2(b.x / (1. + .1 * hin), b.y < 0. ? b.y * .36 : b.y * 1.1)) + (sg.g + .6 * st.g - .35) * -.35 * smoothstep(.3, 1.5, hin);",
+    "    float br1 = 1. - smoothstep(.95, 1.45, bl), br2 = 1. - smoothstep(.6, .95, bl), kohle = (1. - smoothstep(.45, .8, bl)) * (1. - .5 * smoothstep(1.2, 2.6, hin)), insel = smoothstep(.6, .7, ko.g * .5 + wo.r * .5) * br2;",
+    "    farbe = mix(farbe, farbe * vec3(.42, .27, .16), br1); farbe = mix(farbe, anlauf(clamp(1.1 - bl * .85, 0., .8)) * .55, br2 * .75); metall = mix(metall, .7, br2 * .8);",
+    "    kohle *= 1. - .85 * insel; farbe = mix(farbe, vec3(.012, .011, .010) * (1. + 2.5 * ko.g), kohle * .97); farbe = mix(farbe, stahl * .5, insel * .6); metall *= 1. - kohle; rauh = mix(rauh, .95, kohle); schatten *= 1. - .5 * kohle;",
     // Ruß: hinter der Brandstelle, an den Flanken neben den Düsen, unter dem Heckschlitz, hinter den Kerben
-    "    float fahne = (1. - smoothstep(.0, .55, abs(b.x + .1) - .35)) * (1. - smoothstep(-1.2, -.4, b.y)) * smoothstep(-3.6, -1.2, b.y) * step(.1, vO.y);",
+    "    float fahne = (1. - smoothstep(.0, .6, abs(b.x + .1) - .4)) * (1. - smoothstep(-1.4, -.4, b.y)) * smoothstep(-4.6, -1.6, b.y) * step(.1, vO.y);",
     "    float neben = smoothstep(1.35, 1.75, ax) * (1. - smoothstep(-1.9, -1.1, vO.z)) * mix(.75, 1., 1. - re) * smoothstep(-.5, .0, vO.y);",
     "    float heck = (1. - smoothstep(-3.25, -2.75, vO.z)) * (1. - smoothstep(.7, 1.1, ax));",
-    "    float kerb = (1. - smoothstep(1.4, 1.56, vO.z)) * smoothstep(.4, 1.3, vO.z) * smoothstep(1.7, 1.9, ax) * (1. - smoothstep(.02, .2, abs(vO.y - .1)));",
+    "    float kerb = (1. - smoothstep(.85, .98, vO.z)) * smoothstep(-.2, .75, vO.z) * smoothstep(1.7, 1.9, ax) * (1. - smoothstep(.02, .2, abs(vO.y - .1)));",
     "    float russ = max(fahne * .85, max(neben * .8, max(heck * .6, kerb * .7))) * smoothstep(.05, .6, sg.g + .5 * st.g + .35 * wo.r);",
     "    farbe = mix(farbe, vec3(.018, .016, .014), russ); metall *= 1. - .8 * russ; rauh = mix(rauh, .9, russ);",
     "    schatten *= 1. - .35 * (1. - smoothstep(-.12, .0, yk)) * smoothstep(-.35, -.1, yk);",
+    // Bauch: staubige Schlieren, fleckig, drei lange Schleifspuren (irgendwo aufgesetzt) mit blankem Metall, dahinter Hitze von den Düsen
+    "    if (oben < .5) { vec2 s1 = drehe(vO.xz - vec2(-1.46, .85), .1), s2 = drehe(vO.xz - vec2(-1.2, .1), .14), s3 = drehe(vO.xz - vec2(1.4, .1), -.08);",
+    "      farbe *= .45 + 1.2 * wo.a; farbe = mix(farbe, vec3(.13, .108, .082), .55 * smoothstep(.22, .75, sg.g + .5 * st.g) * (.5 + wo.r)); rand = .3;",
+    "      float sl = max(max(drin(kasten(s1, vec2(.13, 1.15), .12), .12), drin(kasten(s2, vec2(.07, .85), .07), .08)), drin(kasten(s3, vec2(.17, 1.), .14), .14)) * smoothstep(.2, .5, st.r * .8 + sg.g * .4 + .9 * (ko.g - .32));",
+    "      farbe = mix(farbe, stahl * .95, sl * .9); metall = mix(metall, .75, sl); rauh = mix(rauh, .55, sl);",
+    "      farbe = mix(farbe, farbe * vec3(.5, .36, .26), smoothstep(1.2, 1.9, ax) * (1. - smoothstep(-1.8, -.9, vO.z))); }",
+    // unter dem losen Blech und in der ausgebrochenen Ecke: dunkle Innereien mit Spanten, am Rand blankes, gerissenes Blech
+    "    float loch = drin(gLoch, max(px, .01)), bruch = smoothstep(-.005, .01 + px, gBruch), innen = max(loch, bruch);",
+    "    float spant = smoothstep(.3, .36, abs(fract((vO.z + .4 * vO.y) * 6.) - .5)) * (1. - smoothstep(.02, .05, px));",
+    "    farbe = mix(farbe, vec3(.03, .025, .02) * (.6 + ko.r) + stahl * .22 * spant, innen); metall = mix(metall, .5, innen); rauh = mix(rauh, .7, innen); schatten *= 1. - .6 * innen;",
+    "    farbe = mix(farbe, stahl * .85, smoothstep(-.05 - px, -.02, gBruch) * (1. - bruch) * .9);",
     "  } else {",
     // Triebwerk: vorne blank gescheuert, hinten verrußt (links stärker)
-    "    float rf = smoothstep(-.25 - .2 * re, -.95, zg) * (.45 + .75 * smoothstep(.1, .7, sg.g + st.g)); farbe = mix(farbe, vec3(.02, .017, .015), clamp(rf, 0., .92)); metall *= 1. - .7 * rf; rauh = mix(rauh, .85, rf * .8);",
+    "    float rf = (1. - smoothstep(-.95, -.25 - .2 * re, zg)) * (.45 + .75 * smoothstep(.1, .7, sg.g + st.g)); farbe = mix(farbe, vec3(.02, .017, .015), clamp(rf, 0., .92)); metall *= 1. - .7 * rf; rauh = mix(rauh, .85, rf * .8);",
     "    farbe = mix(farbe, stahl * .9, smoothstep(.585, .61, zg) * .8); metall = mix(metall, .9, smoothstep(.585, .61, zg) * .8);",
     "  }",
     "} else if (art > .5) {",
     "  farbe = mix(vec3(.13, .125, .12) * (.7 + .6 * wo.r), stahl, blank); farbe = mix(farbe, vec3(.03, .024, .018), .6 * smoothstep(.3, .8, wo.a)); rauh = .55 + .2 * ko.g; metall = .55 + .35 * blank;",
     "} else if (art > .3) {",
-    // Düse außen: am Hals blau und violett angelaufen, zum Rand hin Bronze, Stroh, dann Ruß
+    // Düse außen: am Hals schwarzbraun, dann ein schmaler matter Streifen Blau und Violett, Bronze, Stroh, zum Rand hin Ruß
     "  float zd = (vO.z - " + gl(GONDEL.duese) + ") / .84, wt = zd + (wo.r - .5) * .35 + (ko.r - .5) * .12;",
     "  farbe = anlauf(clamp(.1 + wt * 1.05, 0., .95)) * (.42 + .45 * ko.g); metall = .92; rauh = .36 + .3 * ko.b;",
     "  float rs = (1. - smoothstep(.0, .34, zd + .25 * (sg.g - .3) - .2 * (wo.a - .5))); farbe = mix(farbe, vec3(.02, .017, .015), rs * .85); metall *= 1. - .6 * rs; rauh = mix(rauh, .85, rs);",
@@ -640,14 +717,14 @@
         .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += glut;")
         .replace("#include <opaque_fragment>",
           "{ float fr = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);\n" +
-          "  outgoingLight = outgoingLight * schatten + glut * (1. - schatten) + mix(uRimA, uRimB, smoothstep(-.5, .6, normal.x)) * fr * uRimK * schatten; }\n#include <opaque_fragment>");
+          "  outgoingLight = outgoingLight * schatten + glut * (1. - schatten) + mix(uRimA, uRimB, smoothstep(-.5, .6, normal.x)) * fr * uRimK * schatten * rand; }\n#include <opaque_fragment>");
     };
     return m;
   }
 
   // Glas: dunkel und flach, am Rand Staub und Schmutz, zwei feine Kratzer
   function glasMaterial(uni, doom) {
-    var m = new THREE.MeshStandardMaterial({ color: doom ? 0x06140e : 0x070c12, metalness: 0.1, roughness: 0.08, envMapIntensity: 1.5 });
+    var m = new THREE.MeshStandardMaterial({ color: doom ? 0x06140e : 0x070c12, metalness: 0.1, roughness: 0.08, envMapIntensity: 1.25 });
     m.onBeforeCompile = function (sh) {
       Object.keys(uni).forEach(function (k) { sh.uniforms[k] = uni[k]; });
       sh.vertexShader = sh.vertexShader
@@ -665,6 +742,9 @@
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(roughness + staub * .3 + gk * .3, .06, 1.);")
         .replace("#include <opaque_fragment>",
           "float fr = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.2);\n" +
+          // Dichtung am Rand: dunkel und klein nie schmaler als ein Bildpunkt, sonst blitzt der staubige Rand als Punktlinie auf
+          "vec2 gd = gq + " + gl(GLAS.r) + "; float gp = fwidth(vO.x) + fwidth(vO.z), gi = -(length(max(gd, 0.)) + min(max(gd.x, gd.y), 0.) - " + gl(GLAS.r) + ");\n" +
+          "outgoingLight *= mix(.06, 1., smoothstep(gp * .5 + .012, gp * 1.6 + .03, gi));\n" +
           // schwacher Schein von innen, in der Mitte am stärksten
           "outgoingLight += uInnen * (.04 + .12 * (1. - smoothstep(.1, 1., vP.y))) * (1. - .7 * fr) * (1. - .6 * staub);\n" +
           "outgoingLight += uRimA * fr * .08;\n#include <opaque_fragment>");
@@ -699,7 +779,7 @@
       uRimA: farbe([0.30, 0.36, 0.52], [0.20, 0.46, 0.33]),
       uRimB: farbe([0.55, 0.52, 0.48], [0.45, 0.58, 0.48]),
       uInnen: farbe([0.02, 0.10, 0.13], [0.01, 0.16, 0.09]),
-      uRimK: { value: 0.35 }, uZeit: { value: 0 }, uName: { value: name }, uRau: { value: rauh }, uSpur: { value: spuren }
+      uDoom: { value: doom ? 1 : 0 }, uRimK: { value: 0.35 }, uZeit: { value: 0 }, uName: { value: name }, uRau: { value: rauh }, uSpur: { value: spuren }
     };
     var rumpfMat = rumpfMaterial(uni, true), teileMat = rumpfMaterial(uni, false), glasMat = glasMaterial(uni, doom);
     weg.push(name, rauh, spuren, rumpfMat, teileMat, glasMat);
@@ -755,9 +835,11 @@
      · Flammenfetzen: kurzlebige Stücke am Ende des Strahls (gleicher Shader wie der Rauch).
      · Funken: kurze Striche, die aus der Flamme fliegen.
      · Je Düse ein Punktlicht, das den Rumpf warm anleuchtet und flackert.
-     Beim Sprung rast das Schiff: dann entsteht kein Rauch, der vorhandene verweht schneller.
-     Mischung: „vormultipliziert" (ONE, ONE_MINUS_SRC_ALPHA) – Alpha 0 = reines Licht
-     (Schein, Funken), Alpha > 0 deckt (Rauch, dichte Flamme). Passt zum durchsichtigen Canvas.
+     Beim Sprung rast das Schiff: dann entsteht kein Rauch, der vorhandene verweht schneller und
+     wird zur Seite gedrückt. Zeigt das Heck zu uns, bläst es den Rauch zur Kamera: Wölkchen vor
+     dem Schiff werden dann durchsichtig (verdeckt), damit kein Schleier über dem Rumpf liegt.
+     Mischung: „vormultipliziert" (ONE, ONE_MINUS_SRC_ALPHA). Die Deckung ist nie kleiner als die
+     Helligkeit (siehe aus() im Shader), so passt es zum durchsichtigen Canvas.
      Farben stehen fertig im Shader (kein Tone Mapping). Zum Einstellen: glutFarben, die
      Zahlen bei „Rauchfarben" und in setze() die Länge 15.5. */
 
@@ -836,7 +918,7 @@
     "  vec3 c = mix(vec3(0.), GA, smoothstep(0., .26, h));",
     "  c = mix(c, GB, smoothstep(.2, .5, h));",
     "  c = mix(c, GC, smoothstep(.45, .74, h));",
-    "  return mix(c, GD, smoothstep(.7, 1.02, h));",
+    "  return mix(c, GD, smoothstep(WEISS, WEISS + .32, h));",
     "}",
     // Ausgabe: sehr Helles weich begrenzen, ohne dass der Farbton kippt (Orange bliebe sonst nicht Orange). Die Deckung ist nie
     // kleiner als die Helligkeit: so bleibt das Bild auf dem durchsichtigen Canvas in jedem Browser gültig, und Feuer vor
@@ -848,8 +930,8 @@
   ].join("\n");
   function glutFarben(doom) {
     return doom
-      ? { GA: "vec3(.0,.10,.045)", GB: "vec3(.03,.42,.10)", GC: "vec3(.48,.88,.20)", GD: "vec3(.95,1.,.90)", SCHEIN: ".5" }
-      : { GA: "vec3(.34,.045,.012)", GB: "vec3(.96,.35,.04)", GC: "vec3(1.,.72,.24)", GD: "vec3(1.,.98,.92)", SCHEIN: "1." };
+      ? { GA: "vec3(.0,.12,.05)", GB: "vec3(.04,.54,.13)", GC: "vec3(.46,.95,.27)", GD: "vec3(.95,1.,.90)", WEISS: ".68", SCHEIN: ".5" }
+      : { GA: "vec3(.42,.07,.015)", GB: "vec3(.97,.42,.065)", GC: "vec3(1.,.76,.30)", GD: "vec3(1.,.98,.92)", WEISS: ".7", SCHEIN: "1." };
   }
 
   function baueFeuer(u) {
@@ -905,7 +987,7 @@
       "    vec3 a = normalize(cross(vec3(0., 1., 0.), zc)), b = cross(zc, a);",
       "    vNeig = vec2(dot(uAus, a), dot(uAus, b)); float se = length(vNeig); vec2 en = vNeig / max(se, 1e-3);",
       "    vRing = vP + en * dot(vP, en) * (1. / max(.25, abs(vBlick)) - 1.);",     // dieselbe Stelle in der Ebene der Öffnung
-      "    w = P.xyz + (a * vP.x + b * vP.y + zc * (.2 + 1.15 * se)) * r;",
+      "    w = P.xyz + (a * vP.x + b * vP.y + zc * (.2 + 1.15 * se * smoothstep(-.1, .1, vBlick))) * r;",
       "  } else {",                      // glühende Öffnung, fest am Schiff, ein Stück in der Glocke
       "    vP = position.xy; w = P.xyz + (uRe * vP.x * .93 + uHo * vP.y * .93 - uAus * .2) * r;",
       "  }",
@@ -925,18 +1007,19 @@
       "    float br = mix(.92, 1.6, smoothstep(0., .3, s)) * (1. - .5 * smoothstep(.45, 1.05, s));",
       "    float d = 1. - abs(y) / br, n = a.g * .45 + b.r * .65;",
       // Hitze: innen und vorne am größten, das Rauschen reißt ab dem ersten Drittel dunkle Lücken hinein
-      "    float h = smoothstep(-.12, .95, d) * mix(1.16, .5, pow(ss, .75)) + (n - .54) * 1.35 * wild * (.55 + .65 * s) * smoothstep(-.45, .3, d) - .62 * smoothstep(.6, 1.08, s);",
+      "    float h = smoothstep(-.12, .95, d) * mix(1.06, .62, pow(ss, .8)) + (n - .54) * 1.35 * wild * (.55 + .65 * s) * smoothstep(-.45, .3, d) - .62 * smoothstep(.6, 1.08, s);",
       "    h *= .55 + .45 * smoothstep(0., .1, s);",
       // weißer Kern direkt hinter der Düse, ausgefranst, mit leichten Verdichtungen
       "    float kl = .30 + .08 * vK.z, kb = .74 * (1. - .8 * smoothstep(0., kl, s));",
       "    float kern = (1. - smoothstep(.3, 1., abs(vP.y + (b.a - .5) * .9 * smoothstep(0., kl, s)) / max(kb, .05))) * (1. - smoothstep(kl * .45, kl * 1.2, s + (a.g - .5) * .16));",
-      "    h = max(h, kern * (1. + .1 * sin(vP.x * 2.6 - 1.))) + kern * .12;",
+      "    h = max(h, kern * (.9 + .24 * b.r + .08 * sin(vP.x * 2.6 - 1.))) + kern * .1;",
       "    float quer = smoothstep(.0, .35, sqrt(max(0., 1. - vBlick * vBlick)));",
-      "    c = glut(clamp(h, 0., 1.05)) * smoothstep(.02, .2, h) * (1. + .2 * vK.z);",
-      "    float an = smoothstep(-.15, .25, vP.x); c *= an; deckt = smoothstep(.12, .6, h) * .92 * an;",      // beginnt weich am Düsenrand
+      "    c = glut(clamp(h, 0., 1.05)) * smoothstep(.03, .32, h) * (1. + .2 * vK.z);",
+      "    float hin = max(0., vBlick), an = smoothstep(-.15, .25 + 2. * hin, vP.x - vP.y * vP.y * .5 * hin + (b.g - .5) * hin);",      // beginnt weich am Düsenrand, schräg von hinten noch weicher
+      "    c *= an; deckt = smoothstep(.12, .6, h) * .92 * an;",
       // Hitzeschein drumherum
       "    float g = exp(-abs(vP.y) * .62) * smoothstep(-4., 1.5, vP.x) * (1. - smoothstep(L * .25, L + 3., vP.x)) * (1. - smoothstep(2.5, 5., abs(vP.y)));",
-      "    c = (c + GB * g * .27 * SCHEIN * (1. - deckt)) * hell * quer; deckt *= quer;",
+      "    c = (c + (GB * g * .34 + GC * .16 * g * exp(-vP.y * vP.y * .3)) * SCHEIN * (1. - deckt)) * hell * quer; deckt *= quer;",
       "  } else if (vArt < 1.5) {",
       // Von hinten: Zungen, die aus der Öffnung nach außen schlagen; der Düsenrand bleibt als dunkler Ring zu sehen
       "    float blick = smoothstep(.45, .95, vBlick), ring = length(vRing), gr = 5.5 + 2. * vK.z;",
@@ -944,14 +1027,14 @@
       "    vec4 a = texture2D(uRau, vec2(w + sa, q * .10 - t * 1.0));",
       "    vec4 b = texture2D(uRau, vec2(w * 2. - sa + (a.r - .5) * .35, q * .19 - t * 1.7));",
       "    float n = a.g * .5 + b.r * .6;",
-      "    float h = 1.02 - q * (.5 - .1 * vK.z) + (n - .58) * 1.9 * smoothstep(.2, 1.4, q);",
+      "    float h = 1.12 - q * (.47 - .1 * vK.z) + (n - .57) * 1.8 * smoothstep(.2, 1.4, q);",
       "    h -= .5 * exp(-(ring - 1.04) * (ring - 1.04) * 55.);",
       "    float loch = 1. - smoothstep(.25, .8, length(vRing + (a.ra - .5) * .9));",
       "    h = max(h, loch * (1. + .25 * b.g));",
-      "    c = glut(clamp(h, 0., 1.05)) * smoothstep(.04, .3, h) * blick; deckt = smoothstep(.15, .6, h) * .85 * blick;",
+      "    c = glut(clamp(h, 0., 1.05)) * smoothstep(.04, .38, h) * blick; deckt = smoothstep(.15, .6, h) * .85 * blick;",
       "    float rand = 1. - smoothstep(gr * .4, gr, length(vP)), p2 = dot(vP, vP);",
       "    float vorn = 1. - smoothstep(-.95, -.45, vBlick);",       // von vorne: warmer Kranz rund um die Gondel
-      "    c += mix(GB * .16 / (1. + p2 * .5) + GC * .12 * exp(-p2 * .5), mix(GB, GC, .3) * .85 * exp(-sqrt(p2) * .62), vorn) * SCHEIN * rand * (1. - deckt);",
+      "    c += mix((GB * .3 / (1. + p2 * .4) + GC * .3 * exp(-p2 * .4)) * smoothstep(.15, .75, vBlick), mix(GB, GC, .3) * .85 * exp(-sqrt(p2) * .62), vorn) * SCHEIN * rand * (1. - deckt);",
       "    c *= hell;",
       "  } else {",
       "    float q = length(vP); if (q > 1.) { discard; }",
@@ -1007,8 +1090,8 @@
       "  if (vForm.z > 3.5) {",
       // Flammenfetzen: werden vom Rand her weggefressen und dabei dunkler, statt als Scheibe zu verblassen
       "    float m = (dk * 1.7 - .42 - .95 * alt + (r.g - .5) * .9) * smoothstep(0., .35, f.b);",
-      "    float h = (smoothstep(0., .3, m) * .2 + max(m, 0.) * .85) * (1. - .45 * alt) * vGlut.x;",
-      "    gl_FragColor = aus(glut(clamp(h, 0., .95)) * smoothstep(.03, .22, h), smoothstep(.08, .5, h) * .8); return;",
+      "    float h = (smoothstep(0., .3, m) * .24 + max(m, 0.) * 1.0) * (1. - .42 * alt) * vGlut.x;",
+      "    gl_FragColor = aus(glut(clamp(h, 0., .95)) * smoothstep(.06, .4, h), smoothstep(.12, .55, h) * .8); return;",
       "  }",
       "  vec2 n2 = f.rg * 2. - 1. + (r.rg - .5) * .5; n2 = vec2(n2.x * vForm.x - n2.y * vForm.y, n2.x * vForm.y + n2.y * vForm.x);",
       "  vec3 n = normalize(vec3(n2, sqrt(max(.06, 1. - dot(n2, n2)))));",
@@ -1030,7 +1113,7 @@
     // Rauchfarben: jung, alt, Schatten, Sonnenlicht, Feuerschein
     raMat.defines = Object.assign({}, farben, doom
       ? { RJ: "vec3(.20,.24,.19)", RA: "vec3(.29,.34,.31)", RS: "vec3(.14,.19,.17)", RL: "vec3(1.4,1.6,1.46)", RF: "vec3(.22,.62,.22)" }
-      : { RJ: "vec3(.27,.205,.155)", RA: "vec3(.36,.36,.39)", RS: "vec3(.17,.17,.22)", RL: "vec3(1.7,1.6,1.55)", RF: "vec3(1.,.36,.05)" });
+      : { RJ: "vec3(.27,.205,.155)", RA: "vec3(.37,.36,.365)", RS: "vec3(.17,.17,.20)", RL: "vec3(1.7,1.62,1.53)", RF: "vec3(1.,.36,.05)" });
     var rauchNetz = new THREE.Mesh(raGeo, raMat);
     rauchNetz.frustumCulled = false; rauchNetz.renderOrder = 4; rauchNetz.visible = false; scene.add(rauchNetz);
 
@@ -1163,7 +1246,7 @@
         s.aussen.copy(re).multiplyScalar(Math.sign(d.p.x));
         // unruhiges Flackern: mehrere Schwingungen, die sich nie wiederholen
         var fl = 0.5 + 0.5 * Math.sin(t * 31.7 + n * 2.1) * Math.sin(t * 17.3 + n * 4.4), fl2 = Math.sin(t * 47 + n * 1.3) * 0.5 + Math.sin(t * 11.1 + n * 3.7) * 0.5;
-        var L = (15.5 + 1.8 * fl2) * m / r * (0.55 + 0.45 * schub) * (1 + 0.9 * sp) * Math.sqrt(streck), hell = (0.88 + 0.2 * fl) * (0.7 + 0.3 * schub) * (1 + 0.25 * sp);
+        var L = (15.5 + 1.8 * fl2) * m / r * (0.55 + 0.45 * schub) * (1 + 0.9 * sp) * Math.sqrt(streck), hell = (0.96 + 0.2 * fl) * (0.7 + 0.3 * schub) * (1 + 0.25 * sp);
         gemeinsam.uOrt.value[n].set(s.jetzt.x, s.jetzt.y, s.jetzt.z, r);
         gemeinsam.uKraft.value[n].set(L, hell, sp, s.sa);
         lampen[n].intensity = 2.6 * hell * (1 + 0.8 * sp) * sk / 0.55;
@@ -1200,7 +1283,7 @@
 
       // Rauch bewegen
       camera.getWorldDirection(blick);
-      var brems = Math.exp(-2.2 * dt), zug = 1 - brems, roll = Math.exp(-0.9 * dt), zahl = 0, r0 = zustand[0].m, wirbel = r0 * 11 * dt, altern = dt * (1 + 4 * sp), stoss = r0 * 150 * dt * weg;   // beim Absprung verweht der Rauch schneller und wird zur Seite gedrückt
+      var brems = Math.exp(-2.2 * dt), zug = 1 - brems, roll = Math.exp(-0.9 * dt), zahl = 0, r0 = zustand[0].m, wirbel = r0 * 11 * dt, altern = dt * (1 + 4 * sp + 0.6 * Math.min(1, dreh)), stoss = r0 * 150 * dt * weg;   // in der Kurve und vor allem beim Absprung verweht der Rauch schneller; beim Absprung wird er auch zur Seite gedrückt
       for (i = 0; i < N; i++) {
         o = i * W;
         if (rauch[o + 6] >= rauch[o + 7]) { tiefe[i] = -1e9; continue; }
@@ -1316,7 +1399,7 @@
     // Körnung unter einer Farbstufe: große weiche Scheine bekommen keine sichtbaren Ringe
     "float korn(vec2 p, float z){ p += 5.588 * fract(z * 7.31) * 64.; return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))) - .5; }",
     // die Bildmitte (Logo) bleibt frei
-    "float mitteFrei(vec2 n){ return smoothstep(.16, .5, length(n * vec2(1., .82))); }",
+    "float mitteFrei(vec2 n){ return smoothstep(.28, .6, length(n * vec2(1., .82))); }",
     "vec3 weich(vec3 c){ return 1. - exp(-c); }",
     // weiches Rauschen 0…1
     "float wurf(vec3 p){ p = fract(p * .3183099 + .1) * 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }",
@@ -1325,7 +1408,7 @@
     "             mix(mix(wurf(i + e.xxy), wurf(i + e.yxy), f.x), mix(wurf(i + e.xyy), wurf(i + e.yyy), f.x), f.y), f.z); }"
   ].join("\n");
   // halbe Schiffslänge und Abstand der Triebwerke von der Mitte (Schiffsmaß), dazu Weg und Streckung wie in pose()
-  var WARP_FORM = { halb: 3.25, gondel: 2.7 };
+  var WARP_FORM = { halb: 3.25, gondel: 2.76 };
 
   var MARVEL = ["255,48,48", "58,123,255", "255,192,64", "160,80,255", "235,240,255", "255,110,40"];
   var MARVEL_DOOM = ["70,255,150", "190,255,225", "60,200,255", "150,110,255", "235,245,240", "120,255,200"];
@@ -1333,12 +1416,13 @@
     var scene = u.scene, camera = u.camera, doom = !!u.doom, i;
     var N = u.stufe >= 1 ? 520 : 260;
     // Die sieben Bündel rundum: [Farbe, Kraft]. Rot und Gold wirken dunkler als Blau, darum mehr Kraft.
-    var PLAN = doom ? [[0, 1.2], [5, 1], [0, 1], [3, 0.45], [1, 0.75], [0, 1.2], [5, 0.9]] : [[0, 1.55], [1, 1.15], [2, 1.2], [0, 1.4], [3, 1.15], [5, 1.4], [1, 1]];
+    var PLAN = doom ? [[0, 1.25], [5, 1.05], [0, 1.05], [3, 0.45], [1, 0.75], [0, 1.25], [5, 0.95]] : [[0, 1.55], [1, 1.15], [2, 1.2], [0, 1.4], [3, 1.15], [5, 1.4], [1, 1]];
     var bund = PLAN.map(function (p) {
       var t = (doom ? MARVEL_DOOM : MARVEL)[p[0]].split(",");
-      return { w: 0, b: 0.2, f: new V3(t[0] / 255 * p[1], t[1] / 255 * p[1], t[2] / 255 * p[1]) };
+      var satt = doom && p[0] !== 3 ? 0.72 : 1;   // Doomsday: Mint noch etwas grüner
+      return { w: 0, b: 0.2, f: new V3(t[0] / 255 * p[1] * satt, t[1] / 255 * p[1], t[2] / 255 * p[1] * satt) };
     });
-    var eis = doom ? [[0.62, 1, 0.8], [0.86, 1, 0.94], [0.42, 0.95, 0.68]] : [[0.62, 0.8, 1], [0.9, 0.94, 1], [0.45, 0.7, 1]];
+    var eis = doom ? [[0.5, 1, 0.7], [0.8, 1, 0.88], [0.3, 0.95, 0.55]] : [[0.62, 0.8, 1], [0.9, 0.94, 1], [0.45, 0.7, 1]];
 
     var alle = {   // gemeinsam für alle Teile
       uAsp: { value: 1.78 }, uPx: { value: 2 / 900 }, uKorn: { value: 0 }, uSaat: { value: 0 },
@@ -1404,7 +1488,7 @@
       "  float wb = w * mix(1., mix(.8, 1., t), lang), d2 = (vL.z * vL.z + e * e) / (wb * wb);",
       "  float g = exp(-d2) + .07 * exp(-d2 * .13);",
       // Schweif fällt zum Ende hin weich ab, der Kopf läuft weich aus; Rot läuft etwas voraus, Blau etwas nach
-      "  vec3 tt = clamp(t + vec3(.045, 0., -.045), 0., 1.), I = tt * sqrt(tt) * (1. - smoothstep(vec3(sg > 0. ? .42 : .68), vec3(1.02), tt));",
+      "  vec3 tt = clamp(t + vec3(1., 0., -1.) * " + (doom ? ".014" : ".045") + ", 0., 1.), I = tt * sqrt(tt) * (1. - smoothstep(vec3(sg > 0. ? .42 : .68), vec3(1.02), tt));",
       "  float kp = (t - (sg > 0. ? .62 : .78)) / .12, kopf = exp(-kp * kp) * (1. - smoothstep(.8, 1., t));",
       "  float hell = max(vF.r, max(vF.g, vF.b));",
       "  vec3 c = mix(vF, vF * I * 1.5 + mix(vF, vec3(hell), .22) * kopf * (sg > 0. ? .8 : .95), lang) * g;",
@@ -1443,9 +1527,9 @@
       "void main(){",
       "  float r = length(vP) / uR; vec2 d = vP / max(length(vP), 1e-5); float t = log(r + .03);",
       "  float grob = rau(vec3(d * 2.3 + uSaat, t * .9 - uLauf)), fein = rau(vec3(d * 12. - uSaat, t * .7 - uLauf * 1.3)), faser = rau(vec3(d * 34. + uSaat, t * .8 - uLauf * 1.6));",
-      "  float f = smoothstep(.25, .85, grob) * (.2 + 1.1 * fein * (.45 + .9 * faser));",
+      "  float f = smoothstep(.15, .95, grob) * (.2 + 1.1 * fein * (.45 + .9 * faser));",
       // die Schwaden reichen verschieden weit, damit außen kein Kreis zu sehen ist
-      "  float r2 = r * (.85 + .55 * rau(vec3(d * 3.1 - uSaat, 7.))), form = smoothstep(.0, .26, r) * (1. - smoothstep(.12, 1., r2)); form *= form;",
+      "  float r2 = r * (.85 + .7 * rau(vec3(d * 6. - uSaat, 7.))), form = smoothstep(.0, .26, r) * (1. - smoothstep(.12, 1., r2)); form *= form * (1. - smoothstep(.6, 1., r));",
       "  vec3 c = vTon * f * form * uDunst;",
       // Licht, das aus der offenen Stelle in der Tiefe fällt
       "  c += uTor * (exp(-r * 130.) * 2.6 * " + HELL + " + .6 * exp(-r * 13.) * vTon) * (1. - smoothstep(.5, 1., r));",
@@ -1458,7 +1542,7 @@
       "void main(){",
       "  float r = length(vP) / uR; vec2 d = vP / max(length(vP), 1e-5); float fen = max(0., 1. - r * r); fen *= fen;",
       "  float st = rau(vec3(d * 4.5 + uSaat * 2., 1.)) * .65 + rau(vec3(d * 15. - uSaat, r * 1.5)) * .5;",
-      "  vec3 c = " + HELL + " * exp(-r * 15.) * 1.1 + vTon * (exp(-r * 4.6) * .75 * mix(1., st * st * 2.6, smoothstep(.02, .3, r)));",
+      "  vec3 c = " + HELL + " * exp(-r * 15.) * 1.1 + vTon * (exp(-r * 4.4) * .95 * mix(1., st * st * 2.6, smoothstep(.02, .3, r)));",
       "  c *= uSchein;",
       GLANZ,
       "  c = weich(c * fen) * mitteFrei(vN);", "  " + ENDE
@@ -1471,7 +1555,7 @@
       "  vec2 q = vP * vec2(1.22, 1.); float l = length(q); vec2 d = q / max(l, 1e-5);",
       "  float n1 = rau(vec3(d * 1.9 + uSaat, 2.)), n2 = rau(vec3(d * 7. - uSaat, uRad * 5.));",
       "  float r = l * (1. + .16 * (n1 - .5) + .02 * (n2 - .5)), w = uDick * (.5 + .9 * n2);",
-      "  vec3 a = (r - uRad * vec3(1.012, 1., .988)) / w;",
+      "  vec3 a = (r - uRad * " + (doom ? "vec3(1.004, 1., .996)" : "vec3(1.012, 1., .988)") + ") / w;",
       "  vec3 linie = mix(exp(a * .3), exp(-a * a), step(0., a)) * .3 + exp(-a * a) * .8;",   // innen läuft sie weich aus
       "  float bogen = rau(vec3(d * 1.3 + uSaat * 1.7, 5.)); bogen = (.05 + smoothstep(.32, .8, bogen)) * (.35 + .9 * n2) * (.4 + .9 * rau(vec3(d * 19. + uSaat, uRad * 9.)));",
       "  vec3 c = weich(linie * (vTon * .9 + .12) * bogen * uWelle) * mitteFrei(vN);", "  " + ENDE
@@ -1514,7 +1598,7 @@
       "void main(){",
       "  float t = clamp(vS.x / vS.z, 0., 1.), e = max(max(-vS.x, vS.x - vS.z), 0.), d2 = vS.y * vS.y + e * e;",
       "  float nah = mix(t, 1. - t, uVoll), wk = max(uW * mix(.06, .3, nah), uPx * .8), ws = uW * mix(.3, 1., nah), kern = exp(-d2 / (wk * wk)), saum = exp(-d2 / (ws * ws));",   // zum Fluchtpunkt hin dünner
-      "  vec3 c = weich((mix(vF, vec3(1.), .5) * kern * 1.5 + vF * saum * .6) * mix(t * t, smoothstep(0., .2, t), uVoll) * uStark) * mitteFrei(vN);",
+      "  vec3 c = weich((mix(vF, vec3(1.), .5) * kern * 1.5 + vF * saum * .6) * mix(t * t, smoothstep(0., .25, t) * (1. - .55 * t), uVoll) * uStark) * mitteFrei(vN);",
       "  " + ENDE
     ].join("\n")));
     schweif.renderOrder = 3;
@@ -1562,7 +1646,7 @@
         aB.array[o + 2] = (gross ? zu(0.8, 1.2) : 0.14 + 0.7 * Math.pow(Math.random(), 1.9)) * (farbig ? 1.5 : 1);
         aB.array[o + 3] = zu(0.55, 1.2);
         aC.array[o] = farbig ? b.f.x : e[0]; aC.array[o + 1] = farbig ? b.f.y : e[1]; aC.array[o + 2] = farbig ? b.f.z : e[2];
-        aC.array[o + 3] = 0.02 + 0.7 * Math.pow(Math.random(), 2.2) + (Math.random() < 0.12 ? 2 : 0);
+        aC.array[o + 3] = Math.random() < 0.12 ? 2 : 0.02 + 0.7 * Math.pow(Math.random(), 2.2);
       }
       aB.needsUpdate = true; aC.needsUpdate = true;
       alle.uSaat.value = Math.random() * 40;
@@ -1620,13 +1704,13 @@
       var Rd = R * (hin ? 1.35 : 0.3 + 1.1 * stufig(0.12, 0.8, k));   // herein reißt der Raum am Fluchtpunkt auf
       D.uOrt.value.copy(sF); D.uR.value = Rd; D.uAus.value.set(Rd, Rd); D.uLauf.value = hin ? -fluss * 0.7 : fluss * 0.7;
       D.uDunst.value = 1.6 * (hin ? stufig(0.05, 0.42, k) * (1 - stufig(0.45, 0.74, k)) : stufig(0.16, 0.7, k) * (1 - stufig(0.74, 1.15, x)));
-      D.uTor.value = hin ? 0 : stufig(0.12, 0.34, k) * (1 - stufig(0.4, 0.8, x));
+      D.uTor.value = hin ? 0 : stufig(0.12, 0.34, k) * (1 - stufig(0.28, 0.64, x));
       dunst.visible = D.uDunst.value > 0.004 || D.uTor.value > 0.004;
 
       // Schein: genau eine weiche Spitze je Sprung
       var gip = hin ? glocke(k, 0.44, k < 0.44 ? 0.18 : 0.15) : (x < 0.82 ? glocke(x, 0.82, 0.22) : 1 / (1 + Math.pow((x - 0.82) / 0.2, 2)) * (1 - stufig(1.0, 1.55, x)));
       var S = schein.material.uniforms;
-      S.uOrt.value.copy(sL); S.uR.value = R * 1.15; S.uAus.value.set(R * 1.15, R * 1.15); S.uSchein.value = (hin ? 0.8 : 1.35) * gip; S.uLinse.value = 1.1 * gip;
+      S.uOrt.value.copy(sL); S.uR.value = R * 1.15; S.uAus.value.set(R * 1.15, R * 1.15); S.uSchein.value = (hin ? 0.8 : 1.35) * gip; S.uLinse.value = 1.5 * gip;
       schein.visible = gip > 0.004;
 
       // vor dem Schiff: Punkt in der Tiefe mit Glanz, Lichtlinie
@@ -1653,7 +1737,7 @@
       // Schweif: herein bleiben die Linien hinter dem Schiff zurück und ziehen sich nach dem Anhalten in das Heck zusammen,
       // hinaus spannen sie sich zum Fluchtpunkt und werden hineingezogen
       var a0 = hin ? stufig(0.46, 0.68, k) : stufig(0.72, 1.15, x);
-      wUni.uStark.value = hin ? 0.9 * stufig(0.14, 0.42, k) * (1 - stufig(0.56, 0.7, k)) : 1.1 * stufig(0.2, 0.5, k) * (1 - stufig(0.86, 1.18, x));
+      wUni.uStark.value = hin ? (0.65 + 0.25 * dicke) * stufig(0.14, 0.42, k) * (1 - stufig(0.56, 0.7, k)) : 1.1 * stufig(0.2, 0.5, k) * (1 - stufig(0.86, 1.18, x));
       schweif.visible = wUni.uStark.value > 0.004;
       if (schweif.visible) {
         quer.set(-z.richtung.z, 0, z.richtung.x).normalize().multiplyScalar(WARP_FORM.gondel * gr * dicke);
@@ -1662,7 +1746,7 @@
           var K = wUni.uKopf.value[i], E = wUni.uEnde.value[i];
           if (hin) { K.copy(sF); E.copy(sA).lerp(sF, a0); } else { K.copy(sA); E.copy(sF).lerp(sA, a0); }
         }
-        wUni.uVoll.value = hin ? 1 : 0; wUni.uW.value = Math.min(0.026, Math.max(0.011, G * 0.14));
+        wUni.uVoll.value = hin ? 1 : 0; wUni.uW.value = Math.min(0.026, Math.max(0.011, G * 0.14)) * (hin ? 0.45 + 0.55 * dicke : 1);
       }
 
       // Licht auf dem Schiff: steht hinter ihm, etwas darüber
@@ -1797,10 +1881,10 @@
       return f;
     }
 
-    // Fluchtpunkt des Sprungs: liegt noch im Bild, am Rand und etwas weiter außen als das Schiff
+    // Fluchtpunkt des Sprungs: am selben Rand, etwas weiter außen und zur halben Höhe hin – so sieht man Flugweg und Schweif
     function tiefe(p) {
-      var th = -p.z * Math.tan(camera.fov * Math.PI / 360);
-      return P(Math.max(-0.9, Math.min(0.9, p.x / th / camera.aspect * 1.04)), Math.max(-0.84, Math.min(0.84, p.y / th * 1.04)), 1).normalize();
+      var th = -p.z * Math.tan(camera.fov * Math.PI / 360), x = p.x / th / camera.aspect, y = p.y / th;
+      return P((x < 0 ? -1 : 1) * Math.min(0.86, Math.max(0.74, Math.abs(x) * 1.1)), y - (y < 0 ? -1 : 1) * 0.42 * Math.min(1, camera.aspect), 1).normalize();
     }
 
     // Lagen als Drehung: Nase in eine Richtung / so gedreht, dass man es aus (az, el) sieht
@@ -1844,7 +1928,7 @@
       schiff.quaternion.copy(qA);
       schiff.rotateZ(Math.sin(zeit * 0.9 + f.wob) * 0.07 + Math.sign(f.az) * 0.55 * Math.sin(Math.PI * wende) - Math.sign(f.az) * 0.35 * Math.sin(Math.PI * ein));
       // im Sprung wird das Schiff zur Lichtlinie: es geht im Licht auf und ist weg
-      var duenn = phase === "raus" ? 1 - stufig(0.4, 0.62, k) : (phase === "rein" ? stufig(0.12, 0.4, k) : 1);
+      var duenn = BAU.warp.dicke(phase, k);
       schiff.visible = duenn > 0.02;
       duenn = Math.max(0.001, duenn);
       schiff.scale.set(f.skala * duenn, f.skala * duenn, f.skala * streck);
@@ -1904,7 +1988,7 @@
     function flugStarten(art) {
       if (!an) { return; }
       window.clearTimeout(timer);
-      if (istDoom() !== doom) { doom = istDoom(); weltBauen(); vorbereiten(); if (!art) { planen(2.5); return; } }   // Look wurde inzwischen umgeschaltet
+      if (istDoom() !== doom) { doom = istDoom(); weltBauen(); vorbereiten(); if (!art) { planen(4); return; } }   // Look wurde inzwischen umgeschaltet
       feuer.leeren(); warp.leeren();
       flug = neuerFlug(art);
       aktiv = true; letzte = 0;
@@ -1914,7 +1998,7 @@
 
     // Look umgeschaltet, während ein Schiff fliegt: dieses Schiff (falsche Farbe) ausblenden, das nächste kommt richtig
     if (window.MutationObserver) {
-      new MutationObserver(function () { if (aktiv && istDoom() !== doom) { ende(); planen(2.5); } })
+      new MutationObserver(function () { if (aktiv && istDoom() !== doom) { ende(); planen(4); } })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     }
     window.addEventListener("resize", function () { if (aktiv) { groesse(); } });
@@ -1926,7 +2010,7 @@
 
     groesse();
     vorbereiten();
-    planen(rich ? rn(2.5, 5) : rn(9, 18));
+    planen(rich ? rn(4, 6.5) : rn(9, 18));
 
     return {
       aus: function () { an = false; aktiv = false; window.clearTimeout(timer); window.cancelAnimationFrame(raf); canvas.style.opacity = "0"; },

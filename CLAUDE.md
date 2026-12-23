@@ -340,3 +340,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Technik: `.cm-anflug__buehne` ist schwarz und deckend, der untere Rand wird erst ab 90 % des Flugs weich (`--cm-rand`). Solange sie deckt,
   gilt `window.MUDE_HIMMEL_ZU = true` (`cosmos-v3.js` malt nicht, `schiff-3d.js` startet kein Schiff) und `.cm-oben` versteckt „Social-Icons“.
 - Bei `?v=` immer eine Nummer nehmen, die es noch nie gab (z. B. `k1223a`): Alte Nummern liegen noch im Zwischenspeicher der Browser.
+
+## Raumschiff im Hintergrund (Nutzer, 23.12.2026)
+- So soll es aussehen: lange, eher schmale Kapsel mit flachem, schmalem Glasstreifen oben (keine Kuppel, kein Pilot), zwei Raketen dicht am Rumpf.
+  Nicht glatt und perfekt, sondern abgenutzt (Brandstelle, Einschlag, Kratzer, Flickplatten). Echtes Feuer mit Rauch, kein blaues Plasma.
+- Es fliegt neben dem Logo, nie davor, kommt und geht mit dem Hyperraum-Sprung in Marvel-Farben; im Doomsday-Look alles in Grün.
+- Datei `js/schiff-3d.js` (Rumpf, Antrieb, Hyperraum, Flug). Prüfen mit `tools/schiff-ansicht.html` (drehen) und `tools/schiff-flug.html` (fliegen).
+  Die Rumpfform steht doppelt da (`feld()` und `form()` im Shader): immer beide zusammen ändern.
