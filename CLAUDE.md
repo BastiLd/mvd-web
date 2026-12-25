@@ -349,3 +349,11 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Sprung, Kurve, mit vollem Schub geradeaus in den Sprung. Prüfen mit `S.bewegung("rand")` (Abweichung unter 5 Grad).
 - Datei `js/schiff-3d.js` (Rumpf, Antrieb, Hyperraum, Flug). Prüfen mit `tools/schiff-ansicht.html` (drehen) und `tools/schiff-flug.html` (fliegen).
   Die Rumpfform steht doppelt da (`feld()` und `form()` im Shader): immer beide zusammen ändern.
+
+## Leistung (Nutzer, 25.12.2026): Paket 1 ist eingebaut
+- Vergleich mit terminal.dev vom 23.12.2026. Neue Technik für die Leistung nur einbauen, wenn der Nutzer vorher Ja gesagt hat.
+- `js/three-huelle.js`: vor `compileAsync` das Zwischenbild als Ziel einstellen, sonst steht die Geschichte-Seite beim ersten Besuch still.
+- `js/multiversum-tabelle.js`: Auf- und Zuklappen ändert nur die eine Zeile (`klappe()`), nie wieder die ganze Tabelle neu bauen.
+- `js/multiversum-wand.js`: Der gerechnete Himmel wird nach der Kopie angehalten (`MUDE_MV.himmelFertig()`).
+- `js/ruhe.js` und die Klasse `ruht`: Dauer-Animationen, die man nicht sieht, stehen still. Neue Dauer-Animationen dort eintragen (`data-ruhe`).
+- Paket 2 (noch kein Ja): Rausch-Tabelle für Erde und Schwarzes Loch (vorher Bilder zeigen), Tabelle nur mit sichtbaren Zeilen, Spiegelwand, weniger Daten.

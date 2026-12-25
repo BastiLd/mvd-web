@@ -1602,3 +1602,7 @@ html:has(body.v3) { background: #04050c; }
   font-weight: 800;
 }
 .allg-hinweis a { color: var(--v3-gold); font-weight: 700; }
+
+/* Dauer-Animationen in Bereichen, die man gerade nicht sieht, stehen still (js/ruhe.js, js/start-v3.js) */
+.ruht, .ruht::before, .ruht::after,
+.ruht *, .ruht *::before, .ruht *::after { animation-play-state: paused !important; }

@@ -392,6 +392,7 @@
     [grow, fall].forEach(function (el) { el.style.transform = ""; el.style.opacity = ""; el.style.perspective = ""; });
     Object.keys(scenes).forEach(function (k) {
       scenes[k].style.visibility = "";
+      scenes[k].classList.remove("ruht");
       var f = scenes[k].querySelector(".sx-fit");
       if (f) { f.style.transform = ""; }
     });
@@ -412,7 +413,7 @@
 
     // Ruhezustand messen: alles an seinen Platz, dann einpassen
     TL.forEach(function (it) { it.el.style.transform = ""; it.el.style.opacity = ""; it.el.style.visibility = ""; it.el._sx = 1; });
-    Object.keys(scenes).forEach(function (k) { scenes[k].style.visibility = ""; });
+    Object.keys(scenes).forEach(function (k) { scenes[k].style.visibility = ""; scenes[k].classList.remove("ruht"); });
     Object.keys(scenes).forEach(fitScene);
     measureFrame();
 
@@ -442,7 +443,9 @@
     root.classList.toggle("sx-active", t < END - 0.02);
     Object.keys(WIN).forEach(function (k) {
       var w = WIN[k];
-      scenes[k].style.visibility = t >= w[0] && t <= w[1] ? "" : "hidden";
+      var da = t >= w[0] && t <= w[1];
+      scenes[k].style.visibility = da ? "" : "hidden";
+      scenes[k].classList.toggle("ruht", !da);      // Dauer-Animationen darin stehen dann still (css/style-v3.css)
     });
     if (t <= WIN.hero[1]) { heroFrame(t); }
     for (var i = 0; i < TL.length; i++) {

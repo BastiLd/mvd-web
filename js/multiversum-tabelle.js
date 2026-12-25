@@ -294,14 +294,32 @@
     }
     lichtKey = key; lichtI = i; licht.hidden = false; lichtZeigen();
   }
-  if (!REDUZIERT) {
+  // Welten mit mehreren Bildern wechseln das kleine Bild durch – nur die Bilder, die man gerade sieht. Deckkraft 0,99 statt 1
+  // (auch in der CSS-Datei): Beim Sprung zwischen „ganz deckend“ und „durchsichtig“ berechnet der Browser sonst jedes Mal
+  // die ganze Tabelle mit fast 4000 Zeilen neu (kleines Ruckeln alle 3,5 Sekunden, 25.12.2026).
+  var sichtbareWechsel = [], wechselWache = null;
+  if (!REDUZIERT && "IntersectionObserver" in window) {
+    wechselWache = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = sichtbareWechsel.indexOf(e.target);
+        if (e.isIntersecting) { if (i < 0) { sichtbareWechsel.push(e.target); } }
+        else if (i >= 0) { sichtbareWechsel.splice(i, 1); }
+      });
+    });
     window.setInterval(function () {
-      document.querySelectorAll("img.mt-wechsel").forEach(function (im, n) {
+      if (document.hidden) { return; }
+      sichtbareWechsel.forEach(function (im) {
         var l = bilderFuer(im.getAttribute("data-k")), i = (+im.getAttribute("data-i") + 1) % l.length;
         im.style.opacity = "0";
-        window.setTimeout(function () { im.src = WB.klein(l[i]); im.alt = bildAlt(l[i]); im.setAttribute("data-i", i); im.style.opacity = "1"; }, 250);
+        window.setTimeout(function () { im.src = WB.klein(l[i]); im.alt = bildAlt(l[i]); im.setAttribute("data-i", i); im.style.opacity = "0.99"; }, 250);
       });
     }, 3500);
+  }
+  function wechselBeobachten() {
+    if (!wechselWache) { return; }
+    wechselWache.disconnect();
+    sichtbareWechsel = [];
+    rahmen.querySelectorAll("img.mt-wechsel").forEach(function (im) { wechselWache.observe(im); });
   }
 
   var aktiv = REITER[0], sortIdx = 0, sortAuf = true, offen = {};
@@ -318,6 +336,28 @@
     $("mt-unlogisch").parentNode.hidden = !aktiv.unlogisch;
     var hn = $("mt-reiterhinweis");
     if (hn) { hn.textContent = aktiv.hinweis || ""; hn.hidden = !aktiv.hinweis; }
+  }
+
+  // Die aufgeklappte Zeile unter einer Welt
+  var zeilenDaten = {};   // Schlüssel der Zeile → Eintrag (für das Aufklappen, gefüllt von zeichne())
+  function detailZeile(x, key) {
+    var auf = '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '">', bilder = aktiv.bildKey ? galerieHtml(aktiv.bildKey(x)) : "";
+    if (aktiv.detailHtml) { return auf + '<dl class="mt-dl-text">' + bilder + aktiv.detailHtml(x, key) + "</dl></td></tr>"; }
+    var det = aktiv.details(x).filter(function (r) { return r[1]; });
+    return auf + "<dl>" + bilder + det.map(function (r) {
+      var kl = r[0] === "Beschreibung" ? ' class="mt-beschr"' : "";
+      return "<dt" + kl + ">" + esc(r[0]) + "</dt><dd" + kl + ">" + esc(de(r[1])) + "</dd>";
+    }).join("") + (det.length ? "" : "<dd>Keine weiteren Angaben.</dd>") + "</dl></td></tr>";
+  }
+  // Auf- und Zuklappen ändert nur diese eine Zeile. Die ganze Tabelle neu zu bauen, dauerte bei jedem Klick über eine halbe Sekunde.
+  function detailVon(z) { var n = z.nextElementSibling; return n && n.classList.contains("mt-details") ? n : null; }
+  function klappe(z) {
+    var k = z.getAttribute("data-key"), alt = detailVon(z);
+    if (!zeilenDaten[k]) { return; }
+    offen[k] = !offen[k];
+    z.classList.toggle("is-offen", !!offen[k]);
+    if (alt) { alt.parentNode.removeChild(alt); }
+    if (offen[k]) { z.insertAdjacentHTML("afterend", detailZeile(zeilenDaten[k], k)); }
   }
 
   function zeichne() {
@@ -339,6 +379,7 @@
         '<span aria-hidden="true">' + (an ? (sortAuf ? " ▲" : " ▼") : "") + "</span></button></th>";
     }).join("") + "</tr></thead><tbody>";
     var letzter = null;
+    zeilenDaten = {};
     list.forEach(function (x, i) {
       var key = aktiv.id + ":" + (x.id || x.erde || i);
       if (aktiv.ordner && sortIdx < 0 && x.ordner !== letzter) {
@@ -351,21 +392,13 @@
           var inh = de(s[1](x)), th = (ci === 1 && aktiv.bildKey) ? thumbHtml(aktiv.bildKey(x)) : "";
           return "<td>" + (th ? '<span class="mt-mit-bild">' + th + "<span>" + inh + "</span></span>" : inh) + "</td>";
         }).join("") + "</tr>";
-      if (offen[key]) {
-        if (aktiv.detailHtml) {
-          h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl class="mt-dl-text">' + (aktiv.bildKey ? galerieHtml(aktiv.bildKey(x)) : "") + aktiv.detailHtml(x, key) + "</dl></td></tr>";
-        } else {
-        var det = aktiv.details(x).filter(function (r) { return r[1]; });
-        h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl>' + (aktiv.bildKey ? galerieHtml(aktiv.bildKey(x)) : "") + det.map(function (r) {
-          var kl = r[0] === "Beschreibung" ? ' class="mt-beschr"' : "";
-          return "<dt" + kl + ">" + esc(r[0]) + "</dt><dd" + kl + ">" + esc(de(r[1])) + "</dd>";
-        }).join("") + (det.length ? "" : "<dd>Keine weiteren Angaben.</dd>") + "</dl></td></tr>";
-        }
-      }
+      zeilenDaten[key] = x;
+      if (offen[key]) { h += detailZeile(x, key); }
     });
     if (!list.length) { h += '<tr><td colspan="' + aktiv.spalten.length + '" class="mt-leer">Nichts gefunden.</td></tr>'; }
     h += "</tbody></table>";
     rahmen.innerHTML = h;
+    wechselBeobachten();
     $("mt-zahl").textContent = list.length + " von " + aktiv.liste().length;
   }
 
@@ -390,13 +423,22 @@
     var gb = e.target.closest("[data-gk]");
     if (gb) { lichtOeffnen(gb.getAttribute("data-gk"), +gb.getAttribute("data-gi")); return; }
     var mb = e.target.closest("[data-mehr]");
-    if (mb) { var mk = mb.getAttribute("data-mehr"); mehr[mk] = !mehr[mk]; zeichne(); return; }
+    if (mb) {
+      var mk = mb.getAttribute("data-mehr"), dz = mb.closest(".mt-details"), oben = dz && dz.previousElementSibling, ok = oben && oben.getAttribute("data-key");
+      mehr[mk] = !mehr[mk];
+      if (!ok || !zeilenDaten[ok]) { zeichne(); return; }
+      dz.parentNode.removeChild(dz);
+      oben.insertAdjacentHTML("afterend", detailZeile(zeilenDaten[ok], ok));
+      var wieder = detailVon(oben).querySelector("[data-mehr]");
+      if (wieder) { wieder.focus({ preventScroll: true }); }
+      return;
+    }
     var z = e.target.closest(".mt-zeile");
-    if (z) { var k = z.getAttribute("data-key"); offen[k] = !offen[k]; zeichne(); }
+    if (z) { klappe(z); }
   });
   rahmen.addEventListener("keydown", function (e) {
     var z = e.target.closest && e.target.closest(".mt-zeile");
-    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var k = z.getAttribute("data-key"); offen[k] = !offen[k]; zeichne(); }
+    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); klappe(z); }
   });
   var t = 0;
   $("mt-suche").addEventListener("input", function () { window.clearTimeout(t); t = window.setTimeout(zeichne, 120); });

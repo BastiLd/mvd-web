@@ -61,7 +61,8 @@
 }
 .mt-rahmen:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
 
-.mt-tabelle { width: 100%; border-collapse: collapse; font-size: 0.86rem; line-height: 1.4; }
+/* getrennte Rahmen ohne Abstand sehen gleich aus wie „collapse“, sind bei fast 4000 Zeilen aber deutlich schneller */
+.mt-tabelle { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; line-height: 1.4; }
 .mt-tabelle th, .mt-tabelle td { padding: 8px 10px; border-bottom: 1px solid rgba(125, 211, 252, 0.1); text-align: left; vertical-align: top; }
 /* Senkrechte Striche zwischen den Spalten. Die erste Spalte klebt beim
    seitlichen Scrollen fest – ihr Strich ist deshalb ein Schatten, der mitwandert. */

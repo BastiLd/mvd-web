@@ -937,6 +937,7 @@
           himmelBild = document.createElement("canvas");
           himmelBild.width = himmel.width; himmelBild.height = himmel.height;
           himmelBild.getContext("2d").drawImage(himmel, 0, 0);
+          if (window.MUDE_MV && window.MUDE_MV.himmelFertig) { window.MUDE_MV.himmelFertig(); }   // ab jetzt unsichtbar: nicht mehr rechnen
           schmutzig = true;
           return himmelBild;
         }

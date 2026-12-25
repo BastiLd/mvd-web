@@ -56,6 +56,7 @@
     laeuft = true;
     window.scrollTo(0, 0);
     root.classList.add("gfilm-an");
+    window.MUDE_HIMMEL_ZU = true;     // der Film deckt alles zu: Sternenhimmel und Raumschiff pausieren
     el.hidden = false;
     el.classList.remove("gfilm--aus");
     knopfWeiter.hidden = true; lade.hidden = true;
@@ -96,6 +97,7 @@
     knopfWeiter.hidden = true; lade.hidden = true;
     el.classList.add("gfilm--aus");
     root.classList.remove("gfilm-an");
+    window.MUDE_HIMMEL_ZU = false;
     spaeter(function () { el.hidden = true; try { video.pause(); } catch (e) { /* egal */ } }, 1000);
     if (nochmal) { nochmal.textContent = "Filmsequenz erneut abspielen"; nochmal.hidden = false; root.classList.add("gfilm-da"); }
     try { window.dispatchEvent(new CustomEvent("mude:film-ende")); } catch (e) { /* alter Browser */ }

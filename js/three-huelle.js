@@ -377,8 +377,16 @@
       waermen();
       if (opt.wennBereit) { opt.wennBereit(h); }
     }
-    if (renderer.compileAsync) { renderer.compileAsync(innen, innenKam).then(fertig, fertig); }
-    else { fertig(); }
+    if (renderer.compileAsync) {
+      // Three.js baut je nach Ziel eine andere Fassung des Shaders (Bildschirm oder Zwischenbild). Gezeichnet wird ins
+      // Zwischenbild rt – also muss es beim Übersetzen eingestellt sein. Sonst wird hier die falsche Fassung im Hintergrund
+      // übersetzt und die richtige erst beim Zeichnen: Die Seite stand dann beim ersten Besuch über 5 Sekunden still (25.12.2026).
+      var zielVorher = renderer.getRenderTarget(), versprechen;
+      renderer.setRenderTarget(rt);
+      try { versprechen = renderer.compileAsync(innen, innenKam); }
+      finally { renderer.setRenderTarget(zielVorher); }
+      versprechen.then(fertig, fertig);
+    } else { fertig(); }
     (W.alle = W.alle || []).push(h);       // alle laufenden Hüllen (für das Schärfe-Prüfskript)
     return h;
   };

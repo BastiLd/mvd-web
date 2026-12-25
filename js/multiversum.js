@@ -2344,7 +2344,7 @@
      Verschieben dreht er sich ein wenig mit (er liegt sehr weit weg), beim Zoomen rückt
      er etwas näher, und jede Schublade hat ihren eigenen Himmel (andere Wolken, die Farben
      etwas zu ihrer Farbe hin gedreht). Ohne WebGL bleibt der dunkle Hintergrund mit Sternen. */
-  var himmelEl = $("mv-himmel"), himmelAn = false;
+  var himmelEl = $("mv-himmel"), himmelAn = false, himmelHuelle = null;
   function farbeDrehen(c, grad) {
     // dieselbe Drehung wie CSS hue-rotate (um die Grauachse, Helligkeit bleibt)
     var a = grad * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
@@ -2365,7 +2365,7 @@
     // Doomsday-Look (Dezember): der Himmel der Übersicht wird grün (Farbton um -95° gedreht: Blau → Grün, Violett → Türkis)
     var DOOM_TON = document.documentElement.classList.contains("doomsday") ? -95 : 0;
     var ist = { saat: GRUND.uSaat || 7, ton: DOOM_TON, blende: 1 };
-    WS.webgl(himmelEl, {
+    himmelHuelle = WS.webgl(himmelEl, {
       name: "mv-kosmos",
       maxKante: 1100,
       behalten: true,
@@ -6854,6 +6854,10 @@
         bahnZeit: +bahnZeit.toFixed(2), rad: radFaktor(), zoomGrenze: openD ? +zGrenze(openD).toFixed(3) : null };
     }
   };
+  // Auf der Seite mit der Spiegelwand sieht man den gerechneten Himmel nur am Anfang: Danach hat die Wand ihr eigenes Bild davon
+  // (js/multiversum-wand.js, himmelHolen) und liegt deckend davor, im Universum ist alles schwarz. Er rechnete trotzdem für jedes
+  // Bild weiter. Das letzte Bild bleibt im Canvas stehen (behalten: true), der Spiegelbruch kann es also weiter kopieren.
+  API.himmelFertig = function () { if (himmelHuelle && himmelHuelle.stopp) { himmelHuelle.stopp(); } };
   window.MUDE_MV = API;
   // Bis der neue Spiegel-Gang fertig ist (Block 6), zeigt die Spiegelwand-Seite die neue Karte.
   var SPIEGEL_GANG = true;
