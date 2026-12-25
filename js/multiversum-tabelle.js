@@ -437,8 +437,10 @@
     if (z) { klappe(z); }
   });
   rahmen.addEventListener("keydown", function (e) {
-    var z = e.target.closest && e.target.closest(".mt-zeile");
-    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); klappe(z); }
+    // Links und Knöpfe in der Zeile behalten ihre Tasten; gedrückt halten klappt nur einmal um
+    if (!e.target.closest || e.target.closest("a, button")) { return; }
+    var z = e.target.closest(".mt-zeile");
+    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) { klappe(z); } }
   });
   var t = 0;
   $("mt-suche").addEventListener("input", function () { window.clearTimeout(t); t = window.setTimeout(zeichne, 120); });

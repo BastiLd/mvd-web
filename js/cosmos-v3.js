@@ -470,7 +470,7 @@
 
   function hideCards() {
     cardsLaunched = false;
-    cards.forEach(function (g) { g.show = 0; });
+    cards.forEach(function (g) { g.show = 0; if (window.MUDE_HIMMEL_ZU) { g.vis = 0; } });   // verdeckt (Film läuft): gleich weg, nicht erst danach ausblenden
   }
 
   if (isStart) {
