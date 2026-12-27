@@ -59,8 +59,15 @@
   var REITER = [
     {
       id: "erden", name: "Erden", bildKey: bildKeyErde, liste: function () {
-        // Medium wie in der Weltenbearbeitung (z. B. Erde-1610: „Comic · Videospiel“), wo es von der Hauptliste abweicht
-        var l = D.universen.map(function (u) { var m = (MEHR.medien || {})[u.nr]; return m ? Object.assign({}, u, { medium: m }) : u; });
+        // Medium wie in der Weltenbearbeitung (z. B. Erde-1610: „Comic · Videospiel“), wo es von der Hauptliste abweicht; bei Welten mit „ueber“ alle Angaben von dort
+        var l = D.universen.map(function (u) {
+          var m = (MEHR.medien || {})[u.nr], o = (MEHR.ueber || {})[u.nr];
+          if (!m && !o) { return u; }
+          var c = Object.assign({}, u);
+          if (m) { c.medium = m; }
+          if (o) { Object.keys(o).forEach(function (k) { c[k] = o[k]; }); }   // Angaben aus der Weltenbearbeitung (z. B. Erde-1127)
+          return c;
+        });
         if (D.mude && D.mude.mude) {
           var m = D.mude.mude;
           l.unshift({ erde: "Erde-31081939", untertitel: "Marvel Universe DE", unter: "mude", nr: "31081939", medium: "MUDE-Projekt", jahr: 2026,

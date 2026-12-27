@@ -29,8 +29,14 @@ import sys
 from offiziell_grad import offiziell_grad
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-QUELLE = pathlib.Path(sys.argv[1])
-ZIEL = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "js" / "multiversum-erden-mehr.js"
+ARGS = list(sys.argv)
+UEBER = set()   # Nummern von Welten der Hauptliste, deren Angaben aus der Weltenbearbeitung kommen sollen (--ueber 1127,1610)
+if "--ueber" in ARGS:
+    i = ARGS.index("--ueber")
+    UEBER = set(ARGS[i + 1].split(","))
+    del ARGS[i:i + 2]
+QUELLE = pathlib.Path(ARGS[1])
+ZIEL = pathlib.Path(ARGS[2]) if len(ARGS) > 2 else ROOT / "js" / "multiversum-erden-mehr.js"
 AUSSEN = ("wusstest", "zeitabw")
 NICHTS = {"", "nicht bekannt", "keiner bekannt", "unbekannt"}
 GRUPPEN = {
@@ -71,6 +77,7 @@ text = (ROOT / "js" / "multiversum-daten.js").read_text(encoding="utf-8")
 daten = json.loads(text[text.index("=") + 1:].rstrip().rstrip(";"))
 vorhanden = {"31081939"}
 lexmedium = {}   # Medium der Welten aus der Hauptliste (js/multiversum-daten.js)
+ueber = {}       # Nummer -> Angaben aus der Weltenbearbeitung für Welten der Hauptliste (nur auf Wunsch, --ueber)
 medien = {}      # Nummer -> Medium aus der Weltenbearbeitung, wenn es von der Hauptliste abweicht (z. B. "Comic · Videospiel")
 namen = set()
 
@@ -107,6 +114,13 @@ for z in zeilen:
         med = sauber(w.get("medium"))
         if med and m.group(1) in lexmedium and med != lexmedium[m.group(1)]:
             medien[m.group(1)] = med
+        if m.group(1) in UEBER:
+            ueber[m.group(1)] = {k: v for k, v in {
+                "untertitel": sauber(w.get("name")), "name": sauber(w.get("name")), "medium": med, "typ": sauber(w.get("typ")),
+                "beschreibung": sauber(w.get("beschreibung")), "erst": sauber(w.get("erst")), "schoepfer": sauber(w.get("schoepfer")),
+                "datum": sauber(w.get("datum")), "status": sauber(w.get("status")), "helden": sauber(w.get("helden")),
+                "ereignisse": sauber(w.get("ereignisse")), "orte": sauber(w.get("orte")), "extra": sauber(w.get("extra")),
+                "alt": sauber(w.get("alt")), "auftritte": auftritte(w)}.items() if v}
         continue
     e = {"n": m.group(1) if m else "", "ti": "" if m else str(w.get("titel") or ""), "na": NAME_KURZ.sub("", sauber(w.get("name"))), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
          "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),
@@ -137,5 +151,6 @@ aus.sort(key=lambda e: (0, int(e["n"])) if e.get("n", "").isdigit() else ((1, e[
 ZIEL.write_text("/* Automatisch erzeugt von tools/export-welten-fuer-tabelle.py aus der Weltenbearbeitung. Nicht von Hand ändern. */\n"
                 "window.MUDE_ERDEN_MEHR={gruppen:" + json.dumps(GRUPPEN, ensure_ascii=False, separators=(",", ":")) +
                 ",erden:" + json.dumps(aus, ensure_ascii=False, separators=(",", ":")) +
-                ",medien:" + json.dumps(medien, ensure_ascii=False, separators=(",", ":")) + "};\n", encoding="utf-8")
+                ",medien:" + json.dumps(medien, ensure_ascii=False, separators=(",", ":")) +
+                ",ueber:" + json.dumps(ueber, ensure_ascii=False, separators=(",", ":")) + "};\n", encoding="utf-8")
 print(len(aus), "Welten geschrieben,", zaehler, ZIEL.stat().st_size // 1024, "KB")
