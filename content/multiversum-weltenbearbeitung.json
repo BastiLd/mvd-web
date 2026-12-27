@@ -591,10 +591,11 @@
   "extra": "Die Nummer nennt Regisseur Sam Raimi im Audiokommentar, im Film selbst kommt sie nicht vor."
  },
  "erde-10005": {
-  "beschreibung": "Die Welt der X-Men-Filme von 20th Century Fox in der Zeitlinie, die entstand, als Wolverine 1973 eine düstere Zukunft verhinderte. Seitdem ist die Existenz der Mutanten öffentlich bekannt, und die X-Men kämpfen gegen Gegner wie En Sabah Nur und die D'bari. Zum Werk: „X-Men“ (2000, Regie Bryan Singer) ist der erste Film der X-Men-Reihe von 20th Century Fox.",
+  "beschreibung": "Die Welt der X-Men-Filme von 20th Century Fox in der Zeitlinie, die entstand, als Wolverine 1973 eine düstere Zukunft verhinderte. Seitdem ist die Existenz der Mutanten öffentlich bekannt, und die X-Men kämpfen gegen Gegner wie En Sabah Nur und die D'bari. In „Avengers: Doomsday“ (2026) droht eine Inkursion mit Erde-1127, und beide Welten führen Krieg. Erde-10005 übersteht ihn, weil Magneto die andere Welt zerstört. Später hetzt Doctor Doom Sentinels auf die X-Men und vernichtet Erde-10005 mit einer Plasmakanone. Cyclops hält die Sentinels auf, damit andere X-Men im X-Jet fliehen können, und stirbt mit dem Planeten. Zum Werk: „X-Men“ (2000, Regie Bryan Singer) ist der erste Film der X-Men-Reihe von 20th Century Fox.",
   "helden": "Deadpool, Wolverine (Logan, „Anker“ der Welt), X-23 (Laura), Professor X, Magneto, Cyclops, Mystique",
-  "ereignisse": "Days of Future Past (2014) schrieb die Zeitlinie um; nach Logans Tod zerfällt die Zeitlinie, und Mr. Paradox von der TVA will das eigenmächtig beschleunigen; Deadpool und eine Wolverine-Variante retten sie (2024)",
-  "orte": "X-Mansion, Milbury Hospital, Ägypten"
+  "ereignisse": "Days of Future Past (2014) schrieb die Zeitlinie um; nach Logans Tod zerfällt die Zeitlinie, und Mr. Paradox von der TVA will das eigenmächtig beschleunigen; Deadpool und eine Wolverine-Variante retten sie (2024); in Avengers: Doomsday (2026) übersteht die Welt die Inkursion mit Erde-1127, wird aber später von Doctor Doom mit einer Plasmakanone zerstört",
+  "orte": "X-Mansion, Milbury Hospital, Ägypten",
+  "extra": "Fox-Filme dieser Welt: X-Men (2000), X2 (2003), Der letzte Widerstand (2006), X-Men Origins: Wolverine (2009), Erste Entscheidung (2011), Wolverine: Weg des Kriegers (2013), Zukunft ist Vergangenheit (2014), Deadpool (2016), Apocalypse (2016), Deadpool 2 (2018), Dark Phoenix (2019), The New Mutants (2020). Schicksal der X-Men in „Avengers: Doomsday“: Cyclops, Beast und Nightcrawler sterben. Professor X, Magneto und Gambit entkommen zunächst von Erde-10005. Wolverine und Deadpool sind später in Dooms Sammlung in Latveria zu sehen."
  },
  "erde-828": {
   "grad": "OFF-Story",
