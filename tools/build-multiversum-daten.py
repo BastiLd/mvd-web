@@ -382,7 +382,7 @@ def nummern(zelle):
 def zustand(status, db_status=""):
     """Aus dem Status-Text wird für den Filter 'aktiv', 'zerstoert' oder 'unbekannt'."""
     t = (status or "").lower()
-    if re.search(r"zerstört|aufgelöst|gelöscht|ausgelöscht|verschlungen|vernichtet", t):
+    if re.search(r"zerstört|aufgelöst|gelöscht|ausgelöscht|verschlungen|vernichtet|untergegangen", t):
         return "zerstoert"
     if re.search(r"aktiv|existiert|intakt|wiederhergestellt|beschädigt|verwüstet|in gefahr|gefährdet|"
                  r"verschlossen|beendet|später zum|wechselnd|im wandel|aktuelle hauptwelt|inkursion", t):

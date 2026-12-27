@@ -327,6 +327,14 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Dann die Versionsnummern (`?v=`) in multiversum-tabelle.html und multiversum.html erhöhen (multiversum-daten.js auch in
   bildnachweise.html und multiversum-spiegel.html), committen, pushen.
 
+## Achtung: Weltenbearbeitung am 27.12.2026 beschädigt
+- Um 23:23 Uhr hat die Weltenbearbeitung 965 Welten mit alten Grunddaten überschrieben (Markierung „fandom“ oder leer, leere Beschreibungen, fehlende
+  Bilder und Nummern). Ursache: `grunddaten()` in der Seite; seit Update 96 abgeschaltet. Commit df101a1 hatte diese Daten auf die Webseite gebracht.
+- **Vor jedem Export prüfen:** Seit 23.12.2026 trägt keine Welt mehr `beleg: "fandom"`. Kommen im Dump mehr als ein paar davon vor, ist die Weltenbearbeitung
+  noch nicht repariert: NICHT exportieren. Die Webseite ist bis dahin richtig, die Weltenbearbeitung falsch.
+- Guter Stand aller 4122 Welten: Ordner `mude/Sicherung-Weltenbearbeitung-2026-12-27/welten-gut.json`, Reparatur über „📥 Einlesen“ mit der Datei
+  `MUDE-Weltenbearbeitung-Reparatur-965-Welten.html` aus demselben Ordner.
+
 ## Live-Version und Letzte Version (Nutzer, 23.12.2026)
 - Multiversum-Tabelle und Multiversum-Karte haben den Schalter „Live-Version | Letzte Version“. Es gibt immer genau diese zwei Versionen.
 - **Die „Letzte Version“ ist fest:** der Stand vom 23.12.2026, vor der großen Prüfung aller Erdennummern. Wörtlich vom Nutzer: „diese
