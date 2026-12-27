@@ -697,20 +697,8 @@
   // 23.12.2026 (Nutzer): KEINE Leihbilder – jede Welt zeigt nur ihre eigenen Bilder aus der Tabelle/Weltenbearbeitung.
   // Hat eine Welt keins, bleibt sie eine farbige Galaxie. (Die Tabelle bleibt leer, die Abfragen stören nicht.)
   var LEIHBILD = {};
-  // Eigene Bilder, die in der Weltenbearbeitung unter einem anderen Namen liegen (Spider-Society-Cameos aus
-  // „Across the Spider-Verse“): die Welt mit Nummer bekommt genau diese Bilder – sonst stünde sie ohne Bild da.
-  var EIGENE_BILDER_UNTER = {
-    "erde-19119": "welt-film-spider-cop",
-    "erde-66": "welt-film-spider-rex",
-    "erde-20023": "welt-film-sun-spider",
-    "erde-TRN1943": "welt-marvel-1943-rise-of-hydra"
-  };
-  (function eigeneBilderVerknuepfen() {
-    var M = window.MUDE_WELTBILDER_MEHR || [];
-    Object.keys(EIGENE_BILDER_UNTER).forEach(function (wid) {
-      M.forEach(function (e) { if (e.id === EIGENE_BILDER_UNTER[wid] && !e.k) { e.k = wid; } });
-    });
-  })();
+  // Eigene Bilder, die in der Weltenbearbeitung unter einem anderen Namen liegen (z. B. Spider-Cop für Erde-19119), stehen seit
+  // 27.12.2026 in js/welten-bilder.js (Tabelle AUCH) – so zeigen Karte und Tabelle dieselben Bilder.
 
   function buildReal() {
     if (!DATA) { return; }

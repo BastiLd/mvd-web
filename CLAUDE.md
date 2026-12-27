@@ -296,8 +296,13 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Wand: tools/build-karte-mehr.py ergänzt sie automatisch aus js/multiversum-erden-mehr.js (`--nur-auto` ohne Export; Ausnahmen `KEINE_MARVEL_WELT`,
   `ZUSATZ` ist leer – nichts aus „Weitere Medien“, Nutzer 23.12.2026; einzelne Folgen wie 70915 stehen in `NICHT_AUF_KARTE`). Nach jedem neuen Tabellen-Export das Skript laufen lassen. KEINE Leihbilder (Nutzer 23.12.2026): jede
   Welt zeigt nur IHRE EIGENEN Bilder aus der Tabelle/Weltenbearbeitung, nie das Bild einer anderen Welt; ohne Bild bleibt sie eine farbige Galaxie.
-  Liegen die eigenen Bilder unter einem anderen Namen (z. B. `welt-film-spider-cop` für Erde-19119), verknüpft `EIGENE_BILDER_UNTER` in
-  js/multiversum.js sie. Die Schublade beginnt bei jeder anderen Welt wieder ganz oben.
+  Die Schublade beginnt bei jeder anderen Welt wieder ganz oben.
+- **Bilder, die bei einem anderen Eintrag liegen (Nutzer, 27.12.2026):** Bevor ich sage „für diese Welt gibt es kein Bild“, ALLE Bilder der Tabelle
+  inhaltlich ansehen, auch Sammeleinträge wie „Ältere Filme“ – nicht nur unter der eigenen Erdennummer suchen. Zeigt ein Bild genau den Film oder das
+  Spiel der Welt, wird es in der Tabelle `AUCH` in js/welten-bilder.js eingetragen (gilt für Tabelle UND Karte; ersetzt das frühere
+  `EIGENE_BILDER_UNTER`). „Gleiche Serie“ oder „gleiche Figur“ reicht nicht (keine Leihbilder). Eigene MUDE-Bilder, die nicht in der
+  Weltenbearbeitung stehen (Erde-3131M), stehen dort in `EIGENE`.
+- Einzelne Welten nachtragen, ohne alle Bild-Dateien zu haben: `tools/baue-weltbilder-mehr.py … --nur <id,id>`.
 - **Spider-Verse-Bezirk:** nur Erden aus „Into the Spider-Verse“/„Across the Spider-Verse“ (Liste `SPIDERVERSE_FILM` in js/multiversum.js, Quellen: Wikipedia,
   Gizmodo-Cameo-Liste) plus Noir, Spider-Ham und Der ultimative Spider-Man (Erde-12041, Wunsch – kommt in den Filmen nicht vor).
 - **Mausrad:** Standard umgedreht (hoch = hinein) auf der ganzen Multiversum-Seite; Knopf `#mv-rad` unten rechts schaltet um (`window.MUDE_RAD`).

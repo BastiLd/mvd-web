@@ -9,6 +9,10 @@ Aufruf:
   <bilder-ordner>  Ordner mit den Bild-Dateien der Bearbeitungs-Seite (Dateiname = Asset-Kennung, z. B. 127a46….jpg)
   <thumbs-ordner>  Ordner mit thumbs0.json … thumbs3.json (kleine Fassungen der älteren Bilder, nur nach Dateiname)
 
+Nur einzelne Welten ergänzen (alle anderen Einträge und Bilder bleiben, wie sie sind – dann reichen die Bild-Dateien dieser Welten):
+
+    python3 tools/baue-weltbilder-mehr.py <welten.json> <bilder-ordner> <thumbs-ordner> --nur erde-1161,welt-film-spider-2211
+
 Schreibt:
   assets/welten/b/<welt>-<n>.webp          Bild, längste Seite höchstens 1600 px (nie vergrößert), Qualität 90
   assets/welten/klein/b/<welt>-<n>.webp    kleine Fassung 384 x 384, ganzes Bild mit dunklem Rand
@@ -31,11 +35,16 @@ from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WELTEN, BILDER, THUMBS = sys.argv[1], sys.argv[2], sys.argv[3]
+NUR = set(sys.argv[5].split(",")) if len(sys.argv) > 5 and sys.argv[4] == "--nur" else None
 ZIEL = os.path.join(ROOT, "assets", "welten")
 os.makedirs(os.path.join(ZIEL, "b"), exist_ok=True)
 os.makedirs(os.path.join(ZIEL, "klein", "b"), exist_ok=True)
 
 rows = json.load(open(WELTEN, encoding="utf-8"))
+if NUR:
+    rows = [r for r in rows if r["id"] in NUR]
+    if len(rows) != len(NUR):
+        sys.exit("Nicht gefunden: " + ", ".join(sorted(NUR - {r["id"] for r in rows})))
 thumbs = {}
 for f in glob.glob(os.path.join(THUMBS, "thumbs*.json")):
     thumbs.update(json.load(open(f, encoding="utf-8")))
@@ -120,6 +129,11 @@ for z in sorted(rows, key=lambda r: r["id"]):
         mehr.append(e)
         zaehler[quelle] += 1
 
+if NUR:
+    if zaehler["ohne Datei"]:
+        sys.exit("Bild-Dateien fehlen – js/welten-bilder-mehr.js bleibt unverändert: %s" % zaehler)
+    alt = open(os.path.join(ROOT, "js", "welten-bilder-mehr.js"), encoding="utf-8").read()
+    mehr += [e for e in json.loads(alt[alt.index("=") + 1:].rstrip().rstrip(";")) if e["id"] not in NUR]
 mehr.sort(key=lambda e: (e["id"], 0 if e.get("haupt") else 1, e["datei"]))
 js = "/* Zusätzliche Weltbilder aus der Weltenbearbeitung. Automatisch erzeugt von tools/baue-weltbilder-mehr.py, nicht von Hand ändern. */\nwindow.MUDE_WELTBILDER_MEHR = " + json.dumps(mehr, ensure_ascii=False, separators=(",", ":")) + ";\n"
 open(os.path.join(ROOT, "js", "welten-bilder-mehr.js"), "w", encoding="utf-8").write(js)

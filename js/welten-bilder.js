@@ -446,6 +446,31 @@ window.MUDE_WELTBILDER = {
   // Weltenbearbeitung), wird das KI-Bild nicht mehr gezeigt. Es bleibt aber in den Daten.
   W.istKI = function (b) { return !b.foto && String(b.datei).indexOf("b/") !== 0; };
   var alleCache = {}, fuerCache = {};
+  // Bilder, die in der Weltenbearbeitung bei einem ANDEREN Eintrag liegen, aber genau diese Welt zeigen (Nutzer, 27.12.2026:
+  // jede Welt soll ihr Bild haben, das es in der Tabelle schon gibt). Das sind keine Leihbilder: Es ist immer der Film oder das
+  // Spiel dieser Welt selbst, nie nur „gleiche Serie“ oder „gleiche Figur“. Gilt für Tabelle UND Karte. Schlüssel = Welt,
+  // Wert = Dateien. Bekommt eine Welt in der Weltenbearbeitung ein eigenes Bild, gilt automatisch das eigene.
+  var AUCH = {
+    "erde-697064": ["b/welt-aeltere-filme-1"],                              // Captain America (1990) – Sammeleintrag „Ältere Filme“
+    "erde-94000": ["b/welt-aeltere-filme-2"],                               // The Fantastic Four (1994) – ebenso
+    "erde-45561": ["b/erde-1610-1", "b/erde-1610-2"],                       // Ultimate Spider-Man (Spiel, 2005) – liegt bei Erde-1610
+    "erde-61122": ["b/erde-13122-3"],                                       // LEGO Marvel's Avengers – liegt bei Erde-13122 (LEGO Marvel)
+    "erde-41578": ["b/erde-31393-1"],                                       // alte X-Men-Zeitlinie: Filmplakat „Zukunft ist Vergangenheit“
+    // früher ohne Nummer geführt, deshalb liegen die Bilder noch unter dem alten Namen:
+    "erde-19119": ["b/welt-film-spider-cop-1", "b/welt-film-spider-cop-2"],
+    "erde-66": ["b/welt-film-spider-rex-1", "b/welt-film-spider-rex-2", "b/welt-film-spider-rex-3", "b/welt-film-spider-rex-4"],
+    "erde-20023": ["b/welt-film-sun-spider-1", "b/welt-film-sun-spider-2", "b/welt-film-sun-spider-3"],
+    "erde-TRN1943": ["b/welt-marvel-1943-rise-of-hydra-1"],
+    "erde-41001": ["welt-x-men-the-end"],
+    "erde-11080": ["welt-marvel-universe-vs-the-punisher"]
+  };
+  // Eigene Bilder von MUDE, die es in der Weltenbearbeitung nicht gibt (dort würde sie das Werkzeug beim nächsten Lauf löschen).
+  // Die Feldnamen stehen in Anführungszeichen, damit tools/build-welten-atlas.py sie nicht für Plätze im Atlas hält.
+  var EIGENE = [
+    { "id": "erde-3131M", "datei": "b/eigen-erde-3131M", "ki": true, "quelle": "Eigenes Bild von MUDE, mit KI erstellt (Higgsfield)",
+      "alt": "Montrigors Familien-Welt" }
+  ];
+  window.MUDE_WELTBILDER_MEHR = (window.MUDE_WELTBILDER_MEHR || []).concat(EIGENE);
   // Alle Bilder einer Welt, in dieser Rangfolge (Nutzer, 19.12.2026):
   //   1. Bilder aus der Weltenbearbeitung (js/welten-bilder-mehr.js, dieselben wie in der Multiversum-Tabelle), Hauptbild zuerst.
   //      Gibt es sie, werden NUR sie gezeigt.
@@ -460,6 +485,12 @@ window.MUDE_WELTBILDER = {
       alleCache[id] = m.filter(function (e) { return e.haupt; }).concat(m.filter(function (e) { return !e.haupt; }));
       return alleCache[id];
     }
+    if (AUCH[id]) {
+      var auch = AUCH[id].map(function (d) {
+        return M.concat(W.liste).filter(function (e) { return e.datei === d; })[0];
+      }).filter(Boolean);
+      if (auch.length) { alleCache[id] = auch; return auch; }
+    }
     var l = W.liste.filter(function (b) { return b.id === id; });
     l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
     var fotos = l.filter(function (b) { return !W.istKI(b); });
@@ -469,7 +500,10 @@ window.MUDE_WELTBILDER = {
   // Das Bild zu einer Welt (Universum-ID wie „erde-616“) oder null – das beste: nie ein KI-Bild, wenn es ein anderes gibt.
   // „platz“ bleibt der Platz des Hauptbilds im Atlas (der Atlas wird mit dem besten Bild gebaut, tools/build-welten-atlas.py).
   W.fuer = function (id) {
-    if (!id || !nachId[id]) { return null; }
+    if (!id) { return null; }
+    if (!nachId[id]) {        // Welt ohne Platz im Atlas: nur, wenn ihr Bild oben eingetragen ist
+      return AUCH[id] || EIGENE.some(function (e) { return e.id === id; }) ? W.alle(id)[0] || null : null;
+    }
     if (fuerCache[id]) { return fuerCache[id]; }
     var haupt = nachId[id], best = W.alle(id)[0];
     if (best && best !== haupt) { best = Object.assign({}, best); best.platz = haupt.platz; }

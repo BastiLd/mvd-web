@@ -653,7 +653,8 @@
     // Das Bild einer Welt (js/welten-bilder.js) – oder null, dann bleibt die gemalte Galaxie
     function bildVon(D) {
       var W = window.MUDE_WELTBILDER, o = D.obj || {};
-      return W && W.fuer ? W.fuer(o.real ? o.real.id : o.id) : null;
+      var b = W && W.fuer ? W.fuer(o.real ? o.real.id : o.id) : null;
+      return b && b.platz >= 0 ? b : null;       // nur Bilder mit einem Platz im Atlas
     }
     // Der Atlas mit allen Bildern: am Handy die kleine Fassung (256 statt 512 Pixel je Bild)
     var atlasDa = false;
