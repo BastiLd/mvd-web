@@ -159,7 +159,7 @@
     "das eigene Funko Pop sammeln würde", "nur noch in Reimen sprechen könnte",
     "Hamburg regieren würde", "mit der S-Bahn zu jeder Mission fahren müsste",
     "eine Kochshow im Fernsehen hätte", "den Trailer eine Woche zu früh gesehen hätte",
-    "einen Zwilling aus Erde-616 treffen würde", "im Spiegel ein anderes Universum sähe",
+    "einen Zwilling von einer anderen Erde treffen würde", "im Spiegel ein anderes Universum sähe",
     "nie wieder einen Cliffhanger ertragen würde", "die Discord-Bots Jarvis und Ultron verwechseln würde",
     "jeden Streit mit Schere-Stein-Papier lösen würde", "die Zeitlinie mit einem USB-Stick reparieren müsste",
     "in einem Schrebergarten wohnen würde", "das Multiversum mit dem Zug bereisen würde",
