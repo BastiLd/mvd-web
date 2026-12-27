@@ -648,14 +648,18 @@
   // 70915: nur eine einzelne Folge (Fantastic Four: World's Greatest Heroes) – gilt als Zeitabweichung (Nutzer 23.12.2026)
   var NICHT_AUF_KARTE = { "70915": 1, "91274": 1, "7355": 1, "14123": 1, "24106": 1, "415": 1, "210": 1, "105": 1, "11429": 1,
     "10955": 1, "29593": 1, "42949": 1, "68926": 1, "79203": 1 };
+  // Romane, Hörspiele, Podcasts, Freizeitparks, Zeitungscomics, Rollenspiele (Weitere Medien) – nicht auf die Karte (Nutzer, 29.12.2026:
+  // „viele Romane sind bei 3D“). Dazu der Loki-Roman (TRN1364), der als MCU-Welt eingetragen ist.
+  var KEINE_MEDIEN_WELT = { "TRN1364": 1 };
+  function ausMedien(u) { return u.kat === "medien" || (u.nrs || [u.nr]).some(function (n) { return KEINE_MEDIEN_WELT[String(n)]; }); }
   function karteFiltern() {
     DATA.universen = DATA.universen.filter(function (u) {
-      return !(u.nrs || [u.nr]).some(function (n) { return NICHT_AUF_KARTE[String(n)]; });
+      return !ausMedien(u) && !(u.nrs || [u.nr]).some(function (n) { return NICHT_AUF_KARTE[String(n)]; });
     });
   }
   function karteMehr() {
     karteFiltern();
-    var liste = (window.MUDE_KARTE_MEHR || []).filter(function (e) { return e && !NICHT_AUF_KARTE[String(e.nr)]; }), schon = {};
+    var liste = (window.MUDE_KARTE_MEHR || []).filter(function (e) { return e && !NICHT_AUF_KARTE[String(e.nr)] && e.kat !== "medien" && !KEINE_MEDIEN_WELT[String(e.nr)]; }), schon = {};
     DATA.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { schon[n] = 1; }); if (!u.nr && u.id) { schon[u.id] = 1; } });
     liste.forEach(function (e) {
       // Welten ohne Nummer (z. B. einzelne Spider-Verse-Figuren) kommen mit ihrer ID – wie die Sammel-Einträge des Lexikons
