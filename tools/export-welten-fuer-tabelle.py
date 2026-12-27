@@ -33,7 +33,7 @@ ARGS = list(sys.argv)
 UEBER = set()   # Nummern von Welten der Hauptliste, deren Angaben aus der Weltenbearbeitung kommen sollen (--ueber 1127,1610)
 if "--ueber" in ARGS:
     i = ARGS.index("--ueber")
-    UEBER = set(ARGS[i + 1].split(","))
+    UEBER = set(ARGS[i + 1].split(","))   # "alle" = jede Welt der Hauptliste
     del ARGS[i:i + 2]
 QUELLE = pathlib.Path(ARGS[1])
 ZIEL = pathlib.Path(ARGS[2]) if len(ARGS) > 2 else ROOT / "js" / "multiversum-erden-mehr.js"
@@ -57,6 +57,8 @@ def sauber(t):
 
 # Nur auf der Webseite: "in der Serie" im Namen weglassen (Nutzer, 21.12.2026). In der Weltenbearbeitung bleibt der Name, wie er ist.
 NAME_KURZ = re.compile(r"\s+in der Serie\b")
+# Marker wie "(inoffiziell)" am Ende eines Titels gehören nicht zum Titel (die Weltenbearbeitung zeigt sie schon als Knopf)
+MARKER = re.compile(r"\s*\((?:inoffiziell|offiziell|fandom)\)\s*$", re.I)
 AUTO_AUFTRITT = re.compile(r"^(Comic|Film/Serie|Spiel|Sonstiges|Manga|Roman|Serie|Film)\s*:")
 
 
@@ -103,7 +105,7 @@ for z in zeilen:
     if w.get("art") in AUSSEN:
         zaehler["Reiter"] += 1
         continue
-    m = re.match(r"^Erde[- ]([0-9A-Za-z]+)$", str(w.get("titel") or ""))
+    m = re.match(r"^Erde[- ]([0-9A-Za-z]+)$", MARKER.sub("", str(w.get("titel") or "")))
     if not m:
         if norm(w.get("titel")) in namen or norm(w.get("name")) in namen or str(w.get("titel")).startswith("Erde-"):
             zaehler["schon da (ohne Nummer)"] += 1
@@ -114,7 +116,7 @@ for z in zeilen:
         med = sauber(w.get("medium"))
         if med and m.group(1) in lexmedium and med != lexmedium[m.group(1)]:
             medien[m.group(1)] = med
-        if m.group(1) in UEBER:
+        if m.group(1) in UEBER or "alle" in UEBER:
             ueber[m.group(1)] = {k: v for k, v in {
                 "untertitel": sauber(w.get("name")), "name": sauber(w.get("name")), "medium": med, "typ": sauber(w.get("typ")),
                 "beschreibung": sauber(w.get("beschreibung")), "erst": sauber(w.get("erst")), "schoepfer": sauber(w.get("schoepfer")),
