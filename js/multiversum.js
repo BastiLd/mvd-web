@@ -3117,11 +3117,17 @@
   (function bilderfolge() {
     var licht = null, lk = "", li = 0;
     function liste(k) { var W = window.MUDE_WELTBILDER; return (W && W.alle) ? W.alle(k) : []; }
-    // Groß, aber kleine Bilder höchstens 2,5-fach vergrößern (sonst nur noch Matsch)
+    // Das Bild füllt den ganzen Bildschirm (Nutzer, 28.12.2026). Passt seine Form ungefähr zum Bildschirm (es gingen höchstens
+    // 12 % am Rand verloren), liegt es randlos über allem. Sonst bleibt es ganz zu sehen (nie Köpfe abschneiden), und der
+    // Rest des Bildschirms zeigt dasselbe Bild unscharf (.mv-licht__grund) statt Schwarz.
+    // Kleine Bilder werden höchstens 2,5-fach vergrößert (sonst nur noch Matsch).
     function deckeln() {
-      var im = licht.querySelector("img"), nw = im.naturalWidth, nh = im.naturalHeight;
+      var im = licht.querySelector("figure img"), nw = im.naturalWidth, nh = im.naturalHeight;
       im.style.maxWidth = im.style.maxHeight = "";
+      licht.classList.remove("mv-licht--voll");
       if (!nw || !nh) { return; }
+      var sw = licht.clientWidth, sh = licht.clientHeight, form = (nw / nh) / (sw / sh);
+      if (Math.min(form, 1 / form) >= 0.88 && Math.max(sw / nw, sh / nh) <= 2.5) { licht.classList.add("mv-licht--voll"); return; }
       var bw = im.clientWidth, bh = im.clientHeight;
       if (bw && bh && Math.min(bw / nw, bh / nh) > 2.5) {
         im.style.maxWidth = Math.round(nw * 2.5) + "px";
@@ -3132,10 +3138,11 @@
       var W = window.MUDE_WELTBILDER, l = liste(lk), b = l[li];
       if (!b) { return; }
       var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
-      var im = licht.querySelector("img");
+      var im = licht.querySelector("figure img");
       im.style.maxWidth = im.style.maxHeight = "";
       im.onload = deckeln;
       im.src = W.datei(b);
+      licht.querySelector(".mv-licht__grund").style.backgroundImage = 'url("' + W.datei(b) + '")';
       im.alt = b.alt || "";
       if (im.complete) { deckeln(); }
       licht.querySelector(".mv-licht__cap").textContent = (li + 1) + " / " + l.length + (cap ? " · " + cap : "");
@@ -3148,7 +3155,7 @@
         licht.hidden = true;
         licht.setAttribute("role", "dialog");
         licht.setAttribute("aria-label", "Bilder der Welt");
-        licht.innerHTML = '<button type="button" class="mv-licht__zu" aria-label="Schließen">' + ICON_ZU + '</button>' +
+        licht.innerHTML = '<div class="mv-licht__grund" aria-hidden="true"></div><button type="button" class="mv-licht__zu" aria-label="Schließen">' + ICON_ZU + '</button>' +
           '<button type="button" class="mv-licht__zur" aria-label="Voriges Bild">' + ICON_ZURUECK + '</button>' +
           '<figure><img alt=""><figcaption class="mv-licht__cap"></figcaption></figure>' +
           '<button type="button" class="mv-licht__vor" aria-label="Nächstes Bild">' + ICON_WEITER + '</button>';
