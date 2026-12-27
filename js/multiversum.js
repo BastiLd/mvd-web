@@ -711,6 +711,11 @@
       if (k) { u.kat = k.kat; u.unter = k.unter; }
     });
     karteMehr();
+    // Vorläufige (inoffizielle) Nummern mit „TRN“ zeigen: Erde-66 -> Erde-TRN66 (Liste js/multiversum-trn.js). Auf „offiziell“ gestellt, fällt es weg.
+    var TRN = window.MUDE_TRN || {};
+    DATA.universen.forEach(function (u) {
+      if (u.nr && TRN[String(u.nr)] && /^Erde-[0-9]+[A-Za-z]?$/.test(u.erde || "")) { u.erde = u.erde.replace("Erde-", "Erde-TRN"); }
+    });
     var eggs = {};
     fixed.forEach(function (o) { if (o.type === "world" && o.special && !o.own && o.special !== "0815") { eggs[o.special] = o; } });
 

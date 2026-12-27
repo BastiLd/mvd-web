@@ -98,6 +98,18 @@ for u in daten["universen"]:
 alle = {z["id"]: z["data"] for z in json.loads(QUELLE.read_text(encoding="utf-8"))}
 
 zeilen = json.loads(QUELLE.read_text(encoding="utf-8"))
+# Nummern, die vorläufig ("inoffiziell" oder "Fandom") sind: Tabelle und Karte zeigen "TRN" davor (js/multiversum-trn.js).
+# Steht eine Welt in der Weltenbearbeitung auf "offiziell", fällt das TRN weg. Echte TRN-Nummern behalten ihr TRN ohnehin.
+trn = {}
+for z in zeilen:
+    w = z["data"]
+    if w.get("beleg") in ("inoffiziell", "fandom") and w.get("art") not in AUSSEN:
+        mm = re.match(r"^Erde[- ]([0-9]+[A-Za-z]?)$", MARKER.sub("", str(w.get("titel") or "")))
+        if mm:
+            trn[mm.group(1)] = 1
+(ROOT / "js" / "multiversum-trn.js").write_text(
+    "/* Automatisch erzeugt von tools/export-welten-fuer-tabelle.py: Erdennummern, vor denen \"TRN\" angezeigt wird (inoffiziell). Nicht von Hand ändern. */\n"
+    "window.MUDE_TRN=" + json.dumps(trn, separators=(",", ":")) + ";\n", encoding="utf-8")
 aus = []
 zaehler = {"Reiter": 0, "ohne Nummer": 0, "schon da": 0, "schon da (ohne Nummer)": 0, "Hinweis im Text": 0}
 for z in zeilen:
@@ -122,7 +134,7 @@ for z in zeilen:
                 "beschreibung": sauber(w.get("beschreibung")), "erst": sauber(w.get("erst")), "schoepfer": sauber(w.get("schoepfer")),
                 "datum": sauber(w.get("datum")), "status": sauber(w.get("status")), "helden": sauber(w.get("helden")),
                 "ereignisse": sauber(w.get("ereignisse")), "orte": sauber(w.get("orte")), "extra": sauber(w.get("extra")),
-                "alt": sauber(w.get("alt")), "auftritte": auftritte(w)}.items() if v}
+                "alt": sauber(w.get("alt")), "auftritte": auftritte(w), "grad": w.get("beleg") if w.get("beleg") in ("inoffiziell", "fandom") else ""}.items() if v}
         continue
     e = {"n": m.group(1) if m else "", "ti": "" if m else str(w.get("titel") or ""), "na": NAME_KURZ.sub("", sauber(w.get("name"))), "g": w.get("gruppe") or "", "me": sauber(w.get("medium")),
          "b": w.get("beleg") or "", "e": sauber(w.get("erst")), "t": sauber(w.get("typ")), "s": sauber(w.get("schoepfer")),

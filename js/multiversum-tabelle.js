@@ -52,6 +52,13 @@
     var n = String(u.untertitel || "").replace(/\s*\([^()]*welt[^()]*\)\s*$/i, "").replace(/\s+in der Serie\b/i, "").trim();
     return n || u.untertitel;
   }
+  // Nummer mit „TRN“, wenn die Welt inoffiziell ist (Liste js/multiversum-trn.js, aus der Weltenbearbeitung): Erde-66 -> Erde-TRN66.
+  // Steht die Welt auf „offiziell“, fällt das TRN weg.
+  function trnErde(u) {
+    var T = window.MUDE_TRN || {};
+    if (u.mude || !u.nr || !T[String(u.nr)] || !/^Erde-[0-9]+[A-Za-z]?$/.test(u.erde)) { return u.erde; }
+    return u.erde.replace("Erde-", "Erde-TRN");
+  }
   function serienZeile(u) { return u.mude ? "" : String(u.medium || ""); }
   function erstFanwert(u) { return u.mk && u.mk[0] ? u.mk[0] : null; }
 
@@ -77,7 +84,7 @@
       },
       gruppe: function (u) { return u.mude ? "MUDE" : (u.gr || GRUPPE[u.unter] || ["", ""])[0]; },
       spalten: [
-        ["Erde", function (u) { return "<strong>" + esc(u.erde) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
+        ["Erde", function (u) { return "<strong>" + esc(trnErde(u)) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
         ["Name", function (u) { var s = serienZeile(u); return esc(anzeigeName(u)) + (s ? "<small>" + esc(s) + "</small>" : ""); }, function (u) { return norm(anzeigeName(u)); }],
         ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (u.gr || GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
         ["Jahr", function (u) { return u.jahr || ""; }, function (u) { return u.jahr || 9999; }],
@@ -97,7 +104,7 @@
           ["MittelKap schreibt", m && m.text]];
       },
       // gesucht wird in allem, was im Aufklapp-Fenster steht – auch Serie/Zugehörigkeit (z. B. „Ultimate Spider-Man“, „XD“), Auftritte und Gruppe
-      suche: function (u) { return [u.erde, u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt, u.beschreibung,
+      suche: function (u) { return [u.erde, trnErde(u), u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt, u.beschreibung,
         u.zu, u.erst, u.auftritte, u.datum, u.status, u.orte, u.extra, (u.gr || [])[0]].join(" "); },
       unlogisch: function (u) { return u.unlogisch || u.kids; }
     },
