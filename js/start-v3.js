@@ -23,6 +23,7 @@
   var root = document.documentElement;
   var sx = document.getElementById("sx");
   if (!sx || !window.requestAnimationFrame) { return; }
+  if (document.documentElement.classList.contains("handy")) { return; }   // Handy: js/start-handy.js
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
 
   var stage = sx.querySelector(".sx-stage");

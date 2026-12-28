@@ -1,0 +1,74 @@
+/* Startseite am Handy als Onboarding (js/start-handy.js). Alles hängt an html.handy. */
+
+html.handy, html.handy body { height: 100%; overflow: hidden; }
+html.handy main,
+html.handy .footer,
+html.handy .doom-schalter,
+html.handy .icon-toggle,
+html.handy .gfilm-nochmal { display: none !important; }
+
+.hb {
+  position: fixed; left: 0; right: 0; bottom: 0; top: 64px; z-index: 20;
+  display: flex; flex-direction: column;
+  padding: 0 18px calc(16px + env(safe-area-inset-bottom));
+}
+.hb__oben { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.hb__klein { background: none; border: 0; color: #a7b0c8; font: inherit; font-size: 14px; padding: 10px 0; min-width: 96px; cursor: pointer; }
+.hb__zurueck { text-align: left; }
+.hb__ueber { text-align: right; }
+.hb__punkte { display: flex; gap: 7px; }
+.hb__punkte i { width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.25); transition: width .25s, background .25s; }
+.hb__punkte i.ist-da { width: 20px; background: #e2231a; }
+
+.hb__buehne { flex: 1; position: relative; min-height: 0; }
+.hb__seite {
+  position: absolute; inset: 0; overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px;
+  text-align: center; visibility: hidden;
+}
+.hb__seite.ist-da { visibility: visible; }
+.hb__seite > * { flex-shrink: 0; margin: 0; }
+.hb__seite h2 { font-size: clamp(26px, 8vw, 34px); line-height: 1.15; }
+.hb__seite .hb__marke { font-size: clamp(22px, 6.5vw, 28px); }
+.hb__seite p { font-size: 17px; line-height: 1.55; color: #c6cde0; max-width: 32ch; }
+
+/* Die Inhalte kommen nacheinander von selbst herein */
+.hb__seite.ist-da > * { animation: hbRein .55s cubic-bezier(.2,.7,.3,1) both; }
+.hb__seite.ist-da > *:nth-child(2) { animation-delay: .1s; }
+.hb__seite.ist-da > *:nth-child(3) { animation-delay: .18s; }
+.hb__seite.ist-da > *:nth-child(n+4) { animation-delay: .26s; }
+@keyframes hbRein { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+
+/* Bilder immer ganz zeigen, nie über den Rand */
+.hb__titel, .hb__bild { width: min(100%, 46vh); aspect-ratio: 1; border-radius: 18px; }
+.hb__bild { aspect-ratio: 1024 / 560; object-fit: cover; object-position: 50% 57%; width: min(100%, 72vh); }
+.hb__bild--ganz { aspect-ratio: 601 / 587; object-fit: contain; width: min(100%, 44vh); }
+.hb__titel { position: relative; transform-origin: 50% 100%; overflow: hidden; border: 3px solid rgba(226,35,26,.7); }
+.hb__titel canvas, .hb__titel img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hb__rad { width: min(100%, 50vh); }
+.hb__rad .team-rad { width: 100%; }
+
+.hb__discord { width: 100%; max-width: 320px; }
+.hb__weg { width: 100%; max-width: 320px; box-sizing: border-box; padding: 11px 14px; border: 1px solid rgba(125,211,252,.25); border-radius: 10px; background: rgba(10,14,36,.7); color: #fff; text-decoration: none; }
+.hb__seite .hb__recht { font-size: 13px; }
+
+.hb__weiter {
+  border: 0; border-radius: 12px; min-height: 54px; cursor: pointer;
+  background: #e2231a; color: #fff; font: inherit; font-size: 19px; font-weight: 700;
+}
+html.doomsday .hb__weiter, html.doomsday .hb__punkte i.ist-da { background: #0f7a3d; }
+html.doomsday .hb__titel { border-color: rgba(34,197,94,.6); }
+
+/* Der Fächer: vier große Blätter, Drehpunkt rechts unten */
+.hb-faecher { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
+.hb-faecher i {
+  position: absolute; right: 0; bottom: 0; width: 150vmax; height: 150vmax;
+  transform-origin: 100% 100%; transform: rotate(-90deg);
+}
+.hb-faecher i:nth-child(1) { background: #fbbf24; }
+.hb-faecher i:nth-child(2) { background: #2563eb; }
+.hb-faecher i:nth-child(3) { background: #e2231a; }
+.hb-faecher i:nth-child(4) { background: #000; }
+html.doomsday .hb-faecher i:nth-child(1) { background: #bbf7d0; }
+html.doomsday .hb-faecher i:nth-child(2) { background: #22c55e; }
+html.doomsday .hb-faecher i:nth-child(3) { background: #0f5132; }
