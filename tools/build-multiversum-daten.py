@@ -1000,7 +1000,13 @@ def main():
     # Spider-Man: Shattered Dimensions / Edge of Time: kein Sammel-Eintrag ohne Nummer mehr. Die Haupterde der beiden Spiele ist
     # Erde-10955 (Tab Erden, aus der Weltenbearbeitung), die anderen Dimensionen stehen bei den Zeitabweichungen.
     # Mutant X (TV-Serie): hat jetzt eine eigene Nummer (Erde-704509, Tab Erden aus der Weltenbearbeitung), kein Eintrag ohne Nummer mehr.
-    for k in [k for k, e in uni.items() if e.get("id") in ("welt-spider-man-shattered-dimensions-edge-of-time", "welt-mutant-x-tv-serie-2001-2004")]:
+    # Weitere Einträge ohne Nummer, die jetzt eine Nummer haben oder bei ihrer Erde stehen (Nutzer, 28.12.2026).
+    ERLEDIGT = ("welt-spider-man-shattered-dimensions-edge-of-time", "welt-mutant-x-tv-serie-2001-2004",
+                "welt-fantastic-four-1234", "welt-skrull-kill-krew-skrull-invasion", "welt-hyborisches-zeitalter-conan-der-barbar",
+                "welt-wolverine-variante-gelber-anzug", "welt-chronicom-zeitlinie-agents-of-s-h-i-e-l-d", "welt-x-men-welt-aus-the-marvels",
+                "welt-loki-mit-dem-tesserakt", "welt-hulk-vs", "welt-thor-tales-of-asgard", "welt-iron-man-rise-of-technovore",
+                "welt-avengers-confidential-black-widow-punisher", "welt-spider-noir-serie", "welt-iron-man-und-seine-fantastischen-freunde")
+    for k in [k for k, e in uni.items() if e.get("id") in ERLEDIGT]:
         uni.pop(k, None)
 
     # Erde-3488 / 60808: Die Haupterde bleibt in der Hauptliste, aber nur mit ihrer eigenen Nummer. Erde-41633 ist eine Zeitabweichung von Erde-10005.
