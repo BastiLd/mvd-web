@@ -384,4 +384,6 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Vorgehen: Zuerst im Netz (Marvel Database, mehrmals suchen) die Erde der Welt herausfinden und eintragen. Gehört das Werk zu einer Erde, die es schon gibt,
   steht es dort unter „Auftritte“ (kein eigener Eintrag). Findet man trotz Suche keine Erde, steht „Erde-?“. Nie eine Nummer erfinden.
 - Zeitabweichungen gehören in den Tab Zeitabweichungen, die Haupterde bleibt bei Erden. Ein Eintrag steht nie für zwei Erden.
+- Wenn ein Eintrag getrennt, zusammengelegt oder umbenannt wird, ziehen seine Bilder mit um (in der Weltenbearbeitung und auf der Webseite, js/welten-bilder-mehr.js).
+  Jedes Bild gehört zu der Welt, die es zeigt. Vorher ansehen, welches Bild zu welcher Welt gehört (Nutzer, 28.12.2026).
 
