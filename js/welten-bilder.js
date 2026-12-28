@@ -27,7 +27,7 @@
 
 window.MUDE_WELTBILDER = {
   ordner: "assets/welten/",
-  atlas: { gross: "assets/welten/atlas.webp?v=u4", mittel: "assets/welten/atlas-mittel.webp?v=u4", klein: "assets/welten/atlas-klein.webp?v=u4", spalten: 18 },
+  atlas: { gross: "assets/welten/atlas.webp?v=u5", mittel: "assets/welten/atlas-mittel.webp?v=u5", klein: "assets/welten/atlas-klein.webp?v=u5", spalten: 18 },
   liste: [
     { id: "universum-31081939", datei: "mude", alt: "Ein strahlender Stern in der Mitte, von dem rote Lichtfäden zu vielen kleinen Welten und Spiegelsplittern laufen" },
     { id: "erde-616", datei: "erde-616", alt: "New York bei Sonnenuntergang im klassischen Comic-Stil mit Rasterpunkten" },
@@ -444,7 +444,9 @@ window.MUDE_WELTBILDER = {
   });
   // KI-Bilder (ohne Foto-Angabe) sind nur Platzhalter: Hat eine Welt ein anderes Bild (Foto oder Bild aus der
   // Weltenbearbeitung), wird das KI-Bild nicht mehr gezeigt. Es bleibt aber in den Daten.
-  W.istKI = function (b) { return !b.foto && String(b.datei).indexOf("b/") !== 0; };
+  // Alte Fotos, die der Nutzer als KI-Bild markiert hat (Weltenbearbeitung, Haken „KI-Bild“): zählen als KI-Platzhalter.
+  var KI_FOTOS = { "erde-828-foto": 1 };
+  W.istKI = function (b) { return !!KI_FOTOS[b.datei] || (!b.foto && String(b.datei).indexOf("b/") !== 0); };
   var alleCache = {}, fuerCache = {};
   // Bilder, die in der Weltenbearbeitung bei einem ANDEREN Eintrag liegen, aber genau diese Welt zeigen (Nutzer, 27.12.2026:
   // jede Welt soll ihr Bild haben, das es in der Tabelle schon gibt). Das sind keine Leihbilder: Es ist immer der Film oder das
