@@ -387,3 +387,8 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Wenn ein Eintrag getrennt, zusammengelegt oder umbenannt wird, ziehen seine Bilder mit um (in der Weltenbearbeitung und auf der Webseite, js/welten-bilder-mehr.js).
   Jedes Bild gehört zu der Welt, die es zeigt. Vorher ansehen, welches Bild zu welcher Welt gehört (Nutzer, 28.12.2026).
 
+## Bilder in der Liste der Weltenbearbeitung (Nutzer, 28.12.2026)
+- Jede Welt in der Liste zeigt ihre Bilder an zwei Stellen: links im großen Kästchen (wechselt durch alle Bilder der Welt) und rechts in der Leiste
+  mit den kleinen Kästchen. Rechts stehen ALLE Bilder, auch das Hauptbild und auch wenn es nur ein einziges Bild gibt. Sind es mehr als 6, steht „+N“.
+- Ein Bild darf nie nur links oder nur rechts stehen. Wird ein Bild zu einer Erde hinzugefügt, erscheint es an beiden Stellen. Gilt auch für künftige Umbauten der Liste.
+
