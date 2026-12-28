@@ -998,6 +998,13 @@ def main():
     for nr in ("210", "7355", "24106"):
         uni.pop(nr, None)
 
+    # Erde-3488 / 60808 und Erde-41633 / 18315 / 66250: Die Haupterde bleibt in der Hauptliste, aber nur mit ihrer eigenen Nummer.
+    # Die anderen Erden stehen einzeln bei den Zeitabweichungen (Nutzer, 28.12.2026).
+    for nr in ("3488", "41633"):
+        e = uni[nr]
+        e["nrs"] = [nr]
+        e["titel"] = "Earth-" + nr
+
     # ---- schreiben ----
     reihenfolge = {k: i for i, (k, _) in enumerate(KATEGORIEN)}
     liste = sorted(uni.values(), key=lambda e: (reihenfolge[e["kat"]], 0 if e["nr"] else 1))
