@@ -991,6 +991,13 @@ def main():
             sys.exit(f"Kennung doppelt: {e['id']}")
         ids[e["id"]] = 1
 
+    # ---- Sammel-Einträge mit zwei Erden raus (Nutzer, 28.12.2026) ----
+    # Erde-210 / 5468 und Erde-7355 / 8558 standen als ein Eintrag in der Hauptliste. Jede Erde steht jetzt einzeln:
+    # Erde-210, Erde-5468, Erde-7355 und Erde-8558 bei den Zeitabweichungen, die Haupterde von Marvel Future Revolution
+    # (Erde-TRN883) im Tab „Erden“ (aus der Weltenbearbeitung, js/multiversum-erden-mehr.js / js/multiversum-welten.js).
+    for nr in ("210", "7355"):
+        uni.pop(nr, None)
+
     # ---- schreiben ----
     reihenfolge = {k: i for i, (k, _) in enumerate(KATEGORIEN)}
     liste = sorted(uni.values(), key=lambda e: (reihenfolge[e["kat"]], 0 if e["nr"] else 1))
