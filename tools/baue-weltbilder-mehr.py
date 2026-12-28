@@ -96,8 +96,6 @@ for z in sorted(rows, key=lambda r: r["id"]):
         continue
     ok, web = [], None
     for b in bl:
-        if b.get("ki"):
-            continue   # KI-Bilder sind nur Platzhalter und kommen nicht auf die Webseite (Nutzer, 28.12.2026)
         im = laden_asset(b["asset"]) if b.get("asset") else laden_thumb(b.get("datei"))
         if im is None:
             zaehler["ohne Datei"] += 1
@@ -114,7 +112,7 @@ for z in sorted(rows, key=lambda r: r["id"]):
         if any(aehnlich(im, x) for x in web):
             zaehler["gleich wie Webseite"] += 1
             continue
-        ok.append((im, b, quelle))
+        ok.append((im, b, quelle))   # KI-markierte Bilder (Feld ki) werden mit "kb" gespeichert und nirgends gezeigt, nur im Reiter "KI-Bilder"
     for n, (im, b, quelle) in enumerate(ok, 1):
         name = "%s-%d" % (z["id"], n)
         skaliert(im, 1600).save(os.path.join(ZIEL, "b", name + ".webp"), "WEBP", quality=90, method=6)
@@ -124,7 +122,9 @@ for z in sorted(rows, key=lambda r: r["id"]):
         m = re.match(r"^Erde[- ]([0-9A-Za-z]+)$", str(w.get("titel") or ""))
         if m and "erde-" + m.group(1) != z["id"]:
             e["k"] = "erde-" + m.group(1)  # Schlüssel der Tabelle, wenn er von der Kennung abweicht
-        if b.get("haupt"):
+        if b.get("ki"):
+            e["kb"] = True   # KI-Bild: nur im Reiter "KI-Bilder" der Tabelle zu sehen
+        elif b.get("haupt"):
             e["haupt"] = True
         if b.get("quelle"):
             e["quelle"] = str(b["quelle"])

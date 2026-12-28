@@ -101,3 +101,6 @@
   .mt-licht figure { width: 100%; order: -1; }
   .mt-licht img { height: min(70vh, calc(100vh - 190px)); }
 }
+
+/* Reiter „KI-Bilder“: kleines Bild mit gestricheltem lila Rand (KI-Platzhalter, nur hier zu sehen) */
+.mt-kiimg { width: 56px; height: 56px; object-fit: contain; border-radius: 6px; background: #05060c; outline: 1px dashed #b07aff; outline-offset: -1px; display: block; }

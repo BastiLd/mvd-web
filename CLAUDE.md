@@ -398,3 +398,12 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   steht im Kasten „KI-Platzhalter“ und nicht bei „Deine Bilder“ und kommt nicht auf die Webseite (tools/baue-weltbilder-mehr.py überspringt Bilder mit `ki`).
   Wird ein Bild als KI markiert: aus js/welten-bilder-mehr.js und aus assets/welten/(b|klein/b|mittel/b)/ entfernen und den Atlas neu bauen (tools/build-welten-atlas.py).
 
+## KI-Bilder auf der echten Webseite (Nutzer, 28.12.2026)
+- KI-Bilder sind nur Platzhalter. Sie stehen auf der Webseite nur im Reiter „KI-Bilder“ ganz unten in der Multiversum-Tabelle (js/multiversum-tabelle.js, Daten aus js/welten-bilder.js, `W.kiListe`).
+- Überall sonst sind sie komplett weg: nicht in der 3D-Karte, nicht in der Spiegelwand, nicht in der Welten-Tabelle, nicht im Bildwechsel, nicht in Glassplittern oder im Bildschirmschoner,
+  nicht als Hauptbild und nicht als normales Bild. Es zählen nur echte Fotos und Bilder aus der Weltenbearbeitung ohne KI-Haken.
+- Was in der Weltenbearbeitung als KI markiert ist (Haken „KI-Bild“ am Bild oder am alten Foto der Webseite), hat nie den Haken „Hauptbild“. Beim Markieren fällt der Haken weg,
+  und alte KI-Platzhalter gelten nicht als Hauptbild der Welt.
+- Beim Bauen der Webseite: Bilder mit `ki` kommen mit `kb: true` in js/welten-bilder-mehr.js (Dateien bleiben, werden aber nur im KI-Reiter gezeigt). Der Atlas bekommt für KI-Welten kein Bild
+  (tools/build-welten-atlas.py).
+

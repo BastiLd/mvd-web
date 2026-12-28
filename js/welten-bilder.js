@@ -27,7 +27,7 @@
 
 window.MUDE_WELTBILDER = {
   ordner: "assets/welten/",
-  atlas: { gross: "assets/welten/atlas.webp?v=u5", mittel: "assets/welten/atlas-mittel.webp?v=u5", klein: "assets/welten/atlas-klein.webp?v=u5", spalten: 18 },
+  atlas: { gross: "assets/welten/atlas.webp?v=u6", mittel: "assets/welten/atlas-mittel.webp?v=u6", klein: "assets/welten/atlas-klein.webp?v=u6", spalten: 18 },
   liste: [
     { id: "universum-31081939", datei: "mude", alt: "Ein strahlender Stern in der Mitte, von dem rote Lichtfäden zu vielen kleinen Welten und Spiegelsplittern laufen" },
     { id: "erde-616", datei: "erde-616", alt: "New York bei Sonnenuntergang im klassischen Comic-Stil mit Rasterpunkten" },
@@ -445,8 +445,10 @@ window.MUDE_WELTBILDER = {
   // KI-Bilder (ohne Foto-Angabe) sind nur Platzhalter: Hat eine Welt ein anderes Bild (Foto oder Bild aus der
   // Weltenbearbeitung), wird das KI-Bild nicht mehr gezeigt. Es bleibt aber in den Daten.
   // Alte Fotos, die der Nutzer als KI-Bild markiert hat (Weltenbearbeitung, Haken „KI-Bild“): zählen als KI-Platzhalter.
-  var KI_FOTOS = { "erde-828-foto": 1 };
-  W.istKI = function (b) { return !!KI_FOTOS[b.datei] || (!b.foto && String(b.datei).indexOf("b/") !== 0); };
+  // KI_FOTOS-BEGIN (automatisch von tools/export-ki-markierungen.py, nicht von Hand ändern)
+  var KI_FOTOS = {"erde-10005-foto": 1, "erde-10022": 1, "erde-1048-foto": 1, "erde-121347": 1, "erde-121698": 1, "erde-13122-foto": 1, "erde-1610-foto": 1, "erde-17315": 1, "erde-18878": 1, "erde-199999-foto": 1, "erde-21178": 1, "erde-26320-foto": 1, "erde-29929": 1, "erde-30847": 1, "erde-33489": 1, "erde-38264": 1, "erde-400005": 1, "erde-400083": 1, "erde-4935": 1, "erde-5021": 1, "erde-51778": 1, "erde-51825": 1, "erde-5724": 1, "erde-58470": 1, "erde-58732": 1, "erde-616-foto": 1, "erde-6160-foto": 1, "erde-616B": 1, "erde-617": 1, "erde-625": 1, "erde-6311": 1, "erde-634962": 1, "erde-701306": 1, "erde-7085": 1, "erde-72124-foto": 1, "erde-7484": 1, "erde-7736": 1, "erde-8107": 1, "erde-828-foto": 1, "erde-8311-foto": 1, "erde-8410": 1, "erde-91119": 1, "erde-92131-foto": 1, "erde-928-foto": 1, "erde-928B": 1, "erde-96283-foto": 1, "erde-TRN1089": 1, "erde-TRN1092": 1, "welt-freizeitparks": 1, "welt-mysterio-gewinnt": 1, "welt-x-men-welt-aus-the-marvels": 1};
+  // KI_FOTOS-ENDE
+  W.istKI = function (b) { return !!b.kb || !!KI_FOTOS[b.datei] || (!b.foto && String(b.datei).indexOf("b/") !== 0); };
   var alleCache = {}, fuerCache = {};
   // Bilder, die in der Weltenbearbeitung bei einem ANDEREN Eintrag liegen, aber genau diese Welt zeigen (Nutzer, 27.12.2026:
   // jede Welt soll ihr Bild haben, das es in der Tabelle schon gibt). Das sind keine Leihbilder: Es ist immer der Film oder das
@@ -473,6 +475,13 @@ window.MUDE_WELTBILDER = {
       "alt": "Montrigors Familien-Welt" }
   ];
   window.MUDE_WELTBILDER_MEHR = (window.MUDE_WELTBILDER_MEHR || []).concat(EIGENE);
+  // Alle KI-Bilder (Platzhalter und in der Weltenbearbeitung als KI markierte Bilder): nur für den Reiter „KI-Bilder“ in der Multiversum-Tabelle.
+  // Sie stehen sonst nirgends auf der Webseite (nicht in 3D-Karte, Spiegelwand, Bildwechsel, Tabelle) – Nutzer, 28.12.2026.
+  W.kiListe = function () {
+    var a = W.liste.filter(function (b) { return W.istKI(b); });
+    (window.MUDE_WELTBILDER_MEHR || []).forEach(function (e) { if (e.kb) { a.push(e); } });
+    return a;
+  };
   // Alle Bilder einer Welt, in dieser Rangfolge (Nutzer, 19.12.2026):
   //   1. Bilder aus der Weltenbearbeitung (js/welten-bilder-mehr.js, dieselben wie in der Multiversum-Tabelle), Hauptbild zuerst.
   //      Gibt es sie, werden NUR sie gezeigt.
@@ -483,7 +492,7 @@ window.MUDE_WELTBILDER = {
   W.alle = function (id) {
     if (alleCache[id]) { return alleCache[id]; }
     var M = window.MUDE_WELTBILDER_MEHR || [];
-    var m = M.filter(function (e) { return e.id === id || e.k === id; });
+    var m = M.filter(function (e) { return (e.id === id || e.k === id) && !e.kb; });   // „kb“ = in der Weltenbearbeitung als KI-Bild markiert: nie zeigen
     if (m.length) {
       alleCache[id] = m.filter(function (e) { return e.haupt; }).concat(m.filter(function (e) { return !e.haupt; }));
       return alleCache[id];

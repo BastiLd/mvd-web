@@ -67,10 +67,10 @@ def atlasbilder(namen):
             continue
         # Rangfolge wie W.alle (Nutzer, 19.12.2026): Bilder der Weltenbearbeitung, sonst Fotos, sonst KI-Bild
         l = sorted([x for x in eintraege if x["id"] == e["id"]], key=lambda x: 1 if x["extra"] else 0)
-        m = [x for x in mehr if x["id"] == e["id"] or x.get("k") == e["id"]]
+        m = [x for x in mehr if (x["id"] == e["id"] or x.get("k") == e["id"]) and not x.get("kb")]
         m = [x for x in m if x.get("haupt")] + [x for x in m if not x.get("haupt")]
         fotos = [x for x in l if x["foto"]]
-        best = (m or fotos or l)[0]
+        best = (m or fotos or [{"datei": "__leer__"}])[0]   # nur KI-Bild: kein Bild im Atlas (KI-Platzhalter kommen nicht auf die Webseite)
         if best["datei"] != e["datei"]:
             getauscht += 1
         aus.append(best["datei"])
@@ -81,6 +81,8 @@ def atlasbilder(namen):
 def bauen(dateien, spalten, feld, ziel):
     atlas = Image.new("RGB", (spalten * feld, spalten * feld), (5, 6, 12))
     for i, name in enumerate(dateien):
+        if name == "__leer__":
+            continue
         bild = Image.open(os.path.join(ORDNER, name + ".webp")).convert("RGB")
         if bild.width != bild.height:
             bild = ImageOps.pad(bild, (feld, feld), Image.LANCZOS, color=(5, 6, 12))   # Plakate usw.: ganz zeigen, dunkler Rand
@@ -108,6 +110,8 @@ def mittel(dateien):
     den Bildschirmschoner usw. (assets/welten/mittel/<datei>.webp). Das ganze Bild, nichts abgeschnitten."""
     n = 0
     for name in sorted(set(dateien)):
+        if name == "__leer__":
+            continue
         quelle = os.path.join(ORDNER, name + ".webp")
         ziel = os.path.join(ORDNER, "mittel", name + ".webp")
         if not os.path.exists(quelle):
