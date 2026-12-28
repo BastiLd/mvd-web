@@ -189,13 +189,18 @@
   var WELTEN = window.MUDE_WELTEN || [];
   var BELEG = { belegt: "offiziell", fandom: "inoffiziell · Fandom", inoffiziell: "inoffiziell" };
   var mehr = {};
+  // Zeitabweichungen: inoffizielle Nummern ebenfalls mit TRN davor (wie im Tab Erden und in der Weltenbearbeitung)
+  function trnId(w) {
+    if (w.art === "zeitabw" && (w.beleg === "inoffiziell" || w.beleg === "fandom") && /^Erde-[0-9]+[A-Za-z]?$/.test(w.id)) { return w.id.replace("Erde-", "Erde-TRN"); }
+    return w.id;
+  }
   function weltReiter(id, name, art, hinweis) {
     return {
       id: id, name: name, startSort: -1, bildKey: bildKeyWelt, ordner: function (w) { return w.ordner; }, hinweis: hinweis,
       liste: function () { return WELTEN.filter(function (w) { return w.art === art; }); },
       gruppe: function (w) { return w.kat; },
       spalten: [
-        ["Erde", function (w) { return "<strong>" + esc(w.id) + "</strong>"; }, function (w) { return w.nr; }],
+        ["Erde", function (w) { return "<strong>" + esc(trnId(w)) + "</strong>"; }, function (w) { return w.nr; }],
         ["Name", function (w) { return '<span class="mt-name2">' + esc(w.name) + "</span>"; }, function (w) { return norm(w.name); }],
         ["Medium", function (w) { return esc(w.medium); }, function (w) { return norm(w.medium); }],
         ["Offiziell", function (w) { return '<span class="mt-nowrap">' + esc(BELEG[w.beleg] || "") + "</span>"; }, function (w) { return w.beleg; }],
@@ -214,7 +219,7 @@
         return h;
       },
       details: function () { return []; },
-      suche: function (w) { return [w.id, w.name, w.medium, w.schoepfer, w.ordner, w.text, w.warum].join(" "); }
+      suche: function (w) { return [w.id, trnId(w), w.name, w.medium, w.schoepfer, w.ordner, w.text, w.warum].join(" "); }
     };
   }
   REITER.push(

@@ -992,10 +992,10 @@ def main():
         ids[e["id"]] = 1
 
     # ---- Sammel-Einträge mit zwei Erden raus (Nutzer, 28.12.2026) ----
-    # Erde-210 / 5468 und Erde-7355 / 8558 standen als ein Eintrag in der Hauptliste. Jede Erde steht jetzt einzeln:
+    # Erde-210 / 5468, Erde-7355 / 8558 und Erde-24106 / 26410 / 40261 / 41026 / 60241 standen als ein Eintrag in der Hauptliste. Jede Erde steht jetzt einzeln:
     # Erde-210, Erde-5468, Erde-7355 und Erde-8558 bei den Zeitabweichungen, die Haupterde von Marvel Future Revolution
     # (Erde-TRN883) im Tab „Erden“ (aus der Weltenbearbeitung, js/multiversum-erden-mehr.js / js/multiversum-welten.js).
-    for nr in ("210", "7355"):
+    for nr in ("210", "7355", "24106"):
         uni.pop(nr, None)
 
     # ---- schreiben ----
