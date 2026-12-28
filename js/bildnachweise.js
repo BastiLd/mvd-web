@@ -267,7 +267,7 @@
       { bild: "assets/images/hero-video-poster.jpg", titel: "Titel-Zoom in den Nebel (Video)", wo: "Startseite, nur wenn die Einzelbilder nicht gehen",
         herkunft: "KI-Video (Higgsfield)", dateien: ["assets/videos/hero.mp4"] },
       { bild: "assets/images/karte-kanal.jpg", titel: "Karte „Dein Kanal bleibt deiner“", wo: "Startseite (Karten)", herkunft: KI_HIGGS, dateien: ["assets/images/karte-kanal.jpg"] },
-      { bild: "assets/images/karte-community.jpg", titel: "Karte „Die Community-Seite folgt“", wo: "Startseite (Karten)", herkunft: KI_HIGGS, dateien: ["assets/images/karte-community.jpg"] },
+      { bild: "assets/images/karte-community.jpg", titel: "Karte „Die Community-Seite“", wo: "Startseite (Karten)", herkunft: KI_HIGGS, dateien: ["assets/images/karte-community.jpg"] },
       { bild: "assets/images/karte-zusammenarbeit.jpg", titel: "Karte „So läuft die Zusammenarbeit“", wo: "Startseite (Karten)", herkunft: KI_HIGGS, dateien: ["assets/images/karte-zusammenarbeit.jpg"] },
       { bild: "assets/images/karte-vorteile.jpg", titel: "Karte zu den Vorteilen für Creator", wo: "Startseite (Karten)", herkunft: KI_HIGGS, dateien: ["assets/images/karte-vorteile.jpg"] },
       { bild: "assets/images/kachel-multiversum.jpg", titel: "Kachel „Eine Karte ohne Ende“: Galaxien, Sterne und ein Lichtfaden", wo: "Startseite, Community-Seite",
