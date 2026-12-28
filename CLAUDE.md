@@ -408,7 +408,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   (tools/build-welten-atlas.py).
 
 ## Großansicht mit Querformat-Bildern (Nutzer, 28.12.2026)
-- Klickt man ein Weltbild an (Multiversum-Karte, Spiegel-Seite, Multiversum-Tabelle), erscheint eine große Fassung im Querformat 16:10 (3840 x 2400), die den Bildschirm füllt:
+- Klickt man ein Weltbild an (Multiversum-Karte, Spiegel-Seite, Multiversum-Tabelle), erscheint eine große Fassung im Querformat 16:10 (3840 x 2400, einige 2560 x 1600: „2K reicht“, Nutzer 28.12.2026), die den Bildschirm füllt:
   `assets/welten/gross/b/`, Liste `js/welten-bilder-gross.js`, Funktionen `W.gross` und `W.ladeGross` in js/welten-bilder.js. Dafür wurden die Bilder mit Higgsfield vergrößert und ihre Ränder weitergemalt.
   Das sind die echten Bilder der Weltenbearbeitung, keine KI-Platzhalter; der Nutzer hat sie am 28.12.2026 ausdrücklich live stellen lassen („Ja, live stellen“).
 - Überall sonst (Schublade, Tabelle, Spiegelwand, Glassplitter, Atlas) bleiben die Originale aus `assets/welten/b/`. Ohne große Fassung, bei langsamer Leitung oder Ladefehler zeigt auch die Großansicht das Original.
@@ -416,4 +416,4 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Neue große Fassungen: Dateien mit gleichem Namen wie in `assets/welten/b/` in einen Ordner legen, `python tools/baue-weltbilder-gross.py <ordner>` (braucht Pillow und numpy), dann `?v=` von js/welten-bilder-gross.js erhöhen.
   Wird ein Original ausgetauscht, nimmt `--pruefen` die alte große Fassung aus der Liste (läuft am Ende von baue-weltbilder-mehr.py und build-welten-atlas.py von selbst).
 - Vor dem Einbau JEDES Bild Figur für Figur mit dem Original vergleichen: Die KI verwandelt gern kleine Figuren (Storm wurde ein Mann, Beast ein Mensch, Star-Lord verlor die Maske) und ändert Schrift.
-  Bilder mit solchen Fehlern kommen nicht in die Liste.
+  Bilder mit solchen Fehlern kommen nicht in die Liste. Ist nur eine kleine Stelle falsch, dort das Original (hochgerechnet, mit weichem Rand) wieder einsetzen oder die Stelle aus einem anderen Versuch nehmen.
