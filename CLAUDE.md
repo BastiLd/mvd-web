@@ -370,3 +370,12 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - `js/multiversum-wand.js`: Der gerechnete Himmel wird nach der Kopie angehalten (`MUDE_MV.himmelFertig()`).
 - `js/ruhe.js` und die Klasse `ruht`: Dauer-Animationen, die man nicht sieht, stehen still. Neue Dauer-Animationen dort eintragen (`data-ruhe`).
 - Paket 2 (noch kein Ja): Rausch-Tabelle für Erde und Schwarzes Loch (vorher Bilder zeigen), Tabelle nur mit sichtbaren Zeilen, Spiegelwand, weniger Daten.
+
+## Weltenbearbeitung: Haken unter den Bildern (Nutzer, 28.12.2026)
+- Unter jedem Bild stehen zwei Haken, die der Computer setzt: „Auf der Webseite zu sehen“ und „Titelbild auf der Webseite“.
+  Sie kommen aus der Liste `WEBSTAND` in der Bearbeitungsseite (Update 100). Bei jedem Bild-Export auf die Webseite
+  (tools/baue-weltbilder-mehr.py) `WEBSTAND` neu erzeugen und die Bearbeitungsseite neu veröffentlichen, sonst zeigen neue Bilder „noch nicht“.
+- Nie zwei Erden in einem Eintrag: Sammel-Einträge (z. B. „Erde-210 / Erde-5468“) auflösen. Haupterde in „Erden“, die anderen bei den Zeitabweichungen
+  (Feld `gehoertZu` = Haupterde); in tools/build-multiversum-daten.py den Sammel-Eintrag aus der Hauptliste nehmen.
+- TRN steht vor jeder inoffiziellen Nummer (Tabelle Erden und Zeitabweichungen, Karte, Bearbeitungsseite). Auf „offiziell“ gestellt, fällt es weg.
+
