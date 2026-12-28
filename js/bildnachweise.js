@@ -177,6 +177,9 @@
     return l.map(weltEintrag).sort(function (a, b) { return a.titel.localeCompare(b.titel, "de", { numeric: true, sensitivity: "base" }); });
   }
 
+  // MFU-AUS (28.12.2026): Die MFU-App-Seite ist vorübergehend ausgeblendet, ihre Bilder stehen solange nicht in der Liste. Wieder zeigen: false
+  var MFU_AUS = true;
+
   /* ============================================== Creator und YouTube (Daten) */
   var CR_WO = "Info-Seite (Team), Startseite (Team-Übersicht und Glassplitter), Multiversum, Glassplitter der Geschichte-Seite, Bildschirmschoner";
   function youtube() {
@@ -209,8 +212,8 @@
     // Glassplitter der Geschichte-Seite (Liste in js/geschichte-intro.js)
     ["Q3KSUp04o0M", "n6lZZ-EuUpo", "o2QgUnjF-yM", "0WGw6VRx0Es", "qP2ctSUA__0", "0i26aiSp6Vw", "ZY09KGJIERg", "cpXOkN6T2OU", "x12fS1WcH_g"]
       .forEach(function (id) { video(id, "Glassplitter der Geschichte-Seite, Geschichte in Design V1 und V2"); });
-    // Videos auf der MFU-App-Seite (mfu-app.html)
-    ["V2Di0XLXpDc", "iCBIXbFRVdM", "fgqkEN469o4"].forEach(function (id) { video(id, "MFU-App-Seite (Videos im Handy)"); });
+    // Videos auf der MFU-App-Seite (mfu-app.html), solange sie zu sehen ist
+    (MFU_AUS ? [] : ["V2Di0XLXpDc", "iCBIXbFRVdM", "fgqkEN469o4"]).forEach(function (id) { video(id, "MFU-App-Seite (Videos im Handy)"); });
 
     return e.map(function (x) {
       if (!x.id) { return x; }
@@ -389,6 +392,8 @@
     { id: "icons", titel: "Zeichen der Webseite (Icons)", fest: FEST.icons, text: "Das MUDE-Zeichen in verschiedenen Größen." },
     { id: "alt", titel: "Ältere Designs (V1 und V2) und Spiegel-Gang", fest: FEST.alt, text: "Bilder der älteren Fassungen der Webseite, die unten im Fuß unter „Design V1“ und „Design V2“ verlinkt sind. Design V2 nutzt sonst dieselben Bilder wie die Startseite." }
   ];
+
+  if (MFU_AUS) { GRUPPEN = GRUPPEN.filter(function (g) { return g.id !== "mfu"; }); }
 
   GRUPPEN.forEach(function (g) {
     if (!g.fest) { return; }

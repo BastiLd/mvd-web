@@ -417,3 +417,13 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Wird ein Original ausgetauscht, nimmt `--pruefen` die alte große Fassung aus der Liste (läuft am Ende von baue-weltbilder-mehr.py und build-welten-atlas.py von selbst).
 - Vor dem Einbau JEDES Bild Figur für Figur mit dem Original vergleichen: Die KI verwandelt gern kleine Figuren (Storm wurde ein Mann, Beast ein Mensch, Star-Lord verlor die Maske) und ändert Schrift.
   Bilder mit solchen Fehlern kommen nicht in die Liste. Ist nur eine kleine Stelle falsch, dort das Original (hochgerechnet, mit weichem Rand) wieder einsetzen oder die Stelle aus einem anderen Versuch nehmen.
+
+## MFU-App-Seite ausgeblendet (Nutzer, 28.12.2026)
+- Die Seite `mfu-app.html` ist vorübergehend ausgeblendet. **Wenn der Nutzer es sagt, kommt sie wieder.** Bis dahin nirgends verlinken; nichts von ihr löschen.
+- Alle Stellen tragen das Wort `MFU-AUS` (suchen mit `git grep -n -E "MFU[-_]AUS"`). Wieder zeigen:
+  1. `tools/v3-chrome.py`: `AUSGEBLENDET = set()`, dann `python tools/v3-chrome.py` (Menü und Fußzeile aller Seiten).
+  2. `mfu-app.html`: Block `MFU-AUS:START` bis `MFU-AUS:END` im Kopf löschen (Weiterleitung zur Startseite und `noindex`).
+  3. `info-v3.html` (Satz „Die MFU-App-Seite“), `datenschutz.html` (Aufzählung) und `sitemap.xml`: Kommentarzeichen entfernen.
+  4. `js/bildnachweise.js`: `MFU_AUS = false`, `?v=` in `bildnachweise.html` erhöhen.
+  5. Diesen Abschnitt löschen, committen, pushen.
+- Nicht ausgeblendet: die Geschichte-Texte über die App und das kleine App-Zeichen bei Montrigor im Multiversum (sie gehören zur Entstehung von MUDE).
