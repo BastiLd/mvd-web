@@ -997,6 +997,10 @@ def main():
     # (Erde-TRN883) im Tab „Erden“ (aus der Weltenbearbeitung, js/multiversum-erden-mehr.js / js/multiversum-welten.js).
     for nr in ("210", "7355", "24106", "41633"):
         uni.pop(nr, None)
+    # Spider-Man: Shattered Dimensions / Edge of Time: kein Sammel-Eintrag ohne Nummer mehr. Die Haupterde der beiden Spiele ist
+    # Erde-10955 (Tab Erden, aus der Weltenbearbeitung), die anderen Dimensionen stehen bei den Zeitabweichungen.
+    for k in [k for k, e in uni.items() if e.get("id") == "welt-spider-man-shattered-dimensions-edge-of-time"]:
+        uni.pop(k, None)
 
     # Erde-3488 / 60808: Die Haupterde bleibt in der Hauptliste, aber nur mit ihrer eigenen Nummer. Erde-41633 ist eine Zeitabweichung von Erde-10005.
     # Die anderen Erden stehen einzeln bei den Zeitabweichungen (Nutzer, 28.12.2026).
