@@ -2,7 +2,7 @@
 """Große Querformat-Fassungen der Weltbilder für die Großansicht (Klick auf ein Bild im Multiversum und in der Tabelle).
 
 Die Originale in assets/welten/b/ bleiben unverändert und werden überall sonst gezeigt. Für die Großansicht gibt es zu
-jedem Bild eine zweite Fassung in 16:10 (3840 x 2400): dasselbe Bild in der Mitte, die Ränder mit KI (Higgsfield)
+jedem Bild eine zweite Fassung in 16:10 (3840 x 2400, einige 2560 x 1600): dasselbe Bild in der Mitte, die Ränder mit KI (Higgsfield)
 weitergemalt, damit es den ganzen Bildschirm füllt (Nutzer, 28.12.2026).
 
 Aufruf (im Ordner „MVD Web“):
@@ -14,7 +14,7 @@ Aufruf (im Ordner „MVD Web“):
                                                        baue-weltbilder-mehr.py und build-welten-atlas.py von selbst.
 
 Schreibt:
-  assets/welten/gross/b/<welt>-<n>.webp    3840 x 2400, Qualität 80
+  assets/welten/gross/b/<welt>-<n>.webp    höchstens 3840 x 2400, Qualität 80
   js/welten-bilder-gross.js                window.MUDE_WELTBILDER_GROSS = { "b/<welt>-<n>": [Prüfwert der großen Fassung (für ?v=),
                                            links, oben, rechts, unten] } – die vier Zahlen sagen in Tausendsteln, wo das Original in
                                            der großen Fassung liegt (gemessen; die KI verschiebt es manchmal). So schneidet die
@@ -168,8 +168,8 @@ def uebernehmen(ordner):
         if not os.path.exists(o):
             return name, None
         im = Image.open(os.path.join(ordner, datei)).convert("RGB")
-        if im.size != GROESSE:
-            im = im.resize(GROESSE, Image.LANCZOS)
+        if im.width > GROESSE[0] or abs(im.width / im.height - 1.6) > 0.005:
+            im = im.resize(GROESSE, Image.LANCZOS)   # kleinere 16:10-Bilder (z. B. 2560 x 1600) bleiben, wie sie sind
         ziel = os.path.join(GROSS, datei)
         im.save(ziel, "WEBP", quality=80, method=5)
         with Image.open(o) as orig:
