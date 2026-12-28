@@ -59,12 +59,9 @@ html.handy .gfilm-nochmal { display: none !important; }
 html.doomsday .hb__weiter, html.doomsday .hb__punkte i.ist-da { background: #0f7a3d; }
 html.doomsday .hb__titel { border-color: rgba(34,197,94,.6); }
 
-/* Der Fächer: vier große Blätter, Drehpunkt rechts unten */
+/* Der Fächer: vier Blätter über den ganzen Bildschirm, sichtbar nur als Dreieck rechts unten */
 .hb-faecher { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
-.hb-faecher i {
-  position: absolute; right: 0; bottom: 0; width: 150vmax; height: 150vmax;
-  transform-origin: 100% 100%; transform: rotate(-90deg);
-}
+.hb-faecher i { position: absolute; inset: 0; clip-path: polygon(100% 100%, 100% 100%, 100% 100%); }
 .hb-faecher i:nth-child(1) { background: #fbbf24; }
 .hb-faecher i:nth-child(2) { background: #2563eb; }
 .hb-faecher i:nth-child(3) { background: #e2231a; }

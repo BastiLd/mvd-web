@@ -2,9 +2,9 @@
    Startseite am Handy – wie ein Onboarding
 
    Statt der langen Scroll-Seite gibt es 6 Bildschirme mit je einer Sache und
-   unten einem Knopf „Weiter“. Beim Wechsel schwingt von rechts unten ein
-   schwarzer Balken über alles, dann klappen die Farben wie ein Fächer weg
-   und der nächste Bildschirm steht da.
+   unten einem Knopf „Weiter“. Beim Wechsel fährt von rechts unten eine
+   schwarze Fläche schräg über alles, dann gehen die Farben wie ein Fächer
+   wieder nach unten weg und der nächste Bildschirm steht da.
 
    Gilt nur auf schmalen Bildschirmen (unter 760 px) – die Zeile im Kopf von
    index.html setzt html.handy. Die Texte stehen hier eigens in Kurzform.
@@ -148,6 +148,19 @@
   }
 
   /* ----------------------------------------------------------------- Fächer */
+  // Jedes Blatt ist ein Dreieck in der Ecke rechts unten. „steil“ ist die Neigung seiner Kante:
+  // beim schwarzen 45 Grad, bei den Farben darunter immer steiler – so fächern sie beim Weggehen auf.
+  var STEIL = [1.9, 1.55, 1.25, 1];   // unten → oben: gold, blau, rot, schwarz
+
+  function dreieck(breit, steil) {
+    return "polygon(100% 100%, calc(100% - " + breit + "px) 100%, 100% calc(100% - " + breit * steil + "px))";
+  }
+  // „zu“ = Blatt nur als Punkt rechts unten, „voll“ = der ganze Bildschirm ist bedeckt
+  function formen(k) {
+    var voll = faecher.clientWidth + faecher.clientHeight / STEIL[k] + 2;
+    return { zu: dreieck(0, STEIL[k]), voll: dreieck(Math.ceil(voll), STEIL[k]) };
+  }
+
   function wechsle(i) {
     if (laeuft || i === nr || i < 0 || i >= N) { return; }
     if (ruhig || !box.animate) { zeige(i); return; }
@@ -156,15 +169,16 @@
     if (nr === 0 && i > 0) { titelWeg(); vorlauf = 520; }
 
     var alt = seiten[nr];
-    var REIN = 420, RAUS = 460, ABSTAND = 90;
+    var REIN = 480, RAUS = 460, ABSTAND = 90;
 
-    // 1. Seite rutscht zur Seite, der schwarze Balken schwingt von rechts unten darüber
+    // 1. Seite rutscht zur Seite, die schwarze Kante fährt schräg von rechts unten nach links oben
     var rutschen = alt.animate(
       [{ transform: "none" }, { transform: "translateX(-18%)" }],
       { duration: REIN, delay: vorlauf, easing: "cubic-bezier(.6,0,.8,.4)", fill: "forwards" });
+    var f = formen(3);
     var schwarz = blaetter[3].animate(
-      [{ transform: "rotate(-90deg)" }, { transform: "rotate(0deg)" }],
-      { duration: REIN, delay: vorlauf, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" });
+      [{ clipPath: f.zu }, { clipPath: f.voll }],
+      { duration: REIN, delay: vorlauf, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
 
     schwarz.onfinish = function () {
       // 2. Alles ist schwarz: Seite tauschen, Farben darunter bereitlegen
@@ -172,12 +186,13 @@
       rutschen.cancel();
       var alle = [];
       for (var k = 3; k >= 0; k--) {
+        var g = formen(k);
         alle.push(blaetter[k].animate(
-          [{ transform: "rotate(0deg)" }, { transform: "rotate(-90deg)" }],
-          { duration: RAUS, delay: (3 - k) * ABSTAND, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" }));
+          [{ clipPath: g.voll }, { clipPath: g.zu }],
+          { duration: RAUS, delay: (3 - k) * ABSTAND, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }));
       }
       schwarz.cancel();
-      // 3. Ein Blatt nach dem anderen klappt nach unten weg, die neue Seite bleibt
+      // 3. Ein Blatt nach dem anderen geht wieder nach rechts unten weg, die neue Seite bleibt
       alle[alle.length - 1].onfinish = function () {
         alle.forEach(function (a) { a.cancel(); });
         laeuft = false;
