@@ -228,32 +228,6 @@
     weltReiter("echt", "Echte Spiele", "echt", "Spiele, die man in echt am Tisch spielt: Brett-, Karten- und Rollenspiele.")
   );
 
-  /* ---- Reiter „KI-Bilder“ (ganz unten, Nutzer 28.12.2026) ----
-     KI-Bilder sind nur Platzhalter. Sie stehen hier, sind aber sonst nirgends auf der Webseite zu sehen (nicht in der 3D-Karte,
-     nicht in der Spiegelwand, nicht im Bildwechsel, nicht in der Tabelle). Quelle: js/welten-bilder.js (W.kiListe). */
-  var KIW = window.MUDE_WELTBILDER;
-  function kiZeilen() {
-    if (!KIW || !KIW.kiListe) { return []; }
-    return KIW.kiListe().map(function (b, i) {
-      var erde = /^erde-/.test(b.id) ? "Erde-" + b.id.replace(/^erde-/, "") : KIW.titel(b);
-      return { id: b.id + "#" + i, erde: erde, bild: b, alt: b.alt || "", art: b.kb ? "KI-Bild (von dir markiert)" : "KI-Platzhalter", nr: b.id };
-    });
-  }
-  var KIZ = null;
-  function kiAlle() { return KIZ || (KIZ = kiZeilen()); }
-  REITER.push({
-    id: "ki", name: "KI-Bilder", startSort: -1, liste: kiAlle,
-    hinweis: "KI-Bilder sind nur Platzhalter. Sie stehen nur hier und sind sonst nirgends auf der Webseite zu sehen.",
-    gruppe: function (r) { return r.art; },
-    spalten: [
-      ["Bild", function (r) { return '<img class="mt-kiimg" src="' + esc(KIW.klein(r.bild)) + '" alt="" loading="lazy" width="56" height="56">'; }],
-      ["Erde", function (r) { return "<strong>" + esc(r.erde) + "</strong>"; }, function (r) { return norm(r.erde); }],
-      ["Was das Bild zeigt", function (r) { return '<span class="mt-name2">' + esc(r.alt) + "</span>"; }, function (r) { return norm(r.alt); }],
-      ["Art", function (r) { return esc(r.art); }, function (r) { return r.art; }]
-    ],
-    details: function () { return []; },
-    suche: function (r) { return [r.erde, r.alt, r.art].join(" "); }
-  });
 
 
   /* ---- Bilder der Welten (js/welten-bilder.js): kleines Bild in der Zeile (wechselt), alle Bilder beim Aufklappen ---- */
