@@ -391,4 +391,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Jede Welt in der Liste zeigt ihre Bilder an zwei Stellen: links im großen Kästchen (wechselt durch alle Bilder der Welt) und rechts in der Leiste
   mit den kleinen Kästchen. Rechts stehen ALLE Bilder, auch das Hauptbild und auch wenn es nur ein einziges Bild gibt. Sind es mehr als 6, steht „+N“.
 - Ein Bild darf nie nur links oder nur rechts stehen. Wird ein Bild zu einer Erde hinzugefügt, erscheint es an beiden Stellen. Gilt auch für künftige Umbauten der Liste.
+- KI-Bilder sind nur Platzhalter (Nutzer, 28.12.2026). In der Weltenbearbeitung stehen sie getrennt von echten Fotos: eigener Reiter „KI-Platzhalter“ (Welten ohne echtes Bild),
+  Reiter „Echte Fotos“ und im Detailfenster ein eigener Kasten „KI-Platzhalter“, nie bei „Deine Bilder“. Ein KI-Bild erscheint nur, solange es kein echtes Bild gibt.
+  Gibt es für eine Welt ein echtes Bild, kommt das KI-Bild aus ihrem Bilderbereich raus.
 
