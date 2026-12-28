@@ -119,7 +119,7 @@ for z in zeilen:
         continue
     m = re.match(r"^Erde[- ]([0-9A-Za-z]+)$", MARKER.sub("", str(w.get("titel") or "")))
     if not m:
-        if norm(w.get("titel")) in namen or norm(w.get("name")) in namen or str(w.get("titel")).startswith("Erde-"):
+        if str(w.get("titel")).strip() != "Erde-?" and (norm(w.get("titel")) in namen or norm(w.get("name")) in namen or str(w.get("titel")).startswith("Erde-")):
             zaehler["schon da (ohne Nummer)"] += 1
             continue
         zaehler["ohne Nummer"] += 1

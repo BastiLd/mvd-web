@@ -1005,7 +1005,8 @@ def main():
                 "welt-fantastic-four-1234", "welt-skrull-kill-krew-skrull-invasion", "welt-hyborisches-zeitalter-conan-der-barbar",
                 "welt-wolverine-variante-gelber-anzug", "welt-chronicom-zeitlinie-agents-of-s-h-i-e-l-d", "welt-x-men-welt-aus-the-marvels",
                 "welt-loki-mit-dem-tesserakt", "welt-hulk-vs", "welt-thor-tales-of-asgard", "welt-iron-man-rise-of-technovore",
-                "welt-avengers-confidential-black-widow-punisher", "welt-spider-noir-serie", "welt-iron-man-und-seine-fantastischen-freunde")
+                "welt-avengers-confidential-black-widow-punisher", "welt-spider-noir-serie", "welt-iron-man-und-seine-fantastischen-freunde",
+                "welt-mysterio-gewinnt", "welt-freizeitparks", "welt-endgame-zweige", "welt-aeltere-filme", "welt-podcasts")
     for k in [k for k, e in uni.items() if e.get("id") in ERLEDIGT]:
         uni.pop(k, None)
 
