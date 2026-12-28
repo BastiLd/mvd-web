@@ -379,3 +379,9 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   (Feld `gehoertZu` = Haupterde); in tools/build-multiversum-daten.py den Sammel-Eintrag aus der Hauptliste nehmen.
 - TRN steht vor jeder inoffiziellen Nummer (Tabelle Erden und Zeitabweichungen, Karte, Bearbeitungsseite). Auf „offiziell“ gestellt, fällt es weg.
 
+## Erdennamen (Nutzer, 28.12.2026)
+- In der dicken Spalte der Tabelle und in der Weltenbearbeitung steht bei JEDER Welt ein Erdenname, nie der Titel eines Spiels, Films oder einer Serie.
+- Vorgehen: Zuerst im Netz (Marvel Database, mehrmals suchen) die Erde der Welt herausfinden und eintragen. Gehört das Werk zu einer Erde, die es schon gibt,
+  steht es dort unter „Auftritte“ (kein eigener Eintrag). Findet man trotz Suche keine Erde, steht „Erde-?“. Nie eine Nummer erfinden.
+- Zeitabweichungen gehören in den Tab Zeitabweichungen, die Haupterde bleibt bei Erden. Ein Eintrag steht nie für zwei Erden.
+
