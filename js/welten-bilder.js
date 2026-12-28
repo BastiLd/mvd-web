@@ -27,7 +27,7 @@
 
 window.MUDE_WELTBILDER = {
   ordner: "assets/welten/",
-  atlas: { gross: "assets/welten/atlas.webp?v=u2", mittel: "assets/welten/atlas-mittel.webp?v=u2", klein: "assets/welten/atlas-klein.webp?v=u2", spalten: 18 },
+  atlas: { gross: "assets/welten/atlas.webp?v=u3", mittel: "assets/welten/atlas-mittel.webp?v=u3", klein: "assets/welten/atlas-klein.webp?v=u3", spalten: 18 },
   liste: [
     { id: "universum-31081939", datei: "mude", alt: "Ein strahlender Stern in der Mitte, von dem rote Lichtfäden zu vielen kleinen Welten und Spiegelsplittern laufen" },
     { id: "erde-616", datei: "erde-616", alt: "New York bei Sonnenuntergang im klassischen Comic-Stil mit Rasterpunkten" },
@@ -477,6 +477,7 @@ window.MUDE_WELTBILDER = {
   //   2. Sonst die früher im Internet gesuchten Fotos (mit „foto“, Cosplays usw.).
   //   3. Sonst das KI-Bild (Platzhalter).
   // Die Fotos und KI-Bilder bleiben in den Daten (Bildnachweise), werden aber nicht mehr gezeigt, wenn es etwas Besseres gibt.
+  var KI_ERLAUBT = { "universum-31081939": 1, "delta-38-e": 1 };   // eigene MUDE-Welten: ihr Bild ist MUDEs eigene Kunst, kein Platzhalter
   W.alle = function (id) {
     if (alleCache[id]) { return alleCache[id]; }
     var M = window.MUDE_WELTBILDER_MEHR || [];
@@ -494,7 +495,8 @@ window.MUDE_WELTBILDER = {
     var l = W.liste.filter(function (b) { return b.id === id; });
     l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
     var fotos = l.filter(function (b) { return !W.istKI(b); });
-    alleCache[id] = fotos.length ? fotos : l;
+    // KI-Bilder sind nur Platzhalter und kommen nicht auf die Webseite (Nutzer, 28.12.2026): ohne Foto und ohne Bild aus der Weltenbearbeitung gibt es kein Bild.
+    alleCache[id] = fotos.length ? fotos : (KI_ERLAUBT[id] ? l : []);   // Ausnahme: die eigenen MUDE-Welten behalten ihr Bild
     return alleCache[id];
   };
   // Das Bild zu einer Welt (Universum-ID wie „erde-616“) oder null – das beste: nie ein KI-Bild, wenn es ein anderes gibt.
@@ -507,7 +509,7 @@ window.MUDE_WELTBILDER = {
     if (fuerCache[id]) { return fuerCache[id]; }
     var haupt = nachId[id], best = W.alle(id)[0];
     if (best && best !== haupt) { best = Object.assign({}, best); best.platz = haupt.platz; }
-    fuerCache[id] = best || haupt;
+    fuerCache[id] = best || (KI_ERLAUBT[id] ? haupt : null);   // nie ein KI-Platzhalter
     return fuerCache[id];
   };
   W.datei = function (b) { return W.ordner + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz2" : ""); };
@@ -518,7 +520,7 @@ window.MUDE_WELTBILDER = {
   // n zufällige Weltbilder, bei jedem Besuch andere – für die Glassplitter
   W.zufall = function (n) {
     var gesehen = {}, a = [];
-    W.liste.forEach(function (b) { if (!gesehen[b.id]) { gesehen[b.id] = 1; a.push(W.fuer(b.id) || b); } });
+    W.liste.forEach(function (b) { if (!gesehen[b.id]) { gesehen[b.id] = 1; var f = W.fuer(b.id); if (f) { a.push(f); } } });
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), t = a[i];
       a[i] = a[j];
