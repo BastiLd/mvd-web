@@ -327,13 +327,17 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Dann die Versionsnummern (`?v=`) in multiversum-tabelle.html und multiversum.html erhöhen (multiversum-daten.js auch in
   bildnachweise.html und multiversum-spiegel.html), committen, pushen.
 
-## Achtung: Weltenbearbeitung am 27.12.2026 beschädigt
-- Um 23:23 Uhr hat die Weltenbearbeitung 965 Welten mit alten Grunddaten überschrieben (Markierung „fandom“ oder leer, leere Beschreibungen, fehlende
-  Bilder und Nummern). Ursache: `grunddaten()` in der Seite; seit Update 96 abgeschaltet. Commit df101a1 hatte diese Daten auf die Webseite gebracht.
-- **Vor jedem Export prüfen:** Seit 23.12.2026 trägt keine Welt mehr `beleg: "fandom"`. Kommen im Dump mehr als ein paar davon vor, ist die Weltenbearbeitung
-  noch nicht repariert: NICHT exportieren. Die Webseite ist bis dahin richtig, die Weltenbearbeitung falsch.
-- Guter Stand aller 4122 Welten: Ordner `mude/Sicherung-Weltenbearbeitung-2026-12-27/welten-gut.json`, Reparatur über „📥 Einlesen“ mit der Datei
-  `MUDE-Weltenbearbeitung-Reparatur-965-Welten.html` aus demselben Ordner.
+## Weltenbearbeitung: Schaden vom 27.12.2026 (repariert am 28.12.2026)
+- Am 27.12. um 23:23 Uhr hat die Weltenbearbeitung 965 Welten mit alten Grunddaten überschrieben (Markierung „fandom“ oder leer, leere Beschreibungen,
+  fehlende Bilder). Ursache: `grunddaten()` in der Seite; seit Update 96 abgeschaltet. **Nie wieder einschalten.** Die kaputten Daten kamen zweimal auf die
+  Webseite (Commit df101a1 am 27.12. und der Abgleich „1:1“ in der Nacht auf den 28.12.).
+- Am 28.12. abends sind die Welten in der Weltenbearbeitung und auf der Webseite repariert worden, Feld für Feld: Was am 28.12. von Hand geändert wurde
+  (Erdennamen, KI-Haken, zusammengelegte Einträge), ist geblieben. Bilder von Erde-90214 bleiben bei Erde-90214B.
+- **Vor jedem Export prüfen:** Tragen mehr als ein paar Welten `beleg: "fandom"` oder fehlen plötzlich viele Beschreibungen, stimmt etwas nicht:
+  NICHT exportieren, zuerst mit der Sicherung vergleichen.
+- Leere Felder nie mit „fandom“ oder „inoffiziell“ auffüllen, ohne in der Sicherung nachzusehen. Alle Nummern sind seit 23.12.2026 geprüft.
+- Sicherung aller Welten: Ordner `mude/Sicherung-Weltenbearbeitung-2026-12-27` (`welten-repariert-2026-12-28.json` = Stand nach der Reparatur).
+  Die Datei „ALT-nicht-einlesen…“ dort NICHT einlesen, sie würde die Arbeit vom 28.12. überschreiben.
 
 ## Live-Version und Letzte Version (Nutzer, 23.12.2026)
 - Multiversum-Tabelle und Multiversum-Karte haben den Schalter „Live-Version | Letzte Version“. Es gibt immer genau diese zwei Versionen.

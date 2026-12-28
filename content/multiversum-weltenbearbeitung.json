@@ -35,7 +35,7 @@
  },
  "erde-2149": {
   "grad": "OFF-HB",
-  "beschreibung": "Diese Realität, auch Earth-Z genannt, glich lange weitgehend der Hauptwelt Erde-616; Steve Rogers etwa war hier Colonel America und zeitweise Präsident der Vereinigten Staaten. Dann verwandelte ein Virus Helden und Schurken in hungrige Zombies, von denen einige schließlich sogar Galactus verschlangen.",
+  "beschreibung": "Die klassische Zombie-Welt der Marvel-Zombies-Comics. Das Hunger-Virus löscht sie fast vollständig aus. Durch eine Zeitschleife ist sie mit Erde-91126 verbunden: Der Watcher schickt von dort den infizierten Sentry zurück in ihre Vergangenheit.",
   "orte": "Manhattan, Baxter Building, New Wakanda"
  },
  "erde-58163": {
@@ -43,9 +43,10 @@
   "beschreibung": "Die Welt des House of M. Während eines langen Krieges zwischen Menschen und Mutanten wurde Genosha befreit und zum ersten Mutantenstaat der Erde. Nach dem Sieg über die USA stieg Magneto zum Herrscher auf; seitdem bestimmen Mutanten die Weltordnung, und die Menschen sind nur noch eine geduldete Minderheit."
  },
  "erde-90214": {
-  "beschreibung": "Eine Welt im Stil des Film noir, in der die Gegenstücke der Übermenschen von Erde-616 schon in den 1920er- und 1930er-Jahren auftreten. Superkräfte sind meist unbekannt oder gar nicht vorhanden. Zu den wenigen Ausnahmen gehören Spider-Man, der seine Kräfte von einem mystischen „Spider God“ erhielt, Black Cat und Daredevil.",
+  "beschreibung": "Die klassische Noir-Haupterde und die ursprüngliche Comic-Vorlage (ab 2009): Spider-Man Noir (Peter Parker) kämpft im New York der Großen Depression gegen Gangster. Die Film- und Serienversionen haben eigene Welten: Erde-90214B (Animationsfilm) und Erde-62533 (Realserie).",
   "erst": "X-Men Noir #1",
-  "datum": "03.12.2008"
+  "datum": "03.12.2008",
+  "extra": "Nicolas Cage spricht Spider-Man Noir im Film „Spider-Verse“ (2018) – das ist die Welt Erde-90214B. In der Realserie „Spider-Noir“ (2026) spielt er Ben Reilly – das ist die Welt Erde-62533."
  },
  "erde-712": {
   "grad": "OFF-HB",
@@ -622,17 +623,17 @@
   "schoepfer": "Christopher Markus, Stephen McFeely"
  },
  "welt-wolverine-variante-gelber-anzug": {
-  "beschreibung": "Heimat des „schlechtesten Wolverine“ aus dem Film „Deadpool & Wolverine“. Die X-Men dieser Welt wurden von Menschen getötet."
+  "beschreibung": "Die Heimat des „schlechtesten Wolverine“ aus „Deadpool & Wolverine“ (2024), der im gelben Comic-Anzug auftritt. Nach einer durchzechten Nacht findet er seine X-Men von Mutantenjägern getötet vor und trägt den Anzug zu ihrem Gedenken."
  },
  "welt-endgame-zweige": {
   "beschreibung": "Zweige, die durch die Zeitreisen in Avengers: Endgame entstanden. Aus ihnen stammen unter anderem der Loki von 2012 sowie Thanos und Gamora von 2014.",
   "orte": "New York, Asgard, Morag, Vormir"
  },
  "welt-chronicom-zeitlinie-agents-of-s-h-i-e-l-d": {
-  "beschreibung": "Eine abgezweigte Zeitlinie aus der siebten Staffel von Agents of S.H.I.E.L.D."
+  "beschreibung": "Die Zeitlinie, die die Chronicoms in Staffel 7 von „Agents of S.H.I.E.L.D.“ erschaffen. Sie zweigt 1931 von Erde-199999 ab, als Chronicoms um Sibyl S.H.I.E.L.D. aus der Geschichte tilgen wollen."
  },
  "welt-x-men-welt-aus-the-marvels": {
-  "beschreibung": "Eine Welt der X-Men, die in der Abspannszene von „The Marvels“ zu sehen ist. Monica Rambeau strandet dort und trifft auf Binary (Maria Rambeau) und Beast."
+  "beschreibung": "Die Welt aus der Abspannszene von „The Marvels“ (2023): Monica Rambeau wacht in einer Parallelwelt auf und trifft Binary, die Version ihrer Mutter Maria, und Hank McCoy, den Beast (Kelsey Grammer)."
  },
  "erde-96283": {
   "beschreibung": "Welt der Spider-Man-Filme von Sam Raimi aus den Jahren 2002 bis 2007, auch Raimi-Verse genannt. Peter Parker wird von einer genetisch veränderten Spinne gebissen und kämpft als Spider-Man gegen Green Goblin, Doctor Octopus, Sandman und Venom.",
@@ -653,9 +654,11 @@
  },
  "erde-41633": {
   "grad": "DB",
-  "beschreibung": "Die Zeitlinie aus „Deadpool 2“ (2018), in der Vanessa Carlysle von dem Verbrecher Sergei Valishnikov ermordet wurde; bis dahin verlief die Geschichte wie auf Erde-10005. Deadpool gründete X-Force, um den Mutanten Firefist vor dem Zeitreisenden Cable zu retten, und reiste am Ende mit Cables Gerät durch die Zeit, um Vanessa zu retten. Bei einer Reise ins Jahr 1979 ließ er außerdem die abzweigende Welt Erde-18315 entstehen.",
-  "ereignisse": "Vanessa Carlysle wurde 2018 von Sergei Valishnikov ermordet; Deadpool gründete X-Force, um Firefist vor Cable zu retten, und reiste später mit Cables Gerät in die Vergangenheit, um Vanessa zu retten",
-  "schoepfer": "David Leitch, Rhett Reese, Paul Wernick, Ryan Reynolds"
+  "status": "existiert",
+  "beschreibung": "Eine Zeitlinie aus dem Film „Deadpool 2“. Sie verläuft bis 2018 wie die Welt der Fox-X-Men (Erde-10005). Dann springt Deadpool mit Cables repariertem Zeitreise-Gerät in die Vergangenheit. Er verhindert den Mord an seiner Verlobten Vanessa Carlysle und den Tod von Peter und verändert so den Verlauf der Zeitlinie.",
+  "helden": "Deadpool (Wade Wilson), Vanessa Carlysle, Peter, Domino, Colossus, Negasonic Teenage Warhead, Yukio",
+  "ereignisse": "Deadpool springt mit Cables repariertem Zeitreise-Gerät zurück, verhindert den Tod von Vanessa und von Peter und ändert damit den Verlauf der Zeitlinie",
+  "schoepfer": "Rhett Reese, Paul Wernick, Ryan Reynolds, David Leitch"
  },
  "erde-121698": {
   "grad": "OFF-HB",
@@ -736,10 +739,12 @@
  "erde-3488": {
   "grad": "OFF-HB",
   "status": "existiert",
-  "beschreibung": "Die Welt der Animationsfilme „Ultimate Avengers“ und „Ultimate Avengers 2: Rise of the Panther“. Sie ähnelt der Ultimate-Welt (Erde-1610), hat aber auch einige Merkmale von Erde-616. S.H.I.E.L.D. kämpft im Verborgenen gegen die außerirdischen Chitauri, und Captain America führt Nick Furys neues Team, die Avengers, an. Zum Werk: „Ultimate Avengers“ (2006) ist ein animierter Direct-to-Video-Film nach der Comicreihe „The Ultimates“. Zusammen mit Erde-60808 gehört diese Erdnummer zum selben Werk.",
-  "helden": "Captain America (Steve Rogers), Hulk (Bruce Banner), Iron Man (Tony Stark), Thor, Nick Fury, Black Panther",
-  "ereignisse": "Captain America wird aus dem Eis geweckt und führt Nick Furys neue Avengers an; sie wehren einen Angriff der Chitauri auf das Triskelion ab und stoppen den wütenden Hulk",
-  "orte": "Wakanda, Washington, Triskelion"
+  "beschreibung": "Die Welt der beiden Animationsfilme „Ultimate Avengers“ und „Ultimate Avengers 2: Rise of the Panther“ (2006), eine Mischung aus dem Ultimate-Universum (Erde-1610) und den klassischen Comics (Erde-616). Im Zweiten Weltkrieg unterstützten die Chitauri, außerirdische Gestaltwandler, heimlich die Nazis. Captain America stoppte ihre Rakete und wurde eingefroren. Im 21. Jahrhundert führt er unter Nick Fury die Avengers an, als die Chitauri das S.H.I.E.L.D.-Hauptquartier und später Wakanda wegen des Vibraniums angreifen.",
+  "helden": "Captain America, Iron Man, Thor, Hulk, Giant-Man (Hank Pym), Wasp, Black Widow, Black Panther, Nick Fury",
+  "ereignisse": "Die Chitauri greifen das S.H.I.E.L.D.-Hauptquartier und Wakanda an; Giant-Man stirbt im zweiten Film",
+  "orte": "Wakanda, Washington, Triskelion",
+  "datum": "21.02.2006",
+  "schoepfer": "Greg Johnson, Boyd Kirkland, Craig Kyle (Lionsgate / Marvel Animation)"
  },
  "erde-10022": {
   "grad": "OFF-Extern",
@@ -924,7 +929,7 @@
  "erde-21642": {
   "grad": "DB",
   "status": "existiert",
-  "beschreibung": "Die Welt der Disney-Junior-Serie Spidey and His Amazing Friends, auch Disney Jr. Marvel Universe oder Universe-123-ABC genannt. Hier erleben junge Helden wie Spidey und Ghost-Spider ihre Abenteuer, etwa gegen Rhino oder Green Goblin. Auch Iron Man and His Awesome Friends spielt in dieser Welt.",
+  "beschreibung": "Die Welt der Kinderserien „Spidey and His Amazing Friends“ und „Marvel's Iron Man and His Awesome Friends“ (Disney Jr.). In der zweiten Serie sind der junge Tony Stark, Riri Williams und Amadeus Cho die Helden.",
   "helden": "Spidey (Peter Parker), Ghost-Spider (Gwen Stacy), Spin (Miles Morales), Iron Man, Rhino, Green Goblin",
   "ereignisse": "Spidey und Ghost-Spider passen auf den Welpen Sarah auf und stoppen zugleich Rhino, der im Einkaufszentrum wütet"
  },
@@ -935,6 +940,9 @@
   "ereignisse": "Lunella Lafayette holt Devil Dinosaur durch einen Zeitstrudel in die Gegenwart; gemeinsam beschützen sie die Lower East Side",
   "orte": "New York, Lower East Side",
   "schoepfer": "Laurence Fishburne, Helen Sugland, Steve Loter"
+ },
+ "welt-spider-noir-serie": {
+  "beschreibung": "Die Welt der Realserie „Spider-Noir“ (2026, Amazon Prime Video und MGM+) mit Nicolas Cage. Er spielt eine eigenständige Version der Figur namens Ben Reilly, bekannt als „The Spider“, einen alternden Privatdetektiv im New York der 1930er-Jahre. Die Serie gehört zu Sonys Spider-Man-Universum (SSU) und spielt in einer eigenen Realität. Die Comic-Vorlage ist die Noir-Welt Erde-90214."
  },
  "erde-13393": {
   "grad": "OFF-HB",
@@ -997,19 +1005,21 @@
  "erde-6109": {
   "grad": "DB",
   "status": "existiert",
-  "beschreibung": "Die Welt der Spiele Marvel: Ultimate Alliance und Marvel: Ultimate Alliance 2. Nick Fury stellt das Heldenteam Ultimate Alliance zusammen, das Doctor Doom und die Masters of Evil besiegt. Nach dem Civil War stoppt das Team die Gruppe Fold.",
-  "helden": "Nick Fury, Ultimate Alliance, Doctor Doom, Masters of Evil, Fold",
-  "ereignisse": "Die Ultimate Alliance besiegt Doctor Doom und die Masters of Evil; nach dem Civil War besiegt sie die Fold"
+  "beschreibung": "Die Hauptwelt von „Marvel: Ultimate Alliance“ und „Marvel: Ultimate Alliance 2“. Nick Fury führt die größten Helden zur Ultimate Alliance zusammen, um Doctor Doom und die Masters of Evil aufzuhalten, nachdem Doom die Macht von Odin gestohlen hat. Im zweiten Teil spaltet der Superhuman Registration Act das Team, bevor sich alle gegen The Fold, einen Naniten-Schwarm, wieder vereinen. Je nach Entscheidung der Spieler entstehen am Ende die Abzweigungen, die bei den Zeitabweichungen stehen.",
+  "helden": "Nick Fury, Captain America, Iron Man, Thor, Spider-Man, Wolverine, Deadpool, Blade, Ghost Rider, Doctor Strange, Fantastic Four, Doctor Doom, Loki, Uatu (Watcher)",
+  "ereignisse": "Die Ultimate Alliance besiegt Doctor Doom und die Masters of Evil; nach dem Civil War besiegt sie die Fold",
+  "orte": "Stark Tower, Sanctum Sanctorum, Helicarrier, Atlantis, Murderworld, Mephistos Reich, Asgard, Attilan, Latveria"
  },
  "erde-24106": {
   "grad": "DB",
   "status": "existiert",
-  "beschreibung": "Welt aus dem Videospiel Marvel: Ultimate Alliance, eine Abzweigung von Erde-6109. Die Gruppe um Nick Fury nutzt den Dark Uru Hammer nicht, um Odin aus seiner magischen Gefangenschaft im Labor von Castle Doom zu befreien. Später verweigert Odin seinem Sohn Thor und dessen Freunden die Hilfe gegen Thanos, der die Erde für Jahrhunderte versklavt.",
-  "helden": "Thanos, Odin, Thor",
+  "beschreibung": "Eine Abzweigung von Erde-6109 aus dem Spiel Marvel: Ultimate Alliance. Furys Team findet in Castle Doom den Dunklen Uru-Hammer nicht und befreit Odin nicht aus Doctor Dooms Maschine. Aus Wut verweigert Odin später Thor und den Helden die Hilfe gegen Thanos. Ohne Asgards Macht verliert die Erde den Krieg und wird für Jahrhunderte von Thanos versklavt.",
+  "helden": "Thanos, Death, Invisible Woman, Odin, Thor",
   "ereignisse": "Odin wird nicht aus Dooms Gefangenschaft befreit; Thanos versklavt die Erde für Jahrhunderte",
   "orte": "Castle Doom",
   "erst": "Marvel: Ultimate Alliance",
-  "schoepfer": "Robert Love"
+  "datum": "24.10.2006",
+  "schoepfer": "Robert Love, Raven Software"
  },
  "erde-7964": {
   "grad": "DB",
@@ -1114,8 +1124,8 @@
  },
  "erde-210": {
   "grad": "OFF-Story",
-  "beschreibung": "Die Heimatwelt von Thanos im Spiel Marvel Future Revolution. Im Kampf gegen Spider-Man, Iron Man, Star-Lord und andere entdeckte Thanos die bei der Convergence entstandene Primary Earth und zog los, um sie zu erobern.",
-  "helden": "Thanos, Spider-Man, Iron Man, Star-Lord",
+  "beschreibung": "Eine eigene Parallelwelt im Spiel „Marvel Future Revolution“, die unter den Eroberungen von Thanos leidet. Durch die Folgen der Konvergenz öffnet sich hier ein Riss zur Hauptwelt, durch den Thanos dort einfällt.",
+  "helden": "Thanos, Iron Man, Spider-Man, Star-Lord",
   "ereignisse": "Im Kampf gegen Spider-Man, Iron Man und Star-Lord entdeckte Thanos die bei der Convergence entstandene Primary Earth und brach auf, um sie zu erobern"
  },
  "erde-105": {
@@ -1667,10 +1677,6 @@
   "helden": "Ultimate Alliance, Thanos",
   "ereignisse": "Helden bilden die Ultimate Alliance, um die Infinity-Steine vor Thanos zu sichern"
  },
- "welt-aeltere-filme": {
-  "beschreibung": "Sammeleintrag für die beiden älteren Realfilme Captain America (1990) und The Fantastic Four (1994).",
-  "helden": "Captain America, Fantastic Four"
- },
  "erde-751263": {
   "grad": "OFF-HB",
   "status": "existiert",
@@ -1735,6 +1741,9 @@
   "helden": "Doctor Strange",
   "datum": "06.09.1978"
  },
+ "welt-mutant-x-tv-serie-2001-2004": {
+  "beschreibung": "Die Welt der Fernsehserie „Mutant X“ (2001–2004, drei Staffeln). Sie hat nichts mit der Comic-Welt „Mutant X“ (Erde-1298) zu tun."
+ },
  "erde-555326": {
   "grad": "OFF-HB",
   "status": "existiert",
@@ -1743,13 +1752,6 @@
   "ereignisse": "Ultron tötete die meisten Avengers; ihre Kinder wuchsen bei Tony Stark auf und stellten sich später Ultron",
   "orte": "Arktis",
   "datum": "02.09.2008"
- },
- "welt-thor-tales-of-asgard": {
-  "beschreibung": "Die Welt des Animationsfilms „Thor: Tales of Asgard“ aus dem Jahr 2011."
- },
- "welt-avengers-confidential-black-widow-punisher": {
-  "beschreibung": "Welt des Anime-Films Avengers Confidential: Black Widow & Punisher (2014).",
-  "helden": "Black Widow, Punisher"
  },
  "erde-999": {
   "grad": "OFF-Story",
@@ -1872,10 +1874,6 @@
   "ereignisse": "Ein Terroranschlag führt zu einem Atomkrieg, den nur der Hulk überlebt",
   "erst": "Ultimate Hulk (Buch); als Comic: Incredible Hulk: The End #1 (2002)",
   "datum": "26.06.2002 (Comic)"
- },
- "welt-fantastic-four-1234": {
-  "beschreibung": "Welt der Miniserie Fantastic Four: 1234 (2001/2002).",
-  "helden": "Fantastic Four"
  },
  "erde-12101": {
   "grad": "OFF-HB",
