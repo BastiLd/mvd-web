@@ -995,12 +995,12 @@ def main():
     # Erde-210 / 5468, Erde-7355 / 8558 und Erde-24106 / 26410 / 40261 / 41026 / 60241 standen als ein Eintrag in der Hauptliste. Jede Erde steht jetzt einzeln:
     # Erde-210, Erde-5468, Erde-7355 und Erde-8558 bei den Zeitabweichungen, die Haupterde von Marvel Future Revolution
     # (Erde-TRN883) im Tab „Erden“ (aus der Weltenbearbeitung, js/multiversum-erden-mehr.js / js/multiversum-welten.js).
-    for nr in ("210", "7355", "24106"):
+    for nr in ("210", "7355", "24106", "41633"):
         uni.pop(nr, None)
 
-    # Erde-3488 / 60808 und Erde-41633 / 18315 / 66250: Die Haupterde bleibt in der Hauptliste, aber nur mit ihrer eigenen Nummer.
+    # Erde-3488 / 60808: Die Haupterde bleibt in der Hauptliste, aber nur mit ihrer eigenen Nummer. Erde-41633 ist eine Zeitabweichung von Erde-10005.
     # Die anderen Erden stehen einzeln bei den Zeitabweichungen (Nutzer, 28.12.2026).
-    for nr in ("3488", "41633"):
+    for nr in ("3488",):
         e = uni[nr]
         e["nrs"] = [nr]
         e["titel"] = "Earth-" + nr
