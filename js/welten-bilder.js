@@ -528,6 +528,26 @@ window.MUDE_WELTBILDER = {
   W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz2" : ""); };
   // Mittlere Fassung (768 px, ganzes Bild) für Glassplitter und Bildschirmschoner
   W.mittel = function (b) { return W.ordner + "mittel/" + b.datei + ".webp?v=ganz2"; };
+  // Große Querformat-Fassung (16:10, 3840 px, Ränder weitergemalt) NUR für die Großansicht nach einem Klick (Nutzer, 28.12.2026).
+  // Liste: js/welten-bilder-gross.js (tools/baue-weltbilder-gross.py). null = es gibt keine, dann bleibt das Original.
+  // „wo“ = links, oben, rechts, unten: wo das Original in der großen Fassung liegt (0 bis 1); „form“ = seine Breite / Höhe.
+  W.gross = function (b) {
+    var g = (window.MUDE_WELTBILDER_GROSS || {})[b.datei];
+    return g ? { src: W.ordner + "gross/" + b.datei + ".webp?v=" + g[0], wo: [g[1] / 1000, g[2] / 1000, g[3] / 1000, g[4] / 1000],
+      form: 1.6 * (g[3] - g[1]) / (g[4] - g[2]) } : null;
+  };
+  // Lädt das Bild für die Großansicht und ruft zeige(src, gross) auf. Dauert die große Fassung länger als 0,9 s, kommt solange
+  // das Original (gross = null); lädt sie gar nicht, bleibt das Original. Rückgabe: Funktion zum Abbrechen (nächstes Bild, zu).
+  W.ladeGross = function (b, zeige) {
+    var g = W.gross(b), aus = false, warten = 0, pre;
+    if (!g) { zeige(W.datei(b), null); return function () {}; }
+    pre = new Image();
+    warten = window.setTimeout(function () { if (!aus) { zeige(W.datei(b), null); } }, 900);
+    pre.onload = function () { window.clearTimeout(warten); if (!aus) { zeige(g.src, g); } };
+    pre.onerror = function () { window.clearTimeout(warten); if (!aus) { zeige(W.datei(b), null); } };
+    pre.src = g.src;
+    return function () { aus = true; window.clearTimeout(warten); pre.onload = pre.onerror = null; pre.src = ""; };
+  };
   // n zufällige Weltbilder, bei jedem Besuch andere – für die Glassplitter
   W.zufall = function (n) {
     var gesehen = {}, a = [];

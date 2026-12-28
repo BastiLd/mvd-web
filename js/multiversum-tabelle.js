@@ -255,7 +255,7 @@
         '" alt="' + esc(bildAlt(b)) + '" loading="lazy"></button>';
     }).join("") + "</div></dd>";
   }
-  var licht = null, lichtKey = "", lichtI = 0;
+  var licht = null, lichtKey = "", lichtI = 0, lichtAbbrechen = null, lichtHoch = false;
   // Pfeile und × als SVG – genau in der Mitte der runden Knöpfe (Schriftzeichen sitzen je nach Schrift zu tief)
   function lichtIcon(pfad, gr) {
     return '<svg viewBox="0 0 24 24" width="' + gr + '" height="' + gr + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ' +
@@ -277,13 +277,28 @@
     if (!b) { return; }
     var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
     var im = licht.querySelector("img");
-    im.style.maxWidth = im.style.maxHeight = "";
-    im.onload = lichtDeckeln;
-    im.src = WB.datei(b);
+    if (lichtAbbrechen) { lichtAbbrechen(); }
+    im.style.opacity = "0";
     im.alt = bildAlt(b);
-    if (im.complete) { lichtDeckeln(); }
+    // große Querformat-Fassung (W.gross in js/welten-bilder.js); auf dem hochkant gehaltenen Handy nur, wenn das Original selbst
+    // breit ist (sonst wäre es mit den gemalten Rändern kleiner als vorher)
+    // (ohne W.gross liegt noch eine ältere js/welten-bilder.js im Zwischenspeicher der Web-App: dann auch das Original)
+    var g = WB.gross && WB.gross(b), hochkant = window.innerWidth < window.innerHeight;
+    lichtHoch = hochkant;
+    var zeige = function (src) {
+      im.onload = function () { lichtDeckeln(); im.style.opacity = "1"; };
+      im.src = src;
+      if (im.complete && im.naturalWidth) { im.onload(); }
+    };
+    im.onload = null;
+    if (!g || (hochkant && g.form < 1.58)) { lichtAbbrechen = null; zeige(WB.datei(b)); }
+    else { lichtAbbrechen = WB.ladeGross(b, zeige); }
     licht.querySelector(".mt-licht__cap").textContent = (lichtI + 1) + " / " + l.length + (cap ? " · " + cap : "");
     licht.querySelector(".mt-licht__vor").hidden = licht.querySelector(".mt-licht__zur").hidden = l.length < 2;
+  }
+  function lichtZu() {
+    licht.hidden = true;
+    if (lichtAbbrechen) { lichtAbbrechen(); lichtAbbrechen = null; }   // lädt noch etwas, wird es abgebrochen
   }
   function lichtOeffnen(key, i) {
     if (!licht) {
@@ -297,17 +312,20 @@
         '<figure><img alt=""><figcaption class="mt-licht__cap"></figcaption></figure>' +
         '<button type="button" class="mt-licht__vor" aria-label="Nächstes Bild">' + lichtIcon("M8.5 5l7 7-7 7", 26) + "</button>";
       document.body.appendChild(licht);
-      window.addEventListener("resize", function () { if (!licht.hidden) { lichtDeckeln(); } });
+      window.addEventListener("resize", function () {
+        if (licht.hidden) { return; }
+        if ((window.innerWidth < window.innerHeight) !== lichtHoch) { lichtZeigen(); } else { lichtDeckeln(); }   // Handy gedreht: passende Fassung
+      });
       licht.addEventListener("click", function (e) {
         var n = bilderFuer(lichtKey).length;
         if (e.target.closest(".mt-licht__vor")) { lichtI = (lichtI + 1) % n; lichtZeigen(); }
         else if (e.target.closest(".mt-licht__zur")) { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }
-        else if (!e.target.closest("img") || e.target.closest(".mt-licht__zu")) { licht.hidden = true; }
+        else if (!e.target.closest("img") || e.target.closest(".mt-licht__zu")) { lichtZu(); }
       });
       document.addEventListener("keydown", function (e) {
         if (licht.hidden) { return; }
         var n = bilderFuer(lichtKey).length;
-        if (e.key === "Escape") { licht.hidden = true; }
+        if (e.key === "Escape") { lichtZu(); }
         else if (e.key === "ArrowRight") { lichtI = (lichtI + 1) % n; lichtZeigen(); }
         else if (e.key === "ArrowLeft") { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }
       });

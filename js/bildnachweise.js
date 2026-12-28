@@ -355,7 +355,8 @@
       zahl: function () { return { n: M.length, text: mehrzahl(M.length, "Bild", "Bilder") + " · " + mehrzahl(weltGruppen.length, "Welt", "Welten") }; },
       bauen: function () {
         return '<p class="bn-gruppe__text">Bilder der Welten aus der MUDE-Weltenbearbeitung, vom Team zusammengestellt. ' + WELT_WO +
-          " Die Rechte an Figuren, Plakaten, Covern und Szenenbildern liegen bei Marvel/Disney und den jeweiligen Studios. Steht eine Quelle fest, ist sie genannt.</p>" +
+          " Die Rechte an Figuren, Plakaten, Covern und Szenenbildern liegen bei Marvel/Disney und den jeweiligen Studios. Steht eine Quelle fest, ist sie genannt. " +
+          "Klickt man ein Bild im Multiversum oder in der Tabelle groß an, erscheint bei den meisten eine Fassung im Querformat: Dafür wurde das Bild mit KI (Higgsfield) vergrößert, und die Ränder wurden mit KI weitergemalt.</p>" +
           '<ul class="bn-welten">' + weltGruppen.map(weltKarte).join("") + "</ul>";
       } },
     { id: "fotos", titel: "Fotos mit freier Lizenz",

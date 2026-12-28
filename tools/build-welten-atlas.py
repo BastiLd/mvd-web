@@ -23,6 +23,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 
 from PIL import Image, ImageOps
@@ -153,3 +154,5 @@ if __name__ == "__main__":
     spalten_eintragen(spalten)
     klein(namen)
     mittel(fuer_atlas)
+    # Großansicht: Fassungen, deren Original ausgetauscht wurde, aus der Liste nehmen
+    subprocess.run([sys.executable, os.path.join(HIER, "baue-weltbilder-gross.py"), "--pruefen"], check=False)

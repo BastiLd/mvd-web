@@ -29,6 +29,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 
 from PIL import Image, ImageOps
@@ -142,3 +143,5 @@ open(os.path.join(ROOT, "js", "welten-bilder-mehr.js"), "w", encoding="utf-8").w
 print(len(mehr), "Bilder bei", len({e["id"] for e in mehr}), "Welten", zaehler)
 tot = sum(os.path.getsize(f) for f in glob.glob(os.path.join(ZIEL, "b", "*.webp")) + glob.glob(os.path.join(ZIEL, "klein", "b", "*.webp")))
 print(round(tot / 1024 / 1024, 1), "MB")
+# Großansicht: Fassungen, deren Original ausgetauscht wurde, aus der Liste nehmen
+subprocess.run([sys.executable, os.path.join(ROOT, "tools", "baue-weltbilder-gross.py"), "--pruefen"], check=False)

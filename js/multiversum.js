@@ -3120,18 +3120,45 @@
 
   /* Hat eine Welt mehrere Bilder, wechselt das Bild im Info-Fenster von selbst; ein Tipp zeigt alle Bilder groß (Pfeile, Esc). */
   (function bilderfolge() {
-    var licht = null, lk = "", li = 0;
+    var licht = null, lk = "", li = 0, lg = null, abbrechen = null;
     function liste(k) { var W = window.MUDE_WELTBILDER; return (W && W.alle) ? W.alle(k) : []; }
     // Das Bild füllt den ganzen Bildschirm (Nutzer, 28.12.2026). Passt seine Form ungefähr zum Bildschirm (es gingen höchstens
     // 12 % am Rand verloren), liegt es randlos über allem. Sonst bleibt es ganz zu sehen (nie Köpfe abschneiden), und der
     // Rest des Bildschirms zeigt dasselbe Bild unscharf (.mv-licht__grund) statt Schwarz.
     // Kleine Bilder werden höchstens 2,5-fach vergrößert (sonst nur noch Matsch).
+    // Große Querformat-Fassungen (W.gross): Weggeschnitten werden nur die weitergemalten Ränder, vom Original selbst höchstens 4 %
+    // (g.wo sagt, wo es liegt). Reicht das nicht bis zum Rand des Bildschirms, läuft das Bild dort weich in seinen eigenen
+    // unscharfen Hintergrund aus: breit, wo nur gemalter Rand ist, sonst ganz schmal.
     function deckeln() {
-      var im = licht.querySelector("figure img"), nw = im.naturalWidth, nh = im.naturalHeight;
-      im.style.maxWidth = im.style.maxHeight = "";
-      licht.classList.remove("mv-licht--voll");
+      var im = licht.querySelector("figure img"), nw = im.naturalWidth, nh = im.naturalHeight, st = im.style;
+      st.maxWidth = st.maxHeight = st.width = st.height = st.objectPosition = "";
+      licht.classList.remove("mv-licht--voll", "mv-licht--quer", "mv-licht--seiten", "mv-licht--oben");
       if (!nw || !nh) { return; }
       var sw = licht.clientWidth, sh = licht.clientHeight, form = (nw / nh) / (sw / sh);
+      if (lg) {
+        var schirm = sw / sh, bild = nw / nh, wo = lg.wo;
+        // sichtbarer Anteil der Breite und der Höhe: so viel, wie der Bildschirm braucht, aber mindestens 96 % des Originals
+        var ax = schirm < bild ? Math.max(schirm / bild, 0.96 * (wo[2] - wo[0])) : 1;
+        var ay = schirm > bild ? Math.max(bild / schirm, 0.96 * (wo[3] - wo[1])) : 1;
+        // Ausschnitt mittig über das Original legen, ohne über das Bild hinauszugehen
+        var x0 = Math.max(0, Math.min(1 - ax, (wo[0] + wo[2] - ax) / 2)), y0 = Math.max(0, Math.min(1 - ay, (wo[1] + wo[3] - ay) / 2));
+        var f = bild * ax / ay, b = Math.min(sw, sh * f);
+        var weich = function (rand) { return (100 * Math.max(0.02, Math.min(0.07, rand))).toFixed(1) + "%"; };
+        st.width = Math.ceil(b) + "px";
+        st.height = Math.ceil(b / f) + "px";
+        st.objectPosition = (ax < 1 ? 100 * x0 / (1 - ax) : 50).toFixed(2) + "% " + (ay < 1 ? 100 * y0 / (1 - ay) : 50).toFixed(2) + "%";
+        licht.classList.add("mv-licht--quer");
+        if (sw - b > 2) {
+          licht.classList.add("mv-licht--seiten");
+          st.setProperty("--anfang", weich((wo[0] - x0) / ax));
+          st.setProperty("--ende", weich((x0 + ax - wo[2]) / ax));
+        } else if (sh - b / f > 2) {
+          licht.classList.add("mv-licht--oben");
+          st.setProperty("--anfang", weich((wo[1] - y0) / ay));
+          st.setProperty("--ende", weich((y0 + ay - wo[3]) / ay));
+        }
+        return;
+      }
       if (Math.min(form, 1 / form) >= 0.88 && Math.max(sw / nw, sh / nh) <= 2.5) { licht.classList.add("mv-licht--voll"); return; }
       var bw = im.clientWidth, bh = im.clientHeight;
       if (bw && bh && Math.min(bw / nw, bh / nh) > 2.5) {
@@ -3143,15 +3170,32 @@
       var W = window.MUDE_WELTBILDER, l = liste(lk), b = l[li];
       if (!b) { return; }
       var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
-      var im = licht.querySelector("figure img");
-      im.style.maxWidth = im.style.maxHeight = "";
-      im.onload = deckeln;
-      im.src = W.datei(b);
-      licht.querySelector(".mv-licht__grund").style.backgroundImage = 'url("' + W.datei(b) + '")';
+      var im = licht.querySelector("figure img"), grund = licht.querySelector(".mv-licht__grund");
+      if (abbrechen) { abbrechen(); }
+      im.onload = null;
+      im.style.opacity = "0";
+      grund.style.backgroundImage = 'url("' + W.datei(b) + '")';
       im.alt = b.alt || "";
-      if (im.complete) { deckeln(); }
+      // (ohne W.ladeGross liegt noch eine ältere js/welten-bilder.js im Zwischenspeicher der Web-App: dann das Original zeigen)
+      abbrechen = (W.ladeGross || function (x, z) { z(W.datei(x), null); return null; })(b, function (src, gross) {
+        im.onload = function () {
+          lg = gross;
+          if (gross) { grund.style.backgroundImage = 'url("' + src + '")'; }
+          deckeln();
+          im.style.opacity = "1";
+        };
+        im.src = src;
+        if (im.complete && im.naturalWidth) { im.onload(); }   // schon geladen (z. B. dasselbe Bild noch einmal geöffnet)
+        // das nächste Bild schon holen, dann kommt es beim Weiterblättern sofort
+        var n = gross && l.length > 1 && W.gross(l[(li + 1) % l.length]);
+        if (n) { new Image().src = n.src; }
+      });
       licht.querySelector(".mv-licht__cap").textContent = (li + 1) + " / " + l.length + (cap ? " · " + cap : "");
       licht.querySelector(".mv-licht__vor").hidden = licht.querySelector(".mv-licht__zur").hidden = l.length < 2;
+    }
+    function zu() {
+      licht.hidden = true;
+      if (abbrechen) { abbrechen(); abbrechen = null; }   // lädt noch etwas, wird es abgebrochen
     }
     function auf(k, i) {
       if (!licht) {
@@ -3170,12 +3214,12 @@
           var n = liste(lk).length;
           if (e.target.closest(".mv-licht__vor")) { li = (li + 1) % n; zeige(); }
           else if (e.target.closest(".mv-licht__zur")) { li = (li - 1 + n) % n; zeige(); }
-          else if (!e.target.closest("img") || e.target.closest(".mv-licht__zu")) { licht.hidden = true; }
+          else if (!e.target.closest("img") || e.target.closest(".mv-licht__zu")) { zu(); }
         });
         document.addEventListener("keydown", function (e) {
           if (licht.hidden) { return; }
           var n = liste(lk).length;
-          if (e.key === "Escape") { licht.hidden = true; e.stopPropagation(); }
+          if (e.key === "Escape") { zu(); e.stopPropagation(); }
           else if (e.key === "ArrowRight") { li = (li + 1) % n; zeige(); }
           else if (e.key === "ArrowLeft") { li = (li - 1 + n) % n; zeige(); }
         }, true);
