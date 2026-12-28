@@ -427,3 +427,11 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   4. `js/bildnachweise.js`: `MFU_AUS = false`, `?v=` in `bildnachweise.html` erhöhen.
   5. Diesen Abschnitt löschen, committen, pushen.
 - Nicht ausgeblendet: die Geschichte-Texte über die App und das kleine App-Zeichen bei Montrigor im Multiversum (sie gehören zur Entstehung von MUDE).
+
+## Creator-Seite (creator-v3.html) – Regeln (Nutzer, 28.12.2026)
+- Kurz halten: wer wenig Lust hat, soll es schnell verstehen. Wenige Fragen, kurze Antworten (aktuell ca. 6 Fragen bei „Allgemein“, je Kanal 1 Frage + 1 Zugriff-Knopf).
+- Es gibt keinen eigenen Abschnitt „Zugriff“ und keinen Abschnitt „Basti“ mehr. Der Zugriff steht kurz direkt in jedem Kanal-Abschnitt (Knopf mit Schlüssel).
+- Die Hinweiszeile „Gilt für alle Plattformen …“ steht nur einmal (Einleitung von „Allgemein“), nicht mehr unter jedem Kanal.
+- Einnahmen: „noch kein Thema“. Keine Aussagen wie „Geld wird zu 100 % geteilt“.
+- Keine Unsicherheits-Sätze („noch offen“, „wird noch besprochen“) – stattdessen „Das legen wir gemeinsam fest.“ oder weglassen. Ton freundlich-sachlich.
+
