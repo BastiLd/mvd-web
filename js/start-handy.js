@@ -2,9 +2,9 @@
    Startseite am Handy – wie ein Onboarding
 
    Statt der langen Scroll-Seite gibt es 6 Bildschirme mit je einer Sache und
-   unten einem Knopf „Weiter“. Beim Wechsel fährt von rechts unten eine
-   schwarze Fläche schräg über alles, dann gehen die Farben wie ein Fächer
-   wieder nach unten weg und der nächste Bildschirm steht da.
+   unten einem Knopf „Weiter“. Beim Wechsel schwingt ein Fächer um die Ecke rechts
+   unten: Schwarz und drei Farben mit Motion Blur, dahinter steht der nächste
+   Bildschirm.
 
    Gilt nur auf schmalen Bildschirmen (unter 760 px) – die Zeile im Kopf von
    index.html setzt html.handy. Die Texte stehen hier eigens in Kurzform.
@@ -72,17 +72,15 @@
     '</div>' +
     '<button type="button" class="hb__weiter">Weiter</button>';
 
-  var faecher = document.createElement("div");
+  var faecher = document.createElement("canvas");
   faecher.className = "hb-faecher";
   faecher.setAttribute("aria-hidden", "true");
-  faecher.innerHTML = "<i></i><i></i><i></i><i></i>";
 
   document.body.appendChild(box);
   document.body.appendChild(faecher);
 
   var seiten = box.querySelectorAll(".hb__seite");
   var punkte = box.querySelectorAll(".hb__punkte i");
-  var blaetter = faecher.querySelectorAll("i");   // unten → oben: gold, blau, rot, schwarz
   var weiter = box.querySelector(".hb__weiter");
   var zurueck = box.querySelector(".hb__zurueck");
   var ueber = box.querySelector(".hb__ueber");
@@ -148,17 +146,60 @@
   }
 
   /* ----------------------------------------------------------------- Fächer */
-  // Jedes Blatt ist ein Dreieck in der Ecke rechts unten. „steil“ ist die Neigung seiner Kante:
-  // beim schwarzen 45 Grad, bei den Farben darunter immer steiler – so fächern sie beim Weggehen auf.
-  var STEIL = [1.9, 1.55, 1.25, 1];   // unten → oben: gold, blau, rot, schwarz
+  // Drehpunkt ist die Ecke rechts unten. Winkel: 90 = Kante steht am rechten Rand, 180 = liegt unten.
+  // Schwarz deckt alles zu, darüber schwingen die Farben – jede mit eigener Größe (r), Breite,
+  // Startzeit und Dauer (Sekunden). Zum Schluss wischt dieselbe Bewegung die neue Seite frei.
+  var SCHWARZ = { start: 0, dauer: 0.46 };
+  var BLAETTER = [
+    { farbe: 1, start: 0.07, dauer: 0.66, breit: 36, r: 1 },
+    { farbe: 2, start: 0.18, dauer: 0.88, breit: 23, r: 0.77 },
+    { farbe: 3, start: 0.33, dauer: 0.52, breit: 13, r: 0.53 }
+  ];
+  var AUF = { start: 0.72, dauer: 0.52 };
+  var ENDE = 1.26;
+  var VERSCHLUSS = 0.05, PROBEN = 10;   // Motion Blur: so lange „belichtet“ jedes Bild, aus so vielen Teilbildern
 
-  function dreieck(breit, steil) {
-    return "polygon(100% 100%, calc(100% - " + breit + "px) 100%, 100% calc(100% - " + breit * steil + "px))";
+  var ctx = faecher.getContext("2d");
+  var probe = document.createElement("canvas"), pctx = probe.getContext("2d");
+
+  function weich(x) { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); }
+
+  function keil(c, W, H, r, von, bis) {
+    if (bis - von < 0.05) { return; }
+    c.beginPath();
+    c.moveTo(W, H);
+    c.arc(W, H, r, -bis * Math.PI / 180, -von * Math.PI / 180);
+    c.closePath();
+    c.fill();
   }
-  // „zu“ = Blatt nur als Punkt rechts unten, „voll“ = der ganze Bildschirm ist bedeckt
-  function formen(k) {
-    var voll = faecher.clientWidth + faecher.clientHeight / STEIL[k] + 2;
-    return { zu: dreieck(0, STEIL[k]), voll: dreieck(Math.ceil(voll), STEIL[k]) };
+
+  // Ein scharfes Teilbild zur Zeit t
+  function teilbild(t, W, H, farben) {
+    var R = Math.sqrt(W * W + H * H) + 4;
+    pctx.clearRect(0, 0, W, H);
+    pctx.globalCompositeOperation = "source-over";
+    pctx.fillStyle = farben[0];
+    keil(pctx, W, H, R, 89, 90 + 91 * weich((t - SCHWARZ.start) / SCHWARZ.dauer));
+    BLAETTER.forEach(function (b) {
+      var vorn = 90 + (91 + b.breit) * weich((t - b.start) / b.dauer);
+      pctx.fillStyle = farben[b.farbe];
+      keil(pctx, W, H, R * b.r, Math.max(90, vorn - b.breit), Math.min(181, vorn));
+    });
+    pctx.globalCompositeOperation = "destination-out";
+    keil(pctx, W, H, R, 89, 90 + 91 * weich((t - AUF.start) / AUF.dauer));
+  }
+
+  // Das sichtbare Bild: Mittel aus mehreren Teilbildern kurz hintereinander
+  function male(t, farben) {
+    var W = faecher.width, H = faecher.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 1 / PROBEN;
+    for (var i = 0; i < PROBEN; i++) {
+      teilbild(t - VERSCHLUSS * i / (PROBEN - 1), W, H, farben);
+      ctx.drawImage(probe, 0, 0);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function wechsle(i) {
@@ -166,38 +207,38 @@
     if (ruhig || !box.animate) { zeige(i); return; }
     laeuft = true;
     var vorlauf = 0;
-    if (nr === 0 && i > 0) { titelWeg(); vorlauf = 520; }
+    if (nr === 0 && i > 0) { titelWeg(); vorlauf = 0.52; }
 
-    var alt = seiten[nr];
-    var REIN = 480, RAUS = 460, ABSTAND = 90;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    faecher.width = probe.width = Math.round(faecher.clientWidth * dpr);
+    faecher.height = probe.height = Math.round(faecher.clientHeight * dpr);
+    var farben = root.classList.contains("doomsday")
+      ? ["#000000", "#0f5132", "#22c55e", "#bbf7d0"]
+      : ["#000000", "#e2231a", "#2563eb", "#fbbf24"];
 
-    // 1. Seite rutscht zur Seite, die schwarze Kante fährt schräg von rechts unten nach links oben
-    var rutschen = alt.animate(
+    var rutschen = seiten[nr].animate(
       [{ transform: "none" }, { transform: "translateX(-18%)" }],
-      { duration: REIN, delay: vorlauf, easing: "cubic-bezier(.6,0,.8,.4)", fill: "forwards" });
-    var f = formen(3);
-    var schwarz = blaetter[3].animate(
-      [{ clipPath: f.zu }, { clipPath: f.voll }],
-      { duration: REIN, delay: vorlauf, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+      { duration: SCHWARZ.dauer * 1000, delay: vorlauf * 1000, easing: "cubic-bezier(.6,0,.8,.4)", fill: "forwards" });
+    var getauscht = false, beginn = null;
 
-    schwarz.onfinish = function () {
-      // 2. Alles ist schwarz: Seite tauschen, Farben darunter bereitlegen
-      zeige(i);
-      rutschen.cancel();
-      var alle = [];
-      for (var k = 3; k >= 0; k--) {
-        var g = formen(k);
-        alle.push(blaetter[k].animate(
-          [{ clipPath: g.voll }, { clipPath: g.zu }],
-          { duration: RAUS, delay: (3 - k) * ABSTAND, easing: "cubic-bezier(.45,0,.55,1)", fill: "both" }));
+    function takt(jetzt) {
+      if (beginn === null) { beginn = jetzt; }
+      var t = (jetzt - beginn) / 1000 - vorlauf;
+      // Alles ist schwarz: unbemerkt die Seite tauschen
+      if (!getauscht && t >= SCHWARZ.dauer + VERSCHLUSS) {
+        getauscht = true;
+        zeige(i);
+        rutschen.cancel();
       }
-      schwarz.cancel();
-      // 3. Ein Blatt nach dem anderen geht wieder nach rechts unten weg, die neue Seite bleibt
-      alle[alle.length - 1].onfinish = function () {
-        alle.forEach(function (a) { a.cancel(); });
+      if (t >= ENDE + VERSCHLUSS) {
+        ctx.clearRect(0, 0, faecher.width, faecher.height);
         laeuft = false;
-      };
-    };
+        return;
+      }
+      if (t > 0) { male(t, farben); }
+      window.requestAnimationFrame(takt);
+    }
+    window.requestAnimationFrame(takt);
   }
 
   weiter.addEventListener("click", function () { wechsle(nr + 1); });
