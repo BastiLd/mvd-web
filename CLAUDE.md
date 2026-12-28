@@ -394,4 +394,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - KI-Bilder sind nur Platzhalter (Nutzer, 28.12.2026). In der Weltenbearbeitung stehen sie getrennt von echten Fotos: eigener Reiter „KI-Platzhalter“ (Welten ohne echtes Bild),
   Reiter „Echte Fotos“ und im Detailfenster ein eigener Kasten „KI-Platzhalter“, nie bei „Deine Bilder“. Ein KI-Bild erscheint nur, solange es kein echtes Bild gibt.
   Gibt es für eine Welt ein echtes Bild, kommt das KI-Bild aus ihrem Bilderbereich raus.
+- Einzelne KI-Bilder werden in der Weltenbearbeitung bei dem Bild selbst angehakt („KI-Bild (nur Platzhalter)“, Feld `ki` am Bild). Das Bild bekommt eine Nummer („KI-Bild 1“),
+  steht im Kasten „KI-Platzhalter“ und nicht bei „Deine Bilder“ und kommt nicht auf die Webseite (tools/baue-weltbilder-mehr.py überspringt Bilder mit `ki`).
+  Wird ein Bild als KI markiert: aus js/welten-bilder-mehr.js und aus assets/welten/(b|klein/b|mittel/b)/ entfernen und den Atlas neu bauen (tools/build-welten-atlas.py).
 

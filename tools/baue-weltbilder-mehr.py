@@ -96,6 +96,8 @@ for z in sorted(rows, key=lambda r: r["id"]):
         continue
     ok, web = [], None
     for b in bl:
+        if b.get("ki"):
+            continue   # KI-Bilder sind nur Platzhalter und kommen nicht auf die Webseite (Nutzer, 28.12.2026)
         im = laden_asset(b["asset"]) if b.get("asset") else laden_thumb(b.get("datei"))
         if im is None:
             zaehler["ohne Datei"] += 1
