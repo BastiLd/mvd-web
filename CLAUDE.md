@@ -447,6 +447,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 ## Trailer-Seite „MUDE Trailer“ (Nutzer, 29.12.2026)
 - Jeder neu erstellte Teaser oder Trailer kommt **immer von selbst** auf die eigene Claude-Seite „MUDE Trailer“ (nicht in die Weltenbearbeitung), in das passende Fach:
   „Teaser-Trailer“ (art=teaser) oder „Normale Trailer“ (art=trailer).
+- Jedes neue Video wird **zusätzlich direkt im Chat geschickt** (als Datei), nicht nur auf die Seite gelegt (Nutzer 29.12.2026: „Merk dir das in Zukunft“).
 - Nummern je Fach nach Datum: das älteste Video ist Nr. 1, das neueste hat die höchste Nummer.
 - Zu jedem Video: Datum, Uhrzeit (deutsche Zeit) und eine kurze Beschreibung, was geändert wurde. Die Liste steht in `trailer.json` der Seite, die Videos unter `trailer/`.
 - Sagt der Nutzer im Chat, was ihm an einem Video gefällt oder nicht, trage ich das **sofort selbst** auf „MUDE Trailer“ ein (Datenbank `meinung`, ein Eintrag je Video:
