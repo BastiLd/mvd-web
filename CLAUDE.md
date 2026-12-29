@@ -443,3 +443,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Unter 760 px Breite zeigt `index.html` statt der Scroll-Seite 6 Bildschirme mit „Weiter“ und Fächer-Übergang (`js/start-handy.js`, `css/start-handy.css`). Am Computer bleibt alles wie vorher.
 - Die Kurztexte stehen eigens in `js/start-handy.js`. Ändert sich ein Inhalt der Startseite, dort mitändern.
 - Am Handy gibt es auf der Startseite absichtlich keinen Doomsday-Knopf und keine 3 kleinen Überschriften.
+
+## Trailer-Seite „MUDE Trailer“ (Nutzer, 29.12.2026)
+- Jeder neu erstellte Teaser oder Trailer kommt **immer von selbst** auf die eigene Claude-Seite „MUDE Trailer“ (nicht in die Weltenbearbeitung), in das passende Fach:
+  „Teaser-Trailer“ (art=teaser) oder „Normale Trailer“ (art=trailer).
+- Nummern je Fach nach Datum: das älteste Video ist Nr. 1, das neueste hat die höchste Nummer.
+- Zu jedem Video: Datum, Uhrzeit (deutsche Zeit) und eine kurze Beschreibung, was geändert wurde. Die Liste steht in `trailer.json` der Seite, die Videos unter `trailer/`.
+
