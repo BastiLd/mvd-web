@@ -420,6 +420,10 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Regeln und Text: `W.schild` und `W.schildHtml`, Aussehen: `css/bild-schilder.css`. In Tabellenzeilen (46 Punkte) und auf der Spiegelwand stehen keine Schildchen.
 - Dateien: `assets/welten/gross/b/` (groß), `assets/welten/gross/klein/b/` (Vorschau 800 x 500), Liste `js/welten-bilder-gross.js`. Das sind die echten Bilder der
   Weltenbearbeitung, keine KI-Platzhalter; der Nutzer hat sie am 28.12.2026 ausdrücklich live stellen lassen.
+- **Weltenbearbeitung (Update 111):** Dort steht die große Fassung ebenfalls direkt hinter dem Original. Die Liste `GROSS` in der Seite sagt, welche zu welchem Bild gehört:
+  `"<asset oder datei des Originals>": ["<Name in gross/b>", "<Kennung des hochgeladenen Bilds>", 1 = 2K]`. Sie hängt am Bild, nicht an der Welt, und zieht beim Verschieben mit.
+  Hochgeladen ist je eine Fassung mit 1600 x 1000 (dort wird höchstens 900 Punkte breit gezeigt), der Link „In voller Größe öffnen“ führt zur 4K-Datei der Webseite.
+  Kommt eine neue große Fassung dazu: 1600 x 1000 mit `upload_asset` hochladen und in `GROSS` eintragen. In der Datenbank (Feld `bilder`) stehen die großen Fassungen NICHT.
 - Die Großansicht schneidet nur gemalten Rand weg, vom Original höchstens 4 %. Dafür steht in der Liste, wo das Original in der großen Fassung liegt (gemessen von tools/baue-weltbilder-gross.py).
 - Neue große Fassungen: Dateien mit gleichem Namen wie in `assets/welten/b/` in einen Ordner legen, `python tools/baue-weltbilder-gross.py <ordner>` (braucht Pillow und numpy; baut auch Vorschau und Größen-Liste), dann `?v=` von js/welten-bilder-gross.js und js/welten-bilder-masse.js erhöhen.
   Wird ein Original ausgetauscht, nimmt `--pruefen` die alte große Fassung aus der Liste (läuft am Ende von baue-weltbilder-mehr.py und build-welten-atlas.py von selbst).
