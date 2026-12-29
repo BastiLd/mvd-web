@@ -449,4 +449,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   „Teaser-Trailer“ (art=teaser) oder „Normale Trailer“ (art=trailer).
 - Nummern je Fach nach Datum: das älteste Video ist Nr. 1, das neueste hat die höchste Nummer.
 - Zu jedem Video: Datum, Uhrzeit (deutsche Zeit) und eine kurze Beschreibung, was geändert wurde. Die Liste steht in `trailer.json` der Seite, die Videos unter `trailer/`.
+- Sagt der Nutzer im Chat, was ihm an einem Video gefällt oder nicht, trage ich das **sofort selbst** auf „MUDE Trailer“ ein (Datenbank `meinung`, ein Eintrag je Video:
+  `gut`, `schlecht`, `notiz` kurz gefasst). Für ein neues Thema lege ich einen neuen Antipp-Knopf an (einfach als neues Wort in `gut`/`schlecht`). Nur eintragen, was er wirklich gesagt hat.
+- **Vor einem neuen Video immer erst Vorschau-Bilder** schicken und auf sein Ja warten (Videos verbrauchen viel vom Nutzungs-Limit, Nutzer 29.12.2026).
 
