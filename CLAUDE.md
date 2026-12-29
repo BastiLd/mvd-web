@@ -411,13 +411,17 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Beim Bauen der Webseite: Bilder mit `ki` kommen mit `kb: true` in js/welten-bilder-mehr.js (Dateien bleiben, werden aber nur im KI-Reiter gezeigt). Der Atlas bekommt für KI-Welten kein Bild
   (tools/build-welten-atlas.py).
 
-## Großansicht mit Querformat-Bildern (Nutzer, 28.12.2026)
-- Klickt man ein Weltbild an (Multiversum-Karte, Spiegel-Seite, Multiversum-Tabelle), erscheint eine große Fassung im Querformat 16:10 (3840 x 2400, einige 2560 x 1600: „2K reicht“, Nutzer 28.12.2026), die den Bildschirm füllt:
-  `assets/welten/gross/b/`, Liste `js/welten-bilder-gross.js`, Funktionen `W.gross` und `W.ladeGross` in js/welten-bilder.js. Dafür wurden die Bilder mit Higgsfield vergrößert und ihre Ränder weitergemalt.
-  Das sind die echten Bilder der Weltenbearbeitung, keine KI-Platzhalter; der Nutzer hat sie am 28.12.2026 ausdrücklich live stellen lassen („Ja, live stellen“).
-- Überall sonst (Schublade, Tabelle, Spiegelwand, Glassplitter, Atlas) bleiben die Originale aus `assets/welten/b/`. Ohne große Fassung, bei langsamer Leitung oder Ladefehler zeigt auch die Großansicht das Original.
+## Original zuerst, große Fassung als zweites Bild, Schildchen im Bild (Nutzer, 29.12.2026)
+- **Das Original bleibt immer das erste Bild.** Die mit KI vergrößerte Fassung im Querformat 16:10 (385 in 3840 x 2400, 22 in 2560 x 1600) ersetzt es nicht mehr
+  (so war es am 28.12.), sondern steht als eigenes zweites Bild direkt dahinter: Info-Fenster, Schublade, aufgeklappte Tabelle, Großansicht und Weltenbearbeitung.
+  `W.bilder(id)` in js/welten-bilder.js liefert beides, `W.alle(id)` weiter nur die Originale (kleines Bild in der Tabellenzeile, Spiegelwand, Glassplitter, Atlas).
+- **Oben rechts in jedem Bild steht ein Schildchen:** „Alt“ (Original) oder „Neu“ (große Fassung), die Qualität (SD, HD, Full HD, 2K, 4K, 8K), „Gefunden“ und „KI“ oder „Keine KI“.
+  Die Qualität ist immer aus der Datei gemessen (`js/welten-bilder-masse.js`), nie geschätzt. Die großen Fassungen tragen „KI“, weil KI sie vergrößert und ihre Ränder gemalt hat.
+  Regeln und Text: `W.schild` und `W.schildHtml`, Aussehen: `css/bild-schilder.css`. In Tabellenzeilen (46 Punkte) und auf der Spiegelwand stehen keine Schildchen.
+- Dateien: `assets/welten/gross/b/` (groß), `assets/welten/gross/klein/b/` (Vorschau 800 x 500), Liste `js/welten-bilder-gross.js`. Das sind die echten Bilder der
+  Weltenbearbeitung, keine KI-Platzhalter; der Nutzer hat sie am 28.12.2026 ausdrücklich live stellen lassen.
 - Die Großansicht schneidet nur gemalten Rand weg, vom Original höchstens 4 %. Dafür steht in der Liste, wo das Original in der großen Fassung liegt (gemessen von tools/baue-weltbilder-gross.py).
-- Neue große Fassungen: Dateien mit gleichem Namen wie in `assets/welten/b/` in einen Ordner legen, `python tools/baue-weltbilder-gross.py <ordner>` (braucht Pillow und numpy), dann `?v=` von js/welten-bilder-gross.js erhöhen.
+- Neue große Fassungen: Dateien mit gleichem Namen wie in `assets/welten/b/` in einen Ordner legen, `python tools/baue-weltbilder-gross.py <ordner>` (braucht Pillow und numpy; baut auch Vorschau und Größen-Liste), dann `?v=` von js/welten-bilder-gross.js und js/welten-bilder-masse.js erhöhen.
   Wird ein Original ausgetauscht, nimmt `--pruefen` die alte große Fassung aus der Liste (läuft am Ende von baue-weltbilder-mehr.py und build-welten-atlas.py von selbst).
 - Vor dem Einbau JEDES Bild Figur für Figur mit dem Original vergleichen: Die KI verwandelt gern kleine Figuren (Storm wurde ein Mann, Beast ein Mensch, Star-Lord verlor die Maske) und ändert Schrift.
   Bilder mit solchen Fehlern kommen nicht in die Liste. Ist nur eine kleine Stelle falsch, dort das Original (hochgerechnet, mit weichem Rand) wieder einsetzen oder die Stelle aus einem anderen Versuch nehmen.

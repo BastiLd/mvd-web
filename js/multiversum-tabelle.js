@@ -239,6 +239,9 @@
     }
     return bilderCache[id];
   }
+  // Zum Ansehen (aufgeklappt und groß): Original und dahinter seine große Fassung. Das kleine Bild in der Zeile zeigt nur die Originale.
+  // (ohne W.bilder liegt noch eine ältere js/welten-bilder.js im Zwischenspeicher der Web-App: dann nur die Originale)
+  function alleBilder(id) { return WB && id ? (WB.bilder ? WB.bilder(id) : bilderFuer(id)) : []; }
   function bildKeyErde(u) { return u.mude ? "universum-31081939" : (u.nr ? "erde-" + u.nr : (u.bk || u.id || "")); }
   function bildKeyWelt(w) { return "erde-" + String(w.id).replace(/^Erde-/, ""); }
   function bildAlt(b) { return b.alt || ""; }
@@ -248,14 +251,17 @@
     return '<img class="mt-bild' + (l.length > 1 ? " mt-wechsel" : "") + '" src="' + esc(WB.klein(l[0])) + '" alt="' + esc(bildAlt(l[0])) + '" width="46" height="46" loading="lazy" data-k="' + esc(key) + '" data-i="0">';
   }
   function galerieHtml(key) {
-    var l = bilderFuer(key);
+    var l = alleBilder(key);
     if (!l.length) { return ""; }
     return '<dt class="mt-galerie-dt">Bilder</dt><dd class="mt-galerie-dd"><div class="mt-galerie">' + l.map(function (b, i) {
-      return '<button type="button" class="mt-gbild" data-gk="' + esc(key) + '" data-gi="' + i + '" aria-label="Bild ' + (i + 1) + ' von ' + l.length + ' groß anzeigen"><img src="' + esc(WB.klein(b)) +
-        '" alt="' + esc(bildAlt(b)) + '" loading="lazy"></button>';
+      return '<button type="button" class="mt-gbild" data-gk="' + esc(key) + '" data-gi="' + i + '" aria-label="Bild ' + (i + 1) + ' von ' + l.length +
+        (WB.schild ? " (" + esc([WB.schild(b).alter, WB.schild(b).stufe, WB.schild(b).satz].filter(Boolean).join(", ")) + ")" : "") + ' groß anzeigen">' +
+        '<span class="mt-gbild__rahmen"><img src="' + esc(WB.galerie ? WB.galerie(b) : WB.klein(b)) + '" alt="' + esc(bildAlt(b)) + '" loading="lazy">' +
+        (WB.schildHtml ? WB.schildHtml(b, true) : "") + "</span>" +
+        (WB.schild ? '<span class="mt-gbild__satz">' + esc(WB.schild(b).satz) + "</span>" : "") + "</button>";
     }).join("") + "</div></dd>";
   }
-  var licht = null, lichtKey = "", lichtI = 0, lichtAbbrechen = null, lichtHoch = false;
+  var licht = null, lichtKey = "", lichtI = 0, lichtAbbrechen = null;
   // Pfeile und × als SVG – genau in der Mitte der runden Knöpfe (Schriftzeichen sitzen je nach Schrift zu tief)
   function lichtIcon(pfad, gr) {
     return '<svg viewBox="0 0 24 24" width="' + gr + '" height="' + gr + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ' +
@@ -273,26 +279,22 @@
     }
   }
   function lichtZeigen() {
-    var l = bilderFuer(lichtKey), b = l[lichtI];
+    var l = alleBilder(lichtKey), b = l[lichtI];
     if (!b) { return; }
-    var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
+    var cap = WB.zeile ? WB.zeile(b) : (b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : ""));
     var im = licht.querySelector("img");
     if (lichtAbbrechen) { lichtAbbrechen(); }
     im.style.opacity = "0";
     im.alt = bildAlt(b);
-    // große Querformat-Fassung (W.gross in js/welten-bilder.js); auf dem hochkant gehaltenen Handy nur, wenn das Original selbst
-    // breit ist (sonst wäre es mit den gemalten Rändern kleiner als vorher)
-    // (ohne W.gross liegt noch eine ältere js/welten-bilder.js im Zwischenspeicher der Web-App: dann auch das Original)
-    var g = WB.gross && WB.gross(b), hochkant = window.innerWidth < window.innerHeight;
-    lichtHoch = hochkant;
+    // Original und große Fassung sind zwei eigene Bilder (W.bilder); W.ladeGross zeigt bei der großen zuerst die Vorschau
     var zeige = function (src) {
       im.onload = function () { lichtDeckeln(); im.style.opacity = "1"; };
       im.src = src;
       if (im.complete && im.naturalWidth) { im.onload(); }
     };
     im.onload = null;
-    if (!g || (hochkant && g.form < 1.58)) { lichtAbbrechen = null; zeige(WB.datei(b)); }
-    else { lichtAbbrechen = WB.ladeGross(b, zeige); }
+    lichtAbbrechen = WB.bilder ? WB.ladeGross(b, zeige) : (zeige(WB.datei(b)), null);
+    licht.querySelector(".mt-licht__schild").innerHTML = WB.schildHtml ? WB.schildHtml(b) : "";
     licht.querySelector(".mt-licht__cap").textContent = (lichtI + 1) + " / " + l.length + (cap ? " · " + cap : "");
     licht.querySelector(".mt-licht__vor").hidden = licht.querySelector(".mt-licht__zur").hidden = l.length < 2;
   }
@@ -310,21 +312,21 @@
       licht.innerHTML = '<button type="button" class="mt-licht__zu" aria-label="Schließen">' + lichtIcon("M6 6l12 12M18 6L6 18", 22) + "</button>" +
         '<button type="button" class="mt-licht__zur" aria-label="Voriges Bild">' + lichtIcon("M15.5 5l-7 7 7 7", 26) + "</button>" +
         '<figure><img alt=""><figcaption class="mt-licht__cap"></figcaption></figure>' +
-        '<button type="button" class="mt-licht__vor" aria-label="Nächstes Bild">' + lichtIcon("M8.5 5l7 7-7 7", 26) + "</button>";
+        '<button type="button" class="mt-licht__vor" aria-label="Nächstes Bild">' + lichtIcon("M8.5 5l7 7-7 7", 26) + "</button>" +
+        '<div class="mt-licht__schild"></div>';
       document.body.appendChild(licht);
       window.addEventListener("resize", function () {
-        if (licht.hidden) { return; }
-        if ((window.innerWidth < window.innerHeight) !== lichtHoch) { lichtZeigen(); } else { lichtDeckeln(); }   // Handy gedreht: passende Fassung
+        if (!licht.hidden) { lichtDeckeln(); }
       });
       licht.addEventListener("click", function (e) {
-        var n = bilderFuer(lichtKey).length;
+        var n = alleBilder(lichtKey).length;
         if (e.target.closest(".mt-licht__vor")) { lichtI = (lichtI + 1) % n; lichtZeigen(); }
         else if (e.target.closest(".mt-licht__zur")) { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }
         else if (!e.target.closest("img") || e.target.closest(".mt-licht__zu")) { lichtZu(); }
       });
       document.addEventListener("keydown", function (e) {
         if (licht.hidden) { return; }
-        var n = bilderFuer(lichtKey).length;
+        var n = alleBilder(lichtKey).length;
         if (e.key === "Escape") { lichtZu(); }
         else if (e.key === "ArrowRight") { lichtI = (lichtI + 1) % n; lichtZeigen(); }
         else if (e.key === "ArrowLeft") { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }

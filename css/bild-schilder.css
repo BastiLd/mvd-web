@@ -1,0 +1,23 @@
+/* Schildchen oben rechts in den Weltbildern (Nutzer, 29.12.2026): alt oder neu, Qualität, gefunden, KI oder nicht.
+   HTML und Regeln: W.schildHtml in js/welten-bilder.js. Benutzt von Multiversum-Karte, Spiegel-Seite und Tabelle. */
+.bild-schild { position: absolute; z-index: 1; top: 7px; right: 7px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: calc(100% - 14px); pointer-events: none; }
+.bild-schild__teil { padding: 2px 7px; border-radius: 6px; background: rgba(4, 7, 18, 0.82); box-shadow: inset 0 0 0 1px rgba(226, 232, 255, 0.28); color: #e2e8ff; font: 700 0.72rem/1.35 Barlow, Arial, sans-serif; letter-spacing: 0.01em; white-space: nowrap; }
+.bild-schild__teil--neu { background: #fbbf24; box-shadow: none; color: #1a1202; }
+.bild-schild__teil--alt { background: #cbd5f0; box-shadow: none; color: #0b1020; }
+.bild-schild__teil--scharf { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.75); color: #fde68a; }
+.bild-schild__teil--ki { box-shadow: inset 0 0 0 1px rgba(196, 165, 255, 0.75); color: #ddccff; }
+
+/* Kleine Galerie in der Tabelle: Schildchen im Bild, ein kurzer Satz darunter */
+.mt-gbild { color: inherit; font: inherit; text-align: center; }
+.mt-gbild__rahmen { position: relative; display: block; width: fit-content; min-width: 84px; margin: 0 auto; }
+.mt-gbild__rahmen img { margin: 0 auto; }
+.mt-gbild__rahmen .bild-schild { top: 5px; right: 5px; gap: 3px; max-width: calc(100% - 10px); }
+.mt-gbild__rahmen .bild-schild__teil { padding: 1px 5px; font-size: 0.68rem; }
+.mt-gbild__satz { display: block; padding: 4px 8px 5px; color: #cbd5f0; font-size: 0.76rem; line-height: 1.25; }
+
+/* Großansicht: neben dem Schließen-Knopf */
+.mt-licht__schild, .mv-licht__schild { position: absolute; z-index: 1; top: 26px; right: 80px; max-width: calc(100vw - 100px); pointer-events: none; }
+.mt-licht__schild .bild-schild, .mv-licht__schild .bild-schild { position: static; max-width: none; gap: 6px; }
+.mt-licht__schild .bild-schild__teil, .mv-licht__schild .bild-schild__teil { padding: 3px 10px; font-size: 0.86rem; }
+/* die Zeile unten darf am Handy umbrechen, sie ist jetzt länger */
+.mv-licht__cap { box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
