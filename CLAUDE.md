@@ -327,13 +327,17 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
   Dann die Versionsnummern (`?v=`) in multiversum-tabelle.html und multiversum.html erhöhen (multiversum-daten.js auch in
   bildnachweise.html und multiversum-spiegel.html), committen, pushen.
 
-## Achtung: Weltenbearbeitung am 27.12.2026 beschädigt
-- Um 23:23 Uhr hat die Weltenbearbeitung 965 Welten mit alten Grunddaten überschrieben (Markierung „fandom“ oder leer, leere Beschreibungen, fehlende
-  Bilder und Nummern). Ursache: `grunddaten()` in der Seite; seit Update 96 abgeschaltet. Commit df101a1 hatte diese Daten auf die Webseite gebracht.
-- **Vor jedem Export prüfen:** Seit 23.12.2026 trägt keine Welt mehr `beleg: "fandom"`. Kommen im Dump mehr als ein paar davon vor, ist die Weltenbearbeitung
-  noch nicht repariert: NICHT exportieren. Die Webseite ist bis dahin richtig, die Weltenbearbeitung falsch.
-- Guter Stand aller 4122 Welten: Ordner `mude/Sicherung-Weltenbearbeitung-2026-12-27/welten-gut.json`, Reparatur über „📥 Einlesen“ mit der Datei
-  `MUDE-Weltenbearbeitung-Reparatur-965-Welten.html` aus demselben Ordner.
+## Weltenbearbeitung: Schaden vom 27.12.2026 (repariert am 28.12.2026)
+- Am 27.12. um 23:23 Uhr hat die Weltenbearbeitung 965 Welten mit alten Grunddaten überschrieben (Markierung „fandom“ oder leer, leere Beschreibungen,
+  fehlende Bilder). Ursache: `grunddaten()` in der Seite; seit Update 96 abgeschaltet. **Nie wieder einschalten.** Die kaputten Daten kamen zweimal auf die
+  Webseite (Commit df101a1 am 27.12. und der Abgleich „1:1“ in der Nacht auf den 28.12.).
+- Am 28.12. abends sind die Welten in der Weltenbearbeitung und auf der Webseite repariert worden, Feld für Feld: Was am 28.12. von Hand geändert wurde
+  (Erdennamen, KI-Haken, zusammengelegte Einträge), ist geblieben. Bilder von Erde-90214 bleiben bei Erde-90214B.
+- **Vor jedem Export prüfen:** Tragen mehr als ein paar Welten `beleg: "fandom"` oder fehlen plötzlich viele Beschreibungen, stimmt etwas nicht:
+  NICHT exportieren, zuerst mit der Sicherung vergleichen.
+- Leere Felder nie mit „fandom“ oder „inoffiziell“ auffüllen, ohne in der Sicherung nachzusehen. Alle Nummern sind seit 23.12.2026 geprüft.
+- Sicherung aller Welten: Ordner `mude/Sicherung-Weltenbearbeitung-2026-12-27` (`welten-repariert-2026-12-28.json` = Stand nach der Reparatur).
+  Die Datei „ALT-nicht-einlesen…“ dort NICHT einlesen, sie würde die Arbeit vom 28.12. überschreiben.
 
 ## Live-Version und Letzte Version (Nutzer, 23.12.2026)
 - Multiversum-Tabelle und Multiversum-Karte haben den Schalter „Live-Version | Letzte Version“. Es gibt immer genau diese zwei Versionen.
@@ -407,13 +411,21 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Beim Bauen der Webseite: Bilder mit `ki` kommen mit `kb: true` in js/welten-bilder-mehr.js (Dateien bleiben, werden aber nur im KI-Reiter gezeigt). Der Atlas bekommt für KI-Welten kein Bild
   (tools/build-welten-atlas.py).
 
-## Großansicht mit Querformat-Bildern (Nutzer, 28.12.2026)
-- Klickt man ein Weltbild an (Multiversum-Karte, Spiegel-Seite, Multiversum-Tabelle), erscheint eine große Fassung im Querformat 16:10 (3840 x 2400, einige 2560 x 1600: „2K reicht“, Nutzer 28.12.2026), die den Bildschirm füllt:
-  `assets/welten/gross/b/`, Liste `js/welten-bilder-gross.js`, Funktionen `W.gross` und `W.ladeGross` in js/welten-bilder.js. Dafür wurden die Bilder mit Higgsfield vergrößert und ihre Ränder weitergemalt.
-  Das sind die echten Bilder der Weltenbearbeitung, keine KI-Platzhalter; der Nutzer hat sie am 28.12.2026 ausdrücklich live stellen lassen („Ja, live stellen“).
-- Überall sonst (Schublade, Tabelle, Spiegelwand, Glassplitter, Atlas) bleiben die Originale aus `assets/welten/b/`. Ohne große Fassung, bei langsamer Leitung oder Ladefehler zeigt auch die Großansicht das Original.
+## Original zuerst, große Fassung als zweites Bild, Schildchen im Bild (Nutzer, 29.12.2026)
+- **Das Original bleibt immer das erste Bild.** Die mit KI vergrößerte Fassung im Querformat 16:10 (385 in 3840 x 2400, 22 in 2560 x 1600) ersetzt es nicht mehr
+  (so war es am 28.12.), sondern steht als eigenes zweites Bild direkt dahinter: Info-Fenster, Schublade, aufgeklappte Tabelle, Großansicht und Weltenbearbeitung.
+  `W.bilder(id)` in js/welten-bilder.js liefert beides, `W.alle(id)` weiter nur die Originale (kleines Bild in der Tabellenzeile, Spiegelwand, Glassplitter, Atlas).
+- **Oben rechts in jedem Bild steht ein Schildchen:** „Alt“ (Original) oder „Neu“ (große Fassung), die Qualität (SD, HD, Full HD, 2K, 4K, 8K), „Gefunden“ und „KI“ oder „Keine KI“.
+  Die Qualität ist immer aus der Datei gemessen (`js/welten-bilder-masse.js`), nie geschätzt. Die großen Fassungen tragen „KI“, weil KI sie vergrößert und ihre Ränder gemalt hat.
+  Regeln und Text: `W.schild` und `W.schildHtml`, Aussehen: `css/bild-schilder.css`. In Tabellenzeilen (46 Punkte) und auf der Spiegelwand stehen keine Schildchen.
+- Dateien: `assets/welten/gross/b/` (groß), `assets/welten/gross/klein/b/` (Vorschau 800 x 500), Liste `js/welten-bilder-gross.js`. Das sind die echten Bilder der
+  Weltenbearbeitung, keine KI-Platzhalter; der Nutzer hat sie am 28.12.2026 ausdrücklich live stellen lassen.
+- **Weltenbearbeitung (Update 111):** Dort steht die große Fassung ebenfalls direkt hinter dem Original. Die Liste `GROSS` in der Seite sagt, welche zu welchem Bild gehört:
+  `"<asset oder datei des Originals>": ["<Name in gross/b>", "<Kennung des hochgeladenen Bilds>", 1 = 2K]`. Sie hängt am Bild, nicht an der Welt, und zieht beim Verschieben mit.
+  Hochgeladen ist je eine Fassung mit 1600 x 1000 (dort wird höchstens 900 Punkte breit gezeigt), der Link „In voller Größe öffnen“ führt zur 4K-Datei der Webseite.
+  Kommt eine neue große Fassung dazu: 1600 x 1000 mit `upload_asset` hochladen und in `GROSS` eintragen. In der Datenbank (Feld `bilder`) stehen die großen Fassungen NICHT.
 - Die Großansicht schneidet nur gemalten Rand weg, vom Original höchstens 4 %. Dafür steht in der Liste, wo das Original in der großen Fassung liegt (gemessen von tools/baue-weltbilder-gross.py).
-- Neue große Fassungen: Dateien mit gleichem Namen wie in `assets/welten/b/` in einen Ordner legen, `python tools/baue-weltbilder-gross.py <ordner>` (braucht Pillow und numpy), dann `?v=` von js/welten-bilder-gross.js erhöhen.
+- Neue große Fassungen: Dateien mit gleichem Namen wie in `assets/welten/b/` in einen Ordner legen, `python tools/baue-weltbilder-gross.py <ordner>` (braucht Pillow und numpy; baut auch Vorschau und Größen-Liste), dann `?v=` von js/welten-bilder-gross.js und js/welten-bilder-masse.js erhöhen.
   Wird ein Original ausgetauscht, nimmt `--pruefen` die alte große Fassung aus der Liste (läuft am Ende von baue-weltbilder-mehr.py und build-welten-atlas.py von selbst).
 - Vor dem Einbau JEDES Bild Figur für Figur mit dem Original vergleichen: Die KI verwandelt gern kleine Figuren (Storm wurde ein Mann, Beast ein Mensch, Star-Lord verlor die Maske) und ändert Schrift.
   Bilder mit solchen Fehlern kommen nicht in die Liste. Ist nur eine kleine Stelle falsch, dort das Original (hochgerechnet, mit weichem Rand) wieder einsetzen oder die Stelle aus einem anderen Versuch nehmen.
@@ -439,3 +451,14 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Unter 760 px Breite zeigt `index.html` statt der Scroll-Seite 6 Bildschirme mit „Weiter“ und Fächer-Übergang (`js/start-handy.js`, `css/start-handy.css`). Am Computer bleibt alles wie vorher.
 - Die Kurztexte stehen eigens in `js/start-handy.js`. Ändert sich ein Inhalt der Startseite, dort mitändern.
 - Am Handy gibt es auf der Startseite absichtlich keinen Doomsday-Knopf und keine 3 kleinen Überschriften.
+
+## Trailer-Seite „MUDE Trailer“ (Nutzer, 29.12.2026)
+- Jeder neu erstellte Teaser oder Trailer kommt **immer von selbst** auf die eigene Claude-Seite „MUDE Trailer“ (nicht in die Weltenbearbeitung), in das passende Fach:
+  „Teaser-Trailer“ (art=teaser) oder „Normale Trailer“ (art=trailer).
+- Jedes neue Video wird **zusätzlich direkt im Chat geschickt** (als Datei), nicht nur auf die Seite gelegt (Nutzer 29.12.2026: „Merk dir das in Zukunft“).
+- Nummern je Fach nach Datum: das älteste Video ist Nr. 1, das neueste hat die höchste Nummer.
+- Zu jedem Video: Datum, Uhrzeit (deutsche Zeit) und eine kurze Beschreibung, was geändert wurde. Die Liste steht in `trailer.json` der Seite, die Videos unter `trailer/`.
+- Sagt der Nutzer im Chat, was ihm an einem Video gefällt oder nicht, trage ich das **sofort selbst** auf „MUDE Trailer“ ein (Datenbank `meinung`, ein Eintrag je Video:
+  `gut`, `schlecht`, `notiz` kurz gefasst). Für ein neues Thema lege ich einen neuen Antipp-Knopf an (einfach als neues Wort in `gut`/`schlecht`). Nur eintragen, was er wirklich gesagt hat.
+- **Vor einem neuen Video immer erst Vorschau-Bilder** schicken und auf sein Ja warten (Videos verbrauchen viel vom Nutzungs-Limit, Nutzer 29.12.2026).
+

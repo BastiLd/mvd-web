@@ -3112,16 +3112,16 @@
     if (!b) { return koerperBildHtml(o); }
     // Keine Zeile mehr unter dem Bild (Wunsch 14.12.): Fotograf und Lizenz der
     // echten Fotos stehen vollständig auf der Seite Bildnachweise.
-    var viele = W.alle ? W.alle(bid).length : 1;
+    var viele = W.bilder ? W.bilder(bid).length : (W.alle ? W.alle(bid).length : 1);
     return '<figure class="mv-panel__bild mv-panel__bild--gross" data-bk="' + esc(bid) + '" data-i="0" tabindex="0" role="button" aria-label="' +
       (viele > 1 ? "Alle " + viele + " Bilder groß anzeigen" : "Bild groß anzeigen") + '"><img src="' + W.datei(b) + '" alt="' + esc(b.alt) + '" width="1024" height="1024" decoding="async">' +
-      "</figure>";
+      (W.schildHtml ? W.schildHtml(b) : "") + "</figure>";
   }
 
   /* Hat eine Welt mehrere Bilder, wechselt das Bild im Info-Fenster von selbst; ein Tipp zeigt alle Bilder groß (Pfeile, Esc). */
   (function bilderfolge() {
     var licht = null, lk = "", li = 0, lg = null, abbrechen = null;
-    function liste(k) { var W = window.MUDE_WELTBILDER; return (W && W.alle) ? W.alle(k) : []; }
+    function liste(k) { var W = window.MUDE_WELTBILDER; return W ? (W.bilder ? W.bilder(k) : (W.alle ? W.alle(k) : [])) : []; }
     // Das Bild füllt den ganzen Bildschirm (Nutzer, 28.12.2026). Passt seine Form ungefähr zum Bildschirm (es gingen höchstens
     // 12 % am Rand verloren), liegt es randlos über allem. Sonst bleibt es ganz zu sehen (nie Köpfe abschneiden), und der
     // Rest des Bildschirms zeigt dasselbe Bild unscharf (.mv-licht__grund) statt Schwarz.
@@ -3169,12 +3169,13 @@
     function zeige() {
       var W = window.MUDE_WELTBILDER, l = liste(lk), b = l[li];
       if (!b) { return; }
-      var cap = b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : "");
+      var cap = W.zeile ? W.zeile(b) : (b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : ""));
+      licht.querySelector(".mv-licht__schild").innerHTML = W.schildHtml ? W.schildHtml(b) : "";
       var im = licht.querySelector("figure img"), grund = licht.querySelector(".mv-licht__grund");
       if (abbrechen) { abbrechen(); }
       im.onload = null;
       im.style.opacity = "0";
-      grund.style.backgroundImage = 'url("' + W.datei(b) + '")';
+      grund.style.backgroundImage = 'url("' + (W.fenster || W.datei)(b) + '")';
       im.alt = b.alt || "";
       // (ohne W.ladeGross liegt noch eine ältere js/welten-bilder.js im Zwischenspeicher der Web-App: dann das Original zeigen)
       abbrechen = (W.ladeGross || function (x, z) { z(W.datei(x), null); return null; })(b, function (src, gross) {
@@ -3187,8 +3188,8 @@
         im.src = src;
         if (im.complete && im.naturalWidth) { im.onload(); }   // schon geladen (z. B. dasselbe Bild noch einmal geöffnet)
         // das nächste Bild schon holen, dann kommt es beim Weiterblättern sofort
-        var n = gross && l.length > 1 && W.gross(l[(li + 1) % l.length]);
-        if (n) { new Image().src = n.src; }
+        var n = l.length > 1 && l[(li + 1) % l.length], ng = n && n.neu && W.gross(n);
+        if (n) { new Image().src = ng ? ng.src : W.datei(n); }
       });
       licht.querySelector(".mv-licht__cap").textContent = (li + 1) + " / " + l.length + (cap ? " · " + cap : "");
       licht.querySelector(".mv-licht__vor").hidden = licht.querySelector(".mv-licht__zur").hidden = l.length < 2;
@@ -3207,7 +3208,7 @@
         licht.innerHTML = '<div class="mv-licht__grund" aria-hidden="true"></div><button type="button" class="mv-licht__zu" aria-label="Schließen">' + ICON_ZU + '</button>' +
           '<button type="button" class="mv-licht__zur" aria-label="Voriges Bild">' + ICON_ZURUECK + '</button>' +
           '<figure><img alt=""><figcaption class="mv-licht__cap"></figcaption></figure>' +
-          '<button type="button" class="mv-licht__vor" aria-label="Nächstes Bild">' + ICON_WEITER + '</button>';
+          '<button type="button" class="mv-licht__vor" aria-label="Nächstes Bild">' + ICON_WEITER + '</button><div class="mv-licht__schild"></div>';
         document.body.appendChild(licht);
         window.addEventListener("resize", function () { if (!licht.hidden) { deckeln(); } });
         licht.addEventListener("click", function (e) {
@@ -3246,12 +3247,13 @@
           // das nächste Bild erst laden, dann überblenden (sonst bleibt das Feld kurz schwarz)
           var pre = new Image(), fertig = function () {
             im.style.animation = "none"; im.style.transition = "opacity 0.3s"; im.style.opacity = "0";
-            window.setTimeout(function () { im.src = W.datei(l[i]); im.alt = l[i].alt || ""; f.setAttribute("data-i", i); im.style.opacity = "1"; }, 300);
+            window.setTimeout(function () { im.src = (W.fenster || W.datei)(l[i]); im.alt = l[i].alt || ""; f.setAttribute("data-i", i); im.style.opacity = "1";
+              var s = f.querySelector(".bild-schild"); if (s && W.schildHtml) { s.outerHTML = W.schildHtml(l[i]); } }, 300);
           };
           pre.onload = fertig;
           // lädt ein Bild nicht, wird es einfach übersprungen (kein kaputtes Bild im Fenster)
           pre.onerror = function () { f.setAttribute("data-i", i); };
-          pre.src = W.datei(l[i]);
+          pre.src = (W.fenster || W.datei)(l[i]);
         });
       }, 4000);
     }
@@ -6077,10 +6079,11 @@
     var Wb = window.MUDE_WELTBILDER, u = D.obj && D.obj.real;
     if (!Wb || !Wb.alle) { return ""; }
     var bid = D.kind === "mude" ? "universum-31081939" : (u ? u.id : (D.obj && D.obj.special ? "erde-" + D.obj.special : ""));
-    var l = bid ? Wb.alle(bid) : [];
+    var l = bid ? (Wb.bilder || Wb.alle)(bid) : [];
     if (!l.length) { return ""; }
     return '<figure class="mv-panel__bild mv-panel__bild--gross mv-drawer__bild" data-bk="' + esc(bid) + '" data-i="0" tabindex="0" role="button" aria-label="' +
-      (l.length > 1 ? "Alle " + l.length + " Bilder groß anzeigen" : "Bild groß anzeigen") + '"><img src="' + Wb.datei(l[0]) + '" alt="' + esc(l[0].alt || "") + '" width="1024" height="1024" decoding="async"></figure>';
+      (l.length > 1 ? "Alle " + l.length + " Bilder groß anzeigen" : "Bild groß anzeigen") + '"><img src="' + Wb.datei(l[0]) + '" alt="' + esc(l[0].alt || "") + '" width="1024" height="1024" decoding="async">' +
+      (Wb.schildHtml ? Wb.schildHtml(l[0]) : "") + "</figure>";
   }
 
   /* Alles, was früher rechts unter „Alles über diese Welt“ stand, steht jetzt in der Schublade links (ohne doppelte Überschrift) */

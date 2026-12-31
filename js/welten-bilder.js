@@ -528,23 +528,74 @@ window.MUDE_WELTBILDER = {
   W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz2" : ""); };
   // Mittlere Fassung (768 px, ganzes Bild) für Glassplitter und Bildschirmschoner
   W.mittel = function (b) { return W.ordner + "mittel/" + b.datei + ".webp?v=ganz2"; };
-  // Große Querformat-Fassung (16:10, 3840 px, Ränder weitergemalt) NUR für die Großansicht nach einem Klick (Nutzer, 28.12.2026).
-  // Liste: js/welten-bilder-gross.js (tools/baue-weltbilder-gross.py). null = es gibt keine, dann bleibt das Original.
+  // Große Querformat-Fassung (16:10, meist 3840 px, mit KI vergrößert, Ränder weitergemalt). Seit 29.12.2026 ersetzt sie das
+  // Original nicht mehr, sondern steht als EIGENES Bild gleich hinter ihm (Nutzer: „nur die Originalbilder drinnen lassen, die
+  // großen als zweites Bild dazu“). Liste: js/welten-bilder-gross.js (tools/baue-weltbilder-gross.py). null = es gibt keine.
   // „wo“ = links, oben, rechts, unten: wo das Original in der großen Fassung liegt (0 bis 1); „form“ = seine Breite / Höhe.
   W.gross = function (b) {
     var g = (window.MUDE_WELTBILDER_GROSS || {})[b.datei];
     return g ? { src: W.ordner + "gross/" + b.datei + ".webp?v=" + g[0], wo: [g[1] / 1000, g[2] / 1000, g[3] / 1000, g[4] / 1000],
       form: 1.6 * (g[3] - g[1]) / (g[4] - g[2]) } : null;
   };
-  // Lädt das Bild für die Großansicht und ruft zeige(src, gross) auf. Dauert die große Fassung länger als 0,9 s, kommt solange
-  // das Original (gross = null); lädt sie gar nicht, bleibt das Original. Rückgabe: Funktion zum Abbrechen (nächstes Bild, zu).
+  // Alle Bilder einer Welt zum Ansehen (Info-Fenster, Schublade, Tabelle aufgeklappt, Großansicht): Original, dahinter seine
+  // große Fassung (dieselben Angaben, dazu „neu: true“), dann das nächste Original … W.alle nennt weiter nur die Originale.
+  var bilderCache = {};
+  W.bilder = function (id) {
+    if (!bilderCache[id]) {
+      var a = [];
+      W.alle(id).forEach(function (b) {
+        a.push(b);
+        if (W.gross(b)) { a.push(Object.assign({}, b, { neu: true })); }
+      });
+      bilderCache[id] = a;
+    }
+    return bilderCache[id];
+  };
+  // Vorschau der großen Fassung (800 x 500) und das passende Bild fürs Info-Fenster bzw. die kleine Galerie
+  W.grossKlein = function (b) { return W.ordner + "gross/klein/" + b.datei + ".webp?v=" + (window.MUDE_WELTBILDER_GROSS || {})[b.datei][0]; };
+  W.fenster = function (b) { return b.neu ? W.grossKlein(b) : W.datei(b); };
+  W.galerie = function (b) { return b.neu ? W.grossKlein(b) : W.klein(b); };
+  // Schildchen oben rechts im Bild (Nutzer, 29.12.2026): alt oder neu, Qualität, KI oder nicht, gefunden.
+  // Die Qualität kommt aus der gemessenen Größe der Datei (js/welten-bilder-masse.js), sie ist nie geschätzt.
+  W.masse = function (b) {
+    var m = (window.MUDE_WELTBILDER_MASSE || {})[b.datei];
+    return !m ? null : (b.neu ? (m[2] ? [m[2], m[3]] : null) : [m[0], m[1]]);
+  };
+  W.stufe = function (m) {
+    var g = Math.max(m[0], m[1]);
+    return g >= 7680 ? "8K" : g >= 3840 ? "4K" : g >= 2560 ? "2K" : g >= 1920 ? "Full HD" : g >= 1280 ? "HD" : "SD";
+  };
+  W.schild = function (b) {
+    var m = W.masse(b), ki = b.neu || b.ki || W.istKI(b), s = m ? W.stufe(m) : "";
+    return { alter: b.neu ? "Neu" : "Alt", stufe: s, pixel: m ? m[0] + " × " + m[1] : "", ki: !!ki, gefunden: !b.neu && !ki,
+      satz: b.neu ? "Mit KI vergrößert" : (ki ? "Mit KI gemacht" : "Gefunden, keine KI") };
+  };
+  // Als HTML; „kurz“ = nur alt/neu, Qualität und KI (für die kleinen Bilder der Galerie, dort steht der Satz darunter)
+  W.schildHtml = function (b, kurz) {
+    var s = W.schild(b), t = [[s.alter, b.neu ? "neu" : "alt"]];
+    if (s.stufe) { t.push([s.stufe, /^[248]K$/.test(s.stufe) ? "scharf" : "stufe"]); }
+    if (s.gefunden && !kurz) { t.push(["Gefunden", "gefunden"]); }
+    if (s.ki) { t.push(["KI", "ki"]); } else if (!kurz) { t.push(["Keine KI", "echt"]); }
+    return '<span class="bild-schild" title="' + s.satz + (s.pixel ? " · " + s.pixel + " Bildpunkte" : "") + '">' + t.map(function (x) {
+      return '<span class="bild-schild__teil bild-schild__teil--' + x[1] + '">' + x[0] + "</span>";
+    }).join("") + "</span>";
+  };
+  // Zeile unter dem Bild in der Großansicht: Größe, Herkunft und bei Fotos der Fotograf
+  W.zeile = function (b) {
+    var s = W.schild(b);
+    return [s.pixel, b.neu ? "mit KI vergrößert, Ränder weitergemalt" : (s.ki ? "mit KI gemacht" : "gefunden, keine KI")]
+      .concat(b.foto ? ["Foto: " + b.foto.autor + " · " + b.foto.lizenz] : []).filter(Boolean).join(" · ");
+  };
+  // Lädt das Bild für die Großansicht und ruft zeige(src, gross) auf. Beim Original kommt es sofort (gross = null). Die große
+  // Fassung ist schwer: Dauert sie länger als 0,5 s, steht solange ihre Vorschau da; lädt sie gar nicht, bleibt die Vorschau.
+  // Rückgabe: Funktion zum Abbrechen (nächstes Bild, zu).
   W.ladeGross = function (b, zeige) {
-    var g = W.gross(b), aus = false, warten = 0, pre;
+    var g = b.neu ? W.gross(b) : null, aus = false, warten = 0, pre;
     if (!g) { zeige(W.datei(b), null); return function () {}; }
     pre = new Image();
-    warten = window.setTimeout(function () { if (!aus) { zeige(W.datei(b), null); } }, 900);
+    warten = window.setTimeout(function () { if (!aus) { zeige(W.grossKlein(b), g); } }, 500);
     pre.onload = function () { window.clearTimeout(warten); if (!aus) { zeige(g.src, g); } };
-    pre.onerror = function () { window.clearTimeout(warten); if (!aus) { zeige(W.datei(b), null); } };
+    pre.onerror = function () { window.clearTimeout(warten); if (!aus) { zeige(W.grossKlein(b), g); } };
     pre.src = g.src;
     return function () { aus = true; window.clearTimeout(warten); pre.onload = pre.onerror = null; pre.src = ""; };
   };

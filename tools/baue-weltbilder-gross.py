@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Große Querformat-Fassungen der Weltbilder für die Großansicht (Klick auf ein Bild im Multiversum und in der Tabelle).
 
-Die Originale in assets/welten/b/ bleiben unverändert und werden überall sonst gezeigt. Für die Großansicht gibt es zu
-jedem Bild eine zweite Fassung in 16:10 (3840 x 2400, einige 2560 x 1600): dasselbe Bild in der Mitte, die Ränder mit KI (Higgsfield)
+Die Originale in assets/welten/b/ bleiben unverändert und stehen überall an erster Stelle. Seit 29.12.2026 steht die große Fassung
+als eigenes zweites Bild gleich dahinter (W.bilder in js/welten-bilder.js), mit Schildchen „Neu · 4K · KI“. Zu jedem Bild gibt es eine Fassung in 16:10 (3840 x 2400, einige 2560 x 1600): dasselbe Bild in der Mitte, die Ränder mit KI (Higgsfield)
 weitergemalt, damit es den ganzen Bildschirm füllt (Nutzer, 28.12.2026).
 
 Aufruf (im Ordner „MVD Web“):
@@ -15,6 +15,9 @@ Aufruf (im Ordner „MVD Web“):
 
 Schreibt:
   assets/welten/gross/b/<welt>-<n>.webp    höchstens 3840 x 2400, Qualität 80
+  assets/welten/gross/klein/b/<welt>-<n>.webp   Vorschau 800 x 500 (Info-Fenster, Schublade, Galerie der Tabelle)
+  js/welten-bilder-masse.js                window.MUDE_WELTBILDER_MASSE = { "b/<welt>-<n>": [Breite, Höhe des Originals, Breite, Höhe der
+                                           großen Fassung] } – gemessen; daraus macht W.schild die Qualität (SD, HD, 2K, 4K, 8K)
   js/welten-bilder-gross.js                window.MUDE_WELTBILDER_GROSS = { "b/<welt>-<n>": [Prüfwert der großen Fassung (für ?v=),
                                            links, oben, rechts, unten] } – die vier Zahlen sagen in Tausendsteln, wo das Original in
                                            der großen Fassung liegt (gemessen; die KI verschiebt es manchmal). So schneidet die
@@ -36,6 +39,8 @@ ORIGINALE = os.path.join(WEB, "assets", "welten", "b")
 GROSS = os.path.join(WEB, "assets", "welten", "gross", "b")
 JS = os.path.join(WEB, "js", "welten-bilder-gross.js")
 MERKER = os.path.join(WEB, "tools", "weltbilder-gross-originale.json")
+GROSS_KLEIN = os.path.join(WEB, "assets", "welten", "gross", "klein", "b")
+MASSE = os.path.join(WEB, "js", "welten-bilder-masse.js")
 GROESSE = (3840, 2400)
 
 
@@ -138,6 +143,37 @@ def schreiben(liste):
                 "window.MUDE_WELTBILDER_GROSS = {\n" + zeilen + "\n};\n")
 
 
+def vorschau(name):
+    """Kleine Fassung 800 x 500 der großen Fassung."""
+    os.makedirs(GROSS_KLEIN, exist_ok=True)
+    with Image.open(os.path.join(GROSS, name + ".webp")) as im:
+        im.convert("RGB").resize((800, 500), Image.LANCZOS).save(os.path.join(GROSS_KLEIN, name + ".webp"), "WEBP", quality=80, method=4)
+
+
+def masse_schreiben(liste):
+    """Misst alle Weltbilder und ihre großen Fassungen für die Schildchen im Bild (js/welten-bilder-masse.js)."""
+    def groesse(pfad):
+        with Image.open(pfad) as im:
+            return list(im.size)
+    welten, m = os.path.dirname(ORIGINALE), {}
+    for f in sorted(os.listdir(welten)):
+        if f.endswith(".webp") and not f.startswith("atlas"):
+            m[f[:-5]] = groesse(os.path.join(welten, f))
+    for f in sorted(os.listdir(ORIGINALE)):
+        if f.endswith(".webp"):
+            k = "b/" + f[:-5]
+            m[k] = groesse(os.path.join(ORIGINALE, f))
+            if k in liste:
+                m[k] += groesse(os.path.join(GROSS, f))
+                if not os.path.exists(os.path.join(GROSS_KLEIN, f)):
+                    vorschau(f[:-5])
+    with open(MASSE, "w", encoding="utf-8", newline="\n") as f:
+        f.write("/* Gemessene Größe der Weltbilder für die Schildchen im Bild. Automatisch erzeugt von tools/baue-weltbilder-gross.py, nicht von Hand\n"
+                "   ändern. Je Bild: Breite, Höhe des Originals und, wenn es sie gibt, Breite, Höhe der großen Fassung. */\n"
+                "window.MUDE_WELTBILDER_MASSE = {\n" + ",\n".join(json.dumps(k, ensure_ascii=False) + ":" + json.dumps(m[k], separators=(",", ":")) for k in sorted(m)) + "\n};\n")
+    print("Größen gemessen:", len(m), "-> js/welten-bilder-masse.js (?v= in den HTML-Seiten erhöhen, wenn sich etwas geändert hat)")
+
+
 def pruefen():
     """Nimmt Fassungen aus der Liste, die nicht mehr zum Original passen. Die Dateien löscht es nicht, es nennt sie nur."""
     alt, merker = lesen(), merker_lesen()
@@ -155,6 +191,7 @@ def pruefen():
         print("  Bitte ?v= von js/welten-bilder-gross.js in den HTML-Seiten erhöhen und die Dateien in assets/welten/gross/b/ löschen.")
     else:
         print("Großansicht:", len(gut), "Fassungen passen zu ihren Originalen")
+    masse_schreiben(gut)
     return weg
 
 
@@ -172,6 +209,7 @@ def uebernehmen(ordner):
             im = im.resize(GROESSE, Image.LANCZOS)   # kleinere 16:10-Bilder (z. B. 2560 x 1600) bleiben, wie sie sind
         ziel = os.path.join(GROSS, datei)
         im.save(ziel, "WEBP", quality=80, method=5)
+        vorschau(name)
         with Image.open(o) as orig:
             wo, sicher = lage(orig, im)
         if sicher < 0.6:
@@ -188,6 +226,7 @@ def uebernehmen(ordner):
                 merker["b/" + name] = wert[1]
     schreiben(liste)
     merker_schreiben(merker)
+    masse_schreiben(liste)
     mb = sum(os.path.getsize(os.path.join(GROSS, f)) for f in os.listdir(GROSS)) / 1e6
     print(len(dateien), "übernommen,", len(liste), "in der Liste,", round(mb), "MB")
 
