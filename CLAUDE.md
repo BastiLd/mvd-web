@@ -448,7 +448,7 @@ Der Nutzer hat keine technische Erfahrung. Alles auf Deutsch, in einfachen Worte
 - Keine Unsicherheits-Sätze („noch offen“, „wird noch besprochen“) – stattdessen „Das legen wir gemeinsam fest.“ oder weglassen. Ton freundlich-sachlich.
 
 ## Startseite am Handy als Onboarding (Nutzer, 28.12.2026)
-- Unter 760 px Breite zeigt `index.html` statt der Scroll-Seite 6 Bildschirme mit „Weiter“ und Fächer-Übergang (`js/start-handy.js`, `css/start-handy.css`). Am Computer bleibt alles wie vorher.
+- Unter 760 px Breite zeigt `index.html` statt der Scroll-Seite 6 Bildschirme mit „Weiter“ und Balken-Übergang (6 gleich lange Balken, Motion Blur; Vorlage des Nutzers aus After Effects) (`js/start-handy.js`, `css/start-handy.css`). Am Computer bleibt alles wie vorher.
 - Die Kurztexte stehen eigens in `js/start-handy.js`. Ändert sich ein Inhalt der Startseite, dort mitändern.
 - Am Handy gibt es auf der Startseite absichtlich keinen Doomsday-Knopf und keine 3 kleinen Überschriften.
 

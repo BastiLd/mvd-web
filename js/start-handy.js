@@ -2,9 +2,8 @@
    Startseite am Handy – wie ein Onboarding
 
    Statt der langen Scroll-Seite gibt es 6 Bildschirme mit je einer Sache und
-   unten einem Knopf „Weiter“. Beim Wechsel schwingt ein Fächer um die Ecke rechts
-   unten: Schwarz und drei Farben mit Motion Blur, dahinter steht der nächste
-   Bildschirm.
+   unten einem Knopf „Weiter“. Beim Wechsel fliegen sechs gleich lange
+   Balken mit Motion Blur durchs Bild und fallen um, darunter wechselt die Seite.
 
    Gilt nur auf schmalen Bildschirmen (unter 760 px) – die Zeile im Kopf von
    index.html setzt html.handy. Die Texte stehen hier eigens in Kurzform.
@@ -44,7 +43,7 @@
 
     bild("karte-vorteile.jpg") +
       '<h2>Das hast du <span class="hl">davon</span></h2>' +
-      '<p>Gegenseitige Werbung, gemeinsame Videos und Streams – und du gestaltest von Anfang an mit.</p>',
+      '<p>Gegenseitige Werbung, Kollaborationen und ein gemeinsamer Kanal. Wie viel Zeit du einbringst, bestimmst du selbst.</p>',
 
     '<h2>Sei von <span class="hl">Anfang an</span> dabei</h2>' +
       '<p>Melde dich – Kontakt läuft über Discord.</p>' +
@@ -145,48 +144,59 @@
     ], { duration: DAUER, easing: "cubic-bezier(.55,0,.8,.4)", fill: "forwards" });
   }
 
-  /* ----------------------------------------------------------------- Fächer */
-  // Drehpunkt ist die Ecke rechts unten. Winkel: 90 = Kante steht am rechten Rand, 180 = liegt unten.
-  // Schwarz deckt alles zu, darüber schwingen die Farben – jede mit eigener Größe (r), Breite,
-  // Startzeit und Dauer (Sekunden). Zum Schluss wischt dieselbe Bewegung die neue Seite frei.
-  var SCHWARZ = { start: 0, dauer: 0.46 };
-  var BLAETTER = [
-    { farbe: 1, start: 0.07, dauer: 0.66, breit: 36, r: 1 },
-    { farbe: 2, start: 0.18, dauer: 0.88, breit: 23, r: 0.77 },
-    { farbe: 3, start: 0.33, dauer: 0.52, breit: 13, r: 0.53 }
+  /* ----------------------------------------------------------------- Balken */
+  // Sechs gleich lange Balken: fliegen links unten von nah herein, werden klein, dann größer,
+  // steigen auf, schieben sich rüber, stellen sich auf und fallen um. Vorlage: tools/uebergang-vorschau.html
+  // Flugbahn wie Keyframes: Zeit, x (Anteil der Breite), y (Anteil der Höhe), Größe, Drehung in Grad
+  var K = [
+    [0.00, -0.55, 1.14, 2.6, 0],
+    [0.50,  0.16, 0.84, 0.55, 0],
+    [0.95,  0.30, 0.50, 1.05, -8],
+    [1.45,  0.52, 0.38, 1.10, 0],
+    [1.90,  0.68, 0.46, 1.00, 90]
   ];
-  var AUF = { start: 0.72, dauer: 0.52 };
-  var ENDE = 1.26;
-  var VERSCHLUSS = 0.05, PROBEN = 10;   // Motion Blur: so lange „belichtet“ jedes Bild, aus so vielen Teilbildern
+  var STEHT = 1.90, KIPPEN = 0.55, FALLEN = 0.45, ABSTAND = 0.17;
+  var EIN = STEHT + KIPPEN + FALLEN, ANZAHL_BALKEN = 6;
+  var ENDE = EIN + ABSTAND * (ANZAHL_BALKEN - 1);
+  var TAUSCH = 1.45;                    // hier wechselt darunter die Seite
+  var TEMPO = 1.7;                      // schneller als in der Vorschau, damit man nicht warten muss
+  var VERSCHLUSS = 0.045, PROBEN = 10;  // Motion Blur: Belichtungszeit und Teilbilder je Bild
 
   var ctx = faecher.getContext("2d");
   var probe = document.createElement("canvas"), pctx = probe.getContext("2d");
 
-  function weich(x) { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); }
-
-  function keil(c, W, H, r, von, bis) {
-    if (bis - von < 0.05) { return; }
-    c.beginPath();
-    c.moveTo(W, H);
-    c.arc(W, H, r, -bis * Math.PI / 180, -von * Math.PI / 180);
-    c.closePath();
-    c.fill();
+  // weiche Kurve durch alle Punkte
+  function wert(t, j) {
+    var i = 0;
+    while (i < K.length - 2 && t > K[i + 1][0]) { i++; }
+    var a = K[i], b = K[i + 1], v = K[i - 1] || a, n = K[i + 2] || b;
+    var d = b[0] - a[0], u = Math.max(0, Math.min(1, (t - a[0]) / d));
+    var m0 = (b[j] - v[j]) / ((b[0] - v[0]) || 1) * d;
+    var m1 = (n[j] - a[j]) / ((n[0] - a[0]) || 1) * d;
+    var u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * a[j] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * b[j] + (u3 - u2) * m1;
   }
 
-  // Ein scharfes Teilbild zur Zeit t
-  function teilbild(t, W, H, farben) {
-    var R = Math.sqrt(W * W + H * H) + 4;
-    pctx.clearRect(0, 0, W, H);
-    pctx.globalCompositeOperation = "source-over";
-    pctx.fillStyle = farben[0];
-    keil(pctx, W, H, R, 89, 90 + 91 * weich((t - SCHWARZ.start) / SCHWARZ.dauer));
-    BLAETTER.forEach(function (b) {
-      var vorn = 90 + (91 + b.breit) * weich((t - b.start) / b.dauer);
-      pctx.fillStyle = farben[b.farbe];
-      keil(pctx, W, H, R * b.r, Math.max(90, vorn - b.breit), Math.min(181, vorn));
-    });
-    pctx.globalCompositeOperation = "destination-out";
-    keil(pctx, W, H, R, 89, 90 + 91 * weich((t - AUF.start) / AUF.dauer));
+  function balken(t, W, H, farbe) {
+    if (t < 0 || t > EIN) { return; }
+    var lang = W * 0.6, dick = lang * 0.28;
+    pctx.save();
+    pctx.fillStyle = farbe;
+    if (t <= STEHT) {
+      var s = wert(t, 3);
+      pctx.translate(wert(t, 1) * W, wert(t, 2) * H);
+      pctx.rotate(wert(t, 4) * Math.PI / 180);
+      pctx.scale(s, s);
+      pctx.fillRect(-lang / 2, -dick / 2, lang, dick);
+    } else {
+      // umfallen: um die untere rechte Ecke kippen, dann aus dem Bild fallen
+      var e = K[K.length - 1];
+      var k = Math.min(1, (t - STEHT) / KIPPEN), f = Math.max(0, (t - STEHT - KIPPEN) / FALLEN);
+      pctx.translate(e[1] * W + dick / 2 + 0.15 * W * f, e[2] * H + lang / 2 + 0.9 * H * f * f);
+      pctx.rotate((90 * k * k + 35 * f) * Math.PI / 180);
+      pctx.fillRect(-dick, -lang, dick, lang);
+    }
+    pctx.restore();
   }
 
   // Das sichtbare Bild: Mittel aus mehreren Teilbildern kurz hintereinander
@@ -196,7 +206,9 @@
     ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = 1 / PROBEN;
     for (var i = 0; i < PROBEN; i++) {
-      teilbild(t - VERSCHLUSS * i / (PROBEN - 1), W, H, farben);
+      var zeit = t - VERSCHLUSS * i / (PROBEN - 1);
+      pctx.clearRect(0, 0, W, H);
+      for (var n = 0; n < ANZAHL_BALKEN; n++) { balken(zeit - n * ABSTAND, W, H, farben[n % farben.length]); }
       ctx.drawImage(probe, 0, 0);
     }
     ctx.globalAlpha = 1;
@@ -207,25 +219,26 @@
     if (ruhig || !box.animate) { zeige(i); return; }
     laeuft = true;
     var vorlauf = 0;
-    if (nr === 0 && i > 0) { titelWeg(); vorlauf = 0.52; }
+    if (nr === 0 && i > 0) { titelWeg(); vorlauf = 0.35; }
 
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     faecher.width = probe.width = Math.round(faecher.clientWidth * dpr);
     faecher.height = probe.height = Math.round(faecher.clientHeight * dpr);
     var farben = root.classList.contains("doomsday")
-      ? ["#000000", "#0f5132", "#22c55e", "#bbf7d0"]
-      : ["#000000", "#e2231a", "#2563eb", "#fbbf24"];
+      ? ["#22c55e", "#0f7a3d", "#bbf7d0", "#ffffff"]
+      : ["#e2231a", "#2563eb", "#fbbf24", "#ffffff"];
 
+    // Die alte Seite rutscht nach links weg, während die Balken aufsteigen
     var rutschen = seiten[nr].animate(
-      [{ transform: "none" }, { transform: "translateX(-18%)" }],
-      { duration: SCHWARZ.dauer * 1000, delay: vorlauf * 1000, easing: "cubic-bezier(.6,0,.8,.4)", fill: "forwards" });
+      [{ transform: "none", opacity: 1 }, { transform: "translateX(-35%)", opacity: 0 }],
+      { duration: (TAUSCH - 0.55) / TEMPO * 1000, delay: (vorlauf + 0.55 / TEMPO) * 1000,
+        easing: "cubic-bezier(.55,0,.9,.5)", fill: "forwards" });
     var getauscht = false, beginn = null;
 
     function takt(jetzt) {
       if (beginn === null) { beginn = jetzt; }
-      var t = (jetzt - beginn) / 1000 - vorlauf;
-      // Alles ist schwarz: unbemerkt die Seite tauschen
-      if (!getauscht && t >= SCHWARZ.dauer + VERSCHLUSS) {
+      var t = ((jetzt - beginn) / 1000 - vorlauf) * TEMPO;
+      if (!getauscht && t >= TAUSCH) {
         getauscht = true;
         zeige(i);
         rutschen.cancel();
