@@ -180,12 +180,25 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 }
 
 .mv-btn--icon {
+  /* runde Knöpfe: das Zeichen (ein SVG) liegt genau in der Mitte des Kreises */
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 44px;
+  height: 44px;
   padding: 0;
   font-family: var(--font-body);
   font-size: 1.4rem;
+  line-height: 1;
   letter-spacing: 0;
 }
+
+/* Mausrad-Richtung umdrehen: nur mit Maus/Touchpad sinnvoll – auf reinen Touch-Geräten ausgeblendet */
+@media (hover: none) and (pointer: coarse) {
+  #mv-rad { display: none; }
+}
+
+/* (Die Pfeil-Hinweise bei umgedrehtem Mausrad drehen css/style-multiversum-wand.css und css/style-yggdrasil.css.) */
 
 .mv-help {
   position: absolute;
@@ -254,8 +267,12 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   top: 10px;
   right: 10px;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
@@ -264,6 +281,7 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   line-height: 1;
   cursor: pointer;
 }
+.mv-panel__close svg, .mv-filter__close svg { display: block; width: 20px; height: 20px; }
 
 @media (hover: hover) { .mv-panel__close:hover { background: var(--red); } }
 .mv-panel__close:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; }
@@ -292,9 +310,13 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
+  object-fit: contain;   /* das ganze Bild, nichts abgeschnitten */
+  background: #05060c;
   animation: mvBildAuf 0.6s ease both;
 }
+
+/* lädt das Bild nicht, verschwindet der ganze Rahmen (kein leerer dunkler Kasten) */
+.mv-panel__bild[hidden] { display: none; }
 
 /* ein heller Glanz quer über das Glas */
 .mv-panel__bild::after {
@@ -304,20 +326,6 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.16) 47%, transparent 56%);
   pointer-events: none;
 }
-
-.mv-panel__bild figcaption {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  z-index: 1;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(5, 6, 12, 0.66);
-  font-family: var(--font-read);
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.82);
-}
-
 @keyframes mvBildAuf {
   from { opacity: 0; transform: scale(1.06); filter: blur(6px); }
   to { opacity: 1; transform: none; filter: none; }
@@ -390,15 +398,23 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
+/* Kanalbild der Creator: groß, quadratisch mit runden Ecken und leuchtendem Rand.
+   Die Leuchtfarbe (--glow, als „R, G, B“) kommt aus der Klasse – im Doomsday-Look wird sie grün. */
 .mv-panel__avatar {
+  --glow: 140, 190, 255;
   display: block;
-  width: 96px;
-  height: 96px;
-  margin: 0 0 12px;
-  border-radius: 50%;
+  width: min(240px, 72%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 6px auto 20px;
+  border-radius: 28px;
   object-fit: cover;
-  box-shadow: 0 0 0 3px var(--mv-ice), 0 0 30px rgba(125, 211, 252, 0.4);
+  box-shadow: 0 0 0 2px rgba(var(--glow), 0.95), 0 0 26px 4px rgba(var(--glow), 0.55), 0 0 70px 10px rgba(var(--glow), 0.25);
 }
+.mv-panel__avatar--rot { --glow: 255, 70, 70; }
+.mv-panel__avatar--blau { --glow: 140, 190, 255; }
+.mv-panel__avatar--lila { --glow: 190, 130, 255; }
+html.doomsday .mv-panel__avatar { --glow: 93, 252, 155; }
 
 .mv-panel__stats {
   display: grid;
@@ -924,8 +940,12 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 }
 
 .mv-filter__close {
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
@@ -1218,8 +1238,8 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
   z-index: 6;
   top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 140px);
   left: clamp(10px, 2.5vw, 24px);
-  width: min(330px, calc(100vw - 20px));
-  max-height: calc(100% - var(--topbar-h) - 250px);
+  width: min(470px, calc(100vw - 20px));
+  max-height: calc(100% - var(--topbar-h) - 190px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1285,6 +1305,39 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 .mv-drawer__btn--info { background: rgba(226, 35, 26, 0.85); box-shadow: none; }
 @media (hover: hover) { .mv-drawer__btn:hover { background: rgba(37, 99, 235, 0.55); } }
 .mv-drawer__btn:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; }
+
+/* Runder ×-Knopf oben rechts in der Schublade: Die Schublade scrollt selbst – der Halter ist 0 px hoch und
+   klebt oben (sticky), so bleibt der Knopf beim Scrollen immer an derselben Stelle. */
+.mv-drawer__zu-halter {
+  position: sticky;
+  top: 10px;
+  z-index: 3;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.mv-drawer__zu {
+  pointer-events: auto;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(16, 24, 58, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 4px 14px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  cursor: pointer;
+}
+.mv-drawer__zu svg { display: block; width: 18px; height: 18px; }
+@media (hover: hover) { .mv-drawer__zu:hover { background: var(--red); } }
+.mv-drawer__zu:focus-visible { outline: 2px solid var(--mv-ice); outline-offset: 2px; }
+/* Platz für den Knopf neben Überschrift und Untertitel */
+.mv-drawer__kicker, .mv-drawer__title, .mv-drawer__sub { padding-right: 40px; }
 
 .mv-drawer__scroll { padding: 0 0 4px; }
 
@@ -1379,6 +1432,8 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 @media (pointer: coarse), (max-height: 520px) {
   .mv-drawer__btn, .mv-drawer .mv-kid, .mv-drawer__more summary { min-height: 44px; }
   .mv-drawer__more summary { display: flex; align-items: center; }
+  .mv-drawer__zu { width: 44px; height: 44px; }
+  .mv-drawer__kicker, .mv-drawer__title, .mv-drawer__sub { padding-right: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .mv-drawer { animation: none; } }
@@ -1530,3 +1585,51 @@ html:has(.page-mv) { height: 100%; overflow: hidden; }
 .mv-himmel-an .mv__canvas { background: transparent; }
 /* Spiegel-Gang: solange der Gang zu sehen ist, ruht der Himmel (erst in der Schublade gebraucht) */
 .mv-gl-an:not(.mv-gang-zu) .mv__himmel { display: none; }
+
+/* Bild im Info-Fenster: Tipp zeigt alle Bilder groß */
+.mv-panel__bild--gross { cursor: zoom-in; }
+.mv-panel__bild--gross:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+.mv-licht { position: fixed; inset: 0; z-index: 3000; overflow: hidden; background: rgba(2, 4, 12, 0.94); }
+.mv-licht[hidden] { display: none; }
+/* Das Bild füllt den ganzen Bildschirm (Nutzer, 28.12.2026): Knöpfe und Bildnummer liegen darüber. Dahinter dasselbe Bild unscharf –
+   sichtbar nur, wenn die Form des Bildes nicht zum Bildschirm passt. „mv-licht--voll“ (randlos) setzt js/multiversum.js. */
+.mv-licht__grund { position: absolute; inset: -60px; background: center / cover no-repeat; filter: blur(34px) brightness(0.45) saturate(1.15); }
+.mv-licht figure { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; }
+.mv-licht img { display: block; width: 100vw; height: 100vh; height: 100dvh; object-fit: contain; }
+.mv-licht--voll img { object-fit: cover; object-position: 50% 35%; }
+.mv-licht figure img { transition: opacity 0.2s; }
+/* Große Querformat-Fassung (W.gross): js/multiversum.js setzt Breite und Höhe. Was am Bildschirmrand übrig bleibt, füllt dasselbe Bild
+   unscharf und in voller Breite gezogen, damit die Farben am Übergang passen; die Kanten laufen weich aus. */
+.mv-licht--quer img { object-fit: cover; }
+.mv-licht--quer .mv-licht__grund { inset: -40px; background-size: 100% 100%; filter: blur(30px) brightness(0.82) saturate(1.05); }
+.mv-licht--seiten img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--anfang), #000 calc(100% - var(--ende)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--anfang), #000 calc(100% - var(--ende)), transparent); }
+.mv-licht--oben img { -webkit-mask-image: linear-gradient(180deg, transparent, #000 var(--anfang), #000 calc(100% - var(--ende)), transparent); mask-image: linear-gradient(180deg, transparent, #000 var(--anfang), #000 calc(100% - var(--ende)), transparent); }
+.mv-licht__cap { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgba(2, 4, 12, 0.62); font-size: 0.9rem; color: #e2e8ff; white-space: nowrap; }
+/* runde Knöpfe: Pfeile und × als SVG genau in der Mitte, die Knöpfe schrumpfen nie zu Ovalen */
+.mv-licht button { position: absolute; z-index: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(2, 4, 12, 0.55); color: #fff; line-height: 1; width: 52px; height: 52px; cursor: pointer; }
+.mv-licht button svg { display: block; width: 26px; height: 26px; }
+.mv-licht .mv-licht__zu svg { width: 22px; height: 22px; }
+.mv-licht button:hover, .mv-licht button:focus-visible { background: rgba(226, 35, 26, 0.85); outline: none; }
+.mv-licht button[hidden] { display: none; }
+.mv-licht .mv-licht__zu { top: 14px; right: 14px; }
+.mv-licht .mv-licht__zur { left: 14px; top: calc(50% - 26px); }
+.mv-licht .mv-licht__vor { right: 14px; top: calc(50% - 26px); }
+
+/* Bild oben in der Schublade einer Welt */
+.mv-drawer__bild { margin: 8px 0 12px; }
+.mv-drawer__bild img { aspect-ratio: 16 / 9; }
+
+/* Die Schublade ist jetzt größer und enthält die ganze Beschreibung der Welt (früher im rechten Fenster) */
+.mv-drawer__bild img { aspect-ratio: 16 / 10; object-fit: contain; background: #05060c; }
+.mv-drawer__info { margin: 4px 0 12px; }
+.mv-drawer__info .mv-panel__stats, .mv-drawer__info .mv-tab { font-size: 0.9rem; }
+
+/* Keine schwarzen Balken um Bilder (Nutzer, 21.12.2026): Wo das Bild nicht den ganzen Rahmen füllt, sieht man
+   den Glas-Hintergrund der Schublade bzw. des Fensters – ein ganz leichter, durchsichtiger blauer Verlauf. */
+.mv-panel__bild,
+.mv-drawer .mv-panel__bild {
+  background: linear-gradient(165deg, rgba(125, 211, 252, 0.07), rgba(99, 102, 241, 0.05) 55%, rgba(6, 9, 24, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.22), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.mv-panel__bild img,
+.mv-drawer__bild img { background: transparent; }

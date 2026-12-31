@@ -27,9 +27,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/schriften.css">
 <link rel="stylesheet" href="css/style-v2.css">
-<link rel="stylesheet" href="css/style-v3.css">
+<link rel="stylesheet" href="css/style-v3.css?v=k1225a">
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/style-multiversum-tabelle.css">
+<link rel="stylesheet" href="css/style-multiversum-tabelle.css?v=k1225a">
+<link rel="stylesheet" href="css/style-multiversum-welten.css?v=28122026u">
+<link rel="stylesheet" href="css/bild-schilder.css?v=k1229s1">
+<link rel="stylesheet" href="css/version-wahl.css?v=1">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -54,7 +57,6 @@
           <a href="multiversum-tabelle.html" aria-current="page">Multiversum-Tabelle</a>
         </span>
       </span>
-      <a href="mfu-app.html">MFU-App</a>
       <a href="info-v3.html">Info</a>
     </nav>
   
@@ -76,7 +78,6 @@
           <li><a href="multiversum-tabelle.html" aria-current="page">Multiversum-Tabelle</a></li>
         </ul>
       </li>
-      <li><a href="mfu-app.html">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="index.html#kontakt">Kontakt</a></li>
     </ul>
@@ -85,16 +86,19 @@
   <script defer src="js/doomsday.js"></script>
   <!-- V3:KOPF:END -->
 
-  <!-- Die Multiversum-Tabelle: dieselben Daten wie die Karte (js/multiversum-daten.js),
+  <!-- Die Multiversum-Tabelle: dieselben Daten wie die Karte (js/multiversum-daten.js?v=k1228rep1),
        hier zum Durchgehen. Gefüllt von js/multiversum-tabelle.js. -->
   <main class="mt" id="main">
     <header class="mt-kopf">
       <h1 class="mt-titel">Multiversum-<span class="hl">Tabelle</span></h1>
       <p class="mt-intro">Alles aus dem Multiversum auf einen Blick: jede Erde, jeder Planet, jedes Reich, jeder Ort und jedes kosmische Wesen – zum Suchen, Sortieren und Durchgehen. Ein Klick auf eine Zeile zeigt alle Angaben, „Karte“ fliegt direkt hin.</p>
       <p class="mt-stand" id="mt-stand"></p>
+      <div class="vs" id="version-schalter"></div>
     </header>
 
     <div class="mt-tabs" role="tablist" aria-label="Was soll die Tabelle zeigen?" id="mt-tabs"></div>
+
+    <p class="mt-reiterhinweis" id="mt-reiterhinweis" hidden></p>
 
     <div class="mt-werkzeug">
       <label class="sr-only" for="mt-suche">In der Tabelle suchen</label>
@@ -140,7 +144,6 @@
           <li><a href="geschichte-v3.html">Geschichte</a></li>
           <li><a href="multiversum.html">Multiversum</a></li>
           <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
-          <li><a href="mfu-app.html">MFU-App</a></li>
           <li><a href="info-v3.html">Info</a></li>
           <li><a href="bildnachweise.html">Bildnachweise</a></li>
           <li><a href="impressum.html">Impressum</a></li>
@@ -158,8 +161,17 @@
 
   <script defer src="js/app.js"></script>
   <script defer src="js/main-v2.js"></script>
-  <script defer src="js/multiversum-daten.js"></script>
-  <script defer src="js/multiversum-tabelle.js"></script>
+  <script defer src="js/multiversum-daten.js?v=k1228rep1"></script>
+  <script defer src="js/welten-bilder-mehr.js?v=28122026u"></script>
+  <script defer src="js/welten-bilder-gross.js?v=k1229gr9"></script>
+  <script defer src="js/welten-bilder-masse.js?v=k1229s1"></script>
+  <script defer src="js/welten-bilder.js?v=k1229s1"></script>
+  <script defer src="js/multiversum-trn.js?v=k1228rep2"></script>
+  <script defer src="js/multiversum-erden-mehr.js?v=k1228rep2"></script>
+  <script defer src="js/multiversum-welten.js?v=k1228rep1"></script>
+  <!-- Schalter „Live-Version | Letzte Version“: legt bei „Letzte Version“ die festen Dateien aus js/letzte-version/ über die Live-Daten (kein defer!) -->
+  <script src="js/version-wahl.js?v=1" data-letzte="multiversum-daten.js multiversum-erden-mehr.js multiversum-welten.js"></script>
+  <script defer src="js/multiversum-tabelle.js?v=k1229s1"></script>
   <script defer src="js/countdown.js"></script>
 </body>
 </html>

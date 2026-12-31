@@ -27,11 +27,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/schriften.css">
 <link rel="stylesheet" href="css/style-v2.css">
-<link rel="stylesheet" href="css/style-v3.css">
+<link rel="stylesheet" href="css/style-v3.css?v=k1225a">
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/style-multiversum.css">
-<link rel="stylesheet" href="css/style-multiversum-wand.css">
-<link rel="stylesheet" href="css/style-yggdrasil.css">
+<link rel="stylesheet" href="css/style-multiversum.css?v=k1229gr3">
+<link rel="stylesheet" href="css/bild-schilder.css?v=k1229s1">
+<link rel="stylesheet" href="css/style-multiversum-wand.css?v=u2">
+<link rel="stylesheet" href="css/style-yggdrasil.css?v=u2">
+<link rel="stylesheet" href="css/version-wahl.css?v=1">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -56,7 +58,6 @@
           <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
         </span>
       </span>
-      <a href="mfu-app.html">MFU-App</a>
       <a href="info-v3.html">Info</a>
     </nav>
   
@@ -78,7 +79,6 @@
           <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
         </ul>
       </li>
-      <li><a href="mfu-app.html">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="index.html#kontakt">Kontakt</a></li>
     </ul>
@@ -142,12 +142,21 @@
     </div>
 
     <div class="mv-zoom" role="group" aria-label="Zoom und Ton">
+      <!-- (viewBox um 1 nach rechts verschoben: so liegt der Lautsprecher mit seinen Wellen genau in der Mitte) -->
       <button class="mv-btn mv-btn--icon mv-klang" id="mv-klang" type="button" aria-pressed="false" aria-label="Ton einschalten">
-        <svg class="mv-klang__an" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg class="mv-klang__aus" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5"/><path d="M22 9.5l-5 5"/></svg>
+        <svg class="mv-klang__an" viewBox="1 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="mv-klang__aus" viewBox="1 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5"/><path d="M22 9.5l-5 5"/></svg>
       </button>
-      <button class="mv-btn mv-btn--icon" id="mv-zoom-in" type="button" aria-label="Hineinzoomen">+</button>
-      <button class="mv-btn mv-btn--icon" id="mv-zoom-out" type="button" aria-label="Herauszoomen">−</button>
+      <!-- Mausrad-Richtung umdrehen (gemerkt im Browser; Standard: Rad hoch = hineinzoomen) – verdrahtet in js/multiversum.js -->
+      <button class="mv-btn mv-btn--icon mv-rad" id="mv-rad" type="button" aria-pressed="true" aria-label="Mausrad-Richtung umdrehen" title="Mausrad-Richtung umdrehen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="6.5" width="8" height="11" rx="4"/><path d="M12 9v2M9.5 4L12 1.8 14.5 4M9.5 20l2.5 2.2 2.5-2.2"/></svg>
+      </button>
+      <button class="mv-btn mv-btn--icon" id="mv-zoom-in" type="button" aria-label="Hineinzoomen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="mv-btn mv-btn--icon" id="mv-zoom-out" type="button" aria-label="Herauszoomen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
     </div>
 
     <p class="mv-help" id="mv-help">
@@ -156,7 +165,9 @@
     </p>
 
     <aside class="mv-panel" id="mv-panel" hidden aria-labelledby="mv-panel-title">
-      <button class="mv-panel__close" id="mv-panel-close" type="button" aria-label="Schließen">×</button>
+      <button class="mv-panel__close" id="mv-panel-close" type="button" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
       <div class="mv-panel__body" id="mv-panel-body"></div>
     </aside>
 
@@ -165,6 +176,8 @@
 
     <div class="mv-toast" id="mv-toast" role="status" aria-live="polite"></div>
     <div class="mv-flash" id="mv-flash" aria-hidden="true"></div>
+    <!-- Schalter „Live-Version | Letzte Version“ (js/version-wahl.js) -->
+    <div class="vs vs--karte" id="version-schalter"></div>
     <p class="mv-legal">© 2026 MUDE · Fan-Projekt, keine Verbindung zu Marvel oder Disney.</p>
   </main>
 
@@ -174,14 +187,22 @@
   <script defer src="js/story-data.js"></script>
   <script defer src="js/creators.js"></script>
   <script defer src="js/community-welten.js"></script>
-  <script defer src="js/multiversum-daten.js"></script>
-  <script defer src="js/welten-bilder.js"></script>
+  <script defer src="js/multiversum-trn.js?v=k1228rep2"></script>
+  <script defer src="js/multiversum-daten.js?v=k1228rep1"></script>
+  <script defer src="js/welten-bilder-mehr.js?v=28122026u"></script>
+  <script defer src="js/welten-bilder-gross.js?v=k1229gr9"></script>
+  <script defer src="js/welten-bilder-masse.js?v=k1229s1"></script>
+  <script defer src="js/welten-bilder.js?v=k1229s1"></script>
   <script defer src="js/mv-kosmos.shader.js"></script>
   <script defer src="js/webgl-huelle.js"></script>
   <script defer src="js/mude-klang.js"></script>
-  <script defer src="js/multiversum.js"></script>
-  <script defer src="js/multiversum-wand.js"></script>
-  <script defer src="js/yggdrasil-intro.js"></script>
+  <script defer src="js/mv-koerper.js?v=u2"></script>
+  <script defer src="js/multiversum-karte-mehr.js?v=k1228rep2"></script>
+  <!-- „Letzte Version“: legt die festen Dateien aus js/letzte-version/ über die Live-Daten (kein defer!) -->
+  <script src="js/version-wahl.js?v=1" data-letzte="multiversum-daten.js multiversum-karte-mehr.js"></script>
+  <script defer src="js/multiversum.js?v=k1229s1"></script>
+  <script defer src="js/multiversum-wand.js?v=k1225a"></script>
+  <script defer src="js/yggdrasil-intro.js?v=u2"></script>
   <script defer src="js/countdown.js"></script>
 </body>
 </html>

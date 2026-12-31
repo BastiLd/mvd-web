@@ -13,7 +13,7 @@
      der Spiegel, nicht der Film. Rechts unten bleibt „Filmsequenz erneut abspielen“.
    - Während des Films ist die Seite gesperrt. „Überspringen“ (ab 0,8 s, auch Esc).
    - Ton: Der Film versucht mit Ton zu starten. Verbietet der Browser das, läuft er
-     stumm und zeigt „Ton an“ (Klick = Ton an, ohne Neustart).
+     stumm und zeigt „Ton aus“ (Klick = Ton einschalten, ohne Neustart).
    - Liegt der Tab im Hintergrund, wartet der Film, bis man hinsieht; wechselt man
      mittendrin weg, hält er an und läuft danach weiter.
    - Kein Film bei #… in der Adresse, mit ?ohne-film, bei „Bewegung reduzieren“
@@ -47,8 +47,9 @@
   function stummGewaehlt() { try { return localStorage.getItem(STUMM_KEY) === "1"; } catch (e) { return false; } }
   function zeigeStumm() {
     if (!knopfStumm) { return; }
-    knopfStumm.textContent = video.muted ? "🔊 Ton an" : "🔇 Ton aus";
-    knopfStumm.setAttribute("aria-pressed", video.muted ? "true" : "false");
+    // Der Knopf zeigt immer, WIE ES GERADE IST (nicht, was ein Klick tut): Ton an = man hört etwas, Ton aus = stumm.
+    knopfStumm.textContent = video.muted ? "🔇 Ton aus" : "🔊 Ton an";
+    knopfStumm.setAttribute("aria-pressed", video.muted ? "false" : "true");
   }
   var lade = el.querySelector(".gfilm__lade");
   var nochmal = document.getElementById("gfilm-nochmal");
@@ -135,7 +136,7 @@
     if (!p || !p.catch) { return; }
     p.catch(function (err) {
       if (!laeuft || !err || err.name !== "NotAllowedError") { return; }   // anderes (Abbruch, Datei) regeln die Ereignisse unten
-      // Ton ohne Klick verboten: stumm weiter, gut sichtbar „Ton an“
+      // Ton ohne Klick verboten: stumm weiter, gut sichtbar „Ton einschalten“
       video.muted = true;
       knopfTon.hidden = false;
       zeigeStumm();

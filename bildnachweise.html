@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bildnachweise – MUDE (Marvel Universe Deutsch)</title>
-<meta name="description" content="Woher die Bilder auf MUDE kommen: echte Fotos mit freier Lizenz (mit Fotograf und Lizenz) und gekennzeichnete KI-Bilder.">
+<meta name="description" content="Alle Bilder, Bildfolgen und Videos von MUDE, nach Bereichen geordnet: Herkunft, Lizenz und die Seite, auf der sie zu sehen sind.">
 <meta name="theme-color" content="#04050c">
 <script src="js/leistung.js"></script>
 <!-- V3:DOOM:START -->
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MUDE">
 <meta property="og:title" content="Bildnachweise – MUDE">
-<meta property="og:description" content="Woher die Bilder auf MUDE kommen: echte Fotos mit freier Lizenz (mit Fotograf und Lizenz) und gekennzeichnete KI-Bilder.">
+<meta property="og:description" content="Alle Bilder, Bildfolgen und Videos von MUDE, nach Bereichen geordnet: Herkunft, Lizenz und die Seite, auf der sie zu sehen sind.">
 <meta property="og:url" content="https://bastild.github.io/mvd-web/bildnachweise.html">
 <meta property="og:image" content="https://bastild.github.io/mvd-web/assets/images/hero-video-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="css/style-v2.css">
 <link rel="stylesheet" href="css/style-v3.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/style-bildnachweise.css">
 <script>
   document.documentElement.classList.add("js");
 </script>
@@ -53,7 +54,6 @@
           <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
         </span>
       </span>
-      <a href="mfu-app.html">MFU-App</a>
       <a href="info-v3.html">Info</a>
     </nav>
   
@@ -75,7 +75,6 @@
           <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
         </ul>
       </li>
-      <li><a href="mfu-app.html">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="index.html#kontakt">Kontakt</a></li>
     </ul>
@@ -88,38 +87,35 @@
     <div class="hero__inner">
       <p class="hero__kicker">Rechte und Quellen</p>
       <h1 class="hero__title"><span class="hl">Bildnachweise</span></h1>
-      <p class="hero__claim">Woher die Bilder in den Glassplittern und im Multiversum kommen – echte Fotos mit freier Lizenz und gekennzeichnete KI-Bilder.</p>
+      <p class="hero__claim">Alle Bilder, Bildfolgen und Videos der Webseite – nach Bereichen geordnet, mit Herkunft, Lizenz und der Stelle, an der sie zu sehen sind.</p>
+      <p class="bn-summe" id="bn-summe" aria-live="polite"></p>
     </div>
   </section>
 
-  <section class="band band--paper bn" id="fotos">
+  <section class="band band--paper bn" id="bilder">
     <div class="band__inner">
       <header class="band__head">
-        <h2 class="band__title"><span class="hl">Fotos</span></h2>
-        <p class="band__lead">Die echten Fotos kommen von Wikimedia Commons und Flickr (gefunden über Openverse) und stehen unter freien Lizenzen: gemeinfrei, CC0, CC BY oder CC BY-SA. Zu jedem Foto stehen hier der Fotograf, die Lizenz und ein Link zur Quelle. Die Bilder wurden quadratisch zugeschnitten und verkleinert.</p>
+        <h2 class="band__title"><span class="hl">Alle Bilder</span></h2>
+        <p class="band__lead">Ein Klick auf einen Bereich klappt ihn auf. Ein Klick auf ein Vorschaubild öffnet das Bild groß in einem neuen Tab.</p>
         <p class="band__lead">Die gezeigten Figuren gehören Marvel/Disney. MUDE ist ein Fan-Projekt ohne Verbindung zu Marvel oder Disney.</p>
       </header>
-      <ul class="bn-liste" id="bn-fotos" aria-live="polite"></ul>
+      <nav class="bn-inhalt" id="bn-inhalt" aria-label="Bereiche der Bildnachweise"></nav>
+      <div class="bn-werkzeuge">
+        <button type="button" id="bn-alle-auf">Alle aufklappen</button>
+        <button type="button" id="bn-alle-zu">Alle zuklappen</button>
+      </div>
+      <div class="bn-gruppen" id="bn-gruppen"></div>
+      <noscript><p class="band__lead">Die Liste der Bilder braucht JavaScript.</p></noscript>
     </div>
   </section>
 
-  <section class="band band--ink bn" id="ki">
-    <div class="band__inner">
-      <header class="band__head">
-        <h2 class="band__title"><span class="hl">KI-Bilder</span></h2>
-        <p class="band__lead">Diese Bilder sind mit KI gemacht (Higgsfield, Modell GPT Image 2.6). Sie zeigen, wie es in der jeweiligen Welt aussehen könnte – bewusst ohne echte Figuren. Im Multiversum steht unter jedem dieser Bilder „KI-Bild“.</p>
-      </header>
-      <ul class="bn-liste bn-liste--ki" id="bn-ki"></ul>
-    </div>
-  </section>
-
-  <section class="band band--paper bn" id="weitere">
+  <section class="band band--ink bn" id="weitere">
     <div class="band__inner">
       <header class="band__head">
         <h2 class="band__title"><span class="hl">Weitere</span></h2>
       </header>
       <ul class="bn-text">
-        <li><strong>Himmelsfoto</strong> hinter dem Schwarzen Loch und im Bildschirmschoner: ESO/S. Brunier, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+        <li><strong>Himmelsfoto</strong> hinter dem Schwarzen Loch, im Bildschirmschoner und in den Standardbildern von Sonne, Planeten und Mond im Multiversum: ESO/S. Brunier, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
         <li><strong>Filmsequenz</strong> auf der Geschichte-Seite: eigene Fan-Animation (Blender), nicht von Marvel. Die Figur ist das 3D-Modell <a href="https://sketchfab.com/3d-models/victor-von-doom-ad36ba22e3744acdaf4d724b58408a6a" target="_blank" rel="noopener">„Victor von Doom“ von Little Cammie</a> (Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>; darin „Doctor Doom“ von VLTXD und Augen von Dessen) – für den Film verändert: eigene Bewegung, der Umhang ist als Stoff simuliert, Materialien angepasst. Der Sternenhimmel im Wurmloch ist das Himmelsfoto von ESO/S. Brunier (CC BY 4.0). Der Ton ist selbst gemischt: Musik und ein Teil der Effekte sind mit KI erzeugt (ElevenLabs Music und Mirelo über Higgsfield), weitere Effekte stammen von Pixabay (Pixabay Content License), der Rest ist selbst erzeugt. Kein Bild und kein Ton stammt aus Marvel-Filmen oder -Trailern.</li>
         <li><strong>Comic-Panels</strong> in den Splittern und der <strong>Yggdrasil-Flug</strong> im Multiversum: KI (Higgsfield).</li>
         <li><strong>Schriften:</strong> Barlow, Anton, Comic Neue und Bangers unter der SIL Open Font License 1.1. Barlow, Anton und Comic Neue sind leicht angepasst (i-Punkt, großes Y), die Lizenztexte liegen in <code>assets/fonts/</code>.</li>
@@ -161,7 +157,6 @@
           <li><a href="geschichte-v3.html">Geschichte</a></li>
           <li><a href="multiversum.html">Multiversum</a></li>
           <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
-          <li><a href="mfu-app.html">MFU-App</a></li>
           <li><a href="info-v3.html">Info</a></li>
           <li><a href="bildnachweise.html">Bildnachweise</a></li>
           <li><a href="impressum.html">Impressum</a></li>
@@ -179,8 +174,11 @@
 
   <script defer src="js/app.js"></script>
   <script defer src="js/main-v2.js"></script>
-  <script defer src="js/multiversum-daten.js"></script>
-  <script defer src="js/welten-bilder.js"></script>
-  <script defer src="js/bildnachweise.js"></script>
+  <script defer src="js/multiversum-daten.js?v=k1228rep1"></script>
+  <script defer src="js/welten-bilder-mehr.js?v=28122026u"></script>
+  <script defer src="js/welten-bilder.js?v=k1229s1"></script>
+  <script defer src="js/creators.js?v=c2"></script>
+  <script defer src="js/comic-art.js"></script>
+  <script defer src="js/bildnachweise.js?v=k1228c"></script>
 </body>
 </html>

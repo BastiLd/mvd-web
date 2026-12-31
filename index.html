@@ -27,14 +27,28 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/schriften.css">
 <link rel="stylesheet" href="css/style-v2.css">
-<link rel="stylesheet" href="css/style-v3.css">
+<link rel="stylesheet" href="css/style-v3.css?v=k1225a">
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/style-start-v3.css">
+<link rel="stylesheet" href="css/style-start-v3.css?v=doomhero1">
+<link rel="stylesheet" href="css/start-film.css">
+<link rel="stylesheet" href="css/start-handy.css?v=k1228h2">
+<script>if(window.matchMedia&&matchMedia("(max-width: 759px)").matches){document.documentElement.classList.add("handy");}</script>
 <script>
   document.documentElement.classList.add("js");
 </script>
 </head>
 <body class="v3 page-start">
+
+  <!-- PLANETEN-FILM (js/start-film.js): 7 Sekunden, Vollbild, überspringbar, bei jedem Besuch.
+       Die kleine Zeile darunter entscheidet sofort, ob er startet – so blitzt die Seite darunter nicht kurz auf. -->
+  <div class="gfilm" id="gfilm" hidden role="dialog" aria-modal="true" aria-labelledby="gfilm-text">
+    <video class="gfilm__video" playsinline muted preload="auto"></video>
+    <p class="sr-only" id="gfilm-text">Filmsequenz, 7 Sekunden: Aus dem Schwarz öffnen sich zwei Balken. Im All schweben drei Planeten: eine blaue Welt mit Wolken, ein Gasriese mit Ringen und eine kleine, grün glühende Welt.</p>
+    <div class="gfilm__lade" hidden aria-hidden="true"><span></span></div>
+    <button class="gfilm__weiter" type="button" hidden>Überspringen</button>
+  </div>
+  <button class="gfilm-nochmal" id="gfilm-nochmal" type="button" hidden>Filmsequenz erneut abspielen</button>
+  <script>(function(){var s=location.search,n=navigator.connection||{},ruhig=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,erzw=/[?&]film\b/.test(s),aus=/[?&]ohne-film\b/.test(s)||location.hash.length>1||ruhig||!!n.saveData,an=erzw||!aus;window.MUDE_FILM_AUTO={an:an,zeigen:true};if(an){document.documentElement.classList.add("gfilm-an");document.getElementById("gfilm").hidden=false;}})();</script>
 
   <!-- V3:KOPF:START -->
   <header class="topbar" id="topbar">
@@ -54,7 +68,6 @@
           <a href="multiversum-tabelle.html">Multiversum-Tabelle</a>
         </span>
       </span>
-      <a href="mfu-app.html">MFU-App</a>
       <a href="info-v3.html">Info</a>
     </nav>
   
@@ -76,7 +89,6 @@
           <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
         </ul>
       </li>
-      <li><a href="mfu-app.html">MFU-App</a></li>
       <li><a href="info-v3.html">Info</a></li>
       <li><a href="#kontakt">Kontakt</a></li>
     </ul>
@@ -155,10 +167,8 @@
                 <p class="s3-kicker">Die Idee</p>
                 <h2>Die <span class="hl">Vision</span></h2>
                 <p>
-                  Ein großes deutsches Marvel-Fan- und Creator-Netzwerk als zentrale Anlaufstelle.
-                  Aktuell gibt es dafür noch keine festen Partner – wir stehen
-                  ganz am Anfang und suchen die ersten Creator, die die Idee gemeinsam mit uns aufbauen
-                  möchten. Das Ziel: miteinander wachsen, nicht gegeneinander.
+                  Eine zentrale Anlaufstelle für deutsche Marvel-Fans und Creator – miteinander wachsen, nicht gegeneinander.
+                  Wir suchen die ersten Creator, die mit uns aufbauen.
                 </p>
                 <div class="feature__actions">
                   <a class="btn btn--dark" href="creator-v3.html">Für Creator</a>
@@ -173,10 +183,8 @@
           <div class="cards__inner sx-fit">
             <h2 class="section-title">Was dich <span class="hl">erwartet</span></h2>
             <p class="cards__note">
-              Der gemeinsame Discord-Server und alle MUDE-Social-Media-Kanäle starten bewusst nicht
-              einfach irgendwann, sondern an einem besonderen deutschen Marvel-Termin.
-              <br><strong>Neu:</strong> Den Discord-Server gibt es inzwischen schon –
-              <a href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">komm vorbei</a>.
+              Den Discord-Server gibt es schon – <a href="https://discord.gg/M64PfNtug2" target="_blank" rel="noopener">komm vorbei</a>.
+              <br>Die Social-Media-Kanäle starten an einem besonderen deutschen Marvel-Termin.
             </p>
 
             <div class="cards__grid">
@@ -185,24 +193,22 @@
                 <div class="card__body">
                   <h3 class="sr-only">Dein Kanal bleibt deiner</h3>
                   <p>
-                    Jeder Creator behält seine eigenen <span class="kein-umbruch">Social-Media-Kanäle</span> und seine eigene
-                    Identität. Niemand gibt seinen Kanal oder seine Marke auf. Zusätzlich entsteht
-                    ein gemeinsamer Kanal und Discord-Server unter dem Namen
-                    <span class="kein-umbruch">„Marvel Universe DE“</span>, auf dem ausgewählte Inhalte,
-                    gemeinsame Projekte und Aktionen veröffentlicht werden.
+                    Jeder Creator behält seine eigenen <span class="kein-umbruch">Kanäle</span> und seine Identität – niemand gibt etwas auf.
+                    Zusätzlich entsteht ein gemeinsamer Kanal und Discord-Server
+                    <span class="kein-umbruch">„Marvel Universe DE“</span> für ausgewählte Inhalte,
+                    gemeinsame Projekte und Aktionen.
                   </p>
                 </div>
               </article>
 
               <article class="card">
-                <img class="card__media" src="assets/images/karte-community.jpg" alt="" loading="lazy">
+                <img class="card__media" src="assets/images/karte-community.jpg?v=k1228c" alt="" loading="lazy">
                 <div class="card__body">
                   <h3 class="sr-only">Die Community wächst</h3>
                   <p>
-                    Sobald die ersten Creator dabei sind, entsteht auf der Community-Seite der Bereich für die Community –
-                    mit Zeitstrahl, ersten Videos und Meilensteinen. Wie alles angefangen hat, steht
-                    schon jetzt auf der <a href="geschichte-v3.html">Geschichte-Seite</a>.
-                    Was geplant ist, steht auf der <a href="community-v3.html">Community-Seite</a>.
+                    Die <a href="community-v3.html">Community-Seite</a> zeigt, wie du dabei sein kannst – du musst kein Creator sein –,
+                    was dich auf dem Discord erwartet und wie du eine eigene Welt im Multiversum bekommst.
+                    Wie alles angefangen hat, steht auf der <a href="geschichte-v3.html">Geschichte-Seite</a>.
                   </p>
                 </div>
               </article>
@@ -213,10 +219,8 @@
                   <h3 class="sr-only">So läuft die Zusammenarbeit</h3>
                   <p>
                     Eine Partnerschaft zwischen <span class="kein-umbruch">Marvel-Creatorn</span>, die sich gegenseitig unterstützen und
-                    gemeinsam etwas Größeres aufbauen. Es geht nicht darum, bestehende Creator zu
-                    ersetzen, sondern sich gegenseitig zu helfen. Jeder bringt seine Stärken ein – egal
-                    ob Videos, Livestreams, Analysen oder News – und entscheidet selbst, wie stark er
-                    sich einbringt.
+                    gemeinsam etwas Größeres aufbauen. Jeder bringt seine Stärken ein – Videos, Livestreams, Analysen
+                    oder News – und entscheidet selbst, wie stark.
                   </p>
                 </div>
               </article>
@@ -226,13 +230,9 @@
                 <div class="card__body">
                   <h3 class="sr-only">Was du als Creator davon hast</h3>
                   <p>
-                    Allein ist es schwer, in der Masse aufzufallen. Bei MUDE bekommst du Hilfe von anderen
-                    Marvel-Creatorn, ohne etwas von deinem Kanal herzugeben. Wir machen uns gegenseitig sichtbar:
-                    Per Cross-Promo (gegenseitige Werbung) erwähnen und empfehlen wir uns in unseren Videos und
-                    Streams, machen Kollaborationen und nutzen einen gemeinsamen Kanal, auf dem auch kleine Creator
-                    ihre Reichweite vergrößern können. Du lernst Leute kennen, die dasselbe lieben wie du, und kannst
-                    mit ihnen Videos, Streams und Aktionen starten. Du entscheidest selbst, wo du dich einbringst und
-                    wie viel Zeit du hast. Und weil wir ganz am Anfang stehen, gestaltest du von Anfang an mit.
+                    Cross-Promo (gegenseitige Werbung), Kollaborationen und ein gemeinsamer Kanal, auf dem auch kleine Creator
+                    ihre Reichweite vergrößern. Du lernst Leute kennen, die dasselbe lieben wie du, bestimmst selbst, wie viel Zeit
+                    du einbringst, und gestaltest von Anfang an mit.
                   </p>
                 </div>
               </article>
@@ -247,9 +247,8 @@
               <div class="cta__inner">
                 <h2>Sei von <span class="hl">Anfang an</span> dabei</h2>
                 <p>
-                  Wir suchen die ersten Creator, die Lust haben, dieses Netzwerk mit aufzubauen.
-                  Wenn dich die Idee interessiert, melde dich – es gibt noch nichts Fertiges,
-                  das heißt, du kannst alles mitgestalten.
+                  Wir suchen die ersten Creator. Melde dich – es gibt noch nichts Fertiges,
+                  du kannst alles mitgestalten.
                 </p>
                 <div class="s3-cta-actions">
                   <a class="btn btn--red btn--lg" href="creator-v3.html">So funktioniert es</a>
@@ -314,7 +313,6 @@
           <li><a href="geschichte-v3.html">Geschichte</a></li>
           <li><a href="multiversum.html">Multiversum</a></li>
           <li><a href="multiversum-tabelle.html">Multiversum-Tabelle</a></li>
-          <li><a href="mfu-app.html">MFU-App</a></li>
           <li><a href="info-v3.html">Info</a></li>
           <li><a href="bildnachweise.html">Bildnachweise</a></li>
           <li><a href="impressum.html">Impressum</a></li>
@@ -333,13 +331,16 @@
   <script defer src="js/app.js"></script>
   <script defer src="js/main-v2.js"></script>
   <script defer src="js/hero-video.js"></script>
+  <script defer src="js/start-film.js?v=k1225a"></script>
   <script defer src="js/icon-colors.js"></script>
   <script defer src="js/comic-art.js"></script>
-  <script defer src="js/creators.js"></script>
-  <script defer src="js/welten-bilder.js"></script>
+  <script defer src="js/creators.js?v=c2"></script>
+  <script defer src="js/welten-bilder-mehr.js?v=28122026u"></script>
+  <script defer src="js/welten-bilder.js?v=k1229s1"></script>
   <script defer src="js/team-rad.js"></script>
-  <script defer src="js/cosmos-v3.js"></script>
-  <script defer src="js/start-v3.js"></script>
+  <script defer src="js/cosmos-v3.js?v=k1225b"></script>
+  <script defer src="js/start-v3.js?v=k1228h1"></script>
+  <script defer src="js/start-handy.js?v=k1228h2"></script>
   <script defer src="js/textpruefung.js"></script>
   <script defer src="js/countdown.js"></script>
   <script defer src="js/doom-schalter.js"></script>

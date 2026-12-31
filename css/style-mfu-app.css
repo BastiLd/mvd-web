@@ -79,6 +79,47 @@
 .app-lead { max-width: 34em; margin: 0 auto; font-size: 1.08rem; color: var(--v3-text); }
 .mfu-kopf .s3-soon { margin: 0.8em 0 0; }
 
+/* ------------------------------------------------------- Warum gibt es diese Seite? */
+.mfu-warum {
+  position: relative;
+  z-index: 2;
+  max-width: 1080px;
+  margin: clamp(22px, 4vh, 40px) auto 0;
+  padding: 0 clamp(14px, 4vw, 24px);
+  text-align: left;
+}
+.mfu-ideen li {
+  background: rgba(8, 16, 40, 0.88);
+  border: 1px solid rgba(90, 130, 220, 0.55);
+  border-radius: 16px;
+  color: var(--v3-text);
+}
+.mfu-warum__wort { white-space: nowrap; }
+.mfu-warum__pic { display: block; }
+.mfu-warum__pic--normal { display: none; }
+html:not(.doomsday) .mfu-warum__pic--doom { display: none; }
+html:not(.doomsday) .mfu-warum__pic--normal { display: block; }
+.mfu-warum__bild {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 22px 0 0;
+  border-radius: 16px;
+  border: 1px solid rgba(90, 130, 220, 0.55);
+}
+.mfu-ideen {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.mfu-ideen li { padding: 14px 16px; }
+.mfu-ideen h3 { margin: 0 0 6px; font-size: 1.12rem; color: var(--v3-ice); }
+.mfu-ideen p { margin: 0; font-size: 0.95rem; line-height: 1.45; }
+@media (max-width: 860px) { .mfu-ideen { grid-template-columns: 1fr; } }
+
 /* ------------------------------------------------------------------ Bühne */
 .mfu-stage {
   position: relative;

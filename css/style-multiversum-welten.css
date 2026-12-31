@@ -1,0 +1,106 @@
+/* ==========================================================================
+   MUDE – Multiversum-Tabelle: neue Reiter (Wusstest du? · Zeitabweichungen · Echte Spiele)
+   Ergänzung zu style-multiversum-tabelle.css. Alle Zeilen gleich hoch, lange Texte
+   werden gekürzt und lassen sich per „mehr anzeigen“ aufklappen.
+   ========================================================================== */
+.mt-reiterhinweis { margin: 0 0 12px; font-size: 0.9rem; color: #9fb0d6; }
+.mt-reiterhinweis[hidden] { display: none; }
+
+/* Name: höchstens zwei Zeilen, damit keine Zeile in die Höhe wächst */
+.mt-name2, .mt-kurz {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-width: 14em;
+  max-width: 30em;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: #fff;
+}
+.mt-kurz { min-width: 8em; max-width: 14em; color: inherit; -webkit-line-clamp: 1; line-clamp: 1; }
+
+/* Überschrift je Ordner (Marke, Serie/Staffel, Spiel) */
+.mt-tabelle .mt-kopfzeile td, .mt-tabelle .mt-kopfzeile td:first-child {
+  position: static;
+  padding: 10px 10px 6px;
+  background: #0b1230;
+  border-left: 0;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+}
+.mt-kopf-text {
+  position: sticky;
+  left: 12px;
+  display: inline-block;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+.mt-tabelle .mt-kopf-text small { display: inline; margin-left: 6px; font-family: Barlow, Arial, sans-serif; font-size: 0.78rem; letter-spacing: 0; color: #7dd3fc; }
+
+/* Aufgeklappte Welt: Beschreibung gekürzt, "mehr anzeigen" */
+.mt-dl-text { position: sticky; left: 12px; width: min(1100px, calc(100vw - 72px)); }
+.mt-text p { margin: 0 0 8px; line-height: 1.55; white-space: normal; }
+.mt-text p:last-child { margin-bottom: 0; }
+.mt-text.is-klein { max-height: 9.3em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.mt-mehr {
+  margin-top: 6px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.4);
+  color: #7dd3fc;
+  font: 600 0.8rem Barlow, Arial, sans-serif;
+  cursor: pointer;
+}
+.mt-mehr:hover, .mt-mehr:focus-visible { background: rgba(125, 211, 252, 0.28); outline: none; }
+
+@media (max-width: 640px) {
+  .mt-name2 { min-width: 11em; max-width: 16em; }
+  .mt-details .mt-dl-text { grid-template-columns: minmax(0, 1fr); }
+  .mt-details .mt-dl-text dt { margin-top: 6px; }
+}
+@media (pointer: coarse) { .mt-mehr { min-height: 40px; padding: 8px 16px; } }
+
+/* Spalte „Offiziell“ bleibt einzeilig, damit alle Zeilen gleich hoch sind */
+.mt-nowrap { white-space: nowrap; }
+
+/* Dünner Strich zwischen allen Angaben der aufgeklappten Welt (unter der Beschreibung etwas kräftiger) */
+.mt-details dl { row-gap: 0; }
+.mt-details dt, .mt-details dd { padding: 7px 0; border-bottom: 1px solid rgba(125, 211, 252, 0.16); }
+.mt-details dt { margin-right: -16px; padding-right: 16px; }
+.mt-details dt:last-of-type, .mt-details dd:last-of-type { border-bottom: 0; }
+.mt-details dt.mt-beschr, .mt-details dd.mt-beschr { padding-bottom: 12px; border-bottom-color: rgba(125, 211, 252, 0.4); }
+
+/* Bilder: kleines, wechselndes Bild neben dem Namen und Bilderreihe beim Aufklappen */
+.mt-mit-bild { display: flex; gap: 10px; align-items: center; }
+.mt-bild { flex: none; width: 46px; height: 46px; object-fit: contain; background: #05060c; border-radius: 8px; box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.4); transition: opacity 0.25s; background: rgba(255, 255, 255, 0.05); }
+.mt-wechsel { opacity: 0.99; }   /* nie ganz 1: sonst rechnet der Browser beim Bildwechsel die ganze Tabelle neu (js/multiversum-tabelle.js) */
+.mt-galerie { display: flex; flex-wrap: wrap; gap: 10px; }
+.mt-gbild { padding: 0; border: 0; border-radius: 8px; background: none; cursor: zoom-in; box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.4); }
+.mt-gbild img { display: block; height: 130px; width: auto; border-radius: 8px; }
+.mt-gbild:hover, .mt-gbild:focus-visible { box-shadow: 0 0 0 2px #fbbf24; outline: none; }
+.mt-licht { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: rgba(2, 4, 12, 0.92); }
+.mt-licht[hidden] { display: none; }
+/* groß: so breit und hoch, wie der Bildschirm neben den Pfeilen erlaubt (kleine Bilder höchstens 2,5-fach – das regelt js/multiversum-tabelle.js) */
+.mt-licht figure { margin: 0; text-align: center; width: min(1600px, calc(100vw - 170px)); }
+.mt-licht img { display: block; width: 100%; height: min(84vh, calc(100vh - 110px)); margin: 0 auto; object-fit: contain; border-radius: 10px; }
+.mt-licht__cap { margin-top: 10px; font-size: 0.9rem; color: #cbd5f0; }
+/* runde Knöpfe: Pfeile und × als SVG genau in der Mitte, die Knöpfe schrumpfen nie zu Ovalen */
+.mt-licht button { flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; line-height: 1; width: 52px; height: 52px; cursor: pointer; }
+.mt-licht button svg { display: block; width: 26px; height: 26px; }
+.mt-licht .mt-licht__zu svg { width: 22px; height: 22px; }
+.mt-licht button:hover, .mt-licht button:focus-visible { background: rgba(226, 35, 26, 0.85); outline: none; }
+.mt-licht button[hidden] { display: none; }
+.mt-licht__zu { position: absolute; top: 14px; right: 14px; }
+@media (max-width: 640px) {
+  .mt-licht { flex-wrap: wrap; align-content: center; }
+  .mt-licht figure { width: 100%; order: -1; }
+  .mt-licht img { height: min(70vh, calc(100vh - 190px)); }
+}
+
+/* Reiter „KI-Bilder“: kleines Bild mit gestricheltem lila Rand (KI-Platzhalter, nur hier zu sehen) */
+.mt-kiimg { width: 56px; height: 56px; object-fit: contain; border-radius: 6px; background: #05060c; outline: 1px dashed #b07aff; outline-offset: -1px; display: block; }

@@ -24,33 +24,69 @@
     spider: ["Spider-Verse", ""], "anim-modern": ["Serien", "Animationsserie"], "anim-retro": ["Serien", "Retro & Klassiker"], "anim-kids": ["Serien", "Kids & Junior"],
     realserien: ["Serien", "Realserie"], filme: ["Filme", "außerhalb des MCU"], spiele: ["Videospiele", ""], medien: ["Weitere Medien", ""]
   };
-  var GRAD = { "OFF-Story": "offiziell (im Werk)", "OFF-HB": "offiziell (Handbuch)", "OFF-Extern": "offiziell (extern)", DB: "Fan-Wiki", ohne: "ohne Nummer" };
+  // „Letzte Version“ (Schalter, js/version-wahl.js): der feste Stand vom 23.12.2026 – dort hieß „inoffiziell“ in der Hauptliste noch „Fan-Wiki“
+  var LETZTE = !!(window.MUDE_VERSION && window.MUDE_VERSION.letzte);
+  var GRAD = { "OFF-Story": "offiziell (im Werk)", "OFF-HB": "offiziell (Handbuch)", "OFF-Extern": "offiziell (extern)", DB: LETZTE ? "Fan-Wiki" : "inoffiziell", ohne: "ohne Nummer",
+    belegt: "offiziell", fandom: "inoffiziell · Fandom", inoffiziell: "inoffiziell" };
   var ZUSTAND = { aktiv: "aktiv", zerstoert: "zerstört", unbekannt: "unbekannt" };
   var SONDER = [["dunkel", "Dunkle Dimension"], ["tva", "TVA"], ["quanten", "Quantenebene"], ["anderswelt", "Anderswelt"], ["nexus", "Omniversal Nexus"]];
+  /* Weitere Erden aus der Weltenbearbeitung (js/multiversum-erden-mehr.js): gleiche Spalten, nur ohne Karte. */
+  var MEHR = window.MUDE_ERDEN_MEHR || { gruppen: {}, erden: [] };
+  var mehrErden = MEHR.erden.map(function (e) {
+    return {
+      erde: e.n ? "Erde-" + e.n : e.ti, nr: e.n, id: "mehr-" + (e.n || e.ti), zu: e.z, bk: e.n ? "" : (e.i || String(e.ti || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")), untertitel: e.na, name: e.na, gr: MEHR.gruppen[e.g] || [e.g, ""], medium: e.me, typ: e.t, erst: e.e, auftritte: e.au,
+      schoepfer: e.s, datum: e.d, jahr: e.j, status: e.st, helden: e.h, ereignisse: e.ev, orte: e.o, alt: e.a, extra: e.x, beschreibung: e.bs,
+      grad: e.q || e.b, zustand: /zerstört|vernichtet/i.test(e.st || "") ? "zerstoert" : (!LETZTE && /^(existiert|aktiv|intakt)/i.test(e.st || "") ? "aktiv" : ""), karte: !!e.k
+    };
+  });
   var uniName = {};
   D.universen.forEach(function (u) { (u.nrs || []).forEach(function (n) { uniName[n] = u.erde; }); });
   function heimName(k) { return uniName[k] || ("Erde-" + k); }
   function kartenLink(key) { return '<a class="mt-karte" href="multiversum.html#erde=' + encodeURIComponent(key) + '">Karte</a>'; }
   function zahl(text) { var m = /\b(19[3-9]\d|20[0-3]\d)\b/.exec(text || ""); return m ? +m[1] : null; }
+  // Zeile unter dem Namen – genau wie in der Weltenbearbeitung („Name · Medium“): das Medium, bei Serienwelten mit der Serie,
+  // z. B. „TV (Ultimate Spider-Man)“. Der Name selbst bleibt, wie er in der Weltenbearbeitung steht. „Gehört zu“ steht im Aufklapp-Fenster.
+  // Angezeigter Name: ohne „in der Serie“ und ohne die Welt-Klammer am Ende („(Marvel-2099-Welt)“, „(Tierwelt)“, „(Noir-Welt)“) – überall.
+  // Der ganze Name steht weiter im Aufklapp-Fenster („Ganzer Name“).
+  function anzeigeName(u) {
+    var n = String(u.untertitel || "").replace(/\s*\([^()]*welt[^()]*\)\s*$/i, "").replace(/\s+in der Serie\b/i, "").trim();
+    return n || u.untertitel;
+  }
+  // Nummer mit „TRN“, wenn die Welt inoffiziell ist (Liste js/multiversum-trn.js, aus der Weltenbearbeitung): Erde-66 -> Erde-TRN66.
+  // Steht die Welt auf „offiziell“, fällt das TRN weg.
+  function trnErde(u) {
+    var T = window.MUDE_TRN || {};
+    if (u.mude || !u.nr || !T[String(u.nr)] || !/^Erde-[0-9]+[A-Za-z]?$/.test(u.erde)) { return u.erde; }
+    return u.erde.replace("Erde-", "Erde-TRN");
+  }
+  function serienZeile(u) { return u.mude ? "" : String(u.medium || ""); }
   function erstFanwert(u) { return u.mk && u.mk[0] ? u.mk[0] : null; }
 
   /* ---- Reiter: Spalten [Überschrift, Wert-Funktion, Sortier-Funktion?] und Details ---- */
   var REITER = [
     {
-      id: "erden", name: "Erden", liste: function () {
-        var l = D.universen.slice();
+      id: "erden", name: "Erden", bildKey: bildKeyErde, liste: function () {
+        // Medium wie in der Weltenbearbeitung (z. B. Erde-1610: „Comic · Videospiel“), wo es von der Hauptliste abweicht; bei Welten mit „ueber“ alle Angaben von dort
+        var l = D.universen.map(function (u) {
+          var m = (MEHR.medien || {})[u.nr], o = (MEHR.ueber || {})[u.nr];
+          if (!m && !o) { return u; }
+          var c = Object.assign({}, u);
+          if (m) { c.medium = m; }
+          if (o) { Object.keys(o).forEach(function (k) { c[k] = o[k]; }); }   // Angaben aus der Weltenbearbeitung (z. B. Erde-1127)
+          return c;
+        });
         if (D.mude && D.mude.mude) {
           var m = D.mude.mude;
           l.unshift({ erde: "Erde-31081939", untertitel: "Marvel Universe DE", unter: "mude", nr: "31081939", medium: "MUDE-Projekt", jahr: 2026,
             schoepfer: m.wer, mk: [m], zustand: "aktiv", grad: "", name: m.name, ereignisse: "Die Geschichte steht auf der Geschichte-Seite.", mude: true });
         }
-        return l;
+        return l.concat(mehrErden);
       },
-      gruppe: function (u) { return u.mude ? "MUDE" : (GRUPPE[u.unter] || ["", ""])[0]; },
+      gruppe: function (u) { return u.mude ? "MUDE" : (u.gr || GRUPPE[u.unter] || ["", ""])[0]; },
       spalten: [
-        ["Erde", function (u) { return "<strong>" + esc(u.erde) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
-        ["Name", function (u) { return esc(u.untertitel); }, function (u) { return norm(u.untertitel); }],
-        ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
+        ["Erde", function (u) { return "<strong>" + esc(trnErde(u)) + "</strong>"; }, function (u) { if (u.mude) { return -1; } var n = parseInt(String(u.nr || "").replace(/\D/g, ""), 10); return isNaN(n) ? 1e15 : n; }],
+        ["Name", function (u) { var s = serienZeile(u); return esc(anzeigeName(u)) + (s ? "<small>" + esc(s) + "</small>" : ""); }, function (u) { return norm(anzeigeName(u)); }],
+        ["Gruppe", function (u) { var g = u.mude ? ["MUDE", "eigenes Projekt"] : (u.gr || GRUPPE[u.unter] || ["", ""]); return esc(g[0]) + (g[1] ? "<small>" + esc(g[1]) + "</small>" : ""); }, function (u) { return u.unter || ""; }],
         ["Jahr", function (u) { return u.jahr || ""; }, function (u) { return u.jahr || 9999; }],
         ["Schöpfer", function (u) { return esc(u.schoepfer || (erstFanwert(u) || {}).wer || ""); }, function (u) { return norm(u.schoepfer); }],
         ["Bewohner", function (u) { var m = erstFanwert(u); return m && m.bewohner ? esc(m.bewohner) + "<small>Fanwert</small>" : ""; }],
@@ -58,16 +94,18 @@
         ["Offiziell", function (u) { return esc(GRAD[u.grad] || ""); }, function (u) { return u.grad || ""; }],
         ["Sonderorte", function (u) { return (u.sonder || []).map(function (k) { return SONDER.filter(function (s) { return s[0] === k; })[0][1]; }).join(", "); }, function (u) { return -(u.sonder || []).length; }],
         ["Hinweis", function (u) { return (u.unlogisch ? '<span class="mt-tag">unlogisch</span>' : "") + (u.kids ? '<span class="mt-tag">Kids</span>' : ""); }],
-        ["", function (u) { return kartenLink(u.mude ? "31081939" : (u.nr || u.id)); }]
+        ["", function (u) { return u.karte === false ? "" : kartenLink(u.mude ? "31081939" : (u.nr || u.id)); }]
       ],
       details: function (u) {
         var m = erstFanwert(u);
-        return [["Ganzer Name", u.name], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Datum", u.datum], ["Status (Text)", u.status],
+        return [["Beschreibung", u.beschreibung], ["Ganzer Name", u.name], ["Gehört zu", u.zu], ["Medium", u.medium], ["Typ", u.typ], ["Erstauftritt", u.erst], ["Auftritte", u.auftritte], ["Datum", u.datum], ["Status (Text)", u.status],
           ["Bekannte Helden", u.helden], ["Wichtige Ereignisse", u.ereignisse], ["Planeten / Orte", u.orte], ["Alte / andere Namen", u.alt],
           ["Unlogisch, weil", u.unlogisch], ["Extra", u.extra], ["Welt (Fanwert)", m && m.welt], ["Sonne (Fanwert)", m && m.sonne], ["Monde (Fanwert)", m && m.monde],
           ["MittelKap schreibt", m && m.text]];
       },
-      suche: function (u) { return [u.erde, u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt].join(" "); },
+      // gesucht wird in allem, was im Aufklapp-Fenster steht – auch Serie/Zugehörigkeit (z. B. „Ultimate Spider-Man“, „XD“), Auftritte und Gruppe
+      suche: function (u) { return [u.erde, trnErde(u), u.untertitel, u.name, u.schoepfer, u.helden, u.ereignisse, u.medium, u.typ, (u.nrs || []).join(" "), u.alt, u.beschreibung,
+        u.zu, u.erst, u.auftritte, u.datum, u.status, u.orte, u.extra, (u.gr || [])[0]].join(" "); },
       unlogisch: function (u) { return u.unlogisch || u.kids; }
     },
     {
@@ -147,6 +185,183 @@
     }
   ];
 
+  /* ---- Neue Reiter aus der Weltenbearbeitung: Wusstest du? · Zeitabweichungen · Echte Spiele ---- */
+  var WELTEN = window.MUDE_WELTEN || [];
+  var BELEG = { belegt: "offiziell", fandom: "inoffiziell · Fandom", inoffiziell: "inoffiziell" };
+  var mehr = {};
+  // Zeitabweichungen: inoffizielle Nummern ebenfalls mit TRN davor (wie im Tab Erden und in der Weltenbearbeitung)
+  function trnId(w) {
+    if (w.art === "zeitabw" && (w.beleg === "inoffiziell" || w.beleg === "fandom") && /^Erde-[0-9]+[A-Za-z]?$/.test(w.id)) { return w.id.replace("Erde-", "Erde-TRN"); }
+    return w.id;
+  }
+  function weltReiter(id, name, art, hinweis) {
+    return {
+      id: id, name: name, startSort: -1, bildKey: bildKeyWelt, ordner: function (w) { return w.ordner; }, hinweis: hinweis,
+      liste: function () { return WELTEN.filter(function (w) { return w.art === art; }); },
+      gruppe: function (w) { return w.kat; },
+      spalten: [
+        ["Erde", function (w) { return "<strong>" + esc(trnId(w)) + "</strong>"; }, function (w) { return w.nr; }],
+        ["Name", function (w) { return '<span class="mt-name2">' + esc(w.name) + "</span>"; }, function (w) { return norm(w.name); }],
+        ["Medium", function (w) { return esc(w.medium); }, function (w) { return norm(w.medium); }],
+        ["Offiziell", function (w) { return '<span class="mt-nowrap">' + esc(BELEG[w.beleg] || "") + "</span>"; }, function (w) { return w.beleg; }],
+        ["Schöpfer", function (w) { return '<span class="mt-kurz">' + esc(w.schoepfer) + "</span>"; }, function (w) { return norm(w.schoepfer); }],
+        ["Jahr", function (w) { return esc(w.datum); }, function (w) { return zahl(w.datum) || 9999; }]
+      ],
+      detailHtml: function (w, key) {
+        var lang = w.text.length > 420, auf = !!mehr[key];
+        var absaetze = w.text.split(/\n\s*\n/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+        var h = "<dt class=\"mt-beschr\">Beschreibung</dt><dd class=\"mt-beschr\"><div class=\"mt-text" + (lang && !auf ? " is-klein" : "") + "\">" + absaetze + "</div>" +
+          (lang ? '<button type="button" class="mt-mehr" data-mehr="' + esc(key) + '">' + (auf ? "weniger anzeigen" : "mehr anzeigen") + "</button>" : "") + "</dd>";
+        [["Bezug zu Marvel", w.warum], ["Schöpfer", w.schoepfer], ["Erstes Erscheinen", w.datum], ["Medium", w.medium],
+         [w.abz ? "Gehört zu" : "", w.zu], ["Quelle", w.quelle]].forEach(function (r) {
+          if (r[0] && r[1]) { h += "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }
+        });
+        return h;
+      },
+      details: function () { return []; },
+      suche: function (w) { return [w.id, trnId(w), w.name, w.medium, w.schoepfer, w.ordner, w.text, w.warum].join(" "); }
+    };
+  }
+  REITER.push(
+    weltReiter("wusstest", "Wusstest du?", "wusstest", "Werke anderer Marken, die auf Marvel anspielen oder mit Marvel verbunden sind – nach Marke geordnet."),
+    weltReiter("zeitabw", "Zeitabweichungen", "zeitabw", "Zeitlinien aus Loki, TVA und Endgame sowie Abzweigungen der Videospiel-Welten – nach Serie und Spiel geordnet."),
+    weltReiter("echt", "Echte Spiele", "echt", "Spiele, die man in echt am Tisch spielt: Brett-, Karten- und Rollenspiele.")
+  );
+
+
+
+  /* ---- Bilder der Welten (js/welten-bilder.js): kleines Bild in der Zeile (wechselt), alle Bilder beim Aufklappen ---- */
+  var WB = window.MUDE_WELTBILDER, bilderCache = {}, REDUZIERT = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function bilderFuer(id) {
+    if (!WB || !id) { return []; }
+    if (!bilderCache[id]) {
+      bilderCache[id] = WB.alle ? WB.alle(id) : WB.liste.filter(function (b) { return b.id === id; });
+    }
+    return bilderCache[id];
+  }
+  // Zum Ansehen (aufgeklappt und groß): Original und dahinter seine große Fassung. Das kleine Bild in der Zeile zeigt nur die Originale.
+  // (ohne W.bilder liegt noch eine ältere js/welten-bilder.js im Zwischenspeicher der Web-App: dann nur die Originale)
+  function alleBilder(id) { return WB && id ? (WB.bilder ? WB.bilder(id) : bilderFuer(id)) : []; }
+  function bildKeyErde(u) { return u.mude ? "universum-31081939" : (u.nr ? "erde-" + u.nr : (u.bk || u.id || "")); }
+  function bildKeyWelt(w) { return "erde-" + String(w.id).replace(/^Erde-/, ""); }
+  function bildAlt(b) { return b.alt || ""; }
+  function thumbHtml(key) {
+    var l = bilderFuer(key);
+    if (!l.length) { return ""; }
+    return '<img class="mt-bild' + (l.length > 1 ? " mt-wechsel" : "") + '" src="' + esc(WB.klein(l[0])) + '" alt="' + esc(bildAlt(l[0])) + '" width="46" height="46" loading="lazy" data-k="' + esc(key) + '" data-i="0">';
+  }
+  function galerieHtml(key) {
+    var l = alleBilder(key);
+    if (!l.length) { return ""; }
+    return '<dt class="mt-galerie-dt">Bilder</dt><dd class="mt-galerie-dd"><div class="mt-galerie">' + l.map(function (b, i) {
+      return '<button type="button" class="mt-gbild" data-gk="' + esc(key) + '" data-gi="' + i + '" aria-label="Bild ' + (i + 1) + ' von ' + l.length +
+        (WB.schild ? " (" + esc([WB.schild(b).alter, WB.schild(b).stufe, WB.schild(b).satz].filter(Boolean).join(", ")) + ")" : "") + ' groß anzeigen">' +
+        '<span class="mt-gbild__rahmen"><img src="' + esc(WB.galerie ? WB.galerie(b) : WB.klein(b)) + '" alt="' + esc(bildAlt(b)) + '" loading="lazy">' +
+        (WB.schildHtml ? WB.schildHtml(b, true) : "") + "</span>" +
+        (WB.schild ? '<span class="mt-gbild__satz">' + esc(WB.schild(b).satz) + "</span>" : "") + "</button>";
+    }).join("") + "</div></dd>";
+  }
+  var licht = null, lichtKey = "", lichtI = 0, lichtAbbrechen = null;
+  // Pfeile und × als SVG – genau in der Mitte der runden Knöpfe (Schriftzeichen sitzen je nach Schrift zu tief)
+  function lichtIcon(pfad, gr) {
+    return '<svg viewBox="0 0 24 24" width="' + gr + '" height="' + gr + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + pfad + '"/></svg>';
+  }
+  // Groß, aber kleine Bilder höchstens 2,5-fach vergrößern (sonst nur noch Matsch)
+  function lichtDeckeln() {
+    var im = licht.querySelector("img"), nw = im.naturalWidth, nh = im.naturalHeight;
+    im.style.maxWidth = im.style.maxHeight = "";
+    if (!nw || !nh) { return; }
+    var bw = im.clientWidth, bh = im.clientHeight;
+    if (bw && bh && Math.min(bw / nw, bh / nh) > 2.5) {
+      im.style.maxWidth = Math.round(nw * 2.5) + "px";
+      im.style.maxHeight = Math.round(nh * 2.5) + "px";
+    }
+  }
+  function lichtZeigen() {
+    var l = alleBilder(lichtKey), b = l[lichtI];
+    if (!b) { return; }
+    var cap = WB.zeile ? WB.zeile(b) : (b.foto ? "Foto: " + b.foto.autor + " · " + b.foto.lizenz : (b.ki ? "Bild mit KI erstellt" : ""));
+    var im = licht.querySelector("img");
+    if (lichtAbbrechen) { lichtAbbrechen(); }
+    im.style.opacity = "0";
+    im.alt = bildAlt(b);
+    // Original und große Fassung sind zwei eigene Bilder (W.bilder); W.ladeGross zeigt bei der großen zuerst die Vorschau
+    var zeige = function (src) {
+      im.onload = function () { lichtDeckeln(); im.style.opacity = "1"; };
+      im.src = src;
+      if (im.complete && im.naturalWidth) { im.onload(); }
+    };
+    im.onload = null;
+    lichtAbbrechen = WB.bilder ? WB.ladeGross(b, zeige) : (zeige(WB.datei(b)), null);
+    licht.querySelector(".mt-licht__schild").innerHTML = WB.schildHtml ? WB.schildHtml(b) : "";
+    licht.querySelector(".mt-licht__cap").textContent = (lichtI + 1) + " / " + l.length + (cap ? " · " + cap : "");
+    licht.querySelector(".mt-licht__vor").hidden = licht.querySelector(".mt-licht__zur").hidden = l.length < 2;
+  }
+  function lichtZu() {
+    licht.hidden = true;
+    if (lichtAbbrechen) { lichtAbbrechen(); lichtAbbrechen = null; }   // lädt noch etwas, wird es abgebrochen
+  }
+  function lichtOeffnen(key, i) {
+    if (!licht) {
+      licht = document.createElement("div");
+      licht.className = "mt-licht";
+      licht.hidden = true;
+      licht.setAttribute("role", "dialog");
+      licht.setAttribute("aria-label", "Bild groß");
+      licht.innerHTML = '<button type="button" class="mt-licht__zu" aria-label="Schließen">' + lichtIcon("M6 6l12 12M18 6L6 18", 22) + "</button>" +
+        '<button type="button" class="mt-licht__zur" aria-label="Voriges Bild">' + lichtIcon("M15.5 5l-7 7 7 7", 26) + "</button>" +
+        '<figure><img alt=""><figcaption class="mt-licht__cap"></figcaption></figure>' +
+        '<button type="button" class="mt-licht__vor" aria-label="Nächstes Bild">' + lichtIcon("M8.5 5l7 7-7 7", 26) + "</button>" +
+        '<div class="mt-licht__schild"></div>';
+      document.body.appendChild(licht);
+      window.addEventListener("resize", function () {
+        if (!licht.hidden) { lichtDeckeln(); }
+      });
+      licht.addEventListener("click", function (e) {
+        var n = alleBilder(lichtKey).length;
+        if (e.target.closest(".mt-licht__vor")) { lichtI = (lichtI + 1) % n; lichtZeigen(); }
+        else if (e.target.closest(".mt-licht__zur")) { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }
+        else if (!e.target.closest("img") || e.target.closest(".mt-licht__zu")) { lichtZu(); }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (licht.hidden) { return; }
+        var n = alleBilder(lichtKey).length;
+        if (e.key === "Escape") { lichtZu(); }
+        else if (e.key === "ArrowRight") { lichtI = (lichtI + 1) % n; lichtZeigen(); }
+        else if (e.key === "ArrowLeft") { lichtI = (lichtI - 1 + n) % n; lichtZeigen(); }
+      });
+    }
+    lichtKey = key; lichtI = i; licht.hidden = false; lichtZeigen();
+  }
+  // Welten mit mehreren Bildern wechseln das kleine Bild durch – nur die Bilder, die man gerade sieht. Deckkraft 0,99 statt 1
+  // (auch in der CSS-Datei): Beim Sprung zwischen „ganz deckend“ und „durchsichtig“ berechnet der Browser sonst jedes Mal
+  // die ganze Tabelle mit fast 4000 Zeilen neu (kleines Ruckeln alle 3,5 Sekunden, 25.12.2026).
+  var sichtbareWechsel = [], wechselWache = null;
+  if (!REDUZIERT && "IntersectionObserver" in window) {
+    wechselWache = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = sichtbareWechsel.indexOf(e.target);
+        if (e.isIntersecting) { if (i < 0) { sichtbareWechsel.push(e.target); } }
+        else if (i >= 0) { sichtbareWechsel.splice(i, 1); }
+      });
+    });
+    window.setInterval(function () {
+      if (document.hidden) { return; }
+      sichtbareWechsel.forEach(function (im) {
+        var l = bilderFuer(im.getAttribute("data-k")), i = (+im.getAttribute("data-i") + 1) % l.length;
+        im.style.opacity = "0";
+        window.setTimeout(function () { im.src = WB.klein(l[i]); im.alt = bildAlt(l[i]); im.setAttribute("data-i", i); im.style.opacity = "0.99"; }, 250);
+      });
+    }, 3500);
+  }
+  function wechselBeobachten() {
+    if (!wechselWache) { return; }
+    wechselWache.disconnect();
+    sichtbareWechsel = [];
+    rahmen.querySelectorAll("img.mt-wechsel").forEach(function (im) { wechselWache.observe(im); });
+  }
+
   var aktiv = REITER[0], sortIdx = 0, sortAuf = true, offen = {};
 
   function baueReiter() {
@@ -159,6 +374,30 @@
     $("mt-gruppe").innerHTML = '<option value="">alle Gruppen</option>' + gruppen.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + "</option>"; }).join("");
     $("mt-gruppe").hidden = gruppen.length < 2;
     $("mt-unlogisch").parentNode.hidden = !aktiv.unlogisch;
+    var hn = $("mt-reiterhinweis");
+    if (hn) { hn.textContent = aktiv.hinweis || ""; hn.hidden = !aktiv.hinweis; }
+  }
+
+  // Die aufgeklappte Zeile unter einer Welt
+  var zeilenDaten = {};   // Schlüssel der Zeile → Eintrag (für das Aufklappen, gefüllt von zeichne())
+  function detailZeile(x, key) {
+    var auf = '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '">', bilder = aktiv.bildKey ? galerieHtml(aktiv.bildKey(x)) : "";
+    if (aktiv.detailHtml) { return auf + '<dl class="mt-dl-text">' + bilder + aktiv.detailHtml(x, key) + "</dl></td></tr>"; }
+    var det = aktiv.details(x).filter(function (r) { return r[1]; });
+    return auf + "<dl>" + bilder + det.map(function (r) {
+      var kl = r[0] === "Beschreibung" ? ' class="mt-beschr"' : "";
+      return "<dt" + kl + ">" + esc(r[0]) + "</dt><dd" + kl + ">" + esc(de(r[1])) + "</dd>";
+    }).join("") + (det.length ? "" : "<dd>Keine weiteren Angaben.</dd>") + "</dl></td></tr>";
+  }
+  // Auf- und Zuklappen ändert nur diese eine Zeile. Die ganze Tabelle neu zu bauen, dauerte bei jedem Klick über eine halbe Sekunde.
+  function detailVon(z) { var n = z.nextElementSibling; return n && n.classList.contains("mt-details") ? n : null; }
+  function klappe(z) {
+    var k = z.getAttribute("data-key"), alt = detailVon(z);
+    if (!zeilenDaten[k]) { return; }
+    offen[k] = !offen[k];
+    z.classList.toggle("is-offen", !!offen[k]);
+    if (alt) { alt.parentNode.removeChild(alt); }
+    if (offen[k]) { z.insertAdjacentHTML("afterend", detailZeile(zeilenDaten[k], k)); }
   }
 
   function zeichne() {
@@ -179,20 +418,27 @@
       return '<th aria-sort="' + (an ? (sortAuf ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + i + '">' + esc(s[0]) +
         '<span aria-hidden="true">' + (an ? (sortAuf ? " ▲" : " ▼") : "") + "</span></button></th>";
     }).join("") + "</tr></thead><tbody>";
+    var letzter = null;
+    zeilenDaten = {};
     list.forEach(function (x, i) {
       var key = aktiv.id + ":" + (x.id || x.erde || i);
-      h += '<tr class="mt-zeile' + (offen[key] ? " is-offen" : "") + '" data-key="' + esc(key) + '" tabindex="0">' +
-        aktiv.spalten.map(function (s) { return "<td>" + de(s[1](x)) + "</td>"; }).join("") + "</tr>";
-      if (offen[key]) {
-        var det = aktiv.details(x).filter(function (r) { return r[1]; });
-        h += '<tr class="mt-details"><td colspan="' + aktiv.spalten.length + '"><dl>' + det.map(function (r) {
-          return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(de(r[1])) + "</dd>";
-        }).join("") + (det.length ? "" : "<dd>Keine weiteren Angaben.</dd>") + "</dl></td></tr>";
+      if (aktiv.ordner && sortIdx < 0 && x.ordner !== letzter) {
+        letzter = x.ordner;
+        var n = list.filter(function (y) { return y.ordner === x.ordner; }).length;
+        h += '<tr class="mt-kopfzeile"><td colspan="' + aktiv.spalten.length + '"><span class="mt-kopf-text">' + esc(x.ordner) + " <small>" + n + "</small></span></td></tr>";
       }
+      h += '<tr class="mt-zeile' + (offen[key] ? " is-offen" : "") + '" data-key="' + esc(key) + '" tabindex="0">' +
+        aktiv.spalten.map(function (s, ci) {
+          var inh = de(s[1](x)), th = (ci === 1 && aktiv.bildKey) ? thumbHtml(aktiv.bildKey(x)) : "";
+          return "<td>" + (th ? '<span class="mt-mit-bild">' + th + "<span>" + inh + "</span></span>" : inh) + "</td>";
+        }).join("") + "</tr>";
+      zeilenDaten[key] = x;
+      if (offen[key]) { h += detailZeile(x, key); }
     });
     if (!list.length) { h += '<tr><td colspan="' + aktiv.spalten.length + '" class="mt-leer">Nichts gefunden.</td></tr>'; }
     h += "</tbody></table>";
     rahmen.innerHTML = h;
+    wechselBeobachten();
     $("mt-zahl").textContent = list.length + " von " + aktiv.liste().length;
   }
 
@@ -200,7 +446,7 @@
     var b = e.target.closest("[data-r]");
     if (!b) { return; }
     aktiv = REITER.filter(function (r) { return r.id === b.getAttribute("data-r"); })[0];
-    sortIdx = 0; sortAuf = true;
+    sortIdx = aktiv.startSort === undefined ? 0 : aktiv.startSort; sortAuf = true;
     baueReiter();
     zeichne();
     try { history.replaceState(null, "", "#" + aktiv.id); } catch (err) { /* egal */ }
@@ -214,12 +460,27 @@
       return;
     }
     if (e.target.closest("a")) { return; }
+    var gb = e.target.closest("[data-gk]");
+    if (gb) { lichtOeffnen(gb.getAttribute("data-gk"), +gb.getAttribute("data-gi")); return; }
+    var mb = e.target.closest("[data-mehr]");
+    if (mb) {
+      var mk = mb.getAttribute("data-mehr"), dz = mb.closest(".mt-details"), oben = dz && dz.previousElementSibling, ok = oben && oben.getAttribute("data-key");
+      mehr[mk] = !mehr[mk];
+      if (!ok || !zeilenDaten[ok]) { zeichne(); return; }
+      dz.parentNode.removeChild(dz);
+      oben.insertAdjacentHTML("afterend", detailZeile(zeilenDaten[ok], ok));
+      var wieder = detailVon(oben).querySelector("[data-mehr]");
+      if (wieder) { wieder.focus({ preventScroll: true }); }
+      return;
+    }
     var z = e.target.closest(".mt-zeile");
-    if (z) { var k = z.getAttribute("data-key"); offen[k] = !offen[k]; zeichne(); }
+    if (z) { klappe(z); }
   });
   rahmen.addEventListener("keydown", function (e) {
-    var z = e.target.closest && e.target.closest(".mt-zeile");
-    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var k = z.getAttribute("data-key"); offen[k] = !offen[k]; zeichne(); }
+    // Links und Knöpfe in der Zeile behalten ihre Tasten; gedrückt halten klappt nur einmal um
+    if (!e.target.closest || e.target.closest("a, button")) { return; }
+    var z = e.target.closest(".mt-zeile");
+    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) { klappe(z); } }
   });
   var t = 0;
   $("mt-suche").addEventListener("input", function () { window.clearTimeout(t); t = window.setTimeout(zeichne, 120); });
@@ -227,9 +488,10 @@
   $("mt-unlogisch").addEventListener("change", zeichne);
 
   var start = window.location.hash.slice(1);
-  REITER.forEach(function (r) { if (r.id === start) { aktiv = r; } });
+  REITER.forEach(function (r) { if (r.id === start) { aktiv = r; sortIdx = r.startSort === undefined ? 0 : r.startSort; } });
   $("mt-stand").textContent = "Stand: " + D.stand + " · " + D.universen.length + " Erden, " + D.planeten.length + " Planeten, " + D.reiche.length +
     " Reiche, Dimensionen und Orte, " + D.wesen.length + " kosmische Wesen";
+  $("mt-stand").textContent = $("mt-stand").textContent.replace(D.universen.length + " Erden", (D.universen.length + mehrErden.length) + " Erden");
   baueReiter();
   zeichne();
 })();

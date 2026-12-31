@@ -40,6 +40,11 @@ NAV = [
     ("Info", "info-v3.html", "info"),
 ]
 
+# Ausgeblendete Seiten: stehen weder im Menü noch in der Fußzeile, die Datei bleibt aber liegen.
+# Wieder zeigen: Eintrag hier löschen und das Skript starten.
+# MFU-AUS (28.12.2026): Die MFU-App-Seite ist auf Wunsch vorübergehend ausgeblendet. Alle Stellen: CLAUDE.md, „MFU-App-Seite ausgeblendet“.
+AUSGEBLENDET = {"mfu-app.html"}
+
 # Seite -> (aktiver Menüpunkt, Gegenstück in V1, Gegenstück in V2)
 SEITEN = {
     "index.html": ("start", "v1.html", "v2.html"),
@@ -77,7 +82,9 @@ SOCIAL = [
 
 
 def exists(target):
-    """Menüpunkte zu Seiten, die es (noch) nicht gibt, werden ausgelassen."""
+    """Menüpunkte zu Seiten, die es (noch) nicht gibt oder die ausgeblendet sind, werden ausgelassen."""
+    if target.split("#")[0] in AUSGEBLENDET:
+        return False
     return target.startswith("#") or (ROOT / target.split("#")[0]).exists()
 
 

@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Community-Seite: Fragen & Antworten (Bereiche „Mitmachen" und „Gut zu wissen")
+
+   Die Fragen sind dieselben Glas-Karten wie auf der Info- und Creator-Seite
+   (Version 3): gleiche Klassen (.qa-list, .qa2, .qa2__answer, .qa2__inner),
+   dazu greifen die V3-Regeln aus style-v3.css (blaue Glaskarte, goldene
+   offene Frage, Doomsday-Farben). Die Community-Seite lädt die Grundregeln
+   der Fragen (Aufbau, Plus-Zeichen, Abstände) nicht mit, deshalb stehen sie
+   hier – aus style-info-v2.css übernommen und auf .cmq beschränkt.
+   :where() hält sie so schwach, dass die V3-Regeln immer gewinnen. So ändert
+   sich am Rest der Seite nichts.
+   ========================================================================== */
+
+:where(.cmq) .qa-list {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+:where(.cmq) .qa2 { transition: background 0.18s ease; }
+
+:where(.cmq) .qa2 > summary {
+  position: relative;
+  display: block;
+  padding: 22px 52px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+:where(.cmq) .qa2 > summary::-webkit-details-marker { display: none; }
+:where(.cmq) .qa2 > summary::marker { content: ""; }
+
+/* Plus, das beim Öffnen zum Minus wird (Farben kommen aus style-v3.css). */
+:where(.cmq) .qa2 > summary::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin-top: -7px;
+  background-size: 100% 3px, 3px 100%;
+  transition: background-size 0.22s ease;
+}
+
+:where(.cmq) .qa2[open] > summary::after { background-size: 100% 3px, 3px 0; }
+
+:where(.cmq) .qa2 > summary:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -3px;
+}
+
+:where(.cmq) .qa2__answer {
+  padding: 0;
+  text-align: left;
+}
+
+:where(.cmq) .qa2__inner {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 2px clamp(18px, 3vw, 34px) 24px;
+}
+
+:where(.cmq) .qa2__inner p { margin: 0 0 0.9em; line-height: 1.7; }
+:where(.cmq) .qa2__inner > :last-child { margin-bottom: 0; }
+:where(.cmq) .qa2__inner a { color: var(--v3-gold); }
+
+/* Höhe wird nur animiert, wenn js/qa.js läuft – wie auf der Info-Seite. */
+:where(.cmq) .qa--js > .qa2__answer {
+  overflow: hidden;
+  transition: height 0.28s ease;
+}
+
+.cmq .cmq__lead { max-width: 62ch; margin: 0 auto clamp(22px, 3vw, 36px); }
+
+@media (max-width: 780px) {
+  :where(.cmq) .qa2 > summary { padding: 20px 44px; }
+}
+
+@media (max-width: 480px) {
+  :where(.cmq) .qa2 > summary { padding: 18px 40px 18px 12px; }
+  :where(.cmq) .qa2 > summary::after { right: 10px; }
+  :where(.cmq) .qa2__inner { padding: 2px 14px 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.cmq) .qa--js > .qa2__answer { transition: none; }
+  :where(.cmq) .qa2 > summary,
+  :where(.cmq) .qa2 > summary::after { transition: none; }
+}
+
+.cmq .cmq__head { text-align: center; }

@@ -264,12 +264,14 @@
       try {
         var c = document.createElement("canvas");
         c.width = 480; c.height = 270;
-        var x = c.getContext("2d"), s = 480 / im.naturalWidth;
-        x.drawImage(im, 0, (270 - im.naturalHeight * s) * 0.4, 480, im.naturalHeight * s);
+        var x = c.getContext("2d"), s = Math.min(480 / im.naturalWidth, 270 / im.naturalHeight);   // ganzes Bild, nichts abgeschnitten
+        x.fillStyle = "#05060c";
+        x.fillRect(0, 0, 480, 270);
+        x.drawImage(im, (480 - im.naturalWidth * s) / 2, (270 - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
         e.tex = textur(c);
       } catch (err) { e.tex = null; }
     };
-    im.src = WB.klein ? WB.klein(b) : WB.datei(b);
+    im.src = WB.mittel ? WB.mittel(b) : (WB.klein ? WB.klein(b) : WB.datei(b));
     return e;
   }
 

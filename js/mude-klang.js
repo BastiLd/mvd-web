@@ -46,6 +46,7 @@
     if (!AC) { return false; }
     try {
       ctx = new AC();
+      ctx.onstatechange = function () { zeig(); };
       master = ctx.createGain();
       master.gain.value = 0.9;
       // Hochpass vor allem anderen: nichts unter 200 Hz, also kein Brummen und kein Bass
@@ -297,12 +298,17 @@
     weltall = { gain: gain, quellen: quellen };
   }
 
+  // Der Knopf zeigt „an“ nur, wenn man auch wirklich etwas hören kann. Hat der Browser den Ton noch nicht
+  // freigegeben (nach dem Neuladen, vor der ersten Eingabe), steht er auf „aus“.
+  function laeuft() { return !!(an && ctx && ctx.state === "running"); }
+
   function zeig() {
+    var zeigAn = laeuft();
     knoepfe.forEach(function (b) {
-      b.setAttribute("aria-pressed", an ? "true" : "false");
-      b.setAttribute("aria-label", an ? "Ton ausschalten" : "Ton einschalten");
-      b.title = an ? "Ton ist an" : "Ton ist aus";
-      b.classList.toggle("is-on", an);
+      b.setAttribute("aria-pressed", zeigAn ? "true" : "false");
+      b.setAttribute("aria-label", zeigAn ? "Ton ausschalten" : "Ton einschalten");
+      b.title = zeigAn ? "Ton ist an" : "Ton ist aus";
+      b.classList.toggle("is-on", zeigAn);
     });
   }
 
@@ -315,7 +321,10 @@
   }
 
   // War der Ton vom letzten Besuch noch an, darf er erst nach der ersten Eingabe starten
-  function ersteEingabe() {
+  function imKnopf(t) { return knoepfe.some(function (b) { return b === t || (t && b.contains && b.contains(t)); }); }
+  function ersteEingabe(e) {
+    // Tippt man gerade den Ton-Knopf selbst an, übernimmt dessen Klick das Einschalten
+    if (e && imKnopf(e.target)) { return; }
     if (an && start()) {
       weck();
       api.wechsel.forEach(function (f) { f(an); });
@@ -346,7 +355,8 @@
       if (!b) { return; }
       knoepfe.push(b);
       b.addEventListener("click", function () {
-        setze(!an);
+        // Steht der Ton schon auf „an“ (vom letzten Besuch), läuft aber noch nicht: dieser Klick startet ihn
+        if (an && !laeuft()) { setze(true); } else { setze(!an); }
       });
       zeig();
     }

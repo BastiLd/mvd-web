@@ -27,7 +27,7 @@
     left: { x: -0.62, y: 0.06, rx: 0, ry: 42, rz: -10, s: 0.84 },
     right: { x: 0.62, y: 0.06, rx: 0, ry: -42, rz: 10, s: 0.84 },
     up: { x: 0, y: 0.36, rx: -34, ry: 0, rz: 0, s: 0.88 },
-    down: { x: 0, y: -0.3, rx: 28, ry: 0, rz: 0, s: 1.14 },
+    down: { x: 0, y: 0, rx: 28, ry: 0, rz: 0, s: 1.1 },   // Überschriften: nur wenig von oben, sonst liegen sie noch über dem Text davor
     zoom: { x: 0, y: 0.04, rx: 0, ry: 0, rz: -6, s: 0.4 },
     flip: { x: 0, y: 0.1, rx: 0, ry: 88, rz: 0, s: 0.82 }
   };
@@ -70,7 +70,10 @@
     var atEnd = sy >= document.documentElement.scrollHeight - vh - 2;
     for (var i = 0; i < items.length; i++) {
       var it = items[i], top = it.top - sy, bottom = top + it.h;
-      var e = clamp01((vh * (1 - it.delay * 0.07) - top) / (vh * 0.36));
+      // Überschriften („down“) starten erst, wenn ihr Platz ein Stück im Bild ist – sonst blenden sie zu früh
+      // über dem Ende der Abschnitts davor ein
+      var start = it.from === FROM.down ? 0.6 : 1;
+      var e = clamp01((vh * (start - it.delay * 0.07) - top) / (vh * 0.36));
       if (atEnd && top < vh) { e = 1; }
       var x = clamp01((vh * 0.16 - bottom) / (vh * 0.26));
       var k = 1 - easeOut(e), out = easeIn(x);

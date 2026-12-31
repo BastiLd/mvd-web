@@ -27,7 +27,7 @@
 
 window.MUDE_WELTBILDER = {
   ordner: "assets/welten/",
-  atlas: { gross: "assets/welten/atlas.webp", mittel: "assets/welten/atlas-mittel.webp", klein: "assets/welten/atlas-klein.webp", spalten: 18 },
+  atlas: { gross: "assets/welten/atlas.webp?v=u6", mittel: "assets/welten/atlas-mittel.webp?v=u6", klein: "assets/welten/atlas-klein.webp?v=u6", spalten: 18 },
   liste: [
     { id: "universum-31081939", datei: "mude", alt: "Ein strahlender Stern in der Mitte, von dem rote Lichtfäden zu vielen kleinen Welten und Spiegelsplittern laufen" },
     { id: "erde-616", datei: "erde-616", alt: "New York bei Sonnenuntergang im klassischen Comic-Stil mit Rasterpunkten" },
@@ -442,14 +442,167 @@ window.MUDE_WELTBILDER = {
     b.platz = i;
     if (!nachId[b.id] && !b.extra) { nachId[b.id] = b; }
   });
-  // Bild zu einer Welt (Universum-ID wie „erde-616“) oder null
-  W.fuer = function (id) { return (id && nachId[id]) || null; };
-  W.datei = function (b) { return W.ordner + b.datei + ".webp"; };
+  // KI-Bilder (ohne Foto-Angabe) sind nur Platzhalter: Hat eine Welt ein anderes Bild (Foto oder Bild aus der
+  // Weltenbearbeitung), wird das KI-Bild nicht mehr gezeigt. Es bleibt aber in den Daten.
+  // Alte Fotos, die der Nutzer als KI-Bild markiert hat (Weltenbearbeitung, Haken „KI-Bild“): zählen als KI-Platzhalter.
+  // KI_FOTOS-BEGIN (automatisch von tools/export-ki-markierungen.py, nicht von Hand ändern)
+  var KI_FOTOS = {"erde-10005-foto": 1, "erde-10022": 1, "erde-1048-foto": 1, "erde-121347": 1, "erde-121698": 1, "erde-13122-foto": 1, "erde-1610-foto": 1, "erde-17315": 1, "erde-18878": 1, "erde-199999-foto": 1, "erde-21178": 1, "erde-26320-foto": 1, "erde-29929": 1, "erde-30847": 1, "erde-33489": 1, "erde-38264": 1, "erde-400005": 1, "erde-400083": 1, "erde-4935": 1, "erde-5021": 1, "erde-51778": 1, "erde-51825": 1, "erde-5724": 1, "erde-58470": 1, "erde-58732": 1, "erde-616-foto": 1, "erde-6160-foto": 1, "erde-616B": 1, "erde-617": 1, "erde-625": 1, "erde-6311": 1, "erde-634962": 1, "erde-701306": 1, "erde-7085": 1, "erde-72124-foto": 1, "erde-7484": 1, "erde-7736": 1, "erde-8107": 1, "erde-828-foto": 1, "erde-8311-foto": 1, "erde-8410": 1, "erde-91119": 1, "erde-92131-foto": 1, "erde-928-foto": 1, "erde-928B": 1, "erde-96283-foto": 1, "erde-TRN1089": 1, "erde-TRN1092": 1, "welt-freizeitparks": 1, "welt-mysterio-gewinnt": 1, "welt-x-men-welt-aus-the-marvels": 1};
+  // KI_FOTOS-ENDE
+  W.istKI = function (b) { return !!b.kb || !!KI_FOTOS[b.datei] || (!b.foto && String(b.datei).indexOf("b/") !== 0); };
+  var alleCache = {}, fuerCache = {};
+  // Bilder, die in der Weltenbearbeitung bei einem ANDEREN Eintrag liegen, aber genau diese Welt zeigen (Nutzer, 27.12.2026:
+  // jede Welt soll ihr Bild haben, das es in der Tabelle schon gibt). Das sind keine Leihbilder: Es ist immer der Film oder das
+  // Spiel dieser Welt selbst, nie nur „gleiche Serie“ oder „gleiche Figur“. Gilt für Tabelle UND Karte. Schlüssel = Welt,
+  // Wert = Dateien. Bekommt eine Welt in der Weltenbearbeitung ein eigenes Bild, gilt automatisch das eigene.
+  var AUCH = {
+    "erde-697064": ["b/welt-aeltere-filme-1"],                              // Captain America (1990) – Sammeleintrag „Ältere Filme“
+    "erde-94000": ["b/welt-aeltere-filme-2"],                               // The Fantastic Four (1994) – ebenso
+    "erde-45561": ["b/erde-1610-1", "b/erde-1610-2"],                       // Ultimate Spider-Man (Spiel, 2005) – liegt bei Erde-1610
+    "erde-61122": ["b/erde-13122-3"],                                       // LEGO Marvel's Avengers – liegt bei Erde-13122 (LEGO Marvel)
+    "erde-41578": ["b/erde-31393-1"],                                       // alte X-Men-Zeitlinie: Filmplakat „Zukunft ist Vergangenheit“
+    // früher ohne Nummer geführt, deshalb liegen die Bilder noch unter dem alten Namen:
+    "erde-19119": ["b/welt-film-spider-cop-1", "b/welt-film-spider-cop-2"],
+    "erde-66": ["b/welt-film-spider-rex-1", "b/welt-film-spider-rex-2", "b/welt-film-spider-rex-3", "b/welt-film-spider-rex-4"],
+    "erde-20023": ["b/welt-film-sun-spider-1", "b/welt-film-sun-spider-2", "b/welt-film-sun-spider-3"],
+    "erde-TRN1943": ["b/welt-marvel-1943-rise-of-hydra-1"],
+    "erde-41001": ["welt-x-men-the-end"],
+    "erde-11080": ["welt-marvel-universe-vs-the-punisher"]
+  };
+  // Eigene Bilder von MUDE, die es in der Weltenbearbeitung nicht gibt (dort würde sie das Werkzeug beim nächsten Lauf löschen).
+  // Die Feldnamen stehen in Anführungszeichen, damit tools/build-welten-atlas.py sie nicht für Plätze im Atlas hält.
+  var EIGENE = [
+    { "id": "erde-3131M", "datei": "b/eigen-erde-3131M", "ki": true, "quelle": "Eigenes Bild von MUDE, mit KI erstellt (Higgsfield)",
+      "alt": "Montrigors Familien-Welt" }
+  ];
+  window.MUDE_WELTBILDER_MEHR = (window.MUDE_WELTBILDER_MEHR || []).concat(EIGENE);
+  // Alle KI-Bilder (Platzhalter und in der Weltenbearbeitung als KI markierte Bilder): nur für den Reiter „KI-Bilder“ in der Multiversum-Tabelle.
+  // Sie stehen sonst nirgends auf der Webseite (nicht in 3D-Karte, Spiegelwand, Bildwechsel, Tabelle) – Nutzer, 28.12.2026.
+  W.kiListe = function () {
+    var a = W.liste.filter(function (b) { return W.istKI(b); });
+    (window.MUDE_WELTBILDER_MEHR || []).forEach(function (e) { if (e.kb) { a.push(e); } });
+    return a;
+  };
+  // Alle Bilder einer Welt, in dieser Rangfolge (Nutzer, 19.12.2026):
+  //   1. Bilder aus der Weltenbearbeitung (js/welten-bilder-mehr.js, dieselben wie in der Multiversum-Tabelle), Hauptbild zuerst.
+  //      Gibt es sie, werden NUR sie gezeigt.
+  //   2. Sonst die früher im Internet gesuchten Fotos (mit „foto“, Cosplays usw.).
+  //   3. Sonst das KI-Bild (Platzhalter).
+  // Die Fotos und KI-Bilder bleiben in den Daten (Bildnachweise), werden aber nicht mehr gezeigt, wenn es etwas Besseres gibt.
+  var KI_ERLAUBT = { "universum-31081939": 1, "delta-38-e": 1 };   // eigene MUDE-Welten: ihr Bild ist MUDEs eigene Kunst, kein Platzhalter
+  W.alle = function (id) {
+    if (alleCache[id]) { return alleCache[id]; }
+    var M = window.MUDE_WELTBILDER_MEHR || [];
+    var m = M.filter(function (e) { return (e.id === id || e.k === id) && !e.kb; });   // „kb“ = in der Weltenbearbeitung als KI-Bild markiert: nie zeigen
+    if (m.length) {
+      alleCache[id] = m.filter(function (e) { return e.haupt; }).concat(m.filter(function (e) { return !e.haupt; }));
+      return alleCache[id];
+    }
+    if (AUCH[id]) {
+      var auch = AUCH[id].map(function (d) {
+        return M.concat(W.liste).filter(function (e) { return e.datei === d; })[0];
+      }).filter(Boolean);
+      if (auch.length) { alleCache[id] = auch; return auch; }
+    }
+    var l = W.liste.filter(function (b) { return b.id === id; });
+    l.sort(function (a, b) { return (a.extra ? 1 : 0) - (b.extra ? 1 : 0); });
+    var fotos = l.filter(function (b) { return !W.istKI(b); });
+    // KI-Bilder sind nur Platzhalter und kommen nicht auf die Webseite (Nutzer, 28.12.2026): ohne Foto und ohne Bild aus der Weltenbearbeitung gibt es kein Bild.
+    alleCache[id] = fotos.length ? fotos : (KI_ERLAUBT[id] ? l : []);   // Ausnahme: die eigenen MUDE-Welten behalten ihr Bild
+    return alleCache[id];
+  };
+  // Das Bild zu einer Welt (Universum-ID wie „erde-616“) oder null – das beste: nie ein KI-Bild, wenn es ein anderes gibt.
+  // „platz“ bleibt der Platz des Hauptbilds im Atlas (der Atlas wird mit dem besten Bild gebaut, tools/build-welten-atlas.py).
+  W.fuer = function (id) {
+    if (!id) { return null; }
+    if (!nachId[id]) {        // Welt ohne Platz im Atlas: nur, wenn ihr Bild oben eingetragen ist
+      return AUCH[id] || EIGENE.some(function (e) { return e.id === id; }) ? W.alle(id)[0] || null : null;
+    }
+    if (fuerCache[id]) { return fuerCache[id]; }
+    var haupt = nachId[id], best = W.alle(id)[0];
+    if (best && best !== haupt) { best = Object.assign({}, best); best.platz = haupt.platz; }
+    fuerCache[id] = best || (KI_ERLAUBT[id] ? haupt : null);   // nie ein KI-Platzhalter
+    return fuerCache[id];
+  };
+  W.datei = function (b) { return W.ordner + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz2" : ""); };
   // Kleine Fassung (384 px) für die Glassplitter – lädt viel schneller
-  W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp"; };
+  W.klein = function (b) { return W.ordner + "klein/" + b.datei + ".webp" + (String(b.datei).indexOf("b/") === 0 ? "?v=ganz2" : ""); };
+  // Mittlere Fassung (768 px, ganzes Bild) für Glassplitter und Bildschirmschoner
+  W.mittel = function (b) { return W.ordner + "mittel/" + b.datei + ".webp?v=ganz2"; };
+  // Große Querformat-Fassung (16:10, meist 3840 px, mit KI vergrößert, Ränder weitergemalt). Seit 29.12.2026 ersetzt sie das
+  // Original nicht mehr, sondern steht als EIGENES Bild gleich hinter ihm (Nutzer: „nur die Originalbilder drinnen lassen, die
+  // großen als zweites Bild dazu“). Liste: js/welten-bilder-gross.js (tools/baue-weltbilder-gross.py). null = es gibt keine.
+  // „wo“ = links, oben, rechts, unten: wo das Original in der großen Fassung liegt (0 bis 1); „form“ = seine Breite / Höhe.
+  W.gross = function (b) {
+    var g = (window.MUDE_WELTBILDER_GROSS || {})[b.datei];
+    return g ? { src: W.ordner + "gross/" + b.datei + ".webp?v=" + g[0], wo: [g[1] / 1000, g[2] / 1000, g[3] / 1000, g[4] / 1000],
+      form: 1.6 * (g[3] - g[1]) / (g[4] - g[2]) } : null;
+  };
+  // Alle Bilder einer Welt zum Ansehen (Info-Fenster, Schublade, Tabelle aufgeklappt, Großansicht): Original, dahinter seine
+  // große Fassung (dieselben Angaben, dazu „neu: true“), dann das nächste Original … W.alle nennt weiter nur die Originale.
+  var bilderCache = {};
+  W.bilder = function (id) {
+    if (!bilderCache[id]) {
+      var a = [];
+      W.alle(id).forEach(function (b) {
+        a.push(b);
+        if (W.gross(b)) { a.push(Object.assign({}, b, { neu: true })); }
+      });
+      bilderCache[id] = a;
+    }
+    return bilderCache[id];
+  };
+  // Vorschau der großen Fassung (800 x 500) und das passende Bild fürs Info-Fenster bzw. die kleine Galerie
+  W.grossKlein = function (b) { return W.ordner + "gross/klein/" + b.datei + ".webp?v=" + (window.MUDE_WELTBILDER_GROSS || {})[b.datei][0]; };
+  W.fenster = function (b) { return b.neu ? W.grossKlein(b) : W.datei(b); };
+  W.galerie = function (b) { return b.neu ? W.grossKlein(b) : W.klein(b); };
+  // Schildchen oben rechts im Bild (Nutzer, 29.12.2026): alt oder neu, Qualität, KI oder nicht, gefunden.
+  // Die Qualität kommt aus der gemessenen Größe der Datei (js/welten-bilder-masse.js), sie ist nie geschätzt.
+  W.masse = function (b) {
+    var m = (window.MUDE_WELTBILDER_MASSE || {})[b.datei];
+    return !m ? null : (b.neu ? (m[2] ? [m[2], m[3]] : null) : [m[0], m[1]]);
+  };
+  W.stufe = function (m) {
+    var g = Math.max(m[0], m[1]);
+    return g >= 7680 ? "8K" : g >= 3840 ? "4K" : g >= 2560 ? "2K" : g >= 1920 ? "Full HD" : g >= 1280 ? "HD" : "SD";
+  };
+  W.schild = function (b) {
+    var m = W.masse(b), ki = b.neu || b.ki || W.istKI(b), s = m ? W.stufe(m) : "";
+    return { alter: b.neu ? "Neu" : "Alt", stufe: s, pixel: m ? m[0] + " × " + m[1] : "", ki: !!ki, gefunden: !b.neu && !ki,
+      satz: b.neu ? "Mit KI vergrößert" : (ki ? "Mit KI gemacht" : "Gefunden, keine KI") };
+  };
+  // Als HTML; „kurz“ = nur alt/neu, Qualität und KI (für die kleinen Bilder der Galerie, dort steht der Satz darunter)
+  W.schildHtml = function (b, kurz) {
+    var s = W.schild(b), t = [[s.alter, b.neu ? "neu" : "alt"]];
+    if (s.stufe) { t.push([s.stufe, /^[248]K$/.test(s.stufe) ? "scharf" : "stufe"]); }
+    if (s.gefunden && !kurz) { t.push(["Gefunden", "gefunden"]); }
+    if (s.ki) { t.push(["KI", "ki"]); } else if (!kurz) { t.push(["Keine KI", "echt"]); }
+    return '<span class="bild-schild" title="' + s.satz + (s.pixel ? " · " + s.pixel + " Bildpunkte" : "") + '">' + t.map(function (x) {
+      return '<span class="bild-schild__teil bild-schild__teil--' + x[1] + '">' + x[0] + "</span>";
+    }).join("") + "</span>";
+  };
+  // Zeile unter dem Bild in der Großansicht: Größe, Herkunft und bei Fotos der Fotograf
+  W.zeile = function (b) {
+    var s = W.schild(b);
+    return [s.pixel, b.neu ? "mit KI vergrößert, Ränder weitergemalt" : (s.ki ? "mit KI gemacht" : "gefunden, keine KI")]
+      .concat(b.foto ? ["Foto: " + b.foto.autor + " · " + b.foto.lizenz] : []).filter(Boolean).join(" · ");
+  };
+  // Lädt das Bild für die Großansicht und ruft zeige(src, gross) auf. Beim Original kommt es sofort (gross = null). Die große
+  // Fassung ist schwer: Dauert sie länger als 0,5 s, steht solange ihre Vorschau da; lädt sie gar nicht, bleibt die Vorschau.
+  // Rückgabe: Funktion zum Abbrechen (nächstes Bild, zu).
+  W.ladeGross = function (b, zeige) {
+    var g = b.neu ? W.gross(b) : null, aus = false, warten = 0, pre;
+    if (!g) { zeige(W.datei(b), null); return function () {}; }
+    pre = new Image();
+    warten = window.setTimeout(function () { if (!aus) { zeige(W.grossKlein(b), g); } }, 500);
+    pre.onload = function () { window.clearTimeout(warten); if (!aus) { zeige(g.src, g); } };
+    pre.onerror = function () { window.clearTimeout(warten); if (!aus) { zeige(W.grossKlein(b), g); } };
+    pre.src = g.src;
+    return function () { aus = true; window.clearTimeout(warten); pre.onload = pre.onerror = null; pre.src = ""; };
+  };
   // n zufällige Weltbilder, bei jedem Besuch andere – für die Glassplitter
   W.zufall = function (n) {
-    var a = W.liste.slice();
+    var gesehen = {}, a = [];
+    W.liste.forEach(function (b) { if (!gesehen[b.id]) { gesehen[b.id] = 1; var f = W.fuer(b.id); if (f) { a.push(f); } } });
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), t = a[i];
       a[i] = a[j];

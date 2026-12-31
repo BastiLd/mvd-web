@@ -40,6 +40,9 @@
 
 .cm-hero .s3-soon { margin: 0; }
 
+/* 21.12.2026: Die Einleitung steht jetzt unter der Welt – die Seite beginnt mit der Erde. */
+.cm-hero--nach { padding-top: clamp(30px, 6vw, 70px); }
+
 /* Der Planet mit den kreisenden Kanälen */
 .cm-orbit {
   position: relative;
@@ -539,11 +542,12 @@ a.cm-link::after {
 
 /* ------------------------------------------------------------------ Anflug auf die MUDE-Welt
    js/community-anflug.js: Das Bild bleibt stehen, das Scrollen spielt den Flug ab.
-   Oben und unten geht es weich in den Sternenhimmel der Seite über. */
+   23.12.2026: Ganz oben sieht man NUR die Erde im schwarzen All – die Bühne ist bis zum Rand deckend, darunter
+   scheint nichts durch (kein Glas, kein Farbnebel, keine Raketen). Erst am Ende des Flugs wird der untere Rand
+   weich (--cm-rand, setzt js/community-anflug.js) und geht in den Sternenhimmel der Seite über. */
 .cm-anflug {
   position: relative;
-  height: 240vh;
-  margin-top: clamp(10px, 3vw, 30px);
+  height: 300vh;                 /* 21.12.2026: 300 statt 240 – der Anflug auf die gerechnete Welt braucht mehr Weg */
 }
 
 .cm-anflug__buehne {
@@ -551,9 +555,14 @@ a.cm-link::after {
   top: 0;
   height: 100vh;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%);
+  background: #000;
 }
+.cm-anflug__buehne--weich {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cm-rand, 0%)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cm-rand, 0%)), transparent 100%);
+}
+/* solange die Erde den ganzen Bildschirm füllt: auch der Knopf „Social-Icons“ bleibt weg */
+.cm-oben .icon-toggle { opacity: 0; visibility: hidden; pointer-events: none; }
 
 .cm-anflug__bild {
   display: block;
@@ -561,9 +570,21 @@ a.cm-link::after {
   height: 100%;
 }
 
+/* Die gerechnete Welt (js/community-anflug.shader.js) liegt über den Videobildern und wird beim
+   Eintauchen in die Stadt ausgeblendet (Deckkraft setzt js/community-anflug.js). */
+.cm-anflug__welt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
 html:not(.js) .cm-anflug { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .cm-anflug { height: auto; }
-  .cm-anflug__buehne { position: relative; height: 70vh; }
+  .cm-anflug__buehne { position: relative; height: 100vh; }
 }
